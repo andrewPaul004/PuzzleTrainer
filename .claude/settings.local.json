@@ -1,0 +1,39 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(if not exist \"C:\\Users\\AndrewPaul\\source\\repos\\PuzzleTrainer\\docs\" mkdir \"C:\\Users\\AndrewPaul\\source\\repos\\PuzzleTrainer\\docs\")",
+      "Bash(mkdir:*)",
+      "WebSearch",
+      "Bash(if not exist \"C:\\Users\\AndrewPaul\\source\\repos\\PuzzleTrainer\\docs\\sprint-artifacts\" mkdir \"C:\\Users\\AndrewPaul\\source\\repos\\PuzzleTrainer\\docs\\sprint-artifacts\")",
+      "Bash(dir \"C:\\Users\\AndrewPaul\\source\\repos\\PuzzleTrainer\\docs\\sprint-artifacts\" /s /b)",
+      "Bash(dir \"C:\\Users\\AndrewPaul\\source\\repos\\PuzzleTrainer\\docs\" /s /b)",
+      "Bash(dir /b:*)",
+      "Bash(npx create-next-app@latest:*)",
+      "Bash(curl:*)",
+      "Bash(npx shadcn@latest add:*)",
+      "Bash(npx next lint:*)",
+      "Bash(npx eslint:*)",
+      "Bash(dir \"C:\\Users\\AndrewPaul\\source\\repos\\PuzzleTrainer\" /b)",
+      "Bash(dir \"C:\\Users\\AndrewPaul\\source\\repos\\PuzzleTrainer\\docs\" /b)",
+      "Bash(dir \"C:\\Users\\AndrewPaul\\source\\repos\\PuzzleTrainer\\public\" /b)",
+      "Bash(dir \"C:\\Users\\AndrewPaul\\source\\repos\\PuzzleTrainer\\public\")",
+      "Bash(dir:*)",
+      "SlashCommand(/bmad:bmm:workflows:create-story)",
+      "SlashCommand(/bmad:bmm:workflows:story-context)",
+      "Bash(test:*)",
+      "SlashCommand(/bmad:bmm:workflows:implement-story-complete:*)",
+      "SlashCommand(/bmad:bmm:workflows:dev-story)",
+      "Bash(npx playwright test:*)",
+      "Bash(timeout /t 60)",
+      "SlashCommand(/bmad:bmm:workflows:code-review)",
+      "SlashCommand(/bmad:bmm:workflows:dev-story:*)",
+      "Bash(if not exist \"C:\\\\Users\\\\AndrewPaul\\\\source\\\\repos\\\\PuzzleTrainer\\\\docs\\\\tests\" mkdir \"C:\\\\Users\\\\AndrewPaul\\\\source\\\\repos\\\\PuzzleTrainer\\\\docs\\\\tests\")",
+      "Bash(move:*)",
+      "Skill(bmad:bmm:workflows:story-context)",
+      "Skill(bmad:bmm:workflows:dev-story)",
+      "Skill(bmad:bmm:workflows:code-review)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

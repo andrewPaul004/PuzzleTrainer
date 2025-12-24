@@ -1,0 +1,143 @@
+# generated: 2025-11-28
+# project: PuzzleTrainer
+# project_key: puzzletrainer
+# tracking_system: file-system
+# story_location: docs/sprint-artifacts
+
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic exists in epic file but not contexted
+#   - contexted: Next epic tech context created by *epic-tech-context (required)
+#
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - drafted: Story file created in stories folder by *create-story
+#   - ready-for-dev: Draft approved and story context created by *story-ready
+#   - in-progress: Developer actively working on implementation by *dev-story
+#   - review: Implementation complete, ready for review by *code-review
+#   - done: Story completed by *story-done
+#
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - completed: Retrospective has been done by *retrospective
+#
+# WORKFLOW NOTES:
+# ===============
+# - Epics should be 'contexted' before stories can be 'drafted'
+# - SM typically drafts next story ONLY after previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', dev reviews, then Dev moves to 'done'
+
+generated: 2025-11-28
+project: PuzzleTrainer
+project_key: puzzletrainer
+tracking_system: file-system
+story_location: docs/sprint-artifacts
+
+development_status:
+  # ========================================
+  # Epic 1: Foundation & Infrastructure
+  # ========================================
+  epic-1: contexted
+  1-1-project-initialization-core-dependencies: done
+  1-2-design-system-theme-configuration: done
+  1-3-core-layout-components: done  # ✅ APPROVED - All ACs complete, build passes, 141 tests passing
+  1-4-dexie-database-setup-schema: backlog
+  1-5-zustand-stores-setup: backlog
+  1-6-pwa-configuration-service-worker: backlog
+  1-7-ci-cd-pipeline-setup: backlog
+  epic-1-retrospective: optional
+
+  # ========================================
+  # Epic 2: User Authentication & Account Management
+  # ========================================
+  epic-2: backlog
+  2-1-supabase-project-setup-configuration: backlog
+  2-2-sign-up-flow: backlog
+  2-3-login-flow: backlog
+  2-4-password-reset-flow: backlog
+  2-5-guest-mode: backlog
+  2-6-guest-to-account-conversion: backlog
+  2-7-user-profile-settings-page: backlog
+  2-8-session-persistence-auth-state: backlog
+  epic-2-retrospective: optional
+
+  # ========================================
+  # Epic 3: Training Framework & First Module
+  # ========================================
+  epic-3: backlog
+  3-1-training-module-browser: backlog
+  3-2-training-session-container-flow: backlog
+  3-3-exercise-feedback-system: backlog
+  3-4-session-completion-scoring: backlog
+  3-5-pattern-recognition-fragment-matching-exercise: backlog
+  3-6-pattern-recognition-find-the-piece-exercise: backlog
+  3-7-difficulty-adjustment-system: backlog
+  3-8-training-session-persistence: backlog
+  epic-3-retrospective: optional
+
+  # ========================================
+  # Epic 4: Additional Training Modules
+  # ========================================
+  epic-4: backlog
+  4-1-color-discrimination-gradient-sorting: backlog
+  4-2-color-discrimination-odd-color-out: backlog
+  4-3-color-discrimination-hue-matching: backlog
+  4-4-mental-rotation-same-or-different: backlog
+  4-5-mental-rotation-angle-matching: backlog
+  4-6-visual-search-target-finding: backlog
+  4-7-visual-search-color-hunt: backlog
+  epic-4-retrospective: optional
+
+  # ========================================
+  # Epic 5: Skill Assessment System
+  # ========================================
+  epic-5: backlog
+  5-1-assessment-hub-introduction: backlog
+  5-2-assessment-exercise-flow: backlog
+  5-3-skill-scoring-algorithm: backlog
+  5-4-weakness-identification: backlog
+  5-5-assessment-results-display: backlog
+  5-6-training-recommendations-engine: backlog
+  5-7-assessment-history-progress: backlog
+  epic-5-retrospective: optional
+
+  # ========================================
+  # Epic 6: Progress Tracking & Dashboard
+  # ========================================
+  epic-6: backlog
+  6-1-dashboard-layout-overview: backlog
+  6-2-skill-progress-cards: backlog
+  6-3-trend-graphs: backlog
+  6-4-session-history: backlog
+  6-5-streak-tracking-system: backlog
+  6-6-improvement-metrics: backlog
+  6-7-data-export: backlog
+  epic-6-retrospective: optional
+
+  # ========================================
+  # Epic 7: Gamification System
+  # ========================================
+  epic-7: backlog
+  7-1-xp-level-system-core: backlog
+  7-2-xp-bar-component: backlog
+  7-3-achievement-system-core: backlog
+  7-4-achievement-definitions: backlog
+  7-5-achievements-gallery: backlog
+  7-6-daily-challenges: backlog
+  7-7-streak-celebrations: backlog
+  epic-7-retrospective: optional
+
+  # ========================================
+  # Epic 8: Settings & Polish
+  # ========================================
+  epic-8: backlog
+  8-1-sound-settings: backlog
+  8-2-difficulty-preferences: backlog
+  8-3-theme-settings: backlog
+  8-4-color-blindness-accessibility: backlog
+  8-5-notification-preferences: backlog
+  8-6-loading-states-skeletons: backlog
+  8-7-error-handling-empty-states: backlog
+  8-8-final-polish-accessibility-audit: backlog
+  epic-8-retrospective: optional

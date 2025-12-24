@@ -1,0 +1,49 @@
+# Parallel Execution Plan - Epic Optimization Workflow
+name: "parallel-execution-plan"
+description: "Generate a parallel execution roadmap for an epic, optimizing story sequencing and identifying parallelization opportunities to save 30-40% development time"
+author: "BMad"
+
+config_source: "{project-root}/bmad/bmm/config.yaml"
+output_folder: "{config_source}:output_folder"
+user_name: "{config_source}:user_name"
+communication_language: "{config_source}:communication_language"
+user_skill_level: "{config_source}:user_skill_level"
+document_output_language: "{config_source}:document_output_language"
+date: system-generated
+sprint_artifacts: "{config_source}:sprint_artifacts"
+
+installed_path: "{project-root}/bmad/bmm/workflows/4-implementation/parallel-execution-plan"
+template: false
+instructions: "{installed_path}/instructions.md"
+
+required_inputs:
+  - workflow_manifest: "{project-root}/bmad/_cfg/workflow-manifest.csv"
+  - task_manifest: "{project-root}/bmad/_cfg/task-manifest.csv"
+
+# Smart input file references
+input_file_patterns:
+  tech_spec:
+    description: "Epic technical specification with stories and dependencies"
+    whole: "{output_folder}/**/tech-spec-epic-*.md"
+    pattern: "{sprint_artifacts}/**/tech-spec-epic-*.md"
+    load_strategy: "SELECTIVE_LOAD"
+  epics:
+    description: "Epic files for context"
+    whole: "{output_folder}/*epic*.md"
+    sharded_index: "{output_folder}/*epic*/index.md"
+    load_strategy: "SELECTIVE_LOAD"
+  previous_parallel_plan:
+    description: "Previous epic's parallel execution plan (optional, for reference)"
+    pattern: "{output_folder}/**/epic-*-parallel-execution-plan.md"
+    load_strategy: "SELECTIVE_LOAD"
+  architecture:
+    description: "System architecture for understanding dependencies"
+    whole: "{output_folder}/*architecture*.md"
+    sharded: "{output_folder}/*architecture*/*.md"
+    load_strategy: "INDEX_GUIDED"
+
+# Required files
+sprint_status_file: "{sprint_artifacts}/sprint-status.yaml || {output_folder}/sprint-status.yaml"
+story_directory: "{sprint_artifacts}"
+
+standalone: true

@@ -1,0 +1,36 @@
+name: implement-story-complete
+description: "Complete end-to-end story implementation: create story, ATDD, dev, test automation, test review, code review, and iteration until done"
+author: "BMad"
+
+# Critical variables from config
+config_source: "{project-root}/_bmad/bmm/config.yaml"
+output_folder: "{config_source}:output_folder"
+user_name: "{config_source}:user_name"
+communication_language: "{config_source}:communication_language"
+user_skill_level: "{config_source}:user_skill_level"
+document_output_language: "{config_source}:document_output_language"
+story_dir: "{config_source}:sprint_artifacts"
+date: system-generated
+
+# Workflow components
+installed_path: "{project-root}/_bmad/bmm/workflows/4-implementation/implement-story-complete"
+instructions: "{installed_path}/instructions.md"
+
+# Story identification
+story_id: "" # Format: "1-2" (epic-story numbers) - REQUIRED parameter
+
+# Sprint artifacts
+sprint_artifacts: "{config_source}:sprint_artifacts"
+sprint_status: "{sprint_artifacts}/sprint-status.yaml"
+project_context: "**/project-context.md"
+
+# Related workflows (as slash commands)
+create_story_cmd: "/bmad:bmm:workflows:create-story"
+atdd_cmd: "/bmad:bmm:workflows:testarch-atdd"
+dev_story_cmd: "/bmad:bmm:workflows:dev-story"
+test_automate_cmd: "/bmad:bmm:workflows:testarch-automate"
+test_review_cmd: "/bmad:bmm:workflows:testarch-test-review"
+code_review_cmd: "/bmad:bmm:workflows:code-review"
+
+standalone: true
+web_bundle: false

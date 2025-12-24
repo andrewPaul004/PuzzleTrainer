@@ -1,0 +1,278 @@
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>1</epicId>
+    <storyId>3</storyId>
+    <title>Core Layout Components</title>
+    <status>drafted</status>
+    <generatedAt>2025-12-23</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/1-3-core-layout-components.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user</asA>
+    <iWant>consistent navigation and layout across the app</iWant>
+    <soThat>I always know where I am and can easily navigate</soThat>
+    <tasks>
+      - Task 1: Create desktop header component (AC: #1, #4)
+        - Subtask 1.1: Create src/components/layout/header.tsx with logo, nav links, XP placeholder, avatar placeholder
+        - Subtask 1.2: Implement active navigation state with primary color highlight
+        - Subtask 1.3: Add responsive behavior to show only at desktop breakpoint (≥1024px)
+        - Subtask 1.4: Use Inter font and design tokens from globals.css
+      - Task 2: Create mobile bottom navigation component (AC: #2, #7)
+        - Subtask 2.1: Create src/components/layout/mobile-nav.tsx with 4 tab items
+        - Subtask 2.2: Implement touch-friendly targets (minimum 44x44px)
+        - Subtask 2.3: Add active state indicator for current route
+        - Subtask 2.4: Position fixed at bottom, show only at mobile breakpoint (&lt;1024px)
+      - Task 3: Create main app layout with responsive navigation (AC: #5, #6)
+        - Subtask 3.1: Create src/app/(main)/layout.tsx with responsive container
+        - Subtask 3.2: Conditionally render header (desktop) or mobile-nav (mobile) based on breakpoint
+        - Subtask 3.3: Implement max-width container (1200px) centered on large screens
+        - Subtask 3.4: Add proper spacing using design tokens (md: 16px, lg: 24px)
+      - Task 4: Create auth layout without navigation (AC: #8)
+        - Subtask 4.1: Create src/app/(auth)/layout.tsx with no navigation
+        - Subtask 4.2: Use centered content layout for auth pages
+        - Subtask 4.3: Test layout renders correctly for auth route group
+      - Task 5: Implement page transitions with Framer Motion (AC: #3)
+        - Subtask 5.1: Add Framer Motion AnimatePresence to main layout
+        - Subtask 5.2: Configure transitions using --transition-normal (200ms ease) from globals.css
+        - Subtask 5.3: Test smooth transitions between routes
+        - Subtask 5.4: Respect prefers-reduced-motion for accessibility
+      - Task 6: Create test pages to verify layouts (AC: All)
+        - Subtask 6.1: Create placeholder pages for Dashboard, Train, Progress, Profile routes
+        - Subtask 6.2: Verify responsive behavior at all breakpoints (320px, 768px, 1024px, 1280px)
+        - Subtask 6.3: Test navigation between pages
+        - Subtask 6.4: Test active state indication
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    AC1: Desktop (1024px+) displays top header with logo, navigation links, XP bar placeholder, and user avatar placeholder
+    AC2: Mobile (&lt;1024px) displays bottom tab navigation with 4 items (Home, Train, Progress, Profile)
+    AC3: Smooth transitions between pages using Framer Motion
+    AC4: Active navigation state clearly indicated with primary color highlight (#8b5cf6)
+    AC5: Layout adapts responsively between breakpoints: Mobile (0px), Tablet (768px), Desktop (1024px), Large (1280px)
+    AC6: Content area has max-width container (1200px) centered on large screens
+    AC7: Touch targets minimum 44x44px on mobile for accessibility
+    AC8: Navigation items match specification: Dashboard, Train, Progress, Profile
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <artifact>
+        <path>docs/architecture.md</path>
+        <title>Architecture Document</title>
+        <section>Project Structure (lines 110-144)</section>
+        <snippet>Component structure defines layout components in src/components/layout/ with header.tsx for desktop header with XP bar, mobile-nav.tsx for bottom tab navigation.</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/architecture.md</path>
+        <title>Architecture Document</title>
+        <section>Naming Conventions (lines 395-408)</section>
+        <snippet>React Components use PascalCase (Header, MobileNav), files use kebab-case.tsx. Default to Server Components, add 'use client' only when needed (state, effects, browser APIs).</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/ux-design-specification.md</path>
+        <title>UX Design Specification</title>
+        <section>Design Direction (lines 158-180)</section>
+        <snippet>Hybrid approach: Desktop has top header with profile/stats and XP bar visible. Mobile has bottom tab bar with 4 items, 48px touch targets, thumb-reachable.</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/ux-design-specification.md</path>
+        <title>UX Design Specification</title>
+        <section>Responsive Strategy (lines 374-393)</section>
+        <snippet>Breakpoints: Mobile (0px), Tablet (768px), Desktop (1024px), Large (1280px). Navigation adapts: bottom tab bar on mobile, full sidebar/header on desktop.</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/ux-design-specification.md</path>
+        <title>UX Design Specification</title>
+        <section>Accessibility (lines 399-427)</section>
+        <snippet>WCAG 2.1 Level AA compliance required. All elements keyboard accessible, visible focus ring (2px primary outline), respect prefers-reduced-motion.</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/sprint-artifacts/tech-spec-epic-1.md</path>
+        <title>Technical Specification Epic 1</title>
+        <section>Layout Requirements (lines 358-359)</section>
+        <snippet>AC8: Desktop layout shows top header at ≥1024px. AC9: Mobile layout shows bottom tab navigation at &lt;1024px. Navigation items: Dashboard, Train, Progress, Profile.</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/sprint-artifacts/1-2-design-system-theme-configuration.md</path>
+        <title>Story 1.2 Completion Notes</title>
+        <section>Design Tokens Available</section>
+        <snippet>Complete design system with primary color #8b5cf6, spacing tokens (xs-2xl), border radius (sm-full), transitions (fast 150ms, normal 200ms). All in globals.css.</snippet>
+      </artifact>
+    </docs>
+
+    <code>
+      <artifact>
+        <path>src/app/globals.css</path>
+        <kind>stylesheet</kind>
+        <symbol>Design Tokens</symbol>
+        <lines>1-63</lines>
+        <reason>Contains all design tokens required for layout components: colors (--color-primary #8b5cf6), spacing (--space-*), transitions (--transition-normal 200ms)</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/layout.tsx</path>
+        <kind>layout</kind>
+        <symbol>RootLayout</symbol>
+        <lines>22-54</lines>
+        <reason>Root layout establishes font variables (--font-inter, --font-jetbrains-mono) and dark mode script. Layout components will use these established patterns.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/ui/button.tsx</path>
+        <kind>component</kind>
+        <symbol>Button</symbol>
+        <lines>all</lines>
+        <reason>shadcn/ui Button component for navigation links. Already customized with violet theme, includes variants for nav items.</reason>
+      </artifact>
+      <artifact>
+        <path>components.json</path>
+        <kind>config</kind>
+        <symbol>shadcn/ui configuration</symbol>
+        <lines>1-20</lines>
+        <reason>Defines path aliases (@/components, @/lib/utils) and shadcn/ui settings (New York style, violet baseColor). Use for consistent component imports.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/utils.ts</path>
+        <kind>utility</kind>
+        <symbol>cn</symbol>
+        <lines>all</lines>
+        <reason>className utility function for merging Tailwind classes. Use for conditional styling in navigation components.</reason>
+      </artifact>
+    </code>
+
+    <dependencies>
+      <node>
+        <package>next</package>
+        <version>^16.0.10</version>
+        <usage>App Router, routing, Link component for navigation</usage>
+      </node>
+      <node>
+        <package>react</package>
+        <version>^19.2.3</version>
+        <usage>Component framework, hooks for state</usage>
+      </node>
+      <node>
+        <package>framer-motion</package>
+        <version>^12.23.26</version>
+        <usage>Page transitions and navigation animations (AC3)</usage>
+      </node>
+      <node>
+        <package>lucide-react</package>
+        <version>^0.561.0</version>
+        <usage>Icons for navigation items (Home, Train, Progress, Profile)</usage>
+      </node>
+      <node>
+        <package>tailwindcss</package>
+        <version>^4.1.18</version>
+        <usage>Utility classes for responsive design and styling</usage>
+      </node>
+      <node>
+        <package>next-themes</package>
+        <version>^0.4.6</version>
+        <usage>Theme provider for dark mode support</usage>
+      </node>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    - All components MUST use React Server Components by default, add 'use client' only when state/effects needed
+    - Navigation components require 'use client' for routing state and interactions
+    - MUST use @/ import alias for all imports, never relative paths
+    - Component files MUST use kebab-case naming (header.tsx, mobile-nav.tsx)
+    - Component names MUST use PascalCase (Header, MobileNav)
+    - MUST respect responsive breakpoints: mobile (&lt;1024px), desktop (≥1024px), large (≥1280px)
+    - Touch targets MUST be minimum 44x44px on mobile (AC7, accessibility requirement)
+    - Active navigation state MUST use --color-primary (#8b5cf6) for highlight
+    - MUST use design tokens from globals.css (--space-*, --transition-*, --color-*)
+    - MUST implement keyboard navigation with visible focus indicators
+    - MUST respect prefers-reduced-motion for animations (AC3, accessibility)
+    - Route groups MUST use parentheses: (main) for app with nav, (auth) for auth without nav
+    - Max-width container MUST be 1200px centered on large screens (≥1280px)
+    - Framer Motion transitions MUST use --transition-normal (200ms ease)
+    - Navigation items MUST be: Dashboard, Train, Progress, Profile (AC8)
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>next/link</name>
+      <kind>Next.js component</kind>
+      <signature>&lt;Link href="/path"&gt;Content&lt;/Link&gt;</signature>
+      <path>node_modules/next/link</path>
+      <usage>Client-side navigation between routes, required for navigation components</usage>
+    </interface>
+    <interface>
+      <name>usePathname</name>
+      <kind>Next.js hook</kind>
+      <signature>const pathname = usePathname()</signature>
+      <path>node_modules/next/navigation</path>
+      <usage>Detect current route for active navigation state (AC4)</usage>
+    </interface>
+    <interface>
+      <name>AnimatePresence</name>
+      <kind>Framer Motion component</kind>
+      <signature>&lt;AnimatePresence mode="wait"&gt;{children}&lt;/AnimatePresence&gt;</signature>
+      <path>node_modules/framer-motion</path>
+      <usage>Enable page transitions (AC3)</usage>
+    </interface>
+    <interface>
+      <name>motion.div</name>
+      <kind>Framer Motion component</kind>
+      <signature>&lt;motion.div initial={{}} animate={{}} exit={{}} transition={{}}&gt;</signature>
+      <path>node_modules/framer-motion</path>
+      <usage>Animated wrapper for page content transitions</usage>
+    </interface>
+    <interface>
+      <name>cn</name>
+      <kind>Utility function</kind>
+      <signature>cn(...classes: ClassValue[]): string</signature>
+      <path>src/lib/utils.ts</path>
+      <usage>Merge className strings with conditional classes for active states</usage>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Testing follows established patterns from Story 1.2 (Design System). Unit tests use Vitest with @testing-library/react for component testing. E2E tests use Playwright for cross-browser verification. Tests organized in tests/unit/ and tests/e2e/ directories. Component tests verify rendering, responsive behavior, accessibility (keyboard nav, ARIA labels). E2E tests verify user flows across breakpoints. Priority tags (@P0, @P1, @P2, @P3) indicate test importance per tests/README.md.
+    </standards>
+
+    <locations>
+      tests/unit/layout/ - Unit tests for layout components
+      tests/e2e/navigation/ - E2E tests for navigation flows
+      tests/component/layout/ - Component integration tests
+    </locations>
+
+    <ideas>
+      <test ac="AC1" priority="P1">
+        Unit: Desktop header renders with logo, nav links, XP placeholder, avatar placeholder at ≥1024px breakpoint
+      </test>
+      <test ac="AC2" priority="P1">
+        Unit: Mobile nav renders with 4 tab items (Dashboard, Train, Progress, Profile) at &lt;1024px breakpoint
+      </test>
+      <test ac="AC3" priority="P2">
+        E2E: Page transitions are smooth using Framer Motion, no layout shift or jank
+      </test>
+      <test ac="AC4" priority="P1">
+        Unit: Active navigation state applies primary color (#8b5cf6) highlight based on current route
+      </test>
+      <test ac="AC5" priority="P1">
+        E2E: Layout adapts correctly at all breakpoints (320px, 768px, 1024px, 1280px)
+      </test>
+      <test ac="AC6" priority="P2">
+        Unit: Content container has 1200px max-width and centers on screens ≥1280px
+      </test>
+      <test ac="AC7" priority="P0">
+        Unit: Mobile navigation touch targets are minimum 44x44px for accessibility compliance
+      </test>
+      <test ac="AC8" priority="P1">
+        Unit: Navigation items match specification exactly: Dashboard, Train, Progress, Profile
+      </test>
+      <test ac="AC1-AC8" priority="P1">
+        E2E: Keyboard navigation works through all nav items with visible focus indicators
+      </test>
+      <test ac="AC3" priority="P2">
+        Unit: Animations respect prefers-reduced-motion media query for accessibility
+      </test>
+    </ideas>
+  </tests>
+</story-context>

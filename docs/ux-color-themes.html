@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PuzzleTrainer - Color Theme Explorer</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #0a0a0a;
+            color: #fafafa;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 2rem;
+            text-align: center;
+            border-bottom: 1px solid #333;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: #888;
+        }
+
+        .theme-nav {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: #111;
+            border-bottom: 1px solid #333;
+            flex-wrap: wrap;
+        }
+
+        .theme-btn {
+            padding: 0.75rem 1.5rem;
+            border: 2px solid #333;
+            background: transparent;
+            color: #fff;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .theme-btn:hover {
+            border-color: #666;
+        }
+
+        .theme-btn.active {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .theme-section {
+            display: none;
+        }
+
+        .theme-section.active {
+            display: block;
+        }
+
+        .theme-header {
+            text-align: center;
+            margin-bottom: 2rem;
+            padding: 2rem;
+            border-radius: 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+        }
+
+        .theme-header h2 {
+            font-size: 1.75rem;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .theme-header .personality {
+            font-size: 1.1rem;
+            color: #aaa;
+            margin-bottom: 1rem;
+        }
+
+        .theme-header .best-for {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: var(--primary-muted);
+            color: var(--primary);
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-title::before {
+            content: '';
+            width: 4px;
+            height: 1.25rem;
+            background: var(--primary);
+            border-radius: 2px;
+        }
+
+        /* Color Palette Section */
+        .palette-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .color-swatch {
+            border-radius: 12px;
+            overflow: hidden;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+        }
+
+        .swatch-color {
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .swatch-info {
+            padding: 0.75rem;
+        }
+
+        .swatch-name {
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .swatch-hex {
+            font-size: 0.75rem;
+            color: #888;
+            font-family: monospace;
+        }
+
+        /* Component Examples */
+        .component-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .component-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .component-card h4 {
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        /* Buttons */
+        .btn-row {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            filter: brightness(1.1);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-destructive {
+            background: var(--error);
+            color: #fff;
+        }
+
+        .btn-disabled {
+            background: var(--muted);
+            color: #666;
+            cursor: not-allowed;
+        }
+
+        /* Form Inputs */
+        .input-group {
+            margin-bottom: 1rem;
+        }
+
+        .input-label {
+            display: block;
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+            color: var(--text);
+        }
+
+        .input {
+            width: 100%;
+            padding: 0.625rem 0.875rem;
+            border: 1px solid var(--border);
+            background: var(--bg);
+            color: var(--text);
+            border-radius: 8px;
+            font-size: 0.875rem;
+        }
+
+        .input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px var(--primary-muted);
+        }
+
+        .input-error {
+            border-color: var(--error);
+        }
+
+        .error-text {
+            font-size: 0.75rem;
+            color: var(--error);
+            margin-top: 0.25rem;
+        }
+
+        /* Cards */
+        .sample-card {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .card-title {
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .card-badge {
+            padding: 0.25rem 0.5rem;
+            background: var(--primary-muted);
+            color: var(--primary);
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        .card-desc {
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--muted);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 4px;
+            transition: width 0.3s;
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 0.875rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            font-size: 0.85rem;
+        }
+
+        .alert-success {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #22c55e;
+        }
+
+        .alert-error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #ef4444;
+        }
+
+        .alert-warning {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            color: #f59e0b;
+        }
+
+        /* Navigation */
+        .nav-sample {
+            display: flex;
+            gap: 0.5rem;
+            background: var(--bg);
+            padding: 0.5rem;
+            border-radius: 8px;
+        }
+
+        .nav-item {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: #888;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .nav-item:hover {
+            color: var(--text);
+            background: var(--muted);
+        }
+
+        .nav-item.active {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        /* Stats Display */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 0.75rem;
+            background: var(--bg);
+            border-radius: 8px;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.7rem;
+            color: #888;
+            text-transform: uppercase;
+        }
+
+        /* Achievement Badge */
+        .achievement {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: var(--bg);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .achievement-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .achievement-info {
+            flex: 1;
+        }
+
+        .achievement-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .achievement-desc {
+            font-size: 0.75rem;
+            color: #888;
+        }
+
+        /* Comparison View */
+        .comparison-section {
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid #333;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .comparison-card {
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid #333;
+        }
+
+        .comparison-header {
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .comparison-header h3 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .comparison-header p {
+            font-size: 0.75rem;
+            color: #888;
+        }
+
+        .comparison-preview {
+            padding: 1rem;
+            background: #111;
+        }
+
+        .mini-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            border: none;
+            cursor: pointer;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .mini-progress {
+            height: 6px;
+            background: #333;
+            border-radius: 3px;
+            margin-top: 0.5rem;
+            overflow: hidden;
+        }
+
+        .mini-progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            width: 65%;
+        }
+
+        /* Theme-specific CSS Variables */
+
+        /* Theme 1: Focus Blue */
+        .theme-focus-blue {
+            --primary: #3b82f6;
+            --primary-muted: rgba(59, 130, 246, 0.15);
+            --accent: #60a5fa;
+            --bg: #0f172a;
+            --bg-card: #1e293b;
+            --border: #334155;
+            --text: #f1f5f9;
+            --muted: #475569;
+            --error: #ef4444;
+            --success: #22c55e;
+            --warning: #f59e0b;
+        }
+
+        /* Theme 2: Energetic Purple */
+        .theme-energetic-purple {
+            --primary: #8b5cf6;
+            --primary-muted: rgba(139, 92, 246, 0.15);
+            --accent: #a78bfa;
+            --bg: #0c0a1d;
+            --bg-card: #1a1333;
+            --border: #2e2550;
+            --text: #f5f3ff;
+            --muted: #4c4270;
+            --error: #f43f5e;
+            --success: #10b981;
+            --warning: #fbbf24;
+        }
+
+        /* Theme 3: Vibrant Teal */
+        .theme-vibrant-teal {
+            --primary: #14b8a6;
+            --primary-muted: rgba(20, 184, 166, 0.15);
+            --accent: #2dd4bf;
+            --bg: #0a1514;
+            --bg-card: #132322;
+            --border: #1f3735;
+            --text: #f0fdfa;
+            --muted: #3d5c59;
+            --error: #f87171;
+            --success: #34d399;
+            --warning: #fcd34d;
+        }
+
+        /* Theme 4: Warm Coral */
+        .theme-warm-coral {
+            --primary: #f97316;
+            --primary-muted: rgba(249, 115, 22, 0.15);
+            --accent: #fb923c;
+            --bg: #1a0f0a;
+            --bg-card: #2a1a12;
+            --border: #44281a;
+            --text: #fff7ed;
+            --muted: #6b4530;
+            --error: #dc2626;
+            --success: #16a34a;
+            --warning: #eab308;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .theme-nav {
+                gap: 0.5rem;
+            }
+
+            .theme-btn {
+                padding: 0.5rem 1rem;
+                font-size: 0.8rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>PuzzleTrainer Color Theme Explorer</h1>
+        <p>Explore 4 theme directions designed for cognitive training</p>
+    </div>
+
+    <nav class="theme-nav">
+        <button class="theme-btn active" onclick="showTheme('focus-blue')" style="--primary: #3b82f6">Focus Blue</button>
+        <button class="theme-btn" onclick="showTheme('energetic-purple')" style="--primary: #8b5cf6">Energetic Purple</button>
+        <button class="theme-btn" onclick="showTheme('vibrant-teal')" style="--primary: #14b8a6">Vibrant Teal</button>
+        <button class="theme-btn" onclick="showTheme('warm-coral')" style="--primary: #f97316">Warm Coral</button>
+    </nav>
+
+    <div class="container">
+        <!-- Theme 1: Focus Blue -->
+        <div id="theme-focus-blue" class="theme-section theme-focus-blue active">
+            <div class="theme-header">
+                <h2>Focus Blue</h2>
+                <p class="personality">Professional, Trustworthy, Focused</p>
+                <span class="best-for">Best for: Serious training, concentration, professional feel</span>
+            </div>
+
+            <h3 class="section-title">Color Palette</h3>
+            <div class="palette-grid">
+                <div class="color-swatch">
+                    <div class="swatch-color" style="background: #3b82f6; color: #fff;">Primary</div>
+                    <div class="swatch-info">
+                        <div class="swatch-name">Primary Blue</div>
+                        <div class="swatch-hex">#3b82f6</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="swatch-color" style="background: #60a5fa; color: #000;">Accent</div>
+                    <div class="swatch-info">
+                        <div class="swatch-name">Light Blue</div>
+                        <div class="swatch-hex">#60a5fa</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="swatch-color" style="background: #0f172a; color: #fff;">BG</div>
+                    <div class="swatch-info">
+                        <div class="swatch-name">Background</div>
+                        <div class="swatch-hex">#0f172a</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="swatch-color" style="background: #1e293b; color: #fff;">Card</div>
+                    <div class="swatch-info">
+                        <div class="swatch-name">Card BG</div>
+                        <div class="swatch-hex">#1e293b</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="swatch-color" style="background: #22c55e; color: #000;">Success</div>
+                    <div class="swatch-info">
+                        <div class="swatch-name">Success</div>
+                        <div class="swatch-hex">#22c55e</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="swatch-color" style="background: #ef4444; color: #fff;">Error</div>
+                    <div class="swatch-info">
+                        <div class="swatch-name">Error</div>
+                        <div class="swatch-hex">#ef4444</div>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="section-title">UI Components</h3>
+            <div class="component-grid">
+                <div class="component-card">
+                    <h4>Buttons</h4>
+                    <div class="btn-row">
+                        <button class="btn btn-primary">Start Training</button>
+                        <button class="btn btn-secondary">View Stats</button>
+                    </div>
+                    <div class="btn-row">
+                        <button class="btn btn-destructive">Reset</button>
+                        <button class="btn btn-disabled">Locked</button>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Form Inputs</h4>
+                    <div class="input-group">
+                        <label class="input-label">Email Address</label>
+                        <input type="text" class="input" placeholder="you@example.com">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Username (error state)</label>
+                        <input type="text" class="input input-error" value="ab">
+                        <div class="error-text">Username must be at least 3 characters</div>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Skill Card</h4>
+                    <div class="sample-card">
+                        <div class="card-header">
+                            <span class="card-title">Pattern Recognition</span>
+                            <span class="card-badge">Level 5</span>
+                        </div>
+                        <p class="card-desc">Visual matching and fragment identification</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 72%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Alerts & Feedback</h4>
+                    <div class="alert alert-success">+15 XP earned! Streak continued.</div>
+                    <div class="alert alert-error">Incorrect - try again!</div>
+                    <div class="alert alert-warning">Session ending in 30 seconds</div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Navigation</h4>
+                    <div class="nav-sample">
+                        <div class="nav-item active">Dashboard</div>
+                        <div class="nav-item">Train</div>
+                        <div class="nav-item">Progress</div>
+                        <div class="nav-item">Profile</div>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Stats Display</h4>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value">12</div>
+                            <div class="stat-label">Day Streak</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">847</div>
+                            <div class="stat-label">Total XP</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">Lv.7</div>
+                            <div class="stat-label">Rank</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Achievement</h4>
+                    <div class="achievement">
+                        <div class="achievement-icon">🎯</div>
+                        <div class="achievement-info">
+                            <div class="achievement-name">Sharp Eye</div>
+                            <div class="achievement-desc">Complete 50 pattern recognition drills</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Theme 2: Energetic Purple -->
+        <div id="theme-energetic-purple" class="theme-section theme-energetic-purple">
+            <div class="theme-header">
+                <h2>Energetic Purple</h2>
+                <p class="personality">Creative, Gaming-Inspired, Engaging</p>
+                <span class="best-for">Best for: Gamified experience, younger audience, engagement-focused</span>
+            </div>
+
+            <h3 class="section-title">Color Palette</h3>
+            <div class="palette-grid">
+                <div class="color-swatch">
+                    <div class="swatch-color" style="background: #8b5cf6; color: #fff;">Primary</div>
+                    <div class="swatch-info">
+                        <div class="swatch-name">Primary Purple</div>
+                        <div class="swatch-hex">#8b5cf6</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="swatch-color" style="background: #a78bfa; color: #000;">Accent</div>
+                    <div class="swatch-info">
+                        <div class="swatch-name">Light Purple</div>
+                        <div class="swatch-hex">#a78bfa</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="swatch-color" style="background: #0c0a1d; color: #fff;">BG</div>
+                    <div class="swatch-info">
+                        <div class="swatch-name">Background</div>
+                        <div class="swatch-hex">#0c0a1d</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="swatch-color" style="background: #1a1333; color: #fff;">Card</div>
+                    <div class="swatch-info">
+                        <div class="swatch-name">Card BG</div>
+                        <div class="swatch-hex">#1a1333</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="swatch-color" style="background: #10b981; color: #000;">Success</div>
+                    <div class="swatch-info">
+                        <div class="swatch-name">Success</div>
+                        <div class="swatch-hex">#10b981</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="swatch-color" style="background: #f43f5e; color: #fff;">Error</div>
+                    <div class="swatch-info">
+                        <div class="swatch-name">Error</div>
+                        <div class="swatch-hex">#f43f5e</div>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="section-title">UI Components</h3>
+            <div class="component-grid">
+                <div class="component-card">
+                    <h4>Buttons</h4>
+                    <div class="btn-row">
+                        <button class="btn btn-primary">Start Training</button>
+                        <button class="btn btn-secondary">View Stats</button>
+                    </div>
+                    <div class="btn-row">
+                        <button class="btn btn-destructive">Reset</button>
+                        <button class="btn btn-disabled">Locked</button>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Form Inputs</h4>
+                    <div class="input-group">
+                        <label class="input-label">Email Address</label>
+                        <input type="text" class="input" placeholder="you@example.com">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Username (error state)</label>
+                        <input type="text" class="input input-error" value="ab">
+                        <div class="error-text">Username must be at least 3 characters</div>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Skill Card</h4>
+                    <div class="sample-card">
+                        <div class="card-header">
+                            <span class="card-title">Mental Rotation</span>
+                            <span class="card-badge">Level 8</span>
+                        </div>
+                        <p class="card-desc">Visualize pieces in different orientations</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 85%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Alerts & Feedback</h4>
+                    <div class="alert alert-success">+15 XP earned! Streak continued.</div>
+                    <div class="alert alert-error">Incorrect - try again!</div>
+                    <div class="alert alert-warning">Session ending in 30 seconds</div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Navigation</h4>
+                    <div class="nav-sample">
+                        <div class="nav-item active">Dashboard</div>
+                        <div class="nav-item">Train</div>
+                        <div class="nav-item">Progress</div>
+                        <div class="nav-item">Profile</div>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Stats Display</h4>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value">12</div>
+                            <div class="stat-label">Day Streak</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">847</div>
+                            <div class="stat-label">Total XP</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">Lv.7</div>
+                            <div class="stat-label">Rank</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Achievement</h4>
+                    <div class="achievement">
+                        <div class="achievement-icon">🧩</div>
+                        <div class="achievement-info">
+                            <div class="achievement-name">Rotation Master</div>
+                            <div class="achievement-desc">Perfect score on 10 mental rotation drills</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Theme 3: Vibrant Teal -->
+        <div id="theme-vibrant-teal" class="theme-section theme-vibrant-teal">
+            <div class="theme-header">
+                <h2>Vibrant Teal</h2>
+                <p class="personality">Fresh, Modern, Approachable</p>
+                <span class="best-for">Best for: Health/wellness vibe, calm focus, refreshing energy</span>
+            </div>
+
+            <h3 class="section-title">Color Palette</h3>
+            <div class="palette-grid">
+                <div class="color-swatch">
+                    <div class="swatch-color" style="background: #14b8a6; color: #000;">Primary</div>
+                    <div class="swatch-info">
+                        <div class="swatch-name">Primary Teal</div>
+                        <div class="swatch-hex">#14b8a6</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="swatch-color" style="background: #2dd4bf; color: #000;">Accent</div>
+                    <div class="swatch-info">
+                        <div class="swatch-name">Light Teal</div>
+                        <div class="swatch-hex">#2dd4bf</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="swatch-color" style="background: #0a1514; color: #fff;">BG</div>
+                    <div class="swatch-info">
+                        <div class="swatch-name">Background</div>
+                        <div class="swatch-hex">#0a1514</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="swatch-color" style="background: #132322; color: #fff;">Card</div>
+                    <div class="swatch-info">
+                        <div class="swatch-name">Card BG</div>
+                        <div class="swatch-hex">#132322</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="swatch-color" style="background: #34d399; color: #000;">Success</div>
+                    <div class="swatch-info">
+                        <div class="swatch-name">Success</div>
+                        <div class="swatch-hex">#34d399</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="swatch-color" style="background: #f87171; color: #000;">Error</div>
+                    <div class="swatch-info">
+                        <div class="swatch-name">Error</div>
+                        <div class="swatch-hex">#f87171</div>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="section-title">UI Components</h3>
+            <div class="component-grid">
+                <div class="component-card">
+                    <h4>Buttons</h4>
+                    <div class="btn-row">
+                        <button class="btn btn-primary">Start Training</button>
+                        <button class="btn btn-secondary">View Stats</button>
+                    </div>
+                    <div class="btn-row">
+                        <button class="btn btn-destructive">Reset</button>
+                        <button class="btn btn-disabled">Locked</button>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Form Inputs</h4>
+                    <div class="input-group">
+                        <label class="input-label">Email Address</label>
+                        <input type="text" class="input" placeholder="you@example.com">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Username (error state)</label>
+                        <input type="text" class="input input-error" value="ab">
+                        <div class="error-text">Username must be at least 3 characters</div>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Skill Card</h4>
+                    <div class="sample-card">
+                        <div class="card-header">
+                            <span class="card-title">Color Discrimination</span>
+                            <span class="card-badge">Level 4</span>
+                        </div>
+                        <p class="card-desc">Distinguish subtle color gradients and hues</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 58%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Alerts & Feedback</h4>
+                    <div class="alert alert-success">+15 XP earned! Streak continued.</div>
+                    <div class="alert alert-error">Incorrect - try again!</div>
+                    <div class="alert alert-warning">Session ending in 30 seconds</div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Navigation</h4>
+                    <div class="nav-sample">
+                        <div class="nav-item active">Dashboard</div>
+                        <div class="nav-item">Train</div>
+                        <div class="nav-item">Progress</div>
+                        <div class="nav-item">Profile</div>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Stats Display</h4>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value">12</div>
+                            <div class="stat-label">Day Streak</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">847</div>
+                            <div class="stat-label">Total XP</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">Lv.7</div>
+                            <div class="stat-label">Rank</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Achievement</h4>
+                    <div class="achievement">
+                        <div class="achievement-icon">🎨</div>
+                        <div class="achievement-info">
+                            <div class="achievement-name">Color Expert</div>
+                            <div class="achievement-desc">Achieve 90% accuracy in color drills</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Theme 4: Warm Coral -->
+        <div id="theme-warm-coral" class="theme-section theme-warm-coral">
+            <div class="theme-header">
+                <h2>Warm Coral</h2>
+                <p class="personality">Energetic, Motivating, Achievement-Oriented</p>
+                <span class="best-for">Best for: High energy, competition focus, motivation-driven</span>
+            </div>
+
+            <h3 class="section-title">Color Palette</h3>
+            <div class="palette-grid">
+                <div class="color-swatch">
+                    <div class="swatch-color" style="background: #f97316; color: #000;">Primary</div>
+                    <div class="swatch-info">
+                        <div class="swatch-name">Primary Orange</div>
+                        <div class="swatch-hex">#f97316</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="swatch-color" style="background: #fb923c; color: #000;">Accent</div>
+                    <div class="swatch-info">
+                        <div class="swatch-name">Light Orange</div>
+                        <div class="swatch-hex">#fb923c</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="swatch-color" style="background: #1a0f0a; color: #fff;">BG</div>
+                    <div class="swatch-info">
+                        <div class="swatch-name">Background</div>
+                        <div class="swatch-hex">#1a0f0a</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="swatch-color" style="background: #2a1a12; color: #fff;">Card</div>
+                    <div class="swatch-info">
+                        <div class="swatch-name">Card BG</div>
+                        <div class="swatch-hex">#2a1a12</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="swatch-color" style="background: #16a34a; color: #fff;">Success</div>
+                    <div class="swatch-info">
+                        <div class="swatch-name">Success</div>
+                        <div class="swatch-hex">#16a34a</div>
+                    </div>
+                </div>
+                <div class="color-swatch">
+                    <div class="swatch-color" style="background: #dc2626; color: #fff;">Error</div>
+                    <div class="swatch-info">
+                        <div class="swatch-name">Error</div>
+                        <div class="swatch-hex">#dc2626</div>
+                    </div>
+                </div>
+            </div>
+
+            <h3 class="section-title">UI Components</h3>
+            <div class="component-grid">
+                <div class="component-card">
+                    <h4>Buttons</h4>
+                    <div class="btn-row">
+                        <button class="btn btn-primary">Start Training</button>
+                        <button class="btn btn-secondary">View Stats</button>
+                    </div>
+                    <div class="btn-row">
+                        <button class="btn btn-destructive">Reset</button>
+                        <button class="btn btn-disabled">Locked</button>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Form Inputs</h4>
+                    <div class="input-group">
+                        <label class="input-label">Email Address</label>
+                        <input type="text" class="input" placeholder="you@example.com">
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Username (error state)</label>
+                        <input type="text" class="input input-error" value="ab">
+                        <div class="error-text">Username must be at least 3 characters</div>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Skill Card</h4>
+                    <div class="sample-card">
+                        <div class="card-header">
+                            <span class="card-title">Visual Search</span>
+                            <span class="card-badge">Level 6</span>
+                        </div>
+                        <p class="card-desc">Rapidly scan and filter visual fields</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 67%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Alerts & Feedback</h4>
+                    <div class="alert alert-success">+15 XP earned! Streak continued.</div>
+                    <div class="alert alert-error">Incorrect - try again!</div>
+                    <div class="alert alert-warning">Session ending in 30 seconds</div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Navigation</h4>
+                    <div class="nav-sample">
+                        <div class="nav-item active">Dashboard</div>
+                        <div class="nav-item">Train</div>
+                        <div class="nav-item">Progress</div>
+                        <div class="nav-item">Profile</div>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Stats Display</h4>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-value">12</div>
+                            <div class="stat-label">Day Streak</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">847</div>
+                            <div class="stat-label">Total XP</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">Lv.7</div>
+                            <div class="stat-label">Rank</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="component-card">
+                    <h4>Achievement</h4>
+                    <div class="achievement">
+                        <div class="achievement-icon">🔥</div>
+                        <div class="achievement-info">
+                            <div class="achievement-name">On Fire!</div>
+                            <div class="achievement-desc">Maintain a 7-day training streak</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Comparison Section -->
+        <div class="comparison-section">
+            <h3 class="section-title">Side-by-Side Comparison</h3>
+            <div class="comparison-grid">
+                <div class="comparison-card">
+                    <div class="comparison-header" style="background: linear-gradient(135deg, #3b82f6, #1e40af);">
+                        <h3 style="color: #fff;">Focus Blue</h3>
+                        <p style="color: rgba(255,255,255,0.8);">Professional & Focused</p>
+                    </div>
+                    <div class="comparison-preview">
+                        <button class="mini-btn" style="background: #3b82f6; color: #fff;">Train</button>
+                        <button class="mini-btn" style="background: transparent; border: 1px solid #334155; color: #f1f5f9;">Stats</button>
+                        <div class="mini-progress">
+                            <div class="mini-progress-fill" style="background: #3b82f6;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="comparison-card">
+                    <div class="comparison-header" style="background: linear-gradient(135deg, #8b5cf6, #6d28d9);">
+                        <h3 style="color: #fff;">Energetic Purple</h3>
+                        <p style="color: rgba(255,255,255,0.8);">Creative & Gaming</p>
+                    </div>
+                    <div class="comparison-preview">
+                        <button class="mini-btn" style="background: #8b5cf6; color: #fff;">Train</button>
+                        <button class="mini-btn" style="background: transparent; border: 1px solid #2e2550; color: #f5f3ff;">Stats</button>
+                        <div class="mini-progress">
+                            <div class="mini-progress-fill" style="background: #8b5cf6;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="comparison-card">
+                    <div class="comparison-header" style="background: linear-gradient(135deg, #14b8a6, #0d9488);">
+                        <h3 style="color: #fff;">Vibrant Teal</h3>
+                        <p style="color: rgba(255,255,255,0.8);">Fresh & Modern</p>
+                    </div>
+                    <div class="comparison-preview">
+                        <button class="mini-btn" style="background: #14b8a6; color: #000;">Train</button>
+                        <button class="mini-btn" style="background: transparent; border: 1px solid #1f3735; color: #f0fdfa;">Stats</button>
+                        <div class="mini-progress">
+                            <div class="mini-progress-fill" style="background: #14b8a6;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="comparison-card">
+                    <div class="comparison-header" style="background: linear-gradient(135deg, #f97316, #ea580c);">
+                        <h3 style="color: #fff;">Warm Coral</h3>
+                        <p style="color: rgba(255,255,255,0.8);">Energetic & Motivating</p>
+                    </div>
+                    <div class="comparison-preview">
+                        <button class="mini-btn" style="background: #f97316; color: #000;">Train</button>
+                        <button class="mini-btn" style="background: transparent; border: 1px solid #44281a; color: #fff7ed;">Stats</button>
+                        <div class="mini-progress">
+                            <div class="mini-progress-fill" style="background: #f97316;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTheme(themeId) {
+            // Hide all themes
+            document.querySelectorAll('.theme-section').forEach(section => {
+                section.classList.remove('active');
+            });
+
+            // Deactivate all buttons
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected theme
+            document.getElementById('theme-' + themeId).classList.add('active');
+
+            // Activate corresponding button
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,282 @@
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>1</epicId>
+    <storyId>1</storyId>
+    <title>Project Initialization &amp; Core Dependencies</title>
+    <status>drafted</status>
+    <generatedAt>2025-12-13</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/1-1-project-initialization-core-dependencies.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>developer</asA>
+    <iWant>the Next.js 15 project initialized with all core dependencies</iWant>
+    <soThat>I have a working foundation to build features on</soThat>
+    <tasks>
+- Task 1: Initialize Next.js 15 project with TypeScript (AC: #1, #4, #10)
+  - Subtask 1.1: Run `npx create-next-app@latest puzzletrainer --typescript --tailwind --eslint --app --src-dir --import-alias "@/*"`
+  - Subtask 1.2: Verify project structure matches architecture document
+  - Subtask 1.3: Configure TypeScript strict mode in tsconfig.json
+  - Subtask 1.4: Test dev server starts without errors
+
+- Task 2: Initialize shadcn/ui and install components (AC: #5)
+  - Subtask 2.1: Run `npx shadcn@latest init`
+  - Subtask 2.2: Install Button component: `npx shadcn@latest add button`
+  - Subtask 2.3: Install Card component: `npx shadcn@latest add card`
+  - Subtask 2.4: Install Progress component: `npx shadcn@latest add progress`
+  - Subtask 2.5: Install Input component: `npx shadcn@latest add input`
+  - Subtask 2.6: Install Toast component: `npx shadcn@latest add toast`
+
+- Task 3: Install core dependencies (AC: #8)
+  - Subtask 3.1: Install Supabase packages: `npm install @supabase/supabase-js @supabase/ssr`
+  - Subtask 3.2: Install Dexie packages: `npm install dexie dexie-react-hooks`
+  - Subtask 3.3: Install Zustand: `npm install zustand`
+  - Subtask 3.4: Install Framer Motion: `npm install framer-motion`
+  - Subtask 3.5: Install Serwist PWA packages: `npm install @serwist/next` and `npm install -D serwist`
+
+- Task 4: Install testing dependencies (AC: #9)
+  - Subtask 4.1: Install Vitest: `npm install -D vitest @vitejs/plugin-react jsdom @testing-library/react @testing-library/dom vite-tsconfig-paths`
+  - Subtask 4.2: Install Playwright: `npm install -D @playwright/test`
+  - Subtask 4.3: Create vitest.config.ts configuration file
+  - Subtask 4.4: Create playwright.config.ts configuration file
+
+- Task 5: Configure design tokens and fonts (AC: #6, #7)
+  - Subtask 5.1: Configure Inter and JetBrains Mono fonts using next/font in layout.tsx
+  - Subtask 5.2: Add Energetic Purple theme to globals.css (--color-primary: #8b5cf6)
+  - Subtask 5.3: Update tailwind.config.ts with custom theme colors
+  - Subtask 5.4: Configure shadcn/ui theme in components.json
+
+- Task 6: Create environment configuration (AC: #11)
+  - Subtask 6.1: Create .env.example with required Supabase variables (NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY)
+  - Subtask 6.2: Add .env.local to .gitignore if not already present
+  - Subtask 6.3: Document environment variables in .env.example
+
+- Task 7: Verify TypeScript and linting (AC: #2, #3)
+  - Subtask 7.1: Run `npm run type-check` and fix any type errors
+  - Subtask 7.2: Run `npm run lint` and fix any linting errors
+  - Subtask 7.3: Configure package.json scripts for type-check
+
+- Task 8: Verify production build (AC: #12)
+  - Subtask 8.1: Run `npm run build` and ensure it completes without errors
+  - Subtask 8.2: Test production build locally with `npm run start`
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+1. AC1: Running `npm run dev` starts the development server without errors
+2. AC2: TypeScript strict mode enabled with no type errors (`npm run type-check` passes)
+3. AC3: ESLint passes with no errors (`npm run lint` passes)
+4. AC4: Project structure matches architecture document specification
+5. AC5: shadcn/ui initialized with at least Button, Card, Progress, Input, Toast components
+6. AC6: Design tokens configured in globals.css matching UX spec (Energetic Purple #8b5cf6)
+7. AC7: Inter and JetBrains Mono fonts load via next/font
+8. AC8: All core dependencies installed (Supabase, Dexie, Zustand, Framer Motion, Serwist)
+9. AC9: Vitest and Playwright configured
+10. AC10: Project runs with `npm run dev`
+11. AC11: `.env.example` documents all required environment variables
+12. AC12: Production build completes without errors (`npm run build`)
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture Document</title>
+        <section>Project Initialization</section>
+        <snippet>Complete initialization commands for Next.js 15 with TypeScript, Tailwind, shadcn/ui. Includes all core dependencies: Supabase, Dexie, Zustand, Framer Motion, Serwist, testing frameworks.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture Document</title>
+        <section>Decision Summary</section>
+        <snippet>Technology stack versions and rationale: Next.js 15.x, TypeScript 5.x, Tailwind CSS 4.x, shadcn/ui, Zustand 5.x, Dexie.js 4.x, Supabase 2.x, Serwist 9.x, Framer Motion 11.x, Vitest 2.x, Playwright 1.x.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture Document</title>
+        <section>Project Structure</section>
+        <snippet>Expected folder structure with src/ directory, app router organization, components/, lib/, hooks/, types/ directories. Detailed layout for all routes and components.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-1.md</path>
+        <title>Epic 1 Technical Specification</title>
+        <section>Dependencies and Integrations</section>
+        <snippet>Core dependencies table with exact package versions: next 15.x, react 19.x, typescript 5.x, tailwindcss 4.x, all Supabase packages, Dexie, Zustand, Framer Motion, Serwist. Dev dependencies for Vitest and Playwright.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-1.md</path>
+        <title>Epic 1 Technical Specification</title>
+        <section>Test Strategy Summary</section>
+        <snippet>Unit testing with Vitest (90% coverage for stores, 80% for hooks, 100% for utilities). E2E testing with Playwright for app load and navigation flows. CI pipeline stages defined.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture Document</title>
+        <section>Naming Conventions</section>
+        <snippet>Component files: kebab-case.tsx, React components: PascalCase, hooks: camelCase with use prefix, stores: camelCase with Store suffix, API routes: kebab-case folders.</snippet>
+      </doc>
+    </docs>
+    <code>
+      <item>
+        <path>N/A - Project not yet initialized</path>
+        <kind>none</kind>
+        <symbol>none</symbol>
+        <lines>N/A</lines>
+        <reason>This is the first story - project initialization. No source code exists yet. This story will create the initial project structure and files.</reason>
+      </item>
+    </code>
+    <dependencies>
+      <ecosystem name="Node.js/npm">
+        <package name="next" version="15.x" />
+        <package name="react" version="19.x" />
+        <package name="react-dom" version="19.x" />
+        <package name="typescript" version="5.x" />
+        <package name="tailwindcss" version="4.x" />
+        <package name="@supabase/supabase-js" version="2.x" />
+        <package name="@supabase/ssr" version="0.5.x" />
+        <package name="dexie" version="4.x" />
+        <package name="dexie-react-hooks" version="1.x" />
+        <package name="zustand" version="5.x" />
+        <package name="framer-motion" version="11.x" />
+        <package name="@serwist/next" version="9.x" />
+      </ecosystem>
+      <ecosystem name="DevDependencies">
+        <package name="vitest" version="2.x" />
+        <package name="@testing-library/react" version="16.x" />
+        <package name="@playwright/test" version="1.x" />
+        <package name="eslint" version="9.x" />
+        <package name="serwist" version="9.x" />
+        <package name="@vitejs/plugin-react" />
+        <package name="jsdom" />
+        <package name="@testing-library/dom" />
+        <package name="vite-tsconfig-paths" />
+      </ecosystem>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <architectural>
+      <constraint>Must use Next.js 15 App Router (not Pages Router)</constraint>
+      <constraint>Must use src/ directory structure with @ import alias</constraint>
+      <constraint>TypeScript strict mode must be enabled in tsconfig.json</constraint>
+      <constraint>Must follow project structure defined in architecture.md</constraint>
+      <constraint>All naming conventions from architecture.md must be followed</constraint>
+    </architectural>
+    <design>
+      <constraint>Must use Tailwind CSS 4 for styling (no other CSS frameworks)</constraint>
+      <constraint>Must initialize shadcn/ui with specified components: Button, Card, Progress, Input, Toast</constraint>
+      <constraint>Must configure Energetic Purple theme (#8b5cf6) in globals.css and tailwind.config.ts</constraint>
+      <constraint>Must load Inter font for UI text and JetBrains Mono for timers via next/font</constraint>
+    </design>
+    <testing>
+      <constraint>Must configure Vitest for unit testing with React Testing Library</constraint>
+      <constraint>Must configure Playwright for E2E testing</constraint>
+      <constraint>All tests must pass before story completion</constraint>
+      <constraint>Must add scripts to package.json: type-check, lint, test, test:e2e, build</constraint>
+    </testing>
+    <configuration>
+      <constraint>Must create .env.example documenting all required environment variables</constraint>
+      <constraint>Must NOT commit .env.local to git (.gitignore)</constraint>
+      <constraint>Environment variables for Supabase: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY</constraint>
+    </configuration>
+  </constraints>
+
+  <interfaces>
+    <note>No existing interfaces - this is the initialization story. The following interfaces will be created:</note>
+    <planned>
+      <interface>
+        <name>Next.js Page Components</name>
+        <kind>React Server Components</kind>
+        <signature>export default function Page() { ... }</signature>
+        <path>src/app/page.tsx (will be created)</path>
+      </interface>
+      <interface>
+        <name>shadcn/ui Components</name>
+        <kind>React Client Components</kind>
+        <signature>Button, Card, Progress, Input, Toast from shadcn/ui</signature>
+        <path>src/components/ui/ (will be created by shadcn CLI)</path>
+      </interface>
+      <interface>
+        <name>Tailwind Config</name>
+        <kind>Configuration file</kind>
+        <signature>module.exports = { theme: { extend: { colors: { primary: '#8b5cf6' } } } }</signature>
+        <path>tailwind.config.ts (will be created)</path>
+      </interface>
+    </planned>
+  </interfaces>
+
+  <tests>
+    <standards>
+Unit Testing with Vitest:
+- Framework: Vitest 2.x with @vitejs/plugin-react for React component testing
+- Testing Library: @testing-library/react 16.x for component testing utilities
+- Coverage Targets: 90% for Zustand stores, 80% for custom hooks, 100% for utility functions
+- Test file location: Co-located with source files using .test.ts or .test.tsx extension
+- Configuration: vitest.config.ts in project root
+
+E2E Testing with Playwright:
+- Framework: Playwright 1.x for cross-browser end-to-end testing
+- Test Scenarios: App load, navigation flows, responsive layout verification
+- Priority: P0 for critical user flows (app loads, layout renders)
+- Test file location: tests/e2e/ directory
+- Configuration: playwright.config.ts in project root
+
+CI Pipeline Requirements:
+- All tests must pass in CI before deployment
+- Pipeline stages: Lint → Type Check → Unit Tests → E2E Tests → Build → Deploy
+- GitHub Actions workflow for automated testing on push and pull requests
+    </standards>
+    <locations>
+      <location>tests/unit/ - Unit tests for utilities, hooks, stores</location>
+      <location>tests/e2e/ - Playwright E2E tests</location>
+      <location>*.test.ts, *.test.tsx - Co-located component tests</location>
+    </locations>
+    <ideas>
+      <test ac="AC1,AC10" priority="P0">
+        <description>Verify development server starts without errors</description>
+        <approach>E2E test: Run `npm run dev`, navigate to localhost:3000, verify page loads with 200 status</approach>
+      </test>
+      <test ac="AC2" priority="P0">
+        <description>Verify TypeScript strict mode with no type errors</description>
+        <approach>Unit test: Run `npm run type-check`, assert exit code 0, verify strict mode in tsconfig.json</approach>
+      </test>
+      <test ac="AC3" priority="P0">
+        <description>Verify ESLint passes with no errors</description>
+        <approach>Unit test: Run `npm run lint`, assert exit code 0, verify no error output</approach>
+      </test>
+      <test ac="AC4" priority="P1">
+        <description>Verify project structure matches architecture specification</description>
+        <approach>Unit test: Check existence of key directories: src/app, src/components, src/lib, src/hooks, src/types, public/, tests/</approach>
+      </test>
+      <test ac="AC5" priority="P1">
+        <description>Verify shadcn/ui components installed</description>
+        <approach>Unit test: Check existence of component files in src/components/ui/ for Button, Card, Progress, Input, Toast</approach>
+      </test>
+      <test ac="AC6" priority="P1">
+        <description>Verify design tokens configured correctly</description>
+        <approach>Unit test: Parse globals.css and tailwind.config.ts, verify --color-primary: #8b5cf6 exists</approach>
+      </test>
+      <test ac="AC7" priority="P1">
+        <description>Verify fonts load via next/font</description>
+        <approach>E2E test: Check layout.tsx imports from next/font, verify Inter and JetBrains Mono are applied</approach>
+      </test>
+      <test ac="AC8" priority="P0">
+        <description>Verify all core dependencies installed</description>
+        <approach>Unit test: Parse package.json, verify presence and version ranges for Supabase, Dexie, Zustand, Framer Motion, Serwist</approach>
+      </test>
+      <test ac="AC9" priority="P0">
+        <description>Verify Vitest and Playwright configured</description>
+        <approach>Unit test: Check existence of vitest.config.ts and playwright.config.ts, verify basic configuration</approach>
+      </test>
+      <test ac="AC11" priority="P1">
+        <description>Verify .env.example documents required variables</description>
+        <approach>Unit test: Parse .env.example, verify presence of NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY with descriptions</approach>
+      </test>
+      <test ac="AC12" priority="P0">
+        <description>Verify production build completes without errors</description>
+        <approach>E2E test: Run `npm run build`, assert exit code 0, verify .next directory created with build artifacts</approach>
+      </test>
+    </ideas>
+  </tests>
+</story-context>

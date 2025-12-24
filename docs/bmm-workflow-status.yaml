@@ -1,0 +1,56 @@
+# BMM Workflow Status - PuzzleTrainer
+# Generated: 2025-11-24
+# Track: BMad Method (Greenfield)
+
+# STATUS DEFINITIONS:
+# ==================
+# Initial Status (before completion):
+#   - required: Must be completed to progress
+#   - optional: Can be completed but not required
+#   - recommended: Strongly suggested but not required
+#   - conditional: Required only if certain conditions met (e.g., if_has_ui)
+#
+# Completion Status:
+#   - {file-path}: File created/found (e.g., "docs/product-brief.md")
+#   - skipped: Optional/conditional workflow that was skipped
+
+generated: "2025-11-24"
+project: "PuzzleTrainer"
+project_type: "Personal Project / Community Tool"
+selected_track: "bmad-method"
+field_type: "greenfield"
+workflow_path: "method-greenfield.yaml"
+
+# ============================================
+# WORKFLOW STATUS
+# ============================================
+
+workflow_status:
+  # ----------------------------------------
+  # PHASE 0: Discovery (Optional)
+  # ----------------------------------------
+  brainstorm-project: "docs/brainstorming-session-results-2025-11-24.md"
+  research: optional
+  product-brief: "docs/product-brief-PuzzleTrainer-2025-11-24.md"
+
+  # ----------------------------------------
+  # PHASE 1: Planning
+  # ----------------------------------------
+  prd: "docs/prd.md"
+  validate-prd: optional
+  create-design: "docs/ux-design-specification.md"
+
+  # ----------------------------------------
+  # PHASE 2: Solutioning
+  # ----------------------------------------
+  create-architecture: "docs/architecture.md"
+  create-epics-and-stories: "docs/epics.md"
+  test-design: recommended
+  validate-architecture: optional
+  implementation-readiness: "docs/implementation-readiness-report-2025-11-28.md"
+
+  # ----------------------------------------
+  # PHASE 3: Implementation
+  # ----------------------------------------
+  sprint-planning: "docs/sprint-artifacts/sprint-status.yaml"
+  # Note: Subsequent implementation tracked in sprint-status.yaml

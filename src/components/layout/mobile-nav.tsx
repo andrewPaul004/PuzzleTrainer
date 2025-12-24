@@ -1,0 +1,56 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { Home, Dumbbell, TrendingUp, User } from 'lucide-react';
+import { cn } from '@/lib/utils';
+
+/**
+ * Mobile bottom navigation component with 4 tab items
+ * Story: 1-3-core-layout-components
+ * AC2: Mobile (<1024px) displays bottom tab navigation with 4 items (Dashboard, Train, Progress, Profile)
+ * AC4: Active navigation state clearly indicated with primary color highlight (#8b5cf6)
+ * AC7: Touch targets minimum 44x44px on mobile for accessibility
+ * AC8: Navigation items match specification: Dashboard, Train, Progress, Profile
+ */
+
+const navigationItems = [
+  { name: 'Dashboard', href: '/dashboard', icon: Home },
+  { name: 'Train', href: '/train', icon: Dumbbell },
+  { name: 'Progress', href: '/progress', icon: TrendingUp },
+  { name: 'Profile', href: '/profile', icon: User },
+];
+
+export function MobileNav() {
+  const pathname = usePathname();
+
+  return (
+    <nav
+      role="navigation"
+      aria-label="Mobile navigation"
+      className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-card border-t border-border"
+    >
+      <div className="flex items-center justify-around h-16">
+        {navigationItems.map((item) => {
+          const isActive = pathname === item.href || pathname?.startsWith(`${item.href}/`);
+          const Icon = item.icon;
+
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                'flex flex-col items-center justify-center gap-1 min-h-[44px] min-w-[44px] px-3 py-2 transition-colors',
+                isActive ? 'text-primary' : 'text-muted-foreground hover:text-primary'
+              )}
+              aria-label={item.name}
+            >
+              <Icon className="h-5 w-5" />
+              <span className="text-xs font-medium">{item.name}</span>
+            </Link>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}

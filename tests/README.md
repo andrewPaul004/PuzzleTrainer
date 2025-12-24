@@ -1,0 +1,248 @@
+# PuzzleTrainer Test Suite
+
+Complete testing guide for PuzzleTrainer, following BMad test architecture best practices.
+
+## Quick Start
+
+### Running E2E Tests
+
+```bash
+# Install Playwright browsers (first time only)
+npx playwright install
+
+# Run all E2E tests
+npx playwright test
+
+# Run specific story tests
+npx playwright test tests/e2e/01-project-setup.spec.ts
+
+# Run with UI (interactive mode)
+npx playwright test --ui
+
+# Debug a specific test
+npx playwright test --debug -g "Development server"
+```
+
+### Running Unit Tests
+
+```bash
+# Run all unit tests
+npm run test
+
+# Run in watch mode (recommended for development)
+npm run test:watch
+
+# Run specific test file
+npm run test config-validation.test.ts
+
+# Run with coverage
+npm run test -- --coverage
+```
+
+### Running Integration Tests
+
+```bash
+# Run slow integration tests (build pipeline validation)
+npm run test -- build-pipeline.test.ts --no-isolate
+
+# These tests are intentionally slow (up to 2 min each)
+# Best run in CI/CD, not during local development
+```
+
+## Test Organization
+
+```
+tests/
+├── e2e/
+│   ├── 01-project-setup.spec.ts          # [P1] Story 1.1: Project setup (11 tests)
+│   ├── 02-app-loads.spec.ts              # [P1] Story 1.1: App loading (5 tests)
+│   ├── 03-design-system.spec.ts          # [P0-P1] Story 1.2: Design system core (9 tests)
+│   └── 04-design-system-extended.spec.ts # [P1-P3] Story 1.2: Extended coverage (24 tests)
+├── integration/
+│   └── design-token-integration.spec.ts  # [P1-P3] Story 1.2: CSS variable integration (20 tests)
+├── component/
+│   └── design-system-components.test.tsx # [P1-P2] Story 1.2: UI components (19 tests)
+├── unit/
+│   ├── setup.ts                          # Vitest configuration and setup
+│   ├── config-validation.test.ts         # [P1-P2] Config helpers (12 tests)
+│   ├── file-system.test.ts               # [P1-P2] File system helpers (12 tests)
+│   ├── build-pipeline.test.ts            # [P0-P1] Build integration (5 tests, skipped)
+│   └── design-system/                    # [P1-P2] Story 1.2: Design token unit tests (69 tests)
+└── support/
+    ├── helpers/
+    │   ├── config-validation.ts          # Pure functions for config validation
+    │   ├── file-system.ts                # Pure functions for file system checks
+    │   ├── design-tokens.ts              # Design token extraction utilities
+    │   ├── accessibility.ts              # WCAG compliance helpers
+    │   └── index.ts                      # Central export point
+    ├── fixtures/
+    │   └── design-system.fixture.ts      # Design system page and CSS variable fixtures
+    └── factories/
+        └── design-tokens.factory.ts      # Expected design token data factories
+```
+
+## Test Levels
+
+Following **test-levels-framework** from BMad best practices:
+
+### Unit Tests (Fast, Isolated)
+
+- **When to use:** Pure functions, business logic, isolated components
+- **Examples:** Config validation, file system helpers, utility functions
+- **Characteristics:** Fast execution, no external dependencies, highly maintainable
+- **Location:** `tests/unit/`
+
+### Integration Tests (Moderate Speed)
+
+- **When to use:** Component interaction, database operations, build pipeline
+- **Examples:** Build scripts, type-check, linting validation
+- **Characteristics:** Moderate execution time, validates system integration
+- **Location:** `tests/unit/*.test.ts` (slow tests marked with `.skip()`)
+
+### E2E Tests (Comprehensive)
+
+- **When to use:** Critical user journeys, full workflows, acceptance criteria
+- **Examples:** App loading, project setup verification
+- **Characteristics:** Slower execution, tests complete workflows
+- **Location:** `tests/e2e/`
+
+## Test Priorities
+
+Following **test-priorities-matrix** from BMad best practices:
+
+- **[P0] Critical:** Production build verification (must pass before deploy)
+- **[P1] High:** Core functionality, type-check, linting, ATDD tests
+- **[P2] Medium:** Helper utilities, secondary features
+- **[P3] Low:** Edge cases, rarely-used features
+
+**Priority-based execution:**
+
+```bash
+# Run P0 + P1 tests only (fast CI feedback)
+npx playwright test --grep "@P0|@P1"
+
+# Run all tests (full regression)
+npx playwright test
+```
+
+## Test Quality Standards
+
+Following **test-quality** principles from BMad best practices:
+
+### ✅ DO: Write Deterministic Tests
+
+- Use explicit waits (`waitForResponse`, `waitForSelector`)
+- Avoid hard waits (`waitForTimeout`)
+- Use controlled test data (factories, not random)
+- No conditional flow (`if/else`) in tests
+
+### ✅ DO: Keep Tests Isolated
+
+- Clean up after each test (use fixtures with auto-cleanup)
+- No shared state between tests
+- Tests can run in parallel safely
+
+### ✅ DO: Keep Tests Explicit
+
+- Assertions visible in test body
+- Clear Given-When-Then structure
+- Descriptive test names with priority tags
+
+### ✅ DO: Keep Tests Focused
+
+- Under 300 lines per test file
+- Under 1.5 minutes execution per test
+- One assertion per test (atomic tests)
+
+### ❌ DON'T: Anti-Patterns
+
+- ❌ Hard waits: `await page.waitForTimeout(2000)`
+- ❌ Conditional flow: `if (await element.isVisible()) { ... }`
+- ❌ Try-catch for test logic (use for cleanup only)
+- ❌ Random data: `Math.random()` (use factories)
+- ❌ Page objects (use pure functions + fixtures instead)
+
+## Test Infrastructure
+
+### Helper Utilities
+
+Pure functions for common test patterns:
+
+```typescript
+import {
+  readPackageJson,
+  validateDependencies,
+  isStrictModeEnabled
+} from './support/helpers/config-validation';
+
+import {
+  validateProjectStructure,
+  fileContains
+} from './support/helpers/file-system';
+```
+
+**Example usage:**
+
+```typescript
+it('should have all required dependencies', () => {
+  const pkg = readPackageJson(projectRoot);
+  const result = validateDependencies(pkg, ['next', 'react', 'typescript']);
+
+  expect(result.valid).toBe(true);
+  expect(result.missing).toEqual([]);
+});
+```
+
+### Fixtures (Future Stories)
+
+Following **fixture-architecture** pattern:
+1. Write pure functions first
+2. Wrap in Playwright fixtures
+3. Compose via `mergeTests`
+
+Will be added in Epic 2+ for auth, API requests, database operations.
+
+## ATDD Workflow
+
+1. **RED Phase:** Tests written first and fail
+2. **GREEN Phase:** Implement features to make tests pass
+3. **REFACTOR Phase:** Improve code quality while keeping tests green
+
+## Current Status
+
+**Story 1.1: Project Initialization & Core Dependencies**
+- Status: ✅ GREEN phase complete (all tests passing)
+- E2E Tests: 16 tests (ATDD coverage)
+- Unit Tests: 24 tests (helper utilities)
+- Integration Tests: 5 tests (build pipeline, skipped in local dev)
+- Total: 45 test scenarios
+
+**Story 1.2: Design System & Theme Configuration**
+- Status: ✅ GREEN phase complete (all tests passing)
+- E2E Tests: 33 tests (core + extended coverage)
+- Unit Tests: 69 tests (design token validation)
+- Integration Tests: 20 tests (CSS variable system)
+- Component Tests: 19 tests (shadcn/ui components, requires CT setup)
+- Total: 141 test scenarios
+
+**Combined Total: 186 test scenarios**
+
+See `docs/tests/test-automation-summary-story-1-2.md` for Story 1.2 automation details.
+
+## Test Reports
+
+### Playwright HTML Report
+
+```bash
+npx playwright show-report
+```
+
+### Vitest Coverage Report
+
+```bash
+npm run test -- --coverage
+```
+
+---
+
+**Generated by BMad TEA Agent** - Following test-levels-framework, test-priorities-matrix, test-quality, and fixture-architecture best practices.
