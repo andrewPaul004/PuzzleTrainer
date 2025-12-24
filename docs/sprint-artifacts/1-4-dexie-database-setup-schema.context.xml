@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id="1-4-dexie-database-setup-schema" v="1.0">
+  <metadata>
+    <epicId>1</epicId>
+    <storyId>1.4</storyId>
+    <title>Dexie Database Setup & Schema</title>
+    <status>drafted</status>
+    <generatedAt>2025-12-23</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/1-4-dexie-database-setup-schema.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>developer</asA>
+    <iWant>the local IndexedDB database configured with all required tables</iWant>
+    <soThat>the app can store data offline and sync later</soThat>
+    <tasks>
+      <task id="1" title="Create Dexie database instance and schema">
+        <subtask id="1.1">Create `src/lib/db/schema.ts` with TypeScript interfaces for all entities</subtask>
+        <subtask id="1.2">Create `src/lib/db/index.ts` with Dexie class extending Dexie with tables</subtask>
+        <subtask id="1.3">Define table stores with appropriate indexes (++id, userId, synced, etc.)</subtask>
+        <subtask id="1.4">Set database version to 1 and document migration strategy</subtask>
+      </task>
+      <task id="2" title="Implement TypeScript type definitions">
+        <subtask id="2.1">Define User interface (id, email, displayName, createdAt, lastSyncedAt)</subtask>
+        <subtask id="2.2">Define Session interface with RoundResult nested interface</subtask>
+        <subtask id="2.3">Define Assessment interface with skillScores, weakestSkills, recommendations</subtask>
+        <subtask id="2.4">Define SkillProgress interface (id, userId, skillId, level, sessionsCompleted)</subtask>
+        <subtask id="2.5">Define Achievement interface with synced field</subtask>
+        <subtask id="2.6">Define SyncOperation interface for queue management</subtask>
+      </task>
+      <task id="3" title="Create custom hooks for reactive queries">
+        <subtask id="3.1">Create `src/lib/db/hooks.ts` for custom Dexie hooks</subtask>
+        <subtask id="3.2">Implement useUser hook wrapping useLiveQuery for user profile</subtask>
+        <subtask id="3.3">Implement useSessions hook for training session queries</subtask>
+        <subtask id="3.4">Implement useProgress hook for skill progress tracking</subtask>
+        <subtask id="3.5">Export useLiveQuery from dexie-react-hooks for direct use</subtask>
+      </task>
+      <task id="4" title="Implement UUID generation utility">
+        <subtask id="4.1">Create `src/lib/utils/id.ts` with generateId function</subtask>
+        <subtask id="4.2">Use crypto.randomUUID() with fallback for unsupported browsers</subtask>
+        <subtask id="4.3">Add unit tests for UUID generation</subtask>
+      </task>
+      <task id="5" title="Test database initialization and operations">
+        <subtask id="5.1">Write unit tests for Dexie database initialization</subtask>
+        <subtask id="5.2">Test table creation and schema verification</subtask>
+        <subtask id="5.3">Test basic CRUD operations on each table</subtask>
+        <subtask id="5.4">Test useLiveQuery reactive updates</subtask>
+        <subtask id="5.5">Test database error handling (quota exceeded, version conflicts)</subtask>
+      </task>
+      <task id="6" title="Create seed data helpers for development">
+        <subtask id="6.1">Create `src/lib/db/seed.ts` with sample data generators</subtask>
+        <subtask id="6.2">Implement seedDatabase function for development/testing</subtask>
+        <subtask id="6.3">Add seed data for users, sessions, progress</subtask>
+        <subtask id="6.4">Document seed data usage in development</subtask>
+      </task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC1">IndexedDB database initializes with 6 tables: users, sessions, assessments, progress, achievements, syncQueue</criterion>
+    <criterion id="AC2">Each table has appropriate indexes for efficient querying (userId, moduleId, startedAt, synced, etc.)</criterion>
+    <criterion id="AC3">Database version is properly managed for future migrations using Dexie versioning system</criterion>
+    <criterion id="AC4">useLiveQuery hooks work for reactive data updates from Dexie tables</criterion>
+    <criterion id="AC5">TypeScript interfaces for all entities (User, Session, Assessment, SkillProgress, Achievement, SyncOperation) match schema definitions</criterion>
+    <criterion id="AC6">UUID generation works for id fields using crypto.randomUUID()</criterion>
+    <criterion id="AC7">All syncable tables include a synced: boolean field to track cloud sync status</criterion>
+    <criterion id="AC8">Database initialization completes without errors during app bootstrap</criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture Document</title>
+        <section>Data Layer (lines 250-297)</section>
+        <snippet>Dexie.js IndexedDB schema with 6 tables: users, sessions, assessments, progress, achievements, syncQueue. Database name 'puzzletrainer', version 1. Example indexes: users: '++id, email', sessions: '++id, userId, moduleId, startedAt, synced'</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture Document</title>
+        <section>Data Architecture - Core Data Models (lines 545-655)</section>
+        <snippet>Complete TypeScript interfaces for User, Session, RoundResult, Assessment, SkillProgress, Achievement, and SyncOperation. All entities have UUID ids, syncable entities have synced: boolean field. Session has rounds: RoundResult[] array, Assessment has skillScores: Record&lt;string, number&gt;</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-1.md</path>
+        <title>Epic Technical Specification</title>
+        <section>Data Models and Contracts (lines 72-175)</section>
+        <snippet>Comprehensive Dexie schema definition with all 6 table interfaces. User, Session, Assessment, SkillProgress, Achievement, SyncOperation with complete field definitions. Database version 1 with index strategy: users, sessions, assessments, progress, achievements, syncQueue</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-1.md</path>
+        <title>Epic Technical Specification</title>
+        <section>Dexie Table Indexes (lines 163-174)</section>
+        <snippet>Index strategy for all 6 tables: users: '++id, email'; sessions: '++id, userId, moduleId, startedAt, synced'; assessments: '++id, userId, completedAt, synced'; progress: '++id, userId, skillId, recordedAt'; achievements: '++id, userId, earnedAt'; syncQueue: '++id, operation, createdAt'</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture Document</title>
+        <section>Offline-First Sync Architecture (lines 351-373)</section>
+        <snippet>All writes go to Dexie first (instant, works offline). Operations queued in syncQueue table with timestamp. When online, background sync processes queue. Conflicts resolved by last-write-wins. On reconnect, pull remote changes, merge with local.</snippet>
+      </doc>
+      <doc>
+        <path>CLAUDE.md</path>
+        <title>Project Instructions</title>
+        <section>Architecture Overview - Data Architecture (lines 52-55)</section>
+        <snippet>Local DB: Dexie.js (IndexedDB) for offline-first storage. Tables: sessions, assessments, progress, achievements, syncQueue. Configuration: Database name, version management, reactive queries via useLiveQuery hooks</snippet>
+      </doc>
+    </docs>
+    <code>
+      <artifact>
+        <path>src/lib/utils.ts</path>
+        <kind>utility</kind>
+        <symbol>cn</symbol>
+        <lines>1-7</lines>
+        <reason>Existing utility function for className merging; pattern to follow for utility functions in lib/</reason>
+      </artifact>
+      <artifact>
+        <path>package.json</path>
+        <kind>config</kind>
+        <symbol>dependencies</symbol>
+        <lines>23-42</lines>
+        <reason>Already includes dexie and dexie-react-hooks; no additional packages needed for this story</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/layout.tsx</path>
+        <kind>component</kind>
+        <symbol>RootLayout</symbol>
+        <lines>1-100</lines>
+        <reason>Root layout where Dexie database should be initialized during app bootstrap</reason>
+      </artifact>
+    </code>
+    <dependencies>
+      <node>
+        <pkg name="dexie" version="^4.2.1" purpose="Core IndexedDB wrapper for offline storage" />
+        <pkg name="dexie-react-hooks" version="^4.2.0" purpose="React hooks for reactive Dexie queries (useLiveQuery)" />
+      </node>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint category="architecture">Database must follow Dexie class pattern extending Dexie with typed Table properties for each entity</constraint>
+    <constraint category="naming">Database tables use snake_case (users, sync_queue); TypeScript types use PascalCase (User, SyncQueue); files use kebab-case (schema.ts, hooks.ts, id.ts)</constraint>
+    <constraint category="imports">All imports must use @/ alias from src/ directory (e.g., import { db } from '@/lib/db')</constraint>
+    <constraint category="types">TypeScript strict mode enabled; all entities must have complete type definitions with no implicit any</constraint>
+    <constraint category="sync">All syncable tables must include synced: boolean field to track cloud sync status</constraint>
+    <constraint category="ids">All entity ids must be UUID strings; use crypto.randomUUID() for generation with fallback support</constraint>
+    <constraint category="indexing">All tables must have ++id primary key; userId and synced fields must be indexed for efficient filtering</constraint>
+    <constraint category="dating">Dates stored as JavaScript Date objects (IndexedDB native support); ISO 8601 strings in API responses</constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>User</name>
+      <kind>TypeScript interface</kind>
+      <signature>interface User { id: string; email: string; displayName: string; createdAt: Date; lastSyncedAt: Date; }</signature>
+      <path>src/lib/db/schema.ts</path>
+    </interface>
+    <interface>
+      <name>Session</name>
+      <kind>TypeScript interface</kind>
+      <signature>interface Session { id: string; userId: string; moduleId: string; skillId: string; difficulty: 'easy'|'medium'|'hard'; startedAt: Date; completedAt?: Date; status: 'in_progress'|'completed'|'abandoned'; durationMs: number; score: number; rounds: RoundResult[]; xpEarned: number; synced: boolean; }</signature>
+      <path>src/lib/db/schema.ts</path>
+    </interface>
+    <interface>
+      <name>RoundResult</name>
+      <kind>TypeScript interface (nested in Session)</kind>
+      <signature>interface RoundResult { roundNumber: number; correct: boolean; responseTimeMs: number; timestamp: Date; }</signature>
+      <path>src/lib/db/schema.ts</path>
+    </interface>
+    <interface>
+      <name>Assessment</name>
+      <kind>TypeScript interface</kind>
+      <signature>interface Assessment { id: string; userId: string; completedAt: Date; skillScores: Record&lt;string, number&gt;; weakestSkills: string[]; recommendations: string[]; synced: boolean; }</signature>
+      <path>src/lib/db/schema.ts</path>
+    </interface>
+    <interface>
+      <name>SkillProgress</name>
+      <kind>TypeScript interface</kind>
+      <signature>interface SkillProgress { id: string; userId: string; skillId: string; level: number; sessionsCompleted: number; lastTrainedAt: Date; recordedAt: Date; synced: boolean; }</signature>
+      <path>src/lib/db/schema.ts</path>
+    </interface>
+    <interface>
+      <name>Achievement</name>
+      <kind>TypeScript interface</kind>
+      <signature>interface Achievement { id: string; userId: string; achievementId: string; earnedAt: Date; synced: boolean; }</signature>
+      <path>src/lib/db/schema.ts</path>
+    </interface>
+    <interface>
+      <name>SyncOperation</name>
+      <kind>TypeScript interface</kind>
+      <signature>interface SyncOperation { id: string; operation: 'create'|'update'|'delete'; table: string; recordId: string; payload: unknown; createdAt: Date; attempts: number; }</signature>
+      <path>src/lib/db/schema.ts</path>
+    </interface>
+    <interface>
+      <name>PuzzleTrainerDB</name>
+      <kind>Dexie class</kind>
+      <signature>export class PuzzleTrainerDB extends Dexie { users!: Table&lt;User&gt;; sessions!: Table&lt;Session&gt;; assessments!: Table&lt;Assessment&gt;; progress!: Table&lt;SkillProgress&gt;; achievements!: Table&lt;Achievement&gt;; syncQueue!: Table&lt;SyncOperation&gt;; constructor() { super('puzzletrainer'); this.version(1).stores({ users: '++id, email', sessions: '++id, userId, moduleId, startedAt, synced', assessments: '++id, userId, completedAt, synced', progress: '++id, userId, skillId, recordedAt', achievements: '++id, userId, earnedAt', syncQueue: '++id, operation, createdAt' }); } }</signature>
+      <path>src/lib/db/index.ts</path>
+    </interface>
+    <interface>
+      <name>useLiveQuery</name>
+      <kind>React hook from dexie-react-hooks</kind>
+      <signature>function useLiveQuery&lt;T&gt;(querier: () => Promise&lt;T&gt;, dependencies?: any[]): T | undefined</signature>
+      <path>dexie-react-hooks (external)</path>
+    </interface>
+    <interface>
+      <name>generateId</name>
+      <kind>Utility function</kind>
+      <signature>export function generateId(): string (uses crypto.randomUUID() with browser fallback)</signature>
+      <path>src/lib/utils/id.ts</path>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Unit tests written with Vitest in tests/unit/db/ directory. E2E tests with Playwright in tests/e2e/. Follow ATDD pattern: write tests first (RED), implement to pass (GREEN), refactor while keeping tests green. Use test helpers/fixtures in tests/support/ for consistent test data. Mock Dexie when needed for unit tests; use real Dexie for integration tests. Coverage targets: 90% for core database operations, 80% for hooks. All tests must pass before commit: npm run test for unit tests, npm run test:e2e for E2E.
+    </standards>
+    <locations>
+      <location>tests/unit/db/database.test.ts - Dexie initialization and table creation tests</location>
+      <location>tests/unit/db/crud.test.ts - CRUD operation tests for all 6 tables</location>
+      <location>tests/unit/db/hooks.test.ts - Custom hook tests (useUser, useSessions, useProgress)</location>
+      <location>tests/unit/db/seed.test.ts - Seed data generator tests</location>
+      <location>tests/unit/utils/id.test.ts - UUID generation tests</location>
+      <location>tests/support/helpers/db.ts - Test factories and fixtures for database entities</location>
+      <location>tests/e2e/database.spec.ts - End-to-end database integration tests</location>
+    </locations>
+    <ideas>
+      <idea acId="AC1">Test that db.users, db.sessions, db.assessments, db.progress, db.achievements, db.syncQueue tables exist and are accessible</idea>
+      <idea acId="AC2">Test that queries with indexed fields (userId, moduleId, synced) return results efficiently; verify index structure in schema</idea>
+      <idea acId="AC3">Test that database version is 1; verify that future migrations will work by checking version upgrade handler pattern</idea>
+      <idea acId="AC4">Test that useLiveQuery hooks return reactive data: create record, verify immediate update in component state without page reload</idea>
+      <idea acId="AC5">Test that all TypeScript interfaces match schema definition: User has email index, Session has userId+synced indexes, Assessment has completedAt+synced, etc.</idea>
+      <idea acId="AC6">Test generateId() produces valid UUIDs; test crypto.randomUUID() fallback in unsupported environments</idea>
+      <idea acId="AC7">Test that sessions.synced, assessments.synced, progress.synced, achievements.synced fields exist and default to false; verify syncQueue records sync operations</idea>
+      <idea acId="AC8">Test app bootstrap: initialize Dexie in layout.tsx, verify no console errors, verify db instance is accessible to components</idea>
+      <idea acId="general">Test error handling: quota exceeded, version conflicts, invalid index names, schema mismatch</idea>
+      <idea acId="general">Test CRUD operations: create new Session with RoundResult array, update synced flag, delete from syncQueue, query by userId</idea>
+    </ideas>
+  </tests>
+</story-context>

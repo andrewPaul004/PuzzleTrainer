@@ -1,0 +1,110 @@
+/**
+ * Database Schema & TypeScript Interfaces
+ * Story 1.4: Dexie Database Setup & Schema
+ * Defines TypeScript interfaces for all Dexie database entities
+ */
+
+/**
+ * User
+ * Local user profile cache
+ * Synced from Supabase auth + profile table
+ */
+export interface User {
+  id: string; // UUID
+  email: string;
+  displayName: string;
+  createdAt: Date;
+  lastSyncedAt: Date;
+}
+
+/**
+ * Session
+ * Training session record with round-by-round results
+ * Tracks user performance in a specific training module
+ */
+export interface Session {
+  id: string; // UUID
+  userId: string; // Reference to User.id
+  moduleId: string; // e.g., "pattern-recognition"
+  skillId: string; // e.g., "fragment-matching"
+  difficulty: 'easy' | 'medium' | 'hard';
+  startedAt: Date;
+  completedAt?: Date; // Optional - null if abandoned
+  status: 'in_progress' | 'completed' | 'abandoned';
+  durationMs: number; // Total duration in milliseconds
+  score: number; // 0-100
+  rounds: RoundResult[]; // Array of individual round results
+  xpEarned: number; // XP earned for this session
+  synced: boolean; // Has this been synced to Supabase?
+}
+
+/**
+ * RoundResult
+ * Single round/attempt within a training session
+ * Nested in Session.rounds array
+ */
+export interface RoundResult {
+  roundNumber: number; // 1-indexed
+  correct: boolean;
+  responseTimeMs: number; // Time to respond in milliseconds
+  timestamp: Date;
+}
+
+/**
+ * Assessment
+ * Skill assessment results
+ * Comprehensive evaluation across all skills
+ */
+export interface Assessment {
+  id: string; // UUID
+  userId: string; // Reference to User.id
+  completedAt: Date;
+  skillScores: Record<string, number>; // skillId -> score (0-100)
+  weakestSkills: string[]; // Array of skillIds, sorted by weakness
+  recommendations: string[]; // Array of recommended moduleIds
+  synced: boolean; // Has this been synced to Supabase?
+}
+
+/**
+ * SkillProgress
+ * Per-skill progression tracking
+ * Tracks user's level and progress for each individual skill
+ */
+export interface SkillProgress {
+  id: string; // UUID
+  userId: string; // Reference to User.id
+  skillId: string; // e.g., "color-discrimination"
+  level: number; // 1-100
+  sessionsCompleted: number; // Total sessions for this skill
+  lastTrainedAt: Date; // Last time this skill was trained
+  recordedAt: Date; // When this record was created/updated
+  synced: boolean; // Has this been synced to Supabase?
+}
+
+/**
+ * Achievement
+ * Earned achievement record
+ * References static achievement definitions in constants
+ */
+export interface Achievement {
+  id: string; // UUID
+  userId: string; // Reference to User.id
+  achievementId: string; // Reference to static achievement definition
+  earnedAt: Date;
+  synced: boolean; // Has this been synced to Supabase?
+}
+
+/**
+ * SyncOperation
+ * Queue for offline sync operations
+ * Tracks pending changes to sync with Supabase when online
+ */
+export interface SyncOperation {
+  id: string; // UUID
+  operation: 'create' | 'update' | 'delete';
+  table: string; // Table name (users, sessions, etc.)
+  recordId: string; // ID of the record to sync
+  payload: unknown; // The data to sync (serialized entity)
+  createdAt: Date; // When the operation was queued
+  attempts: number; // Number of sync attempts (for retry logic)
+}

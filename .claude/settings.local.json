@@ -31,7 +31,12 @@
       "Bash(move:*)",
       "Skill(bmad:bmm:workflows:story-context)",
       "Skill(bmad:bmm:workflows:dev-story)",
-      "Skill(bmad:bmm:workflows:code-review)"
+      "Skill(bmad:bmm:workflows:code-review)",
+      "Bash(gh:*)",
+      "Skill(bmad:bmm:workflows:create-story)",
+      "Bash(touch:*)",
+      "Bash(cat:*)",
+      "Bash(wc:*)"
     ],
     "deny": [],
     "ask": []

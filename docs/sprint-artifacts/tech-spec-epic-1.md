@@ -86,12 +86,8 @@ interface User {
 // Training Session
 interface Session {
   id: string;              // UUID
-  oduleId: string;        // e.g., "pattern-recognition"
-  oduleId: string;
-  oduleId: string;
   userId: string;
-  oduleId: string;
-  oduleId: string;
+  moduleId: string;        // e.g., "pattern-recognition"
   skillId: string;
   difficulty: 'easy' | 'medium' | 'hard';
   startedAt: Date;
@@ -114,7 +110,6 @@ interface RoundResult {
 // Skill Assessment
 interface Assessment {
   id: string;
-  oduleId: string;
   userId: string;
   completedAt: Date;
   skillScores: Record<string, number>;  // skillId -> score 0-100
@@ -126,9 +121,7 @@ interface Assessment {
 // Skill Progress
 interface SkillProgress {
   id: string;
-  oduleId: string;
   userId: string;
-  oduleId: string;
   skillId: string;
   level: number;           // 1-100
   sessionsCompleted: number;
@@ -140,8 +133,6 @@ interface SkillProgress {
 // Achievement
 interface Achievement {
   id: string;
-  oduleId: string;
-  oduleId: string;
   userId: string;
   achievementId: string;
   earnedAt: Date;
@@ -164,11 +155,11 @@ interface SyncOperation {
 
 ```typescript
 this.version(1).stores({
-  users: '++id, oduleId, email',
-  sessions: '++id, oduleId, oduleId, oduleId, oduleId, oduleId, oduleId, oduleId, userId, moduleId, startedAt, synced',
-  assessments: '++id, oduleId, oduleId, oduleId, oduleId, oduleId, oduleId, oduleId, userId, completedAt, synced',
-  progress: '++id, oduleId, oduleId, oduleId, oduleId, oduleId, oduleId, userId, skillId, recordedAt',
-  achievements: '++id, oduleId, oduleId, oduleId, oduleId, oduleId, oduleId, oduleId, oduleId, userId, earnedAt',
+  users: '++id, email',
+  sessions: '++id, userId, moduleId, startedAt, synced',
+  assessments: '++id, userId, completedAt, synced',
+  progress: '++id, userId, skillId, recordedAt',
+  achievements: '++id, userId, earnedAt',
   syncQueue: '++id, operation, createdAt'
 });
 ```
