@@ -52,7 +52,8 @@
       "Bash(powershell -Command \"Set-Location ''C:\\\\Users\\\\AndrewPaul\\\\source\\\\repos\\\\PuzzleTrainer''; npx next lint .\")",
       "Bash(powershell -Command:*)",
       "Bash(echo:*)",
-      "Bash(timeout 60 npx playwright test:*)"
+      "Bash(timeout 60 npx playwright test:*)",
+      "Skill(bmad:bmm:workflows:workflow-status)"
     ],
     "deny": [],
     "ask": []
