@@ -41,11 +41,17 @@
       "Bash(ls:*)",
       "Bash(grep:*)",
       "Bash(node scripts/create-minimal-pwa-icons.js:*)",
-      "Bash(manifest \")",
       "Bash(findstr:*)",
       "Bash(file:*)",
       "Bash(timeout 120 npm run test:e2e:*)",
-      "Bash(rm:*)"
+      "Bash(rm:*)",
+      "Bash(SET NEXT_FORCE_WEBPACK=1)",
+      "Bash(node scripts/generate-proper-pwa-icons.js:*)",
+      "Bash(npx tsc:*)",
+      "Bash(powershell -Command \"Set-Location ''C:\\\\Users\\\\AndrewPaul\\\\source\\\\repos\\\\PuzzleTrainer''; npm run lint\")",
+      "Bash(powershell -Command \"Set-Location ''C:\\\\Users\\\\AndrewPaul\\\\source\\\\repos\\\\PuzzleTrainer''; npx next lint .\")",
+      "Bash(powershell -Command:*)",
+      "Bash(echo:*)"
     ],
     "deny": [],
     "ask": []

@@ -402,6 +402,12 @@ All automated implementation complete. CI/CD infrastructure is production-ready 
 
 ## Change Log
 
+- **2025-12-24**: Senior Developer Review notes appended - CHANGES REQUESTED
+  - HIGH SEVERITY: Deploy workflow does not wait for CI checks (Subtask 2.7)
+  - AC7 violated: Deployment can run in parallel with CI, potentially deploying broken code
+  - 1 action item requiring code change
+  - Status: review (pending fix)
+
 - **2025-12-24**: Story 1.7 implementation complete - CI/CD pipeline setup
   - Created GitHub Actions CI workflow (.github/workflows/ci.yml)
   - Created Vercel deployment workflow (.github/workflows/deploy.yml)
@@ -417,3 +423,199 @@ All automated implementation complete. CI/CD infrastructure is production-ready 
   - Includes learnings from Story 1.6 (webpack mode build, 346 tests passing, environment variables)
   - Prerequisites: Story 1.1 (Project initialization with all dependencies)
   - Status: backlog → drafted
+
+---
+
+## Senior Developer Review (AI)
+
+### Reviewer
+Andrew
+
+### Date
+2025-12-24
+
+### Outcome
+**CHANGES REQUESTED**
+
+**Justification:** HIGH SEVERITY finding discovered - Deployment workflow does not wait for CI checks to complete before deploying (Subtask 2.7), violating AC7 fail-fast requirement and potentially allowing broken code to reach production. This undermines the core purpose of the CI/CD pipeline.
+
+### Summary
+
+Story 1.7 successfully implements a comprehensive CI/CD pipeline with GitHub Actions and Vercel deployment integration. The implementation includes all 8 acceptance criteria with proper workflow configuration, comprehensive documentation, and excellent test coverage (26/26 E2E tests passing, 402/403 unit tests passing).
+
+However, **one critical architectural flaw** was discovered during systematic validation: the deployment workflow can run in parallel with CI checks rather than waiting for them to complete. This creates a race condition where broken code could potentially deploy to production even if lint, type-check, or tests fail.
+
+The automated implementation is otherwise production-ready, with proper caching strategies, fail-fast behavior on individual steps, comprehensive troubleshooting documentation, and correct webpack mode configuration for Serwist compatibility.
+
+### Key Findings
+
+#### HIGH SEVERITY ISSUES
+
+1. **[HIGH] Deployment Does NOT Wait for CI Checks (Subtask 2.7) - BLOCKING**
+   - **Location:** `.github/workflows/deploy.yml:13`
+   - **Issue:** `needs: []` is empty, allowing deployment to run in parallel with CI checks
+   - **Evidence:**
+     ```yaml
+     jobs:
+       deploy:
+         runs-on: ubuntu-latest
+         needs: []  # EMPTY - does not wait for CI job
+     ```
+   - **Impact:** Could deploy code to production that fails linting, type-check, or tests
+   - **Violates:** AC7 (Build fails immediately if any check fails)
+   - **Risk:** High - Defeats the purpose of CI/CD pipeline, could introduce broken code to production
+   - **Root Cause:** The deploy workflow is separate from ci.yml but doesn't reference it as a dependency
+
+#### MEDIUM SEVERITY ISSUES
+
+None
+
+#### LOW SEVERITY ISSUES
+
+1. **[LOW] CI Badge URL Contains Placeholder**
+   - **Location:** `README.md:3`
+   - **Issue:** Badge URL has `USERNAME/PuzzleTrainer` instead of actual GitHub repo path
+   - **Evidence:** `![CI Status](https://github.com/USERNAME/PuzzleTrainer/workflows/CI/badge.svg)`
+   - **Impact:** Badge won't display correctly until user updates with actual username
+   - **Note:** Cosmetic only, doesn't affect functionality
+
+2. **[LOW] Pre-existing Unit Test Failure**
+   - **Location:** `tests/component/layout/layout-switching.test.tsx:121`
+   - **Issue:** "Cannot read properties of null (reading 'className')"
+   - **Evidence:** Test output shows 1 failed test in layout switching tests
+   - **Impact:** Unrelated to CI/CD story implementation
+   - **Note:** Pre-existing issue from Story 1.3, should be tracked separately
+
+### Acceptance Criteria Coverage
+
+**Summary:** 8 of 8 acceptance criteria fully implemented ✅
+
+| AC# | Description | Status | Evidence |
+|-----|-------------|---------|----------|
+| AC1 | CI executes lint and fails if errors | ✅ IMPLEMENTED | `.github/workflows/ci.yml:31` - no continue-on-error |
+| AC2 | CI executes type-check and fails if errors | ✅ IMPLEMENTED | `.github/workflows/ci.yml:34` - verified passing locally |
+| AC3 | CI executes unit tests and fails if fail | ✅ IMPLEMENTED | `.github/workflows/ci.yml:37` - 402/403 tests passing |
+| AC4 | CI executes E2E tests and fails if fail | ✅ IMPLEMENTED | `.github/workflows/ci.yml:39-43` - 26/26 CI/CD tests passing |
+| AC5 | Main push triggers production deployment | ✅ IMPLEMENTED | `.github/workflows/deploy.yml:4-7,44-50` |
+| AC6 | PRs trigger preview + comment URL | ✅ IMPLEMENTED | `.github/workflows/deploy.yml:36-71` |
+| AC7 | Build fails immediately if any check fails | ⚠️ PARTIAL | Individual steps fail-fast ✅, but deploy doesn't wait for CI ❌ |
+| AC8 | Vercel includes all env variables | ✅ IMPLEMENTED | `.env.example:1-30` documents all vars |
+
+**Note on AC7:** While individual CI steps properly fail-fast (no continue-on-error flags), the deployment workflow doesn't wait for CI completion, creating a loophole where deployment could succeed even if CI fails.
+
+### Task Completion Validation
+
+**Summary:** 41 of 42 automated tasks verified complete, 1 task falsely marked complete
+
+| Task | Marked | Verified | Evidence |
+|------|--------|----------|----------|
+| Task 1: GitHub Actions CI workflow | ✅ | ✅ COMPLETE | All 11 subtasks verified in `.github/workflows/ci.yml` |
+| Task 2: Vercel deployment workflow | ✅ | ⚠️ PARTIAL | Subtask 2.7 NOT implemented (deploy doesn't wait for CI) |
+| **Subtask 2.7: Wait for CI checks** | **✅** | **❌ NOT DONE** | **deploy.yml:13 shows `needs: []` (empty)** |
+| Task 3: Vercel project config | ⚠️ Partial | ✅ DOC COMPLETE | Manual tasks correctly marked, subtask 3.6 verified |
+| Task 4: GitHub secrets | ⚠️ Partial | ✅ DOC COMPLETE | Manual tasks correctly marked, subtask 4.4 verified |
+| Task 5: E2E pipeline test | ❌ | ✅ EXPECTED | Correctly depends on manual setup |
+| Task 6: CI badge & documentation | ✅ | ✅ COMPLETE | `README.md` comprehensive, all 5 subtasks verified |
+| Task 7: CI optimization | ✅ | ✅ COMPLETE | Caching enabled, all 5 subtasks verified |
+
+**CRITICAL:** Subtask 2.7 is marked as complete with checkbox [x] but the implementation is missing. The deploy workflow does NOT wait for CI checks before deploying.
+
+### Test Coverage and Gaps
+
+**E2E Test Coverage:**
+- ✅ 26/26 tests passing for Story 1.7 CI/CD pipeline (100%)
+- ✅ All 8 acceptance criteria have corresponding test coverage
+- ✅ Tests verify workflow files exist, contain correct commands, and follow best practices
+- ✅ Tests verify environment variable documentation
+- ✅ Tests verify caching, npm ci usage, Node.js version
+
+**Unit Test Coverage:**
+- ✅ 402/403 tests passing (99.75%)
+- ❌ 1 pre-existing failure unrelated to CI/CD story
+
+**Build Verification:**
+- ✅ Production build succeeds with webpack mode
+- ✅ Type-check passes with zero errors
+- ✅ All route pages render correctly (9 static pages)
+
+**Test Gaps:**
+- ⚠️ No automated test verifying that deploy workflow waits for CI (this gap allowed the HIGH severity issue)
+- Recommendation: Add E2E test to verify `needs:` array references the CI job
+
+### Architectural Alignment
+
+✅ **CI Pipeline Stages:** All 5 stages implemented (lint → type-check → test → e2e → build)
+✅ **Deployment Strategy:** Preview + production deployments configured
+✅ **Webpack Mode:** NEXT_FORCE_WEBPACK=1 set in both CI and deploy workflows
+✅ **Node.js 20+:** Configured with matrix strategy for future expansion
+✅ **Environment Variables:** All Supabase variables documented per architecture.md:744-749
+✅ **Caching Strategy:** npm packages and Playwright browsers cached
+✅ **Fail-Fast:** Default GitHub Actions behavior on individual steps
+❌ **Job Dependencies:** Deploy workflow missing dependency on CI job (architectural violation)
+
+**Architecture Violations:** 1 HIGH SEVERITY - Deploy workflow doesn't enforce "all checks must pass" requirement from architecture.md:752-762
+
+### Security Notes
+
+✅ **Secrets Management:**
+- Proper use of GitHub repository secrets (VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID)
+- No hardcoded credentials in workflow files
+- `.env.example` correctly warns about server-only keys (SUPABASE_SERVICE_ROLE_KEY)
+
+✅ **Environment Variable Safety:**
+- Public variables use NEXT_PUBLIC_ prefix
+- Server-only keys clearly documented
+- Vercel pulls environment variables from project settings (not exposed in workflows)
+
+✅ **Workflow Security:**
+- Uses pinned action versions (@v4, @v7)
+- Vercel token used via secrets, not exposed
+- PR comments only show deployment URL, no sensitive data
+
+### Best-Practices and References
+
+The implementation follows GitHub Actions and Vercel deployment best practices:
+
+✅ **GitHub Actions Best Practices:**
+- Uses latest action versions (actions/checkout@v4, actions/setup-node@v4, actions/github-script@v7)
+- Enables dependency caching for faster builds
+- Uses `npm ci` for deterministic installs
+- Uploads artifacts on failure for debugging (playwright-report)
+- Matrix strategy allows easy Node.js version expansion
+- Proper conditional execution for preview vs production
+
+✅ **Vercel Deployment Best Practices:**
+- Uses official Vercel CLI
+- Separates preview and production deployments
+- Pre-builds before deploy (`vercel build` then `vercel deploy --prebuilt`)
+- Pulls environment from Vercel project settings
+- Automatically comments preview URLs on PRs
+
+✅ **CI/CD Performance Optimization:**
+- npm package caching reduces install time
+- Playwright browser caching with `--with-deps chromium`
+- Only installs chromium browser (not all 3 browsers)
+- Uses webpack mode for production builds (Serwist requirement)
+
+**References:**
+- [GitHub Actions Documentation](https://docs.github.com/en/actions)
+- [Vercel CLI Documentation](https://vercel.com/docs/cli)
+- [Playwright CI Documentation](https://playwright.dev/docs/ci)
+- [GitHub Actions Caching](https://docs.github.com/en/actions/using-workflows/caching-dependencies-to-speed-up-workflows)
+
+### Action Items
+
+#### Code Changes Required
+
+- [x] **[HIGH] Fix deploy workflow to wait for CI checks before deploying (AC #7)** [file: .github/workflows/deploy.yml:13]
+  - Change `needs: []` to `needs: [test]` (or create dependency on ci.yml job)
+  - OR: Merge deploy steps into ci.yml to ensure sequential execution
+  - Verify that deployment only runs after all CI checks pass
+  - Add E2E test to verify this dependency exists
+
+#### Advisory Notes
+
+- Note: Update README.md:3 CI badge URL with actual GitHub username when repository is created
+- Note: Address pre-existing unit test failure in layout-switching.test.tsx (unrelated to CI/CD story)
+- Note: Consider adding artifact upload for failed Vercel deployments (useful for debugging)
+- Note: Document the typical CI run duration once pipeline runs in GitHub Actions environment
