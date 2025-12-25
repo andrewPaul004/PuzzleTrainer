@@ -23,7 +23,7 @@ test.describe('PWA Icons Advanced Validation', () => {
     test('should serve icons with proper PNG headers', async ({ page }) => {
       // Get icon data
       const response = await page.request.get('/icons/icon-192x192.png');
-      const buffer = await response.arrayBuffer();
+      const buffer = await response.body();
       const uint8Array = new Uint8Array(buffer);
 
       // PNG signature: 137 80 78 71 13 10 26 10
@@ -39,7 +39,7 @@ test.describe('PWA Icons Advanced Validation', () => {
       const response = await page.request.get('/icons/icon-192x192.png');
       expect(response.status()).toBe(200);
 
-      const buffer = await response.arrayBuffer();
+      const buffer = await response.body();
       const size = buffer.byteLength;
 
       // Icon should be reasonably sized (not empty, not huge)
@@ -323,10 +323,10 @@ test.describe('PWA Icons Advanced Validation', () => {
   test.describe('[P3] Icon File Optimization', () => {
     test('should have optimized file sizes', async ({ page }) => {
       const icon192 = await page.request.get('/icons/icon-192x192.png');
-      const icon192Size = (await icon192.arrayBuffer()).byteLength;
+      const icon192Size = (await icon192.body()).byteLength;
 
       const icon512 = await page.request.get('/icons/icon-512x512.png');
-      const icon512Size = (await icon512.arrayBuffer()).byteLength;
+      const icon512Size = (await icon512.body()).byteLength;
 
       // Icons should be reasonably sized
       expect(icon192Size).toBeGreaterThan(0);
@@ -340,7 +340,7 @@ test.describe('PWA Icons Advanced Validation', () => {
 
     test('should not have unnecessary color depth', async ({ page }) => {
       const response = await page.request.get('/icons/icon-192x192.png');
-      const buffer = await response.arrayBuffer();
+      const buffer = await response.body();
 
       // PNG format check (should have proper headers)
       const uint8Array = new Uint8Array(buffer);
