@@ -1,0 +1,286 @@
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>1</epicId>
+    <storyId>7</storyId>
+    <title>CI/CD Pipeline Setup</title>
+    <status>drafted</status>
+    <generatedAt>2025-12-24</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/1-7-ci-cd-pipeline-setup.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>developer</asA>
+    <iWant>automated testing and deployment on every push</iWant>
+    <soThat>code quality is maintained and deployments are reliable</soThat>
+    <tasks>
+      <task name="Task 1: Create GitHub Actions CI workflow" acs="#1, #2, #3, #4, #7">
+        <subtask>Create .github/workflows/ci.yml file</subtask>
+        <subtask>Define workflow trigger: on push and pull_request events</subtask>
+        <subtask>Set up Node.js 20.x environment in workflow</subtask>
+        <subtask>Add step to install dependencies with npm ci</subtask>
+        <subtask>Add lint step running npm run lint</subtask>
+        <subtask>Add type-check step running npm run type-check</subtask>
+        <subtask>Add unit test step running npm run test</subtask>
+        <subtask>Add E2E test step running npm run test:e2e with Playwright installation</subtask>
+        <subtask>Configure Playwright browsers installation (npx playwright install --with-deps)</subtask>
+        <subtask>Add production build step running npm run build</subtask>
+        <subtask>Configure job to fail fast if any step fails</subtask>
+      </task>
+      <task name="Task 2: Create Vercel deployment workflow" acs="#5, #6, #8">
+        <subtask>Create .github/workflows/deploy.yml file (or integrate with ci.yml)</subtask>
+        <subtask>Set up Vercel deployment on main branch push (production)</subtask>
+        <subtask>Set up Vercel preview deployment on pull requests</subtask>
+        <subtask>Configure Vercel project linking (VERCEL_ORG_ID, VERCEL_PROJECT_ID)</subtask>
+        <subtask>Add Vercel CLI installation and authentication</subtask>
+        <subtask>Configure deployment to comment preview URL on PRs</subtask>
+        <subtask>Set deployment to wait for CI checks before deploying</subtask>
+      </task>
+      <task name="Task 3: Configure Vercel project and environment variables" acs="#8">
+        <subtask>Create Vercel project at vercel.com (if not already created)</subtask>
+        <subtask>Link local project to Vercel using vercel link</subtask>
+        <subtask>Set NEXT_PUBLIC_SUPABASE_URL environment variable in Vercel project settings</subtask>
+        <subtask>Set NEXT_PUBLIC_SUPABASE_ANON_KEY environment variable in Vercel project settings</subtask>
+        <subtask>Set SUPABASE_SERVICE_ROLE_KEY environment variable (server-only, production only)</subtask>
+        <subtask>Verify environment variables are available in preview and production environments</subtask>
+      </task>
+      <task name="Task 4: Add GitHub repository secrets" acs="#5, #6">
+        <subtask>Add VERCEL_TOKEN secret to GitHub repository settings</subtask>
+        <subtask>Add VERCEL_ORG_ID secret to GitHub repository settings</subtask>
+        <subtask>Add VERCEL_PROJECT_ID secret to GitHub repository settings</subtask>
+        <subtask>Document secret setup process in .env.example or README</subtask>
+        <subtask>Verify secrets are accessible in workflow runs</subtask>
+      </task>
+      <task name="Task 5: Test CI/CD pipeline end-to-end" acs="#All">
+        <subtask>Create test pull request to trigger preview deployment</subtask>
+        <subtask>Verify CI workflow runs all checks (lint, type-check, test, e2e, build)</subtask>
+        <subtask>Verify Vercel preview deployment succeeds and URL is commented on PR</subtask>
+        <subtask>Merge PR to main branch</subtask>
+        <subtask>Verify production deployment to Vercel succeeds</subtask>
+        <subtask>Test deployed production app functionality</subtask>
+      </task>
+      <task name="Task 6: Add CI status badge and documentation" acs="#All">
+        <subtask>Add GitHub Actions CI status badge to README.md</subtask>
+        <subtask>Document CI/CD workflow in README.md (what runs when)</subtask>
+        <subtask>Document deployment process (main = production, PRs = preview)</subtask>
+        <subtask>Document how to run checks locally before pushing</subtask>
+        <subtask>Add troubleshooting section for common CI failures</subtask>
+      </task>
+      <task name="Task 7: Optimize CI pipeline performance" acs="#7">
+        <subtask>Enable dependency caching for npm packages</subtask>
+        <subtask>Cache Playwright browsers between runs</subtask>
+        <subtask>Run lint and type-check in parallel if possible</subtask>
+        <subtask>Configure test timeout values appropriately</subtask>
+        <subtask>Measure and document typical CI run duration</subtask>
+      </task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="1" priority="P0">Running the CI pipeline executes npm run lint (ESLint) and fails build if linting errors exist</criterion>
+    <criterion id="2" priority="P0">Running the CI pipeline executes npm run type-check (TypeScript) and fails build if type errors exist</criterion>
+    <criterion id="3" priority="P0">Running the CI pipeline executes npm run test (Vitest unit tests) and fails build if tests fail</criterion>
+    <criterion id="4" priority="P0">Running the CI pipeline executes npm run test:e2e (Playwright E2E tests) and fails build if tests fail</criterion>
+    <criterion id="5" priority="P0">On pushes to main branch, the pipeline automatically deploys to Vercel production environment</criterion>
+    <criterion id="6" priority="P0">On pull requests, the pipeline deploys to Vercel preview environment and comments the preview URL on the PR</criterion>
+    <criterion id="7" priority="P0">Build fails immediately if any CI check (lint, type-check, test, e2e) fails</criterion>
+    <criterion id="8" priority="P0">Vercel deployment includes all required environment variables for Supabase integration</criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture Document</title>
+        <section>CI/CD Pipeline (lines 750-762)</section>
+        <snippet>1. On Push to main: Run lint, type-check, unit tests, E2E tests, then deploy to Vercel production. 2. On Pull Request: All checks above, deploy to Vercel preview URL, comment preview URL on PR.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture Document</title>
+        <section>Deployment Architecture (lines 720-740)</section>
+        <snippet>Vercel infrastructure with Edge Network, Static Assets, and Serverless Functions. Connected to Supabase with PostgreSQL Database, Auth Service, and Storage.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture Document</title>
+        <section>Environment Configuration (lines 742-748)</section>
+        <snippet>Required variables: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY (server-only).</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-1.md</path>
+        <title>Epic Technical Specification</title>
+        <section>CI/CD Pipeline (lines 54-56)</section>
+        <snippet>GitHub Actions CI/CD pipeline with lint, type-check, and test stages. Vercel deployment integration for production and preview environments. Automated testing on every push.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-1.md</path>
+        <title>Epic Technical Specification</title>
+        <section>CI Pipeline Stages (lines 433-441)</section>
+        <snippet>Pipeline stages: 1. Lint (ESLint), 2. Type Check (tsc --noEmit), 3. Unit Tests (vitest run), 4. E2E Tests (playwright test), 5. Build (next build), 6. Deploy (Vercel).</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/1-6-pwa-configuration-service-worker.md</path>
+        <title>Story 1.6: PWA Configuration</title>
+        <section>Build Configuration (lines 96-100)</section>
+        <snippet>Build command uses webpack mode: cross-env NEXT_FORCE_WEBPACK=1 next build. Serwist doesn't support Turbopack in Next.js 16 yet. CI workflow must use webpack mode for production builds.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/1-6-pwa-configuration-service-worker.md</path>
+        <title>Story 1.6: PWA Configuration</title>
+        <section>Testing Infrastructure (lines 102-107)</section>
+        <snippet>346 unit tests passing (Vitest). E2E tests with Playwright configured and working. Test priorities: P0 (critical), P1 (high), P2 (medium). Comprehensive test coverage for PWA functionality.</snippet>
+      </doc>
+      <doc>
+        <path>tests/README.md</path>
+        <title>Test Suite Documentation</title>
+        <section>Test Levels (lines 84-107)</section>
+        <snippet>Unit Tests (fast, isolated), Integration Tests (moderate speed, build pipeline), E2E Tests (comprehensive, critical user journeys). Test Priorities: P0 Critical (production build), P1 High (core functionality), P2 Medium (utilities), P3 Low (edge cases).</snippet>
+      </doc>
+    </docs>
+    <code>
+      <artifact>
+        <path>package.json</path>
+        <kind>config</kind>
+        <symbol>scripts</symbol>
+        <reason>Contains all npm scripts (lint, type-check, test, test:e2e, build) that must be run in CI pipeline</reason>
+      </artifact>
+      <artifact>
+        <path>next.config.ts</path>
+        <kind>config</kind>
+        <symbol>nextConfig</symbol>
+        <reason>Next.js configuration for Serwist PWA. Shows webpack mode requirement in production builds</reason>
+      </artifact>
+      <artifact>
+        <path>vitest.config.ts</path>
+        <kind>config</kind>
+        <symbol>default</symbol>
+        <reason>Vitest unit test configuration showing test patterns and environment setup</reason>
+      </artifact>
+      <artifact>
+        <path>playwright.config.ts</path>
+        <kind>config</kind>
+        <symbol>default</symbol>
+        <reason>Playwright E2E test configuration with baseURL, reporters, and browser setup</reason>
+      </artifact>
+      <artifact>
+        <path>.env.example</path>
+        <kind>config</kind>
+        <symbol>environment</symbol>
+        <reason>Documents required environment variables for Supabase (NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY)</reason>
+      </artifact>
+    </code>
+    <dependencies>
+      <npm>
+        <package name="next" version="^16.0.10" reason="Framework requiring CI/CD pipeline integration"/>
+        <package name="vitest" version="^4.0.15" reason="Unit test runner to execute in CI pipeline"/>
+        <package name="@playwright/test" version="^1.57.0" reason="E2E test runner to execute in CI pipeline"/>
+        <package name="typescript" version="^5.9.3" reason="Type checking via tsc --noEmit in CI pipeline"/>
+        <package name="eslint" version="^9.39.2" reason="Linting via next lint in CI pipeline"/>
+        <package name="cross-env" version="^10.1.0" reason="Environment variable setting for webpack mode in build script"/>
+      </npm>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint priority="P0">Build command must use webpack mode: cross-env NEXT_FORCE_WEBPACK=1 next build (Serwist requirement for Next.js 16, not Turbopack compatible)</constraint>
+    <constraint priority="P0">CI workflow must fail immediately if any check (lint, type-check, test, e2e, build) fails - no partial deployments</constraint>
+    <constraint priority="P0">Production deployments only on main branch pushes, not on pull requests</constraint>
+    <constraint priority="P0">Preview deployments on pull requests must comment the preview URL as a bot comment on the PR</constraint>
+    <constraint priority="P0">All three Supabase environment variables must be available in Vercel for production deployment (NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY)</constraint>
+    <constraint priority="P1">Playwright browsers must be installed via npx playwright install --with-deps before E2E tests run</constraint>
+    <constraint priority="P1">Node.js version 20.x or higher required for CI environment</constraint>
+    <constraint priority="P1">npm ci must be used instead of npm install in CI for reproducible dependency installation</constraint>
+    <constraint priority="P2">Enable npm dependency caching in CI workflow for performance optimization</constraint>
+    <constraint priority="P2">Enable Playwright browser caching between CI runs for performance optimization</constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>GitHub Actions CI Workflow</name>
+      <kind>YAML workflow file</kind>
+      <path>.github/workflows/ci.yml</path>
+      <signature>name: CI
+on: [push to main/master, pull_request to main/master]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4 (node-version: 20)
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run type-check
+      - run: npm run test
+      - run: npx playwright install --with-deps
+      - run: npm run test:e2e
+      - run: npm run build</signature>
+    </interface>
+    <interface>
+      <name>GitHub Actions Deploy Workflow</name>
+      <kind>YAML workflow file</kind>
+      <path>.github/workflows/deploy.yml</path>
+      <signature>name: Deploy
+on: [push to main, pull_request]
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    needs: [lint, type-check, test, e2e] (wait for CI checks)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: vercel/action@v6
+      - on: main branch - deploy to production
+      - on: pull_request - deploy to preview + comment URL</signature>
+    </interface>
+    <interface>
+      <name>npm run lint</name>
+      <kind>script</kind>
+      <signature>next lint (runs ESLint, defined in package.json:13)</signature>
+    </interface>
+    <interface>
+      <name>npm run type-check</name>
+      <kind>script</kind>
+      <signature>tsc --noEmit (TypeScript type checking without emit, defined in package.json:14)</signature>
+    </interface>
+    <interface>
+      <name>npm run test</name>
+      <kind>script</kind>
+      <signature>vitest run (runs all unit tests once, defined in package.json:15)</signature>
+    </interface>
+    <interface>
+      <name>npm run test:e2e</name>
+      <kind>script</kind>
+      <signature>playwright test (runs all E2E tests, defined in package.json:17)</signature>
+    </interface>
+    <interface>
+      <name>npm run build</name>
+      <kind>script</kind>
+      <signature>cross-env NEXT_FORCE_WEBPACK=1 next build (production build with webpack mode, defined in package.json:11)</signature>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Unit Tests: Vitest with jsdom environment, pure functions, isolated components. E2E Tests: Playwright with chromium, baseURL=http://localhost:3000, retries in CI. Test Priorities: P0 (critical, must pass before deploy), P1 (core functionality, ATDD), P2 (utilities), P3 (edge cases). All tests located in tests/ directory with unit/, e2e/, component/, and integration/ subdirectories. Test naming: descriptive names with priority tags (@P0, @P1, etc). Deterministic tests with explicit waits, no hard timeouts. Tests run in parallel locally, serially in CI.
+    </standards>
+    <locations>
+      <location>tests/unit/** - Unit test files</location>
+      <location>tests/e2e/** - E2E test files (.spec.ts)</location>
+      <location>tests/component/** - Component test files (.test.tsx)</location>
+      <location>tests/integration/** - Integration test files</location>
+    </locations>
+    <ideas>
+      <idea ac="AC1">Test that eslint fails on code style violations (mock ESLint violation in test PR)</idea>
+      <idea ac="AC2">Test that type-check fails on TypeScript errors (mock type error in test PR)</idea>
+      <idea ac="AC3">Test that vitest fails if a unit test fails (trigger test failure scenario)</idea>
+      <idea ac="AC4">Test that playwright fails if E2E test fails (trigger E2E test failure scenario)</idea>
+      <idea ac="AC5">Test that pushing to main branch triggers production deployment to Vercel</idea>
+      <idea ac="AC6">Test that pull request triggers preview deployment and comments URL on PR</idea>
+      <idea ac="AC7">Test that CI workflow exits with non-zero status if any check fails (fail-fast verification)</idea>
+      <idea ac="AC8">Test that production environment includes all three Supabase variables (NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY)</idea>
+      <idea ac="Performance">Measure and document typical CI run time targets: Lint+type-check &lt;1min, Unit tests &lt;1min, E2E tests &lt;2min, Build &lt;1min</idea>
+      <idea ac="Caching">Test that npm dependency caching reduces CI run time by 30-50%</idea>
+      <idea ac="Caching">Test that Playwright browser caching is effective and browsers are reused between runs</idea>
+    </ideas>
+  </tests>
+</story-context>

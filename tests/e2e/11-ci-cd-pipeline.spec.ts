@@ -282,7 +282,8 @@ test.describe('Story 1.7: CI/CD Pipeline Setup', () => {
 
       // THEN: Should use Node.js 20.x
       expect(workflowContent).toContain('node-version');
-      expect(workflowContent).toMatch(/node-version:\s*['"]?20/);
+      // Match either inline "node-version: 20.x" or matrix strategy "node-version: [20.x]"
+      expect(workflowContent).toMatch(/node-version[\s:]*(\[)?['"]?20/);
     });
 
     test('should use npm ci for faster, deterministic installs', async () => {
