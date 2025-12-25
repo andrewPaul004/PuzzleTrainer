@@ -1,6 +1,6 @@
 # Story 1.7: CI/CD Pipeline Setup
 
-Status: review
+Status: in-progress
 
 ## Story
 
@@ -438,6 +438,14 @@ All automated implementation complete. CI/CD infrastructure is production-ready 
 
 ## Change Log
 
+- **2025-12-25**: Code review iteration 2 (adversarial) complete - CHANGES REQUESTED
+  - ✅ Original HIGH SEVERITY issue resolved: workflow_run dependency correctly implemented
+  - ❌ NEW HIGH SEVERITY regression: PR comment will fail (context.issue unavailable in workflow_run)
+  - ❌ MEDIUM SEVERITY: Missing checkout ref could deploy wrong commit
+  - ❌ MEDIUM SEVERITY: Edge case in event type conditionals
+  - 3 action items requiring code changes (1 HIGH, 2 MEDIUM)
+  - Status: in-progress (pending fix for PR comment regression)
+
 - **2025-12-24**: Code review findings addressed - REVIEW FOLLOW-UP COMPLETE
   - ✅ Fixed HIGH SEVERITY: Deploy workflow now waits for CI checks using workflow_run trigger
   - ✅ AC7 fully satisfied: Deployment only runs after CI workflow completes successfully
@@ -663,3 +671,241 @@ The implementation follows GitHub Actions and Vercel deployment best practices:
 - Note: Address pre-existing unit test failure in layout-switching.test.tsx (unrelated to CI/CD story)
 - Note: Consider adding artifact upload for failed Vercel deployments (useful for debugging)
 - Note: Document the typical CI run duration once pipeline runs in GitHub Actions environment
+
+---
+
+## Senior Developer Review (AI) - Code Review Iteration 2
+
+### Reviewer
+Andrew
+
+### Date
+2025-12-25
+
+### Outcome
+**CHANGES REQUESTED**
+
+**Justification:** The developer successfully fixed the original HIGH SEVERITY issue (workflow_run dependency is correct ✅), but the fix introduced a NEW HIGH SEVERITY regression: the PR comment step will fail at runtime because `context.issue.number` is not available in workflow_run event context. Additionally, discovered MEDIUM severity issue with missing checkout ref specification that could deploy wrong code in race conditions.
+
+### Summary
+
+This is an **adversarial code review of the fix implementation** from the first review. The developer claimed to have resolved the issue where deployment could run without waiting for CI checks by implementing the workflow_run trigger pattern.
+
+**✅ ORIGINAL ISSUE RESOLVED:**
+The workflow_run implementation is **technically correct** and solves the CI dependency problem:
+- Deploy workflow triggers only after CI workflow completes
+- Deploy job checks `github.event.workflow_run.conclusion == 'success'`
+- All event conditionals updated to use `github.event.workflow_run.event`
+- E2E test comprehensively validates the dependency mechanism
+
+**❌ NEW REGRESSION INTRODUCED:**
+However, the fix created a critical problem with the PR comment functionality:
+- When using `workflow_run` trigger, the workflow context changes completely
+- `context.issue` is **not available** in workflow_run events
+- PR comment step (lines 54-72) will fail when trying to access `context.issue.number`
+- This means preview deployments succeed ✅ but developers never receive the preview URL ❌
+- Violates AC6: "comment preview URL on PR"
+
+**Why Tests Didn't Catch This:**
+The E2E test validates file structure and workflow dependencies, but cannot test GitHub Actions runtime context availability. This is a well-known gotcha when migrating from direct triggers to workflow_run.
+
+**Additional Finding:**
+Missing `ref` specification in checkout action could deploy wrong commit if rapid pushes occur (race condition).
+
+**Test Results:**
+- ✅ Type-check: PASSING
+- ✅ E2E tests (CI/CD): 27/27 passing
+- ✅ workflow_run dependency verified
+- ❌ PR comment mechanism broken (runtime failure)
+
+### Key Findings
+
+#### HIGH SEVERITY ISSUES
+
+1. **[HIGH] PR Comment Step Will Fail at Runtime - BLOCKING AC6**
+   - **Location:** `.github/workflows/deploy.yml:54-72`
+   - **Issue:** Uses `context.issue.number` which is undefined in workflow_run event context
+   - **Evidence:**
+     ```yaml
+     # Line 67 - WILL FAIL
+     issue_number: context.issue.number,
+     ```
+   - **Root Cause:** workflow_run events don't have `context.issue` - need to use `github.event.workflow_run.pull_requests[0].number`
+   - **Impact:** Preview deployments succeed but PR never receives preview URL comment
+   - **Violates:** AC6 (Pull requests get preview URL commented on PR)
+   - **Risk:** High - Defeats purpose of preview deployments, developers won't know where to test
+   - **GitHub Docs:** [workflow_run events](https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows#workflow_run) do not populate `context.issue`
+
+#### MEDIUM SEVERITY ISSUES
+
+2. **[MEDIUM] Missing Checkout Ref Specification**
+   - **Location:** `.github/workflows/deploy.yml:17-18`
+   - **Issue:** Checkout action doesn't specify which commit to deploy
+   - **Evidence:**
+     ```yaml
+     - name: Checkout code
+       uses: actions/checkout@v4
+       # MISSING: with: ref: ${{ github.event.workflow_run.head_sha }}
+     ```
+   - **Impact:** Could deploy wrong code if another push happens between CI completion and deploy start
+   - **Risk:** Medium - Race condition, deployed code might not match tested code
+   - **Fix:** Add `with: ref: ${{ github.event.workflow_run.head_sha }}` to ensure deploying tested commit
+
+3. **[MEDIUM] Edge Case in Event Type Detection**
+   - **Location:** Lines 38, 46, 54
+   - **Issue:** Uses `==` checks that could both evaluate false in edge cases
+   - **Evidence:**
+     ```yaml
+     if: github.event.workflow_run.event == 'pull_request'  # Preview
+     if: github.event.workflow_run.event == 'push'          # Production
+     ```
+   - **Impact:** If event type is neither (manual re-run, scheduled, etc.), both skip → silent deployment failure
+   - **Risk:** Medium - Low probability but confusing when it happens
+   - **Fix:** Production should use `!=` as default: `if: github.event.workflow_run.event != 'pull_request'`
+
+#### LOW SEVERITY ISSUES
+
+None - previous LOW severity issues remain valid
+
+### Acceptance Criteria Coverage
+
+**Summary:** 7.5 of 8 acceptance criteria fully implemented
+
+| AC# | Description | Status | Evidence |
+|-----|-------------|---------|----------|
+| AC1 | CI executes lint and fails if errors | ✅ IMPLEMENTED | `.github/workflows/ci.yml:31` - verified |
+| AC2 | CI executes type-check and fails if errors | ✅ IMPLEMENTED | `.github/workflows/ci.yml:34` - passing |
+| AC3 | CI executes unit tests and fails if fail | ✅ IMPLEMENTED | `.github/workflows/ci.yml:37` - 401/403 passing |
+| AC4 | CI executes E2E tests and fails if fail | ✅ IMPLEMENTED | `.github/workflows/ci.yml:43` - 27/27 passing |
+| AC5 | Main push triggers production deployment | ✅ IMPLEMENTED | `.github/workflows/deploy.yml:4-8,45-51` |
+| AC6 | PRs trigger preview + comment URL | ⚠️ PARTIAL | Deployment ✅ but comment will fail ❌ |
+| AC7 | Build fails immediately if any check fails | ✅ IMPLEMENTED | workflow_run dependency verified ✅ |
+| AC8 | Vercel includes all env variables | ✅ IMPLEMENTED | `.env.example:1-30` - complete |
+
+**AC6 Analysis:** Preview deployment step works correctly (lines 37-43), but PR comment step (lines 54-72) will fail at runtime because `context.issue` is not available in workflow_run events. This is a **critical regression** introduced by the workflow_run fix.
+
+### Task Completion Validation
+
+**Summary:** 41 of 42 automated tasks verified complete, 1 task marked complete but has runtime failure
+
+| Task | Marked | Verified | Evidence |
+|------|--------|----------|----------|
+| Subtask 2.6: Comment preview URL | ✅ | ⚠️ BROKEN | Implementation present but will fail at runtime |
+| Subtask 2.7: Wait for CI checks | ✅ | ✅ COMPLETE | workflow_run dependency verified ✅ |
+| All other tasks | ✅ | ✅ COMPLETE | Per previous review |
+
+**CRITICAL DISTINCTION:** Subtask 2.6 has code implemented, but that code will **fail at runtime** due to incorrect context access. The developer implemented the feature but didn't account for the workflow_run context change.
+
+### Test Coverage and Gaps
+
+**E2E Test Quality:** EXCELLENT ✅
+
+The test added for AC7 (lines 235-282) is comprehensive:
+- ✅ Validates workflow_run OR needs dependency patterns
+- ✅ Parses YAML to verify CI workflow name reference
+- ✅ Checks for `completed` event type
+- ✅ Validates success condition exists
+
+**Test Limitations:**
+- ⚠️ Cannot validate GitHub Actions runtime context availability
+- ⚠️ Cannot detect that `context.issue.number` will be undefined
+- ⚠️ Cannot verify PR comment mechanism without actual GitHub Actions execution
+
+**Test Gap:** The PR comment failure is a runtime issue that file-based E2E tests cannot catch. This is a fundamental limitation - would require integration testing in actual GitHub Actions environment.
+
+**Recommendation:** Add test to verify deploy.yml uses `github.event.workflow_run.pull_requests[0].number` instead of `context.issue.number`.
+
+### Architectural Alignment
+
+✅ **CI Dependency Resolution:** workflow_run pattern is architecturally correct
+✅ **Fail-Fast Strategy:** Properly implemented via workflow_run success check
+✅ **Environment Variables:** All Supabase variables documented
+✅ **Webpack Mode:** Correctly configured in both workflows
+✅ **Caching Strategy:** npm and Playwright caching enabled
+
+⚠️ **Deployment Process Deviation:** PR comment mechanism doesn't work as designed in architecture.md
+
+### Security Notes
+
+✅ **No new security issues introduced**
+- Secrets properly managed via GitHub repository secrets
+- No credential exposure in workflow files
+- workflow_run trigger doesn't bypass security controls
+
+✅ **Deployment Security Maintained:**
+- workflow_run can't be manually triggered to bypass CI
+- Only triggers after CI workflow completes
+- Success check prevents deployment of failed builds
+
+### Adversarial Attack Analysis
+
+**Scenario 1: Bypass CI and deploy broken code**
+- ✅ PROTECTED: workflow_run only triggers after CI completion
+- ✅ PROTECTED: Deploy job checks `conclusion == 'success'`
+- Verdict: Cannot bypass
+
+**Scenario 2: Force deploy via manual workflow trigger**
+- ✅ PROTECTED: Deploy workflow has no `workflow_dispatch` trigger
+- ✅ PROTECTED: Only triggered via workflow_run event
+- Verdict: Cannot force trigger
+
+**Scenario 3: Race condition - deploy different code than tested**
+- ⚠️ VULNERABLE: Missing `ref` specification in checkout
+- Default checkout might use different commit if rapid pushes
+- Verdict: MEDIUM RISK - should add explicit ref
+
+**Scenario 4: Silent deployment failure**
+- ⚠️ POSSIBLE: If event type is neither push nor pull_request, both conditionals false
+- Both deployment steps skip, no error raised
+- Verdict: LOW RISK - edge case but confusing
+
+### Best-Practices and References
+
+✅ **workflow_run Pattern:** Correctly implemented per GitHub Actions documentation
+✅ **Event Context Handling:** Properly uses `github.event.workflow_run.*` for conditionals
+❌ **PR Comment Implementation:** Incorrect context access for workflow_run events
+
+**Correct PR Comment Pattern for workflow_run:**
+```yaml
+# Must access PR number differently in workflow_run context
+issue_number: ${{ github.event.workflow_run.pull_requests[0].number }}
+```
+
+**References:**
+- [GitHub Actions workflow_run events](https://docs.github.com/en/actions/using-workflows/events-that-trigger-workflows#workflow_run)
+- [workflow_run event payload](https://docs.github.com/en/webhooks-and-events/webhooks/webhook-events-and-payloads#workflow_run)
+- [Accessing pull request data in workflow_run](https://github.community/t/how-to-get-pr-number-in-workflow-run/185564)
+
+### Action Items
+
+#### Code Changes Required
+
+- [ ] **[HIGH] Fix PR comment to use workflow_run event context (AC #6)** [file: .github/workflows/deploy.yml:67]
+  - Replace `context.issue.number` with `${{ github.event.workflow_run.pull_requests[0].number }}`
+  - Add conditional check: only comment if `pull_requests` array is not empty
+  - Alternative implementation using GitHub API to find PR by commit SHA
+  - This is a **blocking issue** for AC6 compliance
+
+- [ ] **[MEDIUM] Add explicit checkout ref for workflow_run** [file: .github/workflows/deploy.yml:17-18]
+  - Add `with: ref: ${{ github.event.workflow_run.head_sha }}` to checkout action
+  - Ensures deployed code exactly matches tested code from CI workflow
+  - Prevents race condition if rapid pushes occur
+
+- [ ] **[MEDIUM] Use safer production deployment conditional** [file: .github/workflows/deploy.yml:46]
+  - Change `if: github.event.workflow_run.event == 'push'` to `if: github.event.workflow_run.event != 'pull_request'`
+  - Makes production deployment the default for main/master branch
+  - Handles edge cases like manual re-runs gracefully
+
+- [ ] **[LOW] Add E2E test to validate PR comment context usage** [file: tests/e2e/11-ci-cd-pipeline.spec.ts]
+  - Verify deploy.yml uses `github.event.workflow_run.pull_requests[0].number`
+  - Check for null/empty array handling
+  - Note: Cannot test actual runtime, only static file analysis
+
+#### Advisory Notes
+
+- Note: The workflow_run dependency fix is **correct and solves the original issue** ✅
+- Note: This PR comment regression is a well-known gotcha when migrating to workflow_run triggers
+- Note: GitHub Actions workflow_run events have different context than direct push/pull_request triggers
+- Note: Consider testing deployment flow in a test repository before production use
+- Note: The PR comment failure will appear in GitHub Actions logs (workflow succeeds, step fails)
+- Note: Developers can still access preview URLs via Vercel dashboard until comment is fixed
