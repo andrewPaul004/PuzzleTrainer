@@ -1,16 +1,17 @@
 name: Deploy
 
 on:
-  push:
-    branches: [main, master]
-  pull_request:
+  workflow_run:
+    workflows: ["CI"]
+    types:
+      - completed
     branches: [main, master]
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    # Only deploy after CI passes
-    needs: []
+    # Only deploy after CI workflow completes successfully
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
 
     steps:
       - name: Checkout code
@@ -26,15 +27,15 @@ jobs:
         run: npm install --global vercel@latest
 
       - name: Pull Vercel Environment Information
-        run: vercel pull --yes --environment=${{ github.event_name == 'pull_request' && 'preview' || 'production' }} --token=${{ secrets.VERCEL_TOKEN }}
+        run: vercel pull --yes --environment=${{ github.event.workflow_run.event == 'pull_request' && 'preview' || 'production' }} --token=${{ secrets.VERCEL_TOKEN }}
 
       - name: Build Project Artifacts
-        run: vercel build ${{ github.event_name == 'pull_request' && '' || '--prod' }} --token=${{ secrets.VERCEL_TOKEN }}
+        run: vercel build ${{ github.event.workflow_run.event == 'pull_request' && '' || '--prod' }} --token=${{ secrets.VERCEL_TOKEN }}
         env:
           NEXT_FORCE_WEBPACK: '1'
 
       - name: Deploy to Vercel (Preview)
-        if: github.event_name == 'pull_request'
+        if: github.event.workflow_run.event == 'pull_request'
         id: deploy-preview
         run: |
           DEPLOYMENT_URL=$(vercel deploy --prebuilt --token=${{ secrets.VERCEL_TOKEN }})
@@ -42,7 +43,7 @@ jobs:
           echo "Preview deployment: $DEPLOYMENT_URL"
 
       - name: Deploy to Vercel (Production)
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+        if: github.event.workflow_run.event == 'push'
         id: deploy-production
         run: |
           DEPLOYMENT_URL=$(vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }})
@@ -50,7 +51,7 @@ jobs:
           echo "Production deployment: $DEPLOYMENT_URL"
 
       - name: Comment PR with Preview URL
-        if: github.event_name == 'pull_request'
+        if: github.event.workflow_run.event == 'pull_request'
         uses: actions/github-script@v7
         with:
           script: |

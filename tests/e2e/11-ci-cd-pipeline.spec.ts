@@ -231,6 +231,55 @@ test.describe('Story 1.7: CI/CD Pipeline Setup', () => {
       // Default behavior is fail-fast: true, so absence is acceptable
       expect(true).toBeTruthy();
     });
+
+    test('[P0] should configure deploy workflow to wait for CI checks before deploying', async () => {
+      // GIVEN: Deploy workflow file exists
+      const deployWorkflowPath = path.join(projectRoot, '.github', 'workflows', 'deploy.yml');
+
+      // WHEN: Reading deploy workflow configuration
+      expect(fs.existsSync(deployWorkflowPath)).toBeTruthy();
+      const deployContent = fs.readFileSync(deployWorkflowPath, 'utf-8');
+      const ciWorkflowPath = path.join(projectRoot, '.github', 'workflows', 'ci.yml');
+      const ciContent = fs.readFileSync(ciWorkflowPath, 'utf-8');
+
+      // Parse YAML to extract CI workflow name
+      const ciYaml = parseYaml(ciContent);
+      const ciWorkflowName = ciYaml.name;
+      expect(ciWorkflowName).toBeTruthy();
+
+      // Parse YAML to check deploy workflow dependencies
+      const deployYaml = parseYaml(deployContent);
+
+      // THEN: Deploy workflow should wait for CI workflow using workflow_run OR needs
+      const hasWorkflowRun = deployYaml.on?.workflow_run !== undefined;
+      const hasNeeds = deployYaml.jobs?.deploy?.needs !== undefined &&
+                       Array.isArray(deployYaml.jobs.deploy.needs) &&
+                       deployYaml.jobs.deploy.needs.length > 0;
+
+      // Verify deploy waits for CI using either pattern
+      expect(hasWorkflowRun || hasNeeds).toBeTruthy();
+
+      if (hasWorkflowRun) {
+        // Verify workflow_run references the CI workflow
+        const workflowRunConfig = deployYaml.on.workflow_run;
+        expect(workflowRunConfig.workflows).toBeDefined();
+        expect(Array.isArray(workflowRunConfig.workflows)).toBeTruthy();
+        expect(workflowRunConfig.workflows).toContain(ciWorkflowName);
+
+        // Verify it only runs on completion
+        expect(workflowRunConfig.types).toContain('completed');
+
+        // Verify deploy job checks for success
+        const deployJob = deployYaml.jobs?.deploy;
+        expect(deployJob.if).toContain('success');
+      } else if (hasNeeds) {
+        // Verify needs references a CI job
+        const ciJobNames = Object.keys(ciYaml.jobs || {});
+        const needs = deployYaml.jobs.deploy.needs;
+        const hasValidDependency = needs.some((jobName: string) => ciJobNames.includes(jobName));
+        expect(hasValidDependency).toBeTruthy();
+      }
+    });
   });
 
   test.describe('AC8: Vercel deployment includes required environment variables', () => {

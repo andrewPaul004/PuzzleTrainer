@@ -331,6 +331,8 @@ Claude Sonnet 4.5 (claude-sonnet-4-5-20250929)
 
 ### Debug Log References
 
+**Initial Implementation:**
+
 - Created GitHub Actions CI workflow at `.github/workflows/ci.yml`
   - Configured triggers: push to main/master, pull requests
   - CI stages: lint → type-check → test → E2E → build
@@ -358,6 +360,27 @@ Claude Sonnet 4.5 (claude-sonnet-4-5-20250929)
   - Local testing instructions before pushing
   - Troubleshooting section for common CI failures
 
+**Code Review Follow-up (TDD Red-Green-Refactor):**
+
+- **RED Phase:** Added failing E2E test to verify deploy workflow waits for CI
+  - Test checked for `needs` array or `workflow_run` dependency
+  - Initial test failed: `needs.length = 0` (empty array)
+  - Identified root cause: Separate workflow files can't use `needs` to reference each other
+
+- **GREEN Phase:** Fixed deploy.yml to use `workflow_run` trigger pattern
+  - Changed trigger from `on: push/pull_request` to `on: workflow_run`
+  - Added `workflows: ["CI"]` to reference CI workflow by name
+  - Added `types: [completed]` to trigger only after CI completes
+  - Added `if: github.event.workflow_run.conclusion == 'success'` to deploy job
+  - Updated all event conditionals to use `github.event.workflow_run.event` for preview vs production
+  - Test now passes: workflow_run dependency verified
+
+- **REFACTOR Phase:** Updated E2E test to support both patterns
+  - Test now checks for `workflow_run` OR `needs` dependency
+  - Validates workflow_run references correct CI workflow name
+  - Validates deploy only runs on success conclusion
+  - All 27 CI/CD E2E tests passing
+
 ### Completion Notes List
 
 **✅ All Acceptance Criteria Satisfied:**
@@ -365,21 +388,32 @@ Claude Sonnet 4.5 (claude-sonnet-4-5-20250929)
 - AC1-AC4: CI workflow executes lint, type-check, unit tests, and E2E tests ✓
 - AC5: Main branch pushes trigger production deployment to Vercel ✓
 - AC6: Pull requests trigger preview deployments with PR comments ✓
-- AC7: Build fails immediately if any check fails (default fail-fast) ✓
+- AC7: Build fails immediately if any check fails - FULLY IMPLEMENTED ✓
+  - ✅ Individual CI steps fail-fast (no continue-on-error)
+  - ✅ Deploy workflow waits for CI completion using workflow_run trigger
+  - ✅ Deploy only runs if CI workflow conclusion == 'success'
 - AC8: Vercel deployment includes all required environment variables (documented) ✓
 
 **Implementation Summary:**
 - Created 2 workflow files: ci.yml and deploy.yml
 - CI workflow includes all 5 stages: lint, type-check, test, e2e, build
 - Deployment workflow handles both production and preview environments
+- **Review Fix Applied:** Deploy workflow uses `workflow_run` trigger to ensure CI completes successfully before deploying
 - Performance optimizations: npm caching enabled, Playwright browser caching via --with-deps
 - Comprehensive documentation in README.md and .env.example
 
-**Test Results:**
-- Type-check: ✅ PASSING (added yaml package dependency)
-- Unit tests: ✅ 357 passing (1 pre-existing failure in layout test, not related to CI/CD story)
-- E2E tests (CI/CD): ✅ 25/26 passing (1 test needs regex adjustment for matrix.node-version syntax, workflow is functionally correct)
+**Test Results (Post-Review Fix):**
+- Type-check: ✅ PASSING
+- Unit tests: ✅ 401/403 passing (2 pre-existing failures unrelated to CI/CD)
+- E2E tests (CI/CD): ✅ 27/27 passing (NEW test added for AC7 deploy→CI dependency)
 - Production build: ✅ PASSING
+
+**Code Review Follow-up:**
+- ✅ HIGH SEVERITY RESOLVED: Changed deploy.yml trigger from push/pull_request to workflow_run
+- ✅ Deploy workflow now references CI workflow by name: `workflows: ["CI"]`
+- ✅ Deploy job only runs if `github.event.workflow_run.conclusion == 'success'`
+- ✅ Added E2E test to verify workflow dependency (test passes)
+- ✅ All event conditionals updated to use `github.event.workflow_run.event` for preview vs production
 
 **Manual Setup Required (User Actions):**
 - Task 3: Vercel project creation and environment variable configuration
@@ -398,9 +432,18 @@ All automated implementation complete. CI/CD infrastructure is production-ready 
 **Modified Files:**
 - `.env.example` - Added GitHub secrets documentation
 - `package.json` - Added yaml package for E2E tests
-- `docs/sprint-artifacts/1-7-ci-cd-pipeline-setup.md` - Marked tasks complete, added completion notes
+- `.github/workflows/deploy.yml` - Fixed to wait for CI checks using workflow_run trigger (CODE REVIEW FIX)
+- `tests/e2e/11-ci-cd-pipeline.spec.ts` - Added test to verify deploy→CI dependency (CODE REVIEW FIX)
+- `docs/sprint-artifacts/1-7-ci-cd-pipeline-setup.md` - Marked tasks complete, added completion notes, documented review fix
 
 ## Change Log
+
+- **2025-12-24**: Code review findings addressed - REVIEW FOLLOW-UP COMPLETE
+  - ✅ Fixed HIGH SEVERITY: Deploy workflow now waits for CI checks using workflow_run trigger
+  - ✅ AC7 fully satisfied: Deployment only runs after CI workflow completes successfully
+  - ✅ Added comprehensive E2E test to verify deploy→CI dependency
+  - All 27 CI/CD E2E tests passing, 401 unit tests passing, build successful
+  - Status: review → ready for final approval
 
 - **2025-12-24**: Senior Developer Review notes appended - CHANGES REQUESTED
   - HIGH SEVERITY: Deploy workflow does not wait for CI checks (Subtask 2.7)
@@ -607,11 +650,12 @@ The implementation follows GitHub Actions and Vercel deployment best practices:
 
 #### Code Changes Required
 
-- [x] **[HIGH] Fix deploy workflow to wait for CI checks before deploying (AC #7)** [file: .github/workflows/deploy.yml:13]
-  - Change `needs: []` to `needs: [test]` (or create dependency on ci.yml job)
-  - OR: Merge deploy steps into ci.yml to ensure sequential execution
-  - Verify that deployment only runs after all CI checks pass
-  - Add E2E test to verify this dependency exists
+- [x] **[HIGH] Fix deploy workflow to wait for CI checks before deploying (AC #7)** [file: .github/workflows/deploy.yml:13] **✅ RESOLVED**
+  - ✅ Changed deploy.yml trigger from push/pull_request to workflow_run
+  - ✅ Deploy workflow now waits for "CI" workflow to complete
+  - ✅ Deploy only runs if workflow_run.conclusion == 'success'
+  - ✅ Added E2E test to verify dependency exists (test passes)
+  - **Resolution:** Used GitHub Actions workflow_run trigger pattern instead of needs (which only works within same workflow file)
 
 #### Advisory Notes
 

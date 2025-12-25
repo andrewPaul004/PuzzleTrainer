@@ -51,7 +51,8 @@
       "Bash(powershell -Command \"Set-Location ''C:\\\\Users\\\\AndrewPaul\\\\source\\\\repos\\\\PuzzleTrainer''; npm run lint\")",
       "Bash(powershell -Command \"Set-Location ''C:\\\\Users\\\\AndrewPaul\\\\source\\\\repos\\\\PuzzleTrainer''; npx next lint .\")",
       "Bash(powershell -Command:*)",
-      "Bash(echo:*)"
+      "Bash(echo:*)",
+      "Bash(timeout 60 npx playwright test:*)"
     ],
     "deny": [],
     "ask": []
