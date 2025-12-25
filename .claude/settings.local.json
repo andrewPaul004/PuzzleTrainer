@@ -36,7 +36,10 @@
       "Skill(bmad:bmm:workflows:create-story)",
       "Bash(touch:*)",
       "Bash(cat:*)",
-      "Bash(wc:*)"
+      "Bash(wc:*)",
+      "Skill(bmad:bmm:workflows:story-ready)",
+      "Bash(ls -la \"C:\\\\Users\\\\AndrewPaul\\\\source\\\\repos\\\\PuzzleTrainer\\\\docs\\\\sprint-artifacts\"\" | grep -E \"status)",
+      "Bash(atdd \")"
     ],
     "deny": [],
     "ask": []

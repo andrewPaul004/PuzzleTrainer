@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id="puzzletrainer-bmm-story-context-1.5" v="1.0">
+  <metadata>
+    <epicId>1</epicId>
+    <storyId>5</storyId>
+    <title>Zustand Stores Setup</title>
+    <status>ready-for-dev</status>
+    <generatedAt>2025-12-24</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/1-5-zustand-stores-setup.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>developer</asA>
+    <iWant>global state management configured with Zustand</iWant>
+    <soThat>UI state and persisted preferences are managed consistently</soThat>
+    <tasks>
+      - Task 1: Create settingsStore with persist middleware (AC: #1, #2, #3, #5)
+      - Task 2: Create userStore for authentication state (AC: #1, #3, #4, #6)
+      - Task 3: Create trainingStore for active session state (AC: #1, #3, #4, #7)
+      - Task 4: Create gamificationStore with Dexie sync (AC: #1, #3, #4, #8)
+      - Task 5: Write unit tests for all stores (AC: All)
+      - Task 6: Create store documentation and usage examples (AC: All)
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC1">Four Zustand stores are created and functional: userStore, trainingStore, settingsStore, gamificationStore</criterion>
+    <criterion id="AC2">settingsStore persists to localStorage using Zustand persist middleware with key 'puzzletrainer-settings'</criterion>
+    <criterion id="AC3">All stores have proper TypeScript type definitions with no implicit any types</criterion>
+    <criterion id="AC4">Stores are accessible from any component without providers (no Context API wrapper needed)</criterion>
+    <criterion id="AC5">settingsStore contains: soundEnabled, defaultDifficulty, theme, colorBlindMode with corresponding setter functions</criterion>
+    <criterion id="AC6">userStore contains: currentUser, isAuthenticated, session state with setters</criterion>
+    <criterion id="AC7">trainingStore contains: activeSession state (timer, score, round, paused, moduleId) with actions</criterion>
+    <criterion id="AC8">gamificationStore contains: xp, level, currentStreak, longestStreak, lastTrainingDate with syncing logic to Dexie</criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture Documentation</title>
+        <section>Zustand (State Management) - Lines 305-347</section>
+        <snippet>Example Zustand pattern with persist middleware for settings store. Includes interface definition, store creation, and persist configuration with localStorage.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture Documentation</title>
+        <section>Data Layer - Lines 306-310</section>
+        <snippet>Zustand stores (transient UI state, settings, active session) work alongside Dexie for persistent data (sessions, progress, history). settingsStore uses persist middleware for immediate access without DB query.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture Documentation</title>
+        <section>Naming Conventions - Lines 402</section>
+        <snippet>Zustand Stores: camelCase with Store suffix (useSettingsStore, useTrainingStore). Store Files: kebab-case-store.ts (settings-store.ts, training-store.ts). Always use @/ import alias.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture Documentation</title>
+        <section>ADR-004: Zustand for Client State - Lines 883-889</section>
+        <snippet>Decision: Use Zustand with persist middleware for lightweight state management of UI state and persisted settings instead of Context API.</snippet>
+      </doc>
+      <doc>
+        <path>docs/epics.md</path>
+        <title>Epics Documentation</title>
+        <section>Story 1.5: Zustand Stores Setup - Lines 265-279</section>
+        <snippet>Epic 1 breakdown: userStore (current user state, auth status), trainingStore (active training session), settingsStore (persisted to localStorage), gamificationStore (XP, level, streak with Dexie sync).</snippet>
+      </doc>
+      <doc>
+        <path>docs/ux-design-specification.md</path>
+        <title>UX Design Specification</title>
+        <section>Performance Targets - Section 2.1</section>
+        <snippet>Settings read: Sub-10ms (localStorage is synchronous). State updates: Immediate (Zustand updates synchronously). Gamification sync to Dexie: Background, don't block UI.</snippet>
+      </doc>
+      <doc>
+        <path>docs/ux-design-specification.md</path>
+        <title>UX Design Specification</title>
+        <section>Theme Default - Section 3.1</section>
+        <snippet>Dark mode default: settingsStore theme defaults to 'dark'. Respects system preference if theme set to 'system'.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/1-4-dexie-database-setup-schema.md</path>
+        <title>Dexie Database Setup</title>
+        <section>Dexie Tables Available</section>
+        <snippet>Story 1.4 completed: Dexie database with 6 tables ready (users, sessions, assessments, skillProgress, achievements, syncQueue). Can sync gamificationStore to users table. Testing infrastructure with fake-indexeddb available.</snippet>
+      </doc>
+    </docs>
+
+    <code>
+      <artifact>
+        <path>src/lib/db/schema.ts</path>
+        <kind>type-definitions</kind>
+        <symbol>User, Session, Assessment, SkillProgress, Achievement, SyncOperation</symbol>
+        <lines>1-111</lines>
+        <reason>Defines User interface needed for userStore.currentUser and data models for gamificationStore sync to Dexie users table</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/db/index.ts</path>
+        <kind>database-module</kind>
+        <symbol>db - Dexie instance</symbol>
+        <reason>Dexie database instance needed for gamificationStore sync operations (syncToDexie, loadFromDexie actions)</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/db/hooks.ts</path>
+        <kind>react-hooks</kind>
+        <symbol>useLiveQuery, useUser, useSessions, useProgress</symbol>
+        <reason>React hooks for Dexie integration. Can use useLiveQuery in components to subscribe to store state synced to Dexie</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/utils.ts</path>
+        <kind>utility</kind>
+        <symbol>cn</symbol>
+        <reason>Utility function for className merging, may be needed for store-related component styling</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/utils/id.ts</path>
+        <kind>utility</kind>
+        <symbol>generateId, isValidId</symbol>
+        <reason>ID generation utilities available for creating store-managed entity IDs (sessions, users, etc.)</reason>
+      </artifact>
+      <artifact>
+        <path>package.json</path>
+        <kind>dependencies</kind>
+        <symbol>zustand@5.0.9, dexie@4.2.1, dexie-react-hooks@4.2.0</symbol>
+        <reason>All required dependencies already installed: zustand for stores, dexie for sync, testing infrastructure with fake-indexeddb@6.2.5</reason>
+      </artifact>
+    </code>
+
+    <dependencies>
+      <ecosystem name="npm">
+        <package name="zustand" version="5.0.9" usage="Global state management for UI state and persisted settings"/>
+        <package name="dexie" version="4.2.1" usage="IndexedDB database for gamificationStore sync operations"/>
+        <package name="dexie-react-hooks" version="4.2.0" usage="React hooks for Dexie integration"/>
+        <package name="typescript" version="5.9.3" usage="TypeScript strict mode for store type definitions"/>
+        <package name="vitest" version="4.0.15" usage="Unit testing framework for store tests"/>
+        <package name="fake-indexeddb" version="6.2.5" usage="Mock IndexedDB for unit tests (installed in devDependencies)"/>
+      </ecosystem>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint type="architecture">Zustand stores must not use Context API providers - stores are directly accessible from any component via hooks (e.g., const { soundEnabled } = useSettingsStore())</constraint>
+    <constraint type="typing">TypeScript strict mode enforced - all stores must have explicit type definitions with no implicit 'any' types. Run 'npm run type-check' to validate.</constraint>
+    <constraint type="naming">Follow naming conventions: store files kebab-case-store.ts, store functions camelCase with Store suffix (useSettingsStore), interfaces PascalCase, imports use @/ alias</constraint>
+    <constraint type="performance">settingsStore reads from localStorage are synchronous (sub-10ms). Gamification sync to Dexie must be asynchronous and non-blocking to UI.</constraint>
+    <constraint type="persistence">settingsStore must use Zustand persist middleware with createJSONStorage(() => localStorage) and key 'puzzletrainer-settings'</constraint>
+    <constraint type="dark-mode">Theme store default must be 'dark' per CLAUDE.md dark mode default requirement</constraint>
+    <constraint type="testing">All stores require unit tests covering: default state, all setters/actions, localStorage persistence (mock), Dexie sync (use fake-indexeddb), type safety</constraint>
+    <constraint type="dexie-integration">gamificationStore sync must use existing Dexie instance from Story 1.4. Use db.users.update() for persist, useLiveQuery(() =&gt; db.users.get(userId)) for reactive hydration</constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>SettingsState</name>
+      <kind>Zustand Store Interface</kind>
+      <signature>interface SettingsState {
+  soundEnabled: boolean;
+  defaultDifficulty: 'easy' | 'medium' | 'hard';
+  theme: 'dark' | 'light' | 'system';
+  colorBlindMode: 'none' | 'deuteranopia' | 'protanopia' | 'tritanopia';
+  setSoundEnabled: (enabled: boolean) =&gt; void;
+  setDefaultDifficulty: (difficulty: 'easy' | 'medium' | 'hard') =&gt; void;
+  setTheme: (theme: 'dark' | 'light' | 'system') =&gt; void;
+  setColorBlindMode: (mode: string) =&gt; void;
+}</signature>
+      <path>src/lib/stores/settings-store.ts</path>
+    </interface>
+    <interface>
+      <name>UserState</name>
+      <kind>Zustand Store Interface</kind>
+      <signature>interface UserState {
+  currentUser: User | null;
+  isAuthenticated: boolean;
+  session: any; // Future Supabase session
+  setUser: (user: User) =&gt; void;
+  setSession: (session: any) =&gt; void;
+  clearUser: () =&gt; void;
+  isGuest: boolean; // Computed property
+}</signature>
+      <path>src/lib/stores/user-store.ts</path>
+    </interface>
+    <interface>
+      <name>ActiveSession</name>
+      <kind>Type Definition</kind>
+      <signature>interface ActiveSession {
+  moduleId: string;
+  difficulty: 'easy' | 'medium' | 'hard';
+  timer: number;
+  score: number;
+  currentRound: number;
+  totalRounds: number;
+  paused: boolean;
+  startedAt: Date;
+}</signature>
+      <path>src/lib/stores/training-store.ts</path>
+    </interface>
+    <interface>
+      <name>TrainingState</name>
+      <kind>Zustand Store Interface</kind>
+      <signature>interface TrainingState {
+  activeSession: ActiveSession | null;
+  startSession: (moduleId: string, difficulty: 'easy' | 'medium' | 'hard') =&gt; void;
+  updateRound: (roundResult: any) =&gt; void;
+  pauseSession: () =&gt; void;
+  resumeSession: () =&gt; void;
+  endSession: () =&gt; Promise&lt;void&gt;; // Saves to Dexie
+  resetSession: () =&gt; void;
+}</signature>
+      <path>src/lib/stores/training-store.ts</path>
+    </interface>
+    <interface>
+      <name>GamificationState</name>
+      <kind>Zustand Store Interface</kind>
+      <signature>interface GamificationState {
+  xp: number;
+  level: number; // Calculated: Math.floor(xp / 100)
+  currentStreak: number;
+  longestStreak: number;
+  lastTrainingDate: Date | null;
+  addXP: (amount: number) =&gt; void;
+  updateStreak: () =&gt; void;
+  syncToDexie: () =&gt; Promise&lt;void&gt;;
+  loadFromDexie: (userId: string) =&gt; Promise&lt;void&gt;;
+}</signature>
+      <path>src/lib/stores/gamification-store.ts</path>
+    </interface>
+    <interface>
+      <name>useSettingsStore</name>
+      <kind>React Hook</kind>
+      <signature>const useSettingsStore = create&lt;SettingsState&gt;(
+  persist(
+    (set) =&gt; ({ /* state and actions */ }),
+    {
+      name: 'puzzletrainer-settings',
+      storage: createJSONStorage(() =&gt; localStorage),
+    }
+  )
+);</signature>
+      <path>src/lib/stores/settings-store.ts</path>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>Unit tests use Vitest framework testing each store's default state, all setter/action functions, type safety, and localStorage persistence (settingsStore) or Dexie sync (gamificationStore). Integration tests verify store interaction with React components. All stores must have 90%+ code coverage. Tests use factories for User entities and mock/fake implementations for localStorage and Dexie. Synchronous state updates are tested directly; async operations (Dexie sync) are tested with fake-indexeddb polyfill configured in tests/unit/setup.ts.</standards>
+    <locations>
+      - tests/unit/stores/ (new directory for store unit tests)
+      - tests/unit/setup.ts (Vitest configuration with fake-indexeddb polyfill)
+      - tests/support/helpers/ (test utilities and mocks)
+      - tests/support/factories/ (User entity factories)
+    </locations>
+    <ideas>
+      <idea ac-id="AC1">Test that all four stores initialize without errors and are accessible via hooks</idea>
+      <idea ac-id="AC2">Test that settingsStore persists to localStorage with correct key, survives page reload (mock localStorage)</idea>
+      <idea ac-id="AC3">Test that all store interfaces have proper TypeScript definitions with no implicit any (type-check passes)</idea>
+      <idea ac-id="AC4">Test that stores can be used in multiple components simultaneously without provider setup</idea>
+      <idea ac-id="AC5">Test settingsStore fields (soundEnabled, defaultDifficulty, theme, colorBlindMode) with correct defaults and type constraints</idea>
+      <idea ac-id="AC6">Test userStore fields (currentUser, isAuthenticated, session) and computed isGuest property</idea>
+      <idea ac-id="AC7">Test trainingStore session lifecycle (startSession, updateRound, pauseSession, resumeSession, endSession, resetSession)</idea>
+      <idea ac-id="AC8">Test gamificationStore XP/level calculation, streak logic, and sync to Dexie users table</idea>
+      <idea ac-id="AC2">Test localStorage persistence mock - verify settingsStore state survives simulated page reload</idea>
+      <idea ac-id="AC8">Test gamificationStore loadFromDexie action with fake-indexeddb, hydrating state from User entity</idea>
+      <idea ac-id="general">Test state isolation - mutations in one store don't affect others</idea>
+      <idea ac-id="general">Test concurrent access - multiple components updating store state simultaneously</idea>
+      <idea ac-id="general">Edge case: null/undefined values in userStore.currentUser transitions</idea>
+      <idea ac-id="general">Edge case: Dexie sync error handling when IndexedDB operations fail</idea>
+    </ideas>
+  </tests>
+</story-context>
