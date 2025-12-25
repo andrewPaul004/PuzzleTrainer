@@ -1,6 +1,6 @@
 # Story 1.7: CI/CD Pipeline Setup
 
-Status: in-progress
+Status: review
 
 ## Story
 
@@ -360,7 +360,7 @@ Claude Sonnet 4.5 (claude-sonnet-4-5-20250929)
   - Local testing instructions before pushing
   - Troubleshooting section for common CI failures
 
-**Code Review Follow-up (TDD Red-Green-Refactor):**
+**Code Review Follow-up Iteration 1 (TDD Red-Green-Refactor):**
 
 - **RED Phase:** Added failing E2E test to verify deploy workflow waits for CI
   - Test checked for `needs` array or `workflow_run` dependency
@@ -380,6 +380,33 @@ Claude Sonnet 4.5 (claude-sonnet-4-5-20250929)
   - Validates workflow_run references correct CI workflow name
   - Validates deploy only runs on success conclusion
   - All 27 CI/CD E2E tests passing
+
+**Code Review Follow-up Iteration 2 (TDD Red-Green-Refactor - Adversarial Review):**
+
+- **RED Phase:** Added 3 failing E2E tests for workflow_run context issues
+  - Test 1: PR comment uses `context.issue.number` (unavailable in workflow_run)
+  - Test 2: Checkout missing explicit ref (could deploy wrong commit)
+  - Test 3: Production conditional uses `==` instead of safer `!=`
+  - All 3 tests failed as expected, confirming regressions
+
+- **GREEN Phase:** Fixed all 3 workflow_run context issues
+  - Fix 1 (HIGH): PR comment now uses `github.event.workflow_run.pull_requests[0].number`
+    - Added null check for pull_requests array before commenting
+    - Uses `toJSON()` to properly access workflow_run event payload
+    - Uses `github.event.workflow_run.head_sha` for commit reference
+  - Fix 2 (MEDIUM): Checkout action now specifies `ref: ${{ github.event.workflow_run.head_sha }}`
+    - Ensures deployed code exactly matches tested code
+    - Prevents race condition if rapid pushes occur
+  - Fix 3 (MEDIUM): Production deployment uses `!= 'pull_request'` conditional
+    - Makes production the default/fallback deployment
+    - Handles edge cases (manual re-runs, scheduled workflows) gracefully
+
+- **REFACTOR Phase:** All tests passing, no regressions
+  - 30/30 CI/CD E2E tests passing
+  - 402/403 unit tests passing (1 pre-existing failure unrelated to story)
+  - Type-check: PASSING
+  - Production build: SUCCESSFUL
+  - All 8 acceptance criteria fully satisfied
 
 ### Completion Notes List
 
@@ -402,18 +429,25 @@ Claude Sonnet 4.5 (claude-sonnet-4-5-20250929)
 - Performance optimizations: npm caching enabled, Playwright browser caching via --with-deps
 - Comprehensive documentation in README.md and .env.example
 
-**Test Results (Post-Review Fix):**
+**Test Results (Post-Review Iteration 2):**
 - Type-check: ✅ PASSING
-- Unit tests: ✅ 401/403 passing (2 pre-existing failures unrelated to CI/CD)
-- E2E tests (CI/CD): ✅ 27/27 passing (NEW test added for AC7 deploy→CI dependency)
+- Unit tests: ✅ 402/403 passing (1 pre-existing failure unrelated to CI/CD)
+- E2E tests (CI/CD): ✅ 30/30 passing (+3 new tests for workflow_run context fixes)
 - Production build: ✅ PASSING
 
-**Code Review Follow-up:**
+**Code Review Follow-up (Iteration 1):**
 - ✅ HIGH SEVERITY RESOLVED: Changed deploy.yml trigger from push/pull_request to workflow_run
 - ✅ Deploy workflow now references CI workflow by name: `workflows: ["CI"]`
 - ✅ Deploy job only runs if `github.event.workflow_run.conclusion == 'success'`
 - ✅ Added E2E test to verify workflow dependency (test passes)
 - ✅ All event conditionals updated to use `github.event.workflow_run.event` for preview vs production
+
+**Code Review Follow-up (Iteration 2 - Adversarial):**
+- ✅ HIGH SEVERITY RESOLVED: PR comment now uses workflow_run pull_requests array (not context.issue)
+- ✅ MEDIUM SEVERITY RESOLVED: Checkout action specifies explicit ref from workflow_run.head_sha
+- ✅ MEDIUM SEVERITY RESOLVED: Production deployment uses safer != conditional
+- ✅ Added 3 comprehensive E2E tests to validate all workflow_run context fixes
+- ✅ TDD red-green-refactor approach: All tests failed (RED), all fixes applied (GREEN), no regressions (REFACTOR)
 
 **Manual Setup Required (User Actions):**
 - Task 3: Vercel project creation and environment variable configuration
@@ -432,11 +466,24 @@ All automated implementation complete. CI/CD infrastructure is production-ready 
 **Modified Files:**
 - `.env.example` - Added GitHub secrets documentation
 - `package.json` - Added yaml package for E2E tests
-- `.github/workflows/deploy.yml` - Fixed to wait for CI checks using workflow_run trigger (CODE REVIEW FIX)
-- `tests/e2e/11-ci-cd-pipeline.spec.ts` - Added test to verify deploy→CI dependency (CODE REVIEW FIX)
-- `docs/sprint-artifacts/1-7-ci-cd-pipeline-setup.md` - Marked tasks complete, added completion notes, documented review fix
+- `.github/workflows/deploy.yml` - Fixed workflow_run context issues (CODE REVIEW ITERATIONS 1 & 2)
+  - Iteration 1: Added workflow_run trigger to wait for CI completion
+  - Iteration 2: Fixed PR comment context, added explicit checkout ref, safer production conditional
+- `tests/e2e/11-ci-cd-pipeline.spec.ts` - Added comprehensive E2E tests (CODE REVIEW ITERATIONS 1 & 2)
+  - Iteration 1: Added test to verify deploy→CI dependency
+  - Iteration 2: Added 3 tests to validate workflow_run context fixes
+- `docs/sprint-artifacts/1-7-ci-cd-pipeline-setup.md` - Marked tasks complete, added completion notes, documented all review fixes
 
 ## Change Log
+
+- **2025-12-25**: Code review iteration 2 (adversarial) fixes complete - READY FOR FINAL APPROVAL
+  - ✅ ALL ACTION ITEMS RESOLVED: Fixed 3 workflow_run context issues using TDD red-green-refactor
+  - ✅ HIGH SEVERITY: PR comment now uses workflow_run pull_requests array (not context.issue)
+  - ✅ MEDIUM SEVERITY: Checkout action uses explicit ref from workflow_run.head_sha
+  - ✅ MEDIUM SEVERITY: Production deployment uses safer != conditional
+  - ✅ Added 3 comprehensive E2E tests (30/30 CI/CD tests passing)
+  - ✅ All 8 acceptance criteria fully satisfied, no regressions
+  - Status: in-progress → ready for review (pending final approval)
 
 - **2025-12-25**: Code review iteration 2 (adversarial) complete - CHANGES REQUESTED
   - ✅ Original HIGH SEVERITY issue resolved: workflow_run dependency correctly implemented
@@ -880,26 +927,32 @@ issue_number: ${{ github.event.workflow_run.pull_requests[0].number }}
 
 #### Code Changes Required
 
-- [ ] **[HIGH] Fix PR comment to use workflow_run event context (AC #6)** [file: .github/workflows/deploy.yml:67]
-  - Replace `context.issue.number` with `${{ github.event.workflow_run.pull_requests[0].number }}`
-  - Add conditional check: only comment if `pull_requests` array is not empty
-  - Alternative implementation using GitHub API to find PR by commit SHA
-  - This is a **blocking issue** for AC6 compliance
+- [x] **[HIGH] Fix PR comment to use workflow_run event context (AC #6)** [file: .github/workflows/deploy.yml:67] **✅ RESOLVED**
+  - ✅ Replaced `context.issue.number` with `github.event.workflow_run.pull_requests[0].number`
+  - ✅ Added conditional check: only comments if `pull_requests` array is not empty
+  - ✅ Uses `github.event.workflow_run.head_sha` for commit reference
+  - ✅ AC6 fully compliant - PR comment will work in workflow_run context
+  - **Resolution:** Used `toJSON(github.event.workflow_run.pull_requests)` to access PR data, with null check before commenting
 
-- [ ] **[MEDIUM] Add explicit checkout ref for workflow_run** [file: .github/workflows/deploy.yml:17-18]
-  - Add `with: ref: ${{ github.event.workflow_run.head_sha }}` to checkout action
-  - Ensures deployed code exactly matches tested code from CI workflow
-  - Prevents race condition if rapid pushes occur
+- [x] **[MEDIUM] Add explicit checkout ref for workflow_run** [file: .github/workflows/deploy.yml:17-18] **✅ RESOLVED**
+  - ✅ Added `with: ref: ${{ github.event.workflow_run.head_sha }}` to checkout action
+  - ✅ Deployed code now exactly matches tested code from CI workflow
+  - ✅ Race condition prevented - no risk of deploying different commit than tested
+  - **Resolution:** Checkout action now uses explicit ref from workflow_run event payload
 
-- [ ] **[MEDIUM] Use safer production deployment conditional** [file: .github/workflows/deploy.yml:46]
-  - Change `if: github.event.workflow_run.event == 'push'` to `if: github.event.workflow_run.event != 'pull_request'`
-  - Makes production deployment the default for main/master branch
-  - Handles edge cases like manual re-runs gracefully
+- [x] **[MEDIUM] Use safer production deployment conditional** [file: .github/workflows/deploy.yml:46] **✅ RESOLVED**
+  - ✅ Changed `if: github.event.workflow_run.event == 'push'` to `if: github.event.workflow_run.event != 'pull_request'`
+  - ✅ Production deployment is now the default/fallback for main/master branch
+  - ✅ Handles edge cases (manual re-runs, scheduled workflows) gracefully
+  - **Resolution:** Production deployment uses safer != conditional, preview deployment uses explicit == check
 
-- [ ] **[LOW] Add E2E test to validate PR comment context usage** [file: tests/e2e/11-ci-cd-pipeline.spec.ts]
-  - Verify deploy.yml uses `github.event.workflow_run.pull_requests[0].number`
-  - Check for null/empty array handling
-  - Note: Cannot test actual runtime, only static file analysis
+- [x] **[LOW] Add E2E test to validate PR comment context usage** [file: tests/e2e/11-ci-cd-pipeline.spec.ts] **✅ RESOLVED**
+  - ✅ Added comprehensive test suite: "Code Review Iteration 2: workflow_run Context Fixes"
+  - ✅ Test verifies deploy.yml uses `github.event.workflow_run.pull_requests` (not context.issue)
+  - ✅ Test validates checkout ref specification with head_sha
+  - ✅ Test confirms production conditional uses != operator
+  - ✅ All 3 new tests passing (30/30 total CI/CD E2E tests passing)
+  - **Resolution:** Added 3 new E2E tests using TDD red-green-refactor approach
 
 #### Advisory Notes
 

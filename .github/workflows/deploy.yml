@@ -16,6 +16,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -43,7 +45,7 @@ jobs:
           echo "Preview deployment: $DEPLOYMENT_URL"
 
       - name: Deploy to Vercel (Production)
-        if: github.event.workflow_run.event == 'push'
+        if: github.event.workflow_run.event != 'pull_request'
         id: deploy-production
         run: |
           DEPLOYMENT_URL=$(vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }})
@@ -56,16 +58,27 @@ jobs:
         with:
           script: |
             const deploymentUrl = '${{ steps.deploy-preview.outputs.deployment_url }}';
+            const pullRequests = ${{ toJSON(github.event.workflow_run.pull_requests) }};
+
+            // workflow_run context doesn't have context.issue - must use pull_requests array
+            if (!pullRequests || pullRequests.length === 0) {
+              console.log('No pull request found in workflow_run event');
+              return;
+            }
+
+            const prNumber = pullRequests[0].number;
+            const headSha = '${{ github.event.workflow_run.head_sha }}';
+
             const comment = `## 🚀 Preview Deployment Ready
 
             **Preview URL:** ${deploymentUrl}
 
             Visit the preview to test your changes before merging.
 
-            *Deployed from commit: ${context.sha.substring(0, 7)}*`;
+            *Deployed from commit: ${headSha.substring(0, 7)}*`;
 
             github.rest.issues.createComment({
-              issue_number: context.issue.number,
+              issue_number: prNumber,
               owner: context.repo.owner,
               repo: context.repo.repo,
               body: comment

@@ -442,4 +442,75 @@ test.describe('Story 1.7: CI/CD Pipeline Setup', () => {
       expect(hasVercelJson || hasWorkflowIntegration).toBeTruthy();
     });
   });
+
+  test.describe('Code Review Iteration 2: workflow_run Context Fixes', () => {
+
+    test('[P0] PR comment should use workflow_run context for PR number', async () => {
+      // GIVEN: Deploy workflow uses workflow_run trigger
+      const deployWorkflowPath = path.join(projectRoot, '.github', 'workflows', 'deploy.yml');
+      expect(fs.existsSync(deployWorkflowPath)).toBeTruthy();
+
+      // WHEN: Reading deploy workflow
+      const deployContent = fs.readFileSync(deployWorkflowPath, 'utf-8');
+      const deployYaml = parseYaml(deployContent);
+
+      // Verify workflow_run trigger exists
+      expect(deployYaml.on?.workflow_run).toBeDefined();
+
+      // THEN: PR comment step should use workflow_run context, not context.issue
+      // context.issue is NOT available in workflow_run events
+      // Must use: github.event.workflow_run.pull_requests[0].number
+      expect(deployContent).not.toContain('context.issue.number');
+
+      // Should use workflow_run PR context
+      expect(deployContent).toContain('github.event.workflow_run.pull_requests');
+    });
+
+    test('[P1] Checkout should specify explicit ref from workflow_run', async () => {
+      // GIVEN: Deploy workflow uses workflow_run trigger
+      const deployWorkflowPath = path.join(projectRoot, '.github', 'workflows', 'deploy.yml');
+      expect(fs.existsSync(deployWorkflowPath)).toBeTruthy();
+
+      // WHEN: Reading deploy workflow
+      const deployContent = fs.readFileSync(deployWorkflowPath, 'utf-8');
+      const deployYaml = parseYaml(deployContent);
+
+      // THEN: Checkout action should specify ref to deploy exact tested commit
+      const deployJob = deployYaml.jobs?.deploy;
+      expect(deployJob).toBeDefined();
+
+      const checkoutStep = deployJob.steps?.find((step: any) =>
+        step.uses?.includes('actions/checkout')
+      );
+      expect(checkoutStep).toBeDefined();
+
+      // Must specify ref to deploy the commit that was tested
+      expect(checkoutStep.with?.ref).toBeDefined();
+      expect(checkoutStep.with.ref).toContain('github.event.workflow_run.head_sha');
+    });
+
+    test('[P1] Production deployment should use safer conditional (!=)', async () => {
+      // GIVEN: Deploy workflow has production deployment step
+      const deployWorkflowPath = path.join(projectRoot, '.github', 'workflows', 'deploy.yml');
+      expect(fs.existsSync(deployWorkflowPath)).toBeTruthy();
+
+      // WHEN: Reading deploy workflow
+      const deployContent = fs.readFileSync(deployWorkflowPath, 'utf-8');
+      const deployYaml = parseYaml(deployContent);
+
+      // THEN: Production deployment should be default (not preview)
+      // Preview should use ==, Production should use != for safety
+      const deployJob = deployYaml.jobs?.deploy;
+      expect(deployJob).toBeDefined();
+
+      const productionStep = deployJob.steps?.find((step: any) =>
+        step.id === 'deploy-production' || step.name?.includes('Production')
+      );
+      expect(productionStep).toBeDefined();
+
+      // Production should be the fallback (use != pull_request)
+      expect(productionStep.if).toContain('!=');
+      expect(productionStep.if).toContain('pull_request');
+    });
+  });
 });
