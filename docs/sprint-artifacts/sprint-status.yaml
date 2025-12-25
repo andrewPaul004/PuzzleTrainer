@@ -44,7 +44,7 @@ development_status:
   1-3-core-layout-components: done  # ✅ APPROVED - All ACs complete, build passes, 141 tests passing
   1-4-dexie-database-setup-schema: done  # ✅ COMPLETE - TypeScript blocker resolved, all ACs verified, production-ready
   1-5-zustand-stores-setup: done  # ✅ APPROVED - Senior developer review complete. All 8 ACs implemented, 71 tests passing, TypeScript strict mode, zero issues
-  1-6-pwa-configuration-service-worker: backlog
+  1-6-pwa-configuration-service-worker: review
   1-7-ci-cd-pipeline-setup: backlog
   epic-1-retrospective: optional
 

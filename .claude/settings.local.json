@@ -37,9 +37,15 @@
       "Bash(touch:*)",
       "Bash(cat:*)",
       "Bash(wc:*)",
-      "Skill(bmad:bmm:workflows:story-ready)",
-      "Bash(ls -la \"C:\\\\Users\\\\AndrewPaul\\\\source\\\\repos\\\\PuzzleTrainer\\\\docs\\\\sprint-artifacts\"\" | grep -E \"status)",
-      "Bash(atdd \")"
+      "Bash(cmd /c:*)",
+      "Bash(ls:*)",
+      "Bash(grep:*)",
+      "Bash(node scripts/create-minimal-pwa-icons.js:*)",
+      "Bash(manifest \")",
+      "Bash(findstr:*)",
+      "Bash(file:*)",
+      "Bash(timeout 120 npm run test:e2e:*)",
+      "Bash(rm:*)"
     ],
     "deny": [],
     "ask": []

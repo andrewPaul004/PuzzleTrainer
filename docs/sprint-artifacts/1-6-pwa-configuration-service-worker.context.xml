@@ -1,0 +1,420 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>1</epicId>
+    <storyId>6</storyId>
+    <title>PWA Configuration &amp; Service Worker</title>
+    <status>drafted</status>
+    <generatedAt>2025-12-24</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/1-6-pwa-configuration-service-worker.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user</asA>
+    <iWant>the app to work offline and be installable</iWant>
+    <soThat>I can train even without internet connection</soThat>
+    <tasks>
+      <task id="1">
+        <title>Configure Serwist service worker in Next.js config</title>
+        <acceptanceCriteria>
+          <reference id="AC1"/>
+          <reference id="AC3"/>
+          <reference id="AC8"/>
+        </acceptanceCriteria>
+        <subtasks>
+          <subtask id="1.1">Install @serwist/next and serwist dependencies (should already be installed from Story 1.1)</subtask>
+          <subtask id="1.2">Update next.config.ts to integrate Serwist plugin with withSerwist wrapper</subtask>
+          <subtask id="1.3">Configure cache strategies: Static assets use CacheFirst, API routes use NetworkFirst</subtask>
+          <subtask id="1.4">Define runtime caching rules for static assets, app shell, and API routes</subtask>
+          <subtask id="1.5">Configure service worker registration in src/app/layout.tsx</subtask>
+        </subtasks>
+      </task>
+      <task id="2">
+        <title>Create PWA manifest.json</title>
+        <acceptanceCriteria>
+          <reference id="AC6"/>
+          <reference id="AC7"/>
+        </acceptanceCriteria>
+        <subtasks>
+          <subtask id="2.1">Create public/manifest.json with app metadata (name: "PuzzleTrainer", short_name, description, theme_color: #8b5cf6, background_color: #0c0a1d)</subtask>
+          <subtask id="2.2">Define display mode as "standalone" for installed app experience</subtask>
+          <subtask id="2.3">Configure start_url as "/" and scope as "/"</subtask>
+          <subtask id="2.4">Add icon references to 192x192 and 512x512 PNG icons</subtask>
+          <subtask id="2.5">Link manifest in src/app/layout.tsx metadata</subtask>
+        </subtasks>
+      </task>
+      <task id="3">
+        <title>Create PWA icons</title>
+        <acceptanceCriteria>
+          <reference id="AC7"/>
+        </acceptanceCriteria>
+        <subtasks>
+          <subtask id="3.1">Create or generate 192x192px PWA icon (puzzle brain theme, violet primary color)</subtask>
+          <subtask id="3.2">Create or generate 512x512px PWA icon (same design, higher resolution)</subtask>
+          <subtask id="3.3">Save icons to public/icons/ directory</subtask>
+          <subtask id="3.4">Optimize icon file sizes (use PNG compression)</subtask>
+          <subtask id="3.5">Add favicon.ico referencing PWA icon for browser tab</subtask>
+        </subtasks>
+      </task>
+      <task id="4">
+        <title>Create offline fallback page</title>
+        <acceptanceCriteria>
+          <reference id="AC4"/>
+        </acceptanceCriteria>
+        <subtasks>
+          <subtask id="4.1">Create src/app/~offline/page.tsx route for offline fallback</subtask>
+          <subtask id="4.2">Design offline page UI: friendly message, offline icon, cached content notice</subtask>
+          <subtask id="4.3">Add "You are offline" heading with explanation of cached vs uncached content</subtask>
+          <subtask id="4.4">Include navigation links to likely-cached routes (dashboard, training)</subtask>
+          <subtask id="4.5">Configure Serwist to serve this page when offline requests fail</subtask>
+        </subtasks>
+      </task>
+      <task id="5">
+        <title>Create useOnlineStatus hook</title>
+        <acceptanceCriteria>
+          <reference id="AC2"/>
+        </acceptanceCriteria>
+        <subtasks>
+          <subtask id="5.1">Create src/hooks/use-online-status.ts hook using navigator.onLine</subtask>
+          <subtask id="5.2">Add event listeners for 'online' and 'offline' browser events</subtask>
+          <subtask id="5.3">Return isOnline boolean state that components can use</subtask>
+          <subtask id="5.4">Cleanup event listeners on unmount</subtask>
+          <subtask id="5.5">Export hook for use in header/navigation components</subtask>
+        </subtasks>
+      </task>
+      <task id="6">
+        <title>Add offline indicator to UI</title>
+        <acceptanceCriteria>
+          <reference id="AC2"/>
+        </acceptanceCriteria>
+        <subtasks>
+          <subtask id="6.1">Update header component to use useOnlineStatus hook</subtask>
+          <subtask id="6.2">Display offline badge/toast when isOnline === false</subtask>
+          <subtask id="6.3">Style offline indicator: warning color (#fbbf24), non-intrusive placement</subtask>
+          <subtask id="6.4">Show "Back online" toast when connection restored</subtask>
+          <subtask id="6.5">Test offline/online transitions with DevTools network throttling</subtask>
+        </subtasks>
+      </task>
+      <task id="7">
+        <title>Write integration tests for PWA functionality</title>
+        <acceptanceCriteria>
+          <reference id="AC1"/>
+          <reference id="AC2"/>
+          <reference id="AC3"/>
+          <reference id="AC4"/>
+          <reference id="AC5"/>
+          <reference id="AC6"/>
+          <reference id="AC7"/>
+          <reference id="AC8"/>
+        </acceptanceCriteria>
+        <subtasks>
+          <subtask id="7.1">Create tests/e2e/pwa.spec.ts for PWA tests</subtask>
+          <subtask id="7.2">Test offline fallback page loads when offline and accessing uncached route</subtask>
+          <subtask id="7.3">Test cached pages load successfully when offline</subtask>
+          <subtask id="7.4">Test service worker registration succeeds (check navigator.serviceWorker)</subtask>
+          <subtask id="7.5">Test manifest.json is valid and accessible</subtask>
+          <subtask id="7.6">Test PWA icons exist and are correct sizes (192x192, 512x512)</subtask>
+          <subtask id="7.7">Test offline indicator appears when network is disconnected</subtask>
+        </subtasks>
+      </task>
+      <task id="8">
+        <title>Verify PWA installability and Lighthouse audit</title>
+        <acceptanceCriteria>
+          <reference id="AC5"/>
+          <reference id="AC6"/>
+          <reference id="AC7"/>
+          <reference id="AC8"/>
+        </acceptanceCriteria>
+        <subtasks>
+          <subtask id="8.1">Run Lighthouse PWA audit in Chrome DevTools</subtask>
+          <subtask id="8.2">Verify PWA installability criteria met (manifest, service worker, HTTPS)</subtask>
+          <subtask id="8.3">Test install prompt appears on supported browsers</subtask>
+          <subtask id="8.4">Test installed app works as standalone application</subtask>
+          <subtask id="8.5">Address any Lighthouse PWA audit failures or warnings</subtask>
+        </subtasks>
+      </task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC1">
+      <given>When offline after visiting the app while online</given>
+      <when>I go offline</when>
+      <then>I can still access previously loaded pages</then>
+    </criterion>
+    <criterion id="AC2">
+      <given>When offline</given>
+      <when>I view the app</when>
+      <then>I see an offline indicator informing me of network status</then>
+    </criterion>
+    <criterion id="AC3">
+      <given>When offline</given>
+      <when>I navigate the app</when>
+      <then>I can navigate using cached assets without errors</then>
+    </criterion>
+    <criterion id="AC4">
+      <given>When accessing uncached routes while offline</given>
+      <when>I navigate to a page not in cache</when>
+      <then>I see a friendly offline fallback page</then>
+    </criterion>
+    <criterion id="AC5">
+      <given>The app is loaded on a supported browser</given>
+      <when>The page loads</when>
+      <then>The app shows an install prompt on supported browsers allowing PWA installation</then>
+    </criterion>
+    <criterion id="AC6">
+      <given>The app is deployed</given>
+      <when>I inspect the app</when>
+      <then>The app has a valid manifest.json file with proper metadata (name, short_name, description, icons)</then>
+    </criterion>
+    <criterion id="AC7">
+      <given>The app is deployed</given>
+      <when>I check the public directory</when>
+      <then>The app includes PWA icons in required sizes (192x192, 512x512) in public/icons/ directory</then>
+    </criterion>
+    <criterion id="AC8">
+      <given>The app is deployed</given>
+      <when>I navigate the app online</when>
+      <then>The service worker caches static assets (JS, CSS, images) and app shell using appropriate cache strategies</then>
+    </criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <artifact>
+        <path>docs/architecture.md</path>
+        <title>System Architecture</title>
+        <section>PWA Support (lines 23-25, 48-49, 64-69, 104-105, 188, 325)</section>
+        <snippet>Serwist configuration with withSerwist wrapper, cache strategies (CacheFirst for static, NetworkFirst for API), offline fallback page at src/app/~offline/page.tsx, useOnlineStatus hook location. NFR13-16 requirements: offline training, sync on reconnect, graceful connection handling.</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/epics.md</path>
+        <title>Epic Breakdown</title>
+        <section>Story 1.6: PWA Configuration &amp; Service Worker (lines 297-326)</section>
+        <snippet>Complete story requirements: Serwist configuration in next.config.ts, manifest.json creation with metadata, PWA icons (192x192, 512x512), offline fallback page route, useOnlineStatus hook, offline indicator UI component, integration tests for PWA functionality, Lighthouse audit verification.</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/ux-design-specification.md</path>
+        <title>UX Design Specification</title>
+        <section>PWA Visual Requirements (Section 9.3, Section 7.1, Section 2.1)</section>
+        <snippet>Manifest theme_color: #8b5cf6 (Violet 500), background_color: #0c0a1d (Deep Purple). Offline indicator: Toast or badge, warning color #fbbf24, persistent while offline, 3s auto-dismiss when back online. PWA icon: Puzzle brain theme, violet primary color, optimized for small sizes. Performance targets: Service worker registration non-blocking, cache reads sub-100ms, offline detection immediate.</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/sprint-artifacts/1-5-zustand-stores-setup.md</path>
+        <title>Previous Story: Zustand Stores Setup</title>
+        <section>Completion Notes, File List</section>
+        <snippet>Zustand stores now available for use: settingsStore (soundEnabled, theme, defaultDifficulty, colorBlindMode with localStorage persistence), userStore, trainingStore, gamificationStore. 71 unit tests passing. TypeScript strict mode enforced. Testing infrastructure mature for ATDD workflow.</snippet>
+      </artifact>
+    </docs>
+
+    <code>
+      <artifact>
+        <path>src/lib/stores/settings-store.ts</path>
+        <kind>store</kind>
+        <symbol>useSettingsStore</symbol>
+        <reason>PWA manifest theme_color can reference settingsStore.theme. Offline indicator can integrate with global theme state. Hook provides access to persisted user preferences.</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/layout.tsx</path>
+        <kind>layout</kind>
+        <symbol>RootLayout</symbol>
+        <lines>27-54</lines>
+        <reason>Service worker registration must be configured here. Manifest link must be added to metadata. Dark mode inline script already present and maintains theme state.</reason>
+      </artifact>
+      <artifact>
+        <path>next.config.ts</path>
+        <kind>config</kind>
+        <symbol>nextConfig</symbol>
+        <reason>Serwist plugin must be integrated here via withSerwist wrapper. Cache strategies and runtime caching rules configured in this file.</reason>
+      </artifact>
+      <artifact>
+        <path>package.json</path>
+        <kind>manifest</kind>
+        <symbol>dependencies</symbol>
+        <lines>23-42</lines>
+        <reason>@serwist/next (^9.2.3) and serwist (^9.2.3 dev) already installed. All required PWA dependencies available: framer-motion for animations, sonner for toast notifications, zustand for state management.</reason>
+      </artifact>
+    </code>
+
+    <dependencies>
+      <npm>
+        <package name="@serwist/next" version="^9.2.3" installed="true" reason="Service worker generation and configuration for Next.js 15"/>
+        <package name="serwist" version="^9.2.3" installed="true" reason="Core service worker library, dev dependency"/>
+        <package name="zustand" version="^5.0.9" installed="true" reason="State management for offline status, integrates with settings store"/>
+        <package name="framer-motion" version="^12.23.26" installed="true" reason="Animations for offline indicator and countdown transitions"/>
+        <package name="sonner" version="^2.0.7" installed="true" reason="Toast notifications for offline/online status changes"/>
+        <package name="next" version="^16.0.10" installed="true" reason="Framework with App Router, required for Serwist integration"/>
+        <package name="react" version="^19.2.3" installed="true" reason="React Server Components and hooks for PWA components"/>
+      </npm>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint id="c1">
+      <category>Framework</category>
+      <description>Serwist must be configured as withSerwist() wrapper in next.config.ts. Service worker generated automatically at build time to public/sw.js. Configuration follows Serwist Next.js 15 integration pattern.</description>
+    </constraint>
+    <constraint id="c2">
+      <category>State Management</category>
+      <description>useOnlineStatus hook must use navigator.onLine API and listen to 'online'/'offline' events. State must update immediately on connection changes. No persistence needed (calculated at runtime).</description>
+    </constraint>
+    <constraint id="c3">
+      <category>Offline-First</category>
+      <description>Cache strategies must follow: Static assets (JS, CSS, images) use CacheFirst, API routes use NetworkFirst. Offline fallback page served when uncached routes requested offline. Per NFR13-16: progress made offline must sync when reconnected.</description>
+    </constraint>
+    <constraint id="c4">
+      <category>UX/Design</category>
+      <description>Manifest theme_color: #8b5cf6, background_color: #0c0a1d per UX spec. PWA icon puzzle brain theme with violet accent. Offline indicator warning color #fbbf24. Dark mode default maintained (system preference detection in layout.tsx already in place).</description>
+    </constraint>
+    <constraint id="c5">
+      <category>TypeScript</category>
+      <description>Strict mode enforced. All service worker types must be declared. Browser API types (navigator.serviceWorker, navigator.onLine) available from lib.dom.d.ts. No implicit 'any' types allowed.</description>
+    </constraint>
+    <constraint id="c6">
+      <category>Testing</category>
+      <description>E2E tests (Playwright) required for PWA functionality. Service worker detection via navigator.serviceWorker.controller. Offline simulation via DevTools network throttling. Manifest validation via fetch('/manifest.json'). Icon size verification programmatic.</description>
+    </constraint>
+    <constraint id="c7">
+      <category>Routing</category>
+      <description>Offline fallback page at src/app/~offline/page.tsx (special route prefix). Serwist configured to serve this when offline requests fail. Route must be Server Component (default) with offline-friendly content.</description>
+    </constraint>
+    <constraint id="c8">
+      <category>Build</category>
+      <description>Service worker generated at build time, not runtime. Works in production only (service worker disabled in dev for faster iteration). Lighthouse PWA audit must pass: installability criteria (manifest, HTTPS, service worker).</description>
+    </constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>Service Worker Cache Strategies</name>
+      <kind>Serwist Configuration</kind>
+      <signature>
+        <![CDATA[
+const serwistConfig = {
+  staticFileGlobs: [
+    '/static/**', // Static assets
+    '**/*.js',    // JavaScript bundles
+    '**/*.css'    // Stylesheets
+  ],
+  navigateFallback: '/~offline',
+  runtimeCaching: [
+    {
+      urlPattern: /^\/api\//,
+      handler: 'NetworkFirst', // Try network, fallback to cache
+      options: {
+        cacheName: 'api-cache',
+        expiration: { maxEntries: 50 }
+      }
+    },
+    {
+      urlPattern: /\.(png|jpg|gif|svg)$/,
+      handler: 'CacheFirst', // Use cache, update in background
+      options: {
+        cacheName: 'image-cache',
+        expiration: { maxAgeSeconds: 30 * 24 * 60 * 60 } // 30 days
+      }
+    }
+  ]
+}
+        ]]>
+      </signature>
+      <path>next.config.ts</path>
+    </interface>
+    <interface>
+      <name>useOnlineStatus Hook</name>
+      <kind>React Hook</kind>
+      <signature>
+        <![CDATA[
+export function useOnlineStatus(): boolean {
+  const [isOnline, setIsOnline] = useState(true);
+
+  useEffect(() => {
+    const handleOnline = () => setIsOnline(true);
+    const handleOffline = () => setIsOnline(false);
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
+  return isOnline;
+}
+        ]]>
+      </signature>
+      <path>src/hooks/use-online-status.ts</path>
+    </interface>
+    <interface>
+      <name>PWA Manifest Structure</name>
+      <kind>JSON Schema</kind>
+      <signature>
+        <![CDATA[
+{
+  "name": "PuzzleTrainer",
+  "short_name": "PuzzleTrainer",
+  "description": "Cognitive training app for speed puzzlers",
+  "start_url": "/",
+  "display": "standalone",
+  "scope": "/",
+  "theme_color": "#8b5cf6",
+  "background_color": "#0c0a1d",
+  "icons": [
+    {
+      "src": "/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
+        ]]>
+      </signature>
+      <path>public/manifest.json</path>
+    </interface>
+    <interface>
+      <name>Service Worker Registration</name>
+      <kind>Browser API</kind>
+      <signature>
+        <![CDATA[
+// Serwist handles registration automatically
+// Check for service worker availability in components:
+if ('serviceWorker' in navigator) {
+  const registration = navigator.serviceWorker.controller;
+  if (registration) {
+    console.log('Service worker is active');
+  }
+}
+        ]]>
+      </signature>
+      <path>Automatic via Serwist in production</path>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      ATDD workflow established (RED-GREEN-REFACTOR). E2E tests in Playwright, integration-level testing. Service worker detection via navigator.serviceWorker.controller, offline simulation via network throttling. Test priorities: [P0] Service worker registration in production build, manifest validity; [P1] Offline fallback loads, cached pages work offline, icons correct sizes; [P2] Install prompt behavior, offline indicator UI. Test helpers: DevTools network control, fetch validation, file size verification.
+    </standards>
+    <locations>
+      tests/e2e/pwa.spec.ts - Main PWA integration tests
+    </locations>
+    <ideas>
+      <idea acId="AC1">Test cached pages load successfully when offline (simulate offline with DevTools network throttling)</idea>
+      <idea acId="AC2">Test offline indicator appears when navigator.onLine changes and disappears when back online (manual event simulation)</idea>
+      <idea acId="AC3">Test navigation works with cached assets (verify no errors during offline navigation)</idea>
+      <idea acId="AC4">Test offline fallback page serves when accessing uncached routes offline (navigate to unknown route with offline network)</idea>
+      <idea acId="AC5">Test install prompt can trigger on supported browsers (Chrome/Edge via manifest criteria)</idea>
+      <idea acId="AC6">Test manifest.json is valid and accessible (fetch manifest, validate JSON schema)</idea>
+      <idea acId="AC7">Test PWA icons exist at correct paths and sizes (192x192, 512x512 via image dimension API)</idea>
+      <idea acId="AC8">Test service worker registration succeeds (check navigator.serviceWorker.ready, verify controller exists)</idea>
+      <idea acId="general">Run Lighthouse PWA audit programmatically or manually to verify installability score > 90</idea>
+    </ideas>
+  </tests>
+</story-context>

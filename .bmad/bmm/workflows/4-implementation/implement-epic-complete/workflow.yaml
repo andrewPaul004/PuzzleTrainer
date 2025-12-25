@@ -1,0 +1,40 @@
+name: implement-epic-complete
+description: "Complete end-to-end epic implementation: epic tech context, all stories via implement-story-complete, and retrospective"
+author: "BMad"
+
+# Critical variables from config
+config_source: "{project-root}/.bmad/bmm/config.yaml"
+output_folder: "{config_source}:output_folder"
+user_name: "{config_source}:user_name"
+communication_language: "{config_source}:communication_language"
+user_skill_level: "{config_source}:user_skill_level"
+document_output_language: "{config_source}:document_output_language"
+date: system-generated
+
+# Workflow components
+installed_path: "{project-root}/.bmad/bmm/workflows/4-implementation/implement-epic-complete"
+instructions: "{installed_path}/instructions.md"
+
+# Epic identification
+epic_id: "" # Format: "1" (epic number) - REQUIRED parameter
+
+# Sprint artifacts
+sprint_artifacts: "{config_source}:sprint_artifacts"
+sprint_status: "{sprint_artifacts}/sprint-status.yaml"
+
+# Smart input file references
+input_file_patterns:
+  epics:
+    description: "Epic file to extract stories from"
+    whole: "{output_folder}/*epic*.md"
+    sharded_index: "{output_folder}/*epic*/index.md"
+    sharded_single: "{output_folder}/*epic*/epic-{{epic_id}}.md"
+    load_strategy: "SELECTIVE_LOAD"
+
+# Related workflows (as slash commands)
+epic_tech_context_cmd: "/bmad:bmm:workflows:epic-tech-context"
+implement_story_complete_cmd: "/bmad:bmm:workflows:implement-story-complete"
+retrospective_cmd: "/bmad:bmm:workflows:retrospective"
+
+standalone: true
+web_bundle: false

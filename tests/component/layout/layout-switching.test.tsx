@@ -16,6 +16,19 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/dashboard',
 }));
 
+// Mock sonner toast
+vi.mock('sonner', () => ({
+  toast: {
+    success: vi.fn(),
+    error: vi.fn(),
+  },
+}));
+
+// Mock useOnlineStatus hook
+vi.mock('@/hooks/use-online-status', () => ({
+  useOnlineStatus: () => true, // Default to online in tests
+}));
+
 describe('Layout Switching Component Tests', () => {
   beforeEach(() => {
     // Reset any previous renders

@@ -289,6 +289,41 @@ Check sprint-status.yaml manually and re-run if needed.
   </check>
 </check>
 
+<!-- Step 2.4b: Git Commit After Dev -->
+<anchor id="commit_after_dev"></anchor>
+
+<output>💾 **Committing Implementation**
+
+Creating git commit for story {{story_key}} implementation...
+</output>
+
+<action>Use Task tool with:
+- subagent_type: "general-purpose"
+- description: "Git commit after dev {{story_id}}"
+- prompt: "Create a git commit for the implementation work just completed for story {{story_key}}. Run git status, git diff, and then create a commit with an appropriate message describing the implementation. Include the co-author footer as usual. Report the commit hash when done."
+- model: "haiku"
+</action>
+
+<action>Wait for Task completion</action>
+
+<check if="Task failed">
+  <output>⚠️ **Git Commit Failed**
+
+Error: {{task_error_details}}
+
+This is non-fatal - continuing with workflow.
+You can commit manually later.
+  </output>
+  <action>Continue (non-fatal)</action>
+</check>
+
+<output>✅ Implementation Committed
+
+**Context cleared automatically** - Task agent completed
+
+---
+</output>
+
 <!-- Step 2.5: Test Automation -->
 <anchor id="run_test_automate"></anchor>
 
@@ -396,8 +431,78 @@ Fix the issue and re-run: `/bmad:bmm:workflows:implement-story-complete story_id
   <action>Re-read {sprint_status} to check final status</action>
   <action>Update current_status from file</action>
 
+  <!-- Step 2.7b: Git Commit After Code Review -->
+  <anchor id="commit_after_review"></anchor>
+
+  <output>💾 **Committing Code Review**
+
+Creating git commit for code review completion...
+  </output>
+
+  <action>Use Task tool with:
+- subagent_type: "general-purpose"
+- description: "Git commit after code review {{story_id}}"
+- prompt: "Create a git commit for the code review just completed for story {{story_key}}. This may include review notes appended to the story file and any review-related changes. Run git status, git diff, and create a commit with an appropriate message. Include the co-author footer. Report the commit hash when done."
+- model: "haiku"
+  </action>
+
+  <action>Wait for Task completion</action>
+
+  <check if="Task failed">
+    <output>⚠️ **Git Commit Failed**
+
+Error: {{task_error_details}}
+
+This is non-fatal - continuing with workflow.
+You can commit manually later.
+    </output>
+    <action>Continue (non-fatal)</action>
+  </check>
+
+  <output>✅ Code Review Committed
+
+**Context cleared automatically** - Task agent completed
+
+---
+  </output>
+
   <!-- Check if done or needs iteration -->
   <check if="current_status is 'done'">
+    <!-- Step 2.7c: Final Git Commit When Story Done -->
+    <anchor id="commit_story_done"></anchor>
+
+    <output>💾 **Final Story Commit**
+
+Creating final git commit for completed story {{story_key}}...
+    </output>
+
+    <action>Use Task tool with:
+- subagent_type: "general-purpose"
+- description: "Final git commit for story {{story_id}}"
+- prompt: "Create a final git commit for story {{story_key}} which is now complete. Run git status, git diff, and create a commit with a message indicating the story is done and all acceptance criteria are met. Include the co-author footer. Report the commit hash when done."
+- model: "haiku"
+    </action>
+
+    <action>Wait for Task completion</action>
+
+    <check if="Task failed">
+      <output>⚠️ **Git Commit Failed**
+
+Error: {{task_error_details}}
+
+This is non-fatal - story is still marked done.
+You can commit manually later.
+      </output>
+      <action>Continue (non-fatal)</action>
+    </check>
+
+    <output>✅ Story Committed
+
+**Context cleared automatically** - Task agent completed
+
+---
+    </output>
+
     <output>🎉 **Story Implementation COMPLETE!**
 
 **Story:** {{story_key}}
