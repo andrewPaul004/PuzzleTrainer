@@ -15,6 +15,8 @@ export interface User {
   displayName: string;
   createdAt: Date;
   lastSyncedAt: Date;
+  isGuest?: boolean; // true for guest users (Story 2.5), false/undefined for authenticated
+  synced?: boolean; // Has this been synced to Supabase? (false for guest users)
 }
 
 /**

@@ -1,0 +1,274 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>2</epicId>
+    <storyId>2</storyId>
+    <title>Sign Up Flow</title>
+    <status>drafted</status>
+    <generatedAt>2025-12-27</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/2-2-sign-up-flow.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>new user</asA>
+    <iWant>to create an account with my email</iWant>
+    <soThat>my progress is saved and synced across devices</soThat>
+    <tasks>
+      <task id="1">Create signup page UI (AC: #7, #8, #9)
+        - Subtask 1.1: Create src/app/(auth)/signup/page.tsx with 'use client' directive
+        - Subtask 1.2: Implement form with email and password inputs using shadcn/ui Input components
+        - Subtask 1.3: Add display name input field
+        - Subtask 1.4: Add password visibility toggle (eye icon)
+        - Subtask 1.5: Implement password strength indicator (weak/medium/strong)
+        - Subtask 1.6: Add form validation logic (email format, password min 8 chars)
+        - Subtask 1.7: Implement onBlur validation handlers for each field
+        - Subtask 1.8: Add loading state to submit button with spinner
+        - Subtask 1.9: Style form with consistent spacing and UX design tokens
+      </task>
+      <task id="2">Implement signup logic (AC: #1, #2, #3)
+        - Subtask 2.1: Create src/lib/auth/helpers.ts with signUp function
+        - Subtask 2.2: Call supabase.auth.signUp({ email, password, options: { data: { displayName } } })
+        - Subtask 2.3: Handle Supabase response and errors
+        - Subtask 2.4: Create user profile in Dexie users table with isGuest: false
+        - Subtask 2.5: Update userStore with new user data
+        - Subtask 2.6: Verify handle_new_user() trigger creates Supabase profile automatically
+      </task>
+      <task id="3">Implement error handling (AC: #6)
+        - Subtask 3.1: Check for "user_already_exists" Supabase error code
+        - Subtask 3.2: Display inline error below email field: "Email already registered"
+        - Subtask 3.3: Handle "weak_password" error with visual feedback
+        - Subtask 3.4: Handle "invalid_email" error
+        - Subtask 3.5: Display generic network errors with user-friendly messages
+        - Subtask 3.6: Log errors for debugging (development only)
+      </task>
+      <task id="4">Implement redirect and success feedback (AC: #4, #5)
+        - Subtask 4.1: Check if user should be redirected to assessment intro or dashboard
+        - Subtask 4.2: Use Next.js useRouter() to navigate to /assessment or /dashboard
+        - Subtask 4.3: Show toast notification with "Welcome to PuzzleTrainer!" message
+        - Subtask 4.4: Handle auth callback redirect pattern if email confirmation required (future)
+      </task>
+      <task id="5">Add "Continue as Guest" option (AC: none, but UX requirement)
+        - Subtask 5.1: Add prominent "Continue as Guest" button below signup form
+        - Subtask 5.2: Link button to guest mode creation (Story 2.5 dependency - stub for now)
+        - Subtask 5.3: Style as secondary/ghost button per UX spec
+      </task>
+      <task id="6">Add link to login page (AC: none, but UX requirement)
+        - Subtask 6.1: Add "Already have an account? Log in" link below form
+        - Subtask 6.2: Link to /login page
+      </task>
+      <task id="7">Write tests for signup flow (AC: All)
+        - Subtask 7.1: Unit test: signUp helper function with valid credentials
+        - Subtask 7.2: Unit test: signUp with existing email returns error
+        - Subtask 7.3: Unit test: Password validation logic
+        - Subtask 7.4: Integration test: Signup creates Supabase user and profile
+        - Subtask 7.5: Integration test: Dexie user record created with correct data
+        - Subtask 7.6: E2E test: Complete signup flow with valid credentials
+        - Subtask 7.7: E2E test: Email already exists shows error
+        - Subtask 7.8: E2E test: Weak password shows validation error
+        - Subtask 7.9: E2E test: Loading spinner appears during submission
+      </task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC1">Account is created in Supabase Auth when valid email and password submitted</criterion>
+    <criterion id="AC2">User profile is created in database</criterion>
+    <criterion id="AC3">Local Dexie user record is created</criterion>
+    <criterion id="AC4">User is redirected to assessment intro (or dashboard if skipping)</criterion>
+    <criterion id="AC5">Welcome toast notification is shown</criterion>
+    <criterion id="AC6">Inline error shown if email already exists ("Email already registered")</criterion>
+    <criterion id="AC7">Password requirements enforced: 8+ characters, shown with visual feedback</criterion>
+    <criterion id="AC8">Form validates on blur and on submit</criterion>
+    <criterion id="AC9">Loading spinner shows during submission</criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-2.md</path>
+        <title>Epic 2 Technical Specification: User Authentication &amp; Account Management</title>
+        <section>Sign Up Flow Sequence (lines 360-375)</section>
+        <snippet>Sign up flow: Signup → Callback → Assessment/Dashboard. Auth methods via Supabase auth.signUp(). Profile auto-created via handle_new_user() trigger. User cached in Dexie for offline-first access.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-2.md</path>
+        <title>Epic 2 Technical Specification: User Authentication &amp; Account Management</title>
+        <section>Supabase Auth Methods (lines 240-250)</section>
+        <snippet>signUp method signature: supabase.auth.signUp({ email, password, options: { data: { displayName } } }). Error codes: 'user_already_exists', 'weak_password', 'invalid_email'.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-2.md</path>
+        <title>Epic 2 Technical Specification: User Authentication &amp; Account Management</title>
+        <section>Database Schema - Profiles Table (lines 183-222)</section>
+        <snippet>Profiles table extends auth.users with display_name. RLS policies restrict access to own profile. Trigger handle_new_user() auto-creates profile on signup using display_name from raw_user_meta_data.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture</title>
+        <section>Project Structure - Auth Routes (lines 72-80)</section>
+        <snippet>(auth) route group with signup and login pages. Auth layout has no navigation. (main) route group has protected routes with navigation.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture</title>
+        <section>Supabase Clients (lines 146-150)</section>
+        <snippet>Browser client at src/lib/supabase/client.ts uses createBrowserClient from @supabase/ssr. Server client at src/lib/supabase/server.ts for Server Components. Database types at src/lib/supabase/types.ts.</snippet>
+      </doc>
+      <doc>
+        <path>docs/ux-design-specification.md</path>
+        <title>PuzzleTrainer UX Design Specification</title>
+        <section>Form Layout and Styling (section 7.1)</section>
+        <snippet>Form layout: Email, password, display name fields. Password visibility toggle for UX. Validation on blur + on submit. Loading states with spinner. Toast notifications for success/error.</snippet>
+      </doc>
+      <doc>
+        <path>docs/prd.md</path>
+        <title>Product Requirements Document</title>
+        <section>Functional Requirement 1 (FR1)</section>
+        <snippet>Users can create an account with email/password. Account enables progress save and cross-device sync.</snippet>
+      </doc>
+    </docs>
+    <code>
+      <artifact>
+        <path>src/lib/supabase/client.ts</path>
+        <kind>service</kind>
+        <symbol>supabase client instance</symbol>
+        <reason>Browser Supabase client for auth.signUp() method. Already configured in Story 2.1. REUSE this client, do not recreate.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/supabase/types.ts</path>
+        <kind>types</kind>
+        <symbol>Profile, DexieUser, Database types</symbol>
+        <reason>TypeScript interfaces for user profile data and database schema. Use for strongly-typed Supabase queries.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/db/index.ts</path>
+        <kind>service</kind>
+        <symbol>db.users table</symbol>
+        <reason>Dexie database instance with users table. Use db.users.add() to cache user after signup. Table established in Story 1.4.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/stores/user-store.ts</path>
+        <kind>store</kind>
+        <symbol>useUserStore, setUser, clearUser</symbol>
+        <reason>Zustand store for auth state management. Implement or enhance setUser, setLoading, setError actions. Currently has basic structure from Story 1.5.</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/(auth)/layout.tsx</path>
+        <kind>component</kind>
+        <symbol>Auth layout</symbol>
+        <reason>Layout for auth routes. Created in Story 1.3. Verify no navigation and proper dark mode theme.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/ui/input.tsx</path>
+        <kind>component</kind>
+        <symbol>Input component</symbol>
+        <reason>shadcn/ui Input component. Use for email, password, and display name form fields.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/ui/button.tsx</path>
+        <kind>component</kind>
+        <symbol>Button component</symbol>
+        <reason>shadcn/ui Button component. Use primary variant for submit, ghost for "Continue as Guest".</reason>
+      </artifact>
+      <artifact>
+        <path>tests/support/test-constants.ts</path>
+        <kind>support</kind>
+        <symbol>TEST_UUIDS, TEST_RECORDS</symbol>
+        <reason>Test constants for consistent test data. Use for unit and integration tests.</reason>
+      </artifact>
+    </code>
+    <dependencies>
+      <ecosystem name="node">
+        <package name="@supabase/supabase-js" version="^2.x">Auth and database client for Supabase operations</package>
+        <package name="@supabase/ssr" version="^0.x">Server-side auth helpers for Next.js</package>
+        <package name="next" version="15.x">Next.js framework with App Router</package>
+        <package name="react" version="^19.x">React library</package>
+        <package name="zustand" version="^5.x">State management for user store</package>
+        <package name="dexie" version="^4.x">IndexedDB wrapper for local database</package>
+        <package name="sonner" version="^1.x">Toast notifications</package>
+      </ecosystem>
+      <ecosystem name="devDependencies">
+        <package name="vitest" version="^2.x">Unit test framework</package>
+        <package name="@playwright/test" version="^1.x">E2E test framework</package>
+        <package name="typescript" version="^5.x">TypeScript compiler</package>
+      </ecosystem>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint type="architecture">Next.js 15 App Router: Signup page MUST use 'use client' directive for form interactions. Use useRouter() from next/navigation for redirects (not next/router).</constraint>
+    <constraint type="architecture">Form Validation: Email must use HTML5 email type + regex: /^[^\s@]+@[^\s@]+\.[^\s@]+$/. Password minimum 8 characters with strength indicator.</constraint>
+    <constraint type="architecture">Error Handling: Follow standardized format: { data: null, error: { code, message, details? } }. Map Supabase error codes: 'user_already_exists', 'weak_password', 'invalid_email'.</constraint>
+    <constraint type="architecture">TypeScript: Strict mode enabled. All types from src/lib/supabase/types.ts. No implicit any.</constraint>
+    <constraint type="architecture">Path Aliases: Use @/ imports throughout (e.g., @/lib/supabase/client, @/components/ui/button).</constraint>
+    <constraint type="security">Password minimum 8 characters enforced both client-side and server-side (Supabase). Client-side validation + Supabase server-side validation (defense in depth).</constraint>
+    <constraint type="security">Session tokens stored in httpOnly cookies (not accessible via JavaScript). Cookies handled by Supabase SSR package automatically.</constraint>
+    <constraint type="security">Row Level Security (RLS): Users can only read/write their own profile data. Enforced at Supabase database level.</constraint>
+    <constraint type="naming">React Components: PascalCase (e.g., SignupForm). Component files: kebab-case (e.g., signup-form.tsx). Hooks: camelCase with use prefix (e.g., useSignupForm).</constraint>
+    <constraint type="naming">Stores: camelCase with Store suffix (e.g., useUserStore). Store files: kebab-case-store.ts (e.g., user-store.ts).</constraint>
+    <constraint type="testing">Test Priorities: [P0] Valid signup flow. [P1] Email already exists, weak password, validation errors. [P2] Loading spinner, form blur validation. [P3] UI polish features.</constraint>
+    <constraint type="testing">Use unique email for each test run: test-user-${Date.now()}@example.com. Cleanup test users after suite completes (Supabase test project). Use fake-indexeddb for Dexie tests (in-memory).</constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>supabase.auth.signUp</name>
+      <kind>Supabase Auth Method</kind>
+      <signature>signUp({ email: string, password: string, options: { data: { displayName: string } } }): Promise&lt;{ data: { user, session }, error: null | AuthError }&gt;</signature>
+      <path>src/lib/supabase/client.ts</path>
+    </interface>
+    <interface>
+      <name>db.users.add</name>
+      <kind>Dexie Table Method</kind>
+      <signature>add(user: DexieUser): Promise&lt;string&gt;</signature>
+      <path>src/lib/db/index.ts</path>
+    </interface>
+    <interface>
+      <name>useUserStore</name>
+      <kind>Zustand Store Hook</kind>
+      <signature>useUserStore(): { currentUser: User | null, setUser: (user: User | null) =&gt; void, clearUser: () =&gt; void, isAuthenticated: boolean }</signature>
+      <path>src/lib/stores/user-store.ts</path>
+    </interface>
+    <interface>
+      <name>useRouter</name>
+      <kind>Next.js Navigation Hook</kind>
+      <signature>useRouter(): { push: (path: string) =&gt; void }</signature>
+      <path>next/navigation</path>
+    </interface>
+    <interface>
+      <name>toast</name>
+      <kind>Sonner Toast Function</kind>
+      <signature>toast.success(message: string): void</signature>
+      <path>sonner</path>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>Unit tests use Vitest with TypeScript. Integration tests use Vitest + Supabase test project. E2E tests use Playwright. All tests follow test-levels-framework from BMad. Test files co-locate with source (*.test.ts, *.spec.ts). Fixtures and factories in tests/support/. Helper utilities for config and assertions in tests/support/helpers/.</standards>
+    <locations>
+      <location>tests/unit/lib/auth/helpers.test.ts</location>
+      <location>tests/integration/auth/signup.test.ts</location>
+      <location>tests/e2e/signup.spec.ts</location>
+      <location>tests/support/test-constants.ts</location>
+      <location>tests/support/helpers/</location>
+    </locations>
+    <ideas>
+      <idea acId="AC1">Unit test: signUp helper function with valid credentials creates user in auth</idea>
+      <idea acId="AC1,AC2">Integration test: Signup flow triggers handle_new_user() trigger to auto-create profile</idea>
+      <idea acId="AC3">Integration test: Dexie user record created with isGuest: false, createdAt set</idea>
+      <idea acId="AC4">E2E test: Complete signup flow redirects to assessment or dashboard</idea>
+      <idea acId="AC5">E2E test: Welcome toast notification displays after successful signup</idea>
+      <idea acId="AC6">Unit test: signUp with existing email returns 'user_already_exists' error</idea>
+      <idea acId="AC6">E2E test: Email already exists shows inline error "Email already registered"</idea>
+      <idea acId="AC7">Unit test: Password validation returns 'weak' for &lt;8 chars, 'medium' for 8-11, 'strong' for 12+ with requirements</idea>
+      <idea acId="AC7">E2E test: Password less than 8 chars shows validation error on blur</idea>
+      <idea acId="AC8">E2E test: Form validation triggers on blur (email, password fields)</idea>
+      <idea acId="AC8">E2E test: Form validation triggers on submit if fields invalid</idea>
+      <idea acId="AC9">E2E test: Loading spinner appears during form submission</idea>
+      <idea acId="general">E2E test: Invalid email format shows validation error</idea>
+      <idea acId="general">E2E test: "Continue as Guest" button visible (Story 2.5 dependency)</idea>
+      <idea acId="general">E2E test: "Already have an account? Log in" link navigates to login page</idea>
+    </ideas>
+  </tests>
+</story-context>

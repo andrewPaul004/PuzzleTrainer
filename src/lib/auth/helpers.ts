@@ -1,0 +1,260 @@
+/**
+ * Authentication Helper Functions
+ * Story 2.2: Sign Up Flow
+ *
+ * Provides client-side auth operations for signup, login, and user management
+ */
+
+'use client';
+
+import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { db } from '@/lib/db';
+import type { User } from '@/lib/db/schema';
+import type { AuthError } from '@supabase/supabase-js';
+
+/**
+ * Auth operation response type
+ */
+export interface AuthResponse<T = User> {
+  data: T | null;
+  error: AuthError | null;
+}
+
+/**
+ * Sign up a new user with email and password
+ *
+ * Creates account in Supabase Auth, profile in database via trigger,
+ * and caches user in local Dexie database
+ *
+ * @param email - User's email address
+ * @param password - User's password (min 8 characters)
+ * @param displayName - User's display name
+ * @returns Auth response with user data or error
+ *
+ * @example
+ * ```ts
+ * const { data, error } = await signUp(
+ *   'user@example.com',
+ *   'SecurePassword123',
+ *   'John Doe'
+ * );
+ *
+ * if (error) {
+ *   console.error('Signup failed:', error.message);
+ * } else {
+ *   console.log('User created:', data);
+ * }
+ * ```
+ */
+export async function signUp(
+  email: string,
+  password: string,
+  displayName: string
+): Promise<AuthResponse> {
+  try {
+    const supabase = getSupabaseBrowserClient();
+
+    // Call Supabase signUp with display name in metadata
+    const { data: authData, error: authError } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          display_name: displayName || 'User',
+        },
+      },
+    });
+
+    if (authError) {
+      return { data: null, error: authError };
+    }
+
+    if (!authData.user) {
+      return {
+        data: null,
+        error: {
+          name: 'SignUpError',
+          message: 'User creation failed',
+          code: 'SIGNUP_FAILED',
+        } as unknown as AuthError,
+      };
+    }
+
+    // Create local Dexie user record
+    const dexieUser: User = {
+      id: authData.user.id,
+      email: authData.user.email || email,
+      displayName: displayName || 'User',
+      createdAt: new Date(),
+      lastSyncedAt: new Date(),
+    };
+
+    try {
+      await db.users.add(dexieUser);
+    } catch (dexieError) {
+      // If user already exists in Dexie, update instead
+      await db.users.put(dexieUser);
+    }
+
+    return { data: dexieUser, error: null };
+  } catch (err) {
+    console.error('Signup error:', err);
+    return {
+      data: null,
+      error: {
+        name: 'UnknownError',
+        message: err instanceof Error ? err.message : 'An unexpected error occurred',
+        code: 'UNKNOWN',
+      } as unknown as AuthError,
+    };
+  }
+}
+
+/**
+ * Sign in an existing user with email and password
+ *
+ * @param email - User's email address
+ * @param password - User's password
+ * @returns Auth response with user data or error
+ *
+ * @example
+ * ```ts
+ * const { data, error } = await signIn('user@example.com', 'password123');
+ * ```
+ */
+export async function signIn(email: string, password: string): Promise<AuthResponse> {
+  try {
+    const supabase = getSupabaseBrowserClient();
+
+    const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    });
+
+    if (authError) {
+      return { data: null, error: authError };
+    }
+
+    if (!authData.user) {
+      return {
+        data: null,
+        error: {
+          name: 'SignInError',
+          message: 'Authentication failed',
+          code: 'SIGNIN_FAILED',
+        } as unknown as AuthError,
+      };
+    }
+
+    // Cache user in Dexie
+    const dexieUser: User = {
+      id: authData.user.id,
+      email: authData.user.email || email,
+      displayName: authData.user.user_metadata?.display_name || 'User',
+      createdAt: new Date(authData.user.created_at),
+      lastSyncedAt: new Date(),
+    };
+
+    await db.users.put(dexieUser);
+
+    return { data: dexieUser, error: null };
+  } catch (err) {
+    console.error('Sign in error:', err);
+    return {
+      data: null,
+      error: {
+        name: 'UnknownError',
+        message: err instanceof Error ? err.message : 'An unexpected error occurred',
+        code: 'UNKNOWN',
+      } as unknown as AuthError,
+    };
+  }
+}
+
+/**
+ * Sign out the current user
+ *
+ * Clears Supabase session and updates user store
+ * Keeps local Dexie data for potential re-login
+ *
+ * @returns Auth response with null data or error
+ *
+ * @example
+ * ```ts
+ * const { error } = await signOut();
+ * if (!error) {
+ *   router.push('/login');
+ * }
+ * ```
+ */
+export async function signOut(): Promise<{ error: AuthError | null }> {
+  try {
+    const supabase = getSupabaseBrowserClient();
+
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+      return { error };
+    }
+
+    return { error: null };
+  } catch (err) {
+    console.error('Sign out error:', err);
+    return {
+      error: {
+        name: 'SignOutError',
+        message: err instanceof Error ? err.message : 'An unexpected error occurred',
+        code: 'SIGNOUT_FAILED',
+      } as unknown as AuthError,
+    };
+  }
+}
+
+/**
+ * Get the current user session
+ *
+ * @returns Current user or null if not authenticated
+ *
+ * @example
+ * ```ts
+ * const user = await getCurrentUser();
+ * if (user) {
+ *   console.log('Logged in as:', user.email);
+ * }
+ * ```
+ */
+export async function getCurrentUser(): Promise<User | null> {
+  try {
+    const supabase = getSupabaseBrowserClient();
+
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+
+    if (!session?.user) {
+      return null;
+    }
+
+    // Try to get from Dexie cache first
+    const cachedUser = await db.users.get(session.user.id);
+    if (cachedUser) {
+      return cachedUser;
+    }
+
+    // If not in cache, create from session
+    const user: User = {
+      id: session.user.id,
+      email: session.user.email || '',
+      displayName: session.user.user_metadata?.display_name || 'User',
+      createdAt: new Date(session.user.created_at),
+      lastSyncedAt: new Date(),
+    };
+
+    await db.users.put(user);
+
+    return user;
+  } catch (err) {
+    console.error('Get current user error:', err);
+    return null;
+  }
+}
