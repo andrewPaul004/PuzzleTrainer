@@ -17,13 +17,15 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { getSupabaseServiceClient } from '@/lib/supabase/server';
 import { TEST_RECORDS } from '../../support/test-constants';
+import type { Database } from '@/lib/supabase/types';
+import type { SupabaseClient } from '@supabase/supabase-js';
 
 const SUPABASE_TEST_ENABLED = process.env.SUPABASE_TEST_ENABLED === 'true';
 const TEST_USER_1_ID = process.env.SUPABASE_TEST_USER_1_ID;
 const TEST_USER_2_ID = process.env.SUPABASE_TEST_USER_2_ID;
 
 describe.skipIf(!SUPABASE_TEST_ENABLED)('Row Level Security Policies', () => {
-  let supabase: ReturnType<typeof getSupabaseServiceClient>;
+  let supabase: SupabaseClient<Database>;
 
   beforeAll(() => {
     if (!TEST_USER_1_ID || !TEST_USER_2_ID) {
@@ -77,18 +79,26 @@ describe.skipIf(!SUPABASE_TEST_ENABLED)('Row Level Security Policies', () => {
   describe('Sessions Table RLS', () => {
     it('[2.1-INT-012] [P0] should prevent cross-user session access', async () => {
       // Create test session for User 1
-      const { data: session1, error: insertError } = await supabase
+      const sessionData: Database['public']['Tables']['sessions']['Insert'] = {
+        user_id: TEST_USER_1_ID!,
+        module_id: TEST_RECORDS.session.module_id,
+        skill_id: TEST_RECORDS.session.skill_id,
+        difficulty: TEST_RECORDS.session.difficulty,
+        started_at: TEST_RECORDS.session.started_at,
+        completed_at: '2025-01-01T00:10:00Z',
+        status: 'completed' as const,
+        duration_ms: 1000,
+        score: 100,
+        rounds: [],
+        xp_earned: 10,
+        synced: false,
+      };
+
+      const { data: session1, error: insertError } = await (supabase
         .from('sessions')
-        .insert({
-          user_id: TEST_USER_1_ID!,
-          ...TEST_RECORDS.session,
-          status: 'completed',
-          duration_ms: 1000,
-          score: 100,
-          xp_earned: 10,
-        })
+        .insert(sessionData as any)
         .select()
-        .single();
+        .single() as unknown as Promise<{ data: Database['public']['Tables']['sessions']['Row'] | null; error: any }>);
 
       expect(insertError).toBeNull();
       expect(session1).toBeDefined();
@@ -102,7 +112,9 @@ describe.skipIf(!SUPABASE_TEST_ENABLED)('Row Level Security Policies', () => {
        */
 
       // Cleanup
-      await supabase.from('sessions').delete().eq('id', session1!.id);
+      if (session1) {
+        await supabase.from('sessions').delete().eq('id', session1.id);
+      }
     });
 
     it('[2.1-INT-013] [P0] should allow users to insert own sessions', async () => {

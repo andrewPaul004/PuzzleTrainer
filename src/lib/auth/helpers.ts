@@ -87,6 +87,8 @@ export async function signUp(
       displayName: displayName || 'User',
       createdAt: new Date(),
       lastSyncedAt: new Date(),
+      isGuest: false,
+      synced: false,
     };
 
     try {
@@ -153,6 +155,8 @@ export async function signIn(email: string, password: string): Promise<AuthRespo
       displayName: authData.user.user_metadata?.display_name || 'User',
       createdAt: new Date(authData.user.created_at),
       lastSyncedAt: new Date(),
+      isGuest: false,
+      synced: false,
     };
 
     await db.users.put(dexieUser);
@@ -248,6 +252,8 @@ export async function getCurrentUser(): Promise<User | null> {
       displayName: session.user.user_metadata?.display_name || 'User',
       createdAt: new Date(session.user.created_at),
       lastSyncedAt: new Date(),
+      isGuest: false,
+      synced: false,
     };
 
     await db.users.put(user);
