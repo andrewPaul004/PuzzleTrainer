@@ -16,10 +16,11 @@
 This workflow automates the entire BMAD story implementation lifecycle by orchestrating multiple workflows in sequence with automatic context clearing between major steps.
 
 **Complete Sequence:**
-1. Create Story (if backlog) → Story Context → ATDD → Dev Story → Test Automate → Test Review → Code Review → (loop if needed) → Done
+1. Create Story (if backlog) → Story Context → **Analyze Test Needs** → ATDD (if needed) → Dev Story → Test Automate (if needed) → Test Review (if needed) → Code Review → (loop if needed) → Done
 
 **Key Features:**
 - Automatic context clearing between workflows (like manual `/clear` commands)
+- **Smart test detection** - Automatically skips ATDD, test automation, and test review for stories that don't need them (documentation, config, etc.)
 - Smart resume from current status (skips completed steps)
 - Iteration loop for code review follow-ups (max 5 iterations)
 - Stops and reports if fatal errors occur
@@ -204,10 +205,71 @@ Fix the issue and re-run: `/bmad:bmm:workflows:implement-story-complete story_id
   <action>Status remains "ready-for-dev" after story context analysis</action>
 </check>
 
-<!-- Step 2.3: ATDD -->
-<anchor id="run_atdd"></anchor>
+<!-- Step 2.2b: Determine if Tests are Needed -->
+<anchor id="check_tests_needed"></anchor>
 
 <check if="current_status is 'ready-for-dev'">
+  <output>🔍 **Analyzing Test Requirements**
+
+Reading story file to determine if ATDD, test automation, and test review are needed...
+  </output>
+
+  <action>Find and read story file for {{story_key}}:
+- Look in {story_dir} for files matching pattern "*{{story_id}}*.md"
+- Read the complete story content
+  </action>
+
+  <action>Analyze story to determine if tests are required based on:
+1. **Story Type/Category**: Check for indicators like "Documentation", "Config", "Refactor", "Infrastructure"
+2. **Code Changes**: Does story involve backend/frontend code changes?
+3. **Acceptance Criteria**: Are there testable acceptance criteria?
+4. **Test Required Flag**: Check story metadata for "Tests Required: Yes/No"
+5. **Story Description**: Does it describe behavioral changes that need verification?
+
+**Decision Logic:**
+- If story type is "Documentation", "Configuration", "Infrastructure Setup" → tests_required = false
+- If story has "Tests Required: No" metadata → tests_required = false
+- If story has no acceptance criteria or purely architectural/setup → tests_required = false
+- Otherwise → tests_required = true
+  </action>
+
+  <check if="tests_required is false">
+    <output>⏭️ **Tests Not Required**
+
+Based on story analysis, this story does not require ATDD, test automation, or test review.
+
+**Reason:** {{test_skip_reason}}
+
+**Skipping:**
+- ⏭️ Step 3: ATDD (not needed)
+- ⏭️ Step 5: Test Automation (not needed)
+- ⏭️ Step 6: Test Review (not needed)
+
+Proceeding directly to implementation...
+    </output>
+    <action>Set skip_tests = true</action>
+  </check>
+
+  <check if="tests_required is true">
+    <output>✅ **Tests Required**
+
+Based on story analysis, this story requires full test coverage.
+
+**Will Execute:**
+- ✓ Step 3: ATDD (write failing tests first)
+- ✓ Step 5: Test Automation (expand coverage)
+- ✓ Step 6: Test Review (validate quality)
+
+Proceeding with ATDD...
+    </output>
+    <action>Set skip_tests = false</action>
+  </check>
+</check>
+
+<!-- Step 2.3: ATDD (Conditional) -->
+<anchor id="run_atdd"></anchor>
+
+<check if="current_status is 'ready-for-dev' AND skip_tests is false">
   <output>🧪 **Step 3/7: Writing Failing Acceptance Tests (ATDD)**
 
 Using Task tool to run ATDD workflow with fresh context...
@@ -239,6 +301,11 @@ Fix the issue and re-run: `/bmad:bmm:workflows:implement-story-complete story_id
   </output>
 
   <action>Update current_status to indicate ATDD is complete (status likely still "ready-for-dev", will change after dev-story)</action>
+</check>
+
+<check if="current_status is 'ready-for-dev' AND skip_tests is true">
+  <output>⏭️ **Step 3/7: ATDD - Skipped** (not required for this story)
+  </output>
 </check>
 
 <!-- Step 2.4: Dev Story -->
@@ -324,10 +391,10 @@ You can commit manually later.
 ---
 </output>
 
-<!-- Step 2.5: Test Automation -->
+<!-- Step 2.5: Test Automation (Conditional) -->
 <anchor id="run_test_automate"></anchor>
 
-<check if="current_status is 'review'">
+<check if="current_status is 'review' AND skip_tests is false">
   <output>🔧 **Step 5/7: Expanding Test Automation**
 
 Using Task tool to run test automation workflow with fresh context...
@@ -359,10 +426,15 @@ Fix the issue and re-run: `/bmad:bmm:workflows:implement-story-complete story_id
   </output>
 </check>
 
-<!-- Step 2.6: Test Review -->
+<check if="current_status is 'review' AND skip_tests is true">
+  <output>⏭️ **Step 5/7: Test Automation - Skipped** (not required for this story)
+  </output>
+</check>
+
+<!-- Step 2.6: Test Review (Conditional) -->
 <anchor id="run_test_review"></anchor>
 
-<check if="current_status is 'review'">
+<check if="current_status is 'review' AND skip_tests is false">
   <output>🔍 **Step 6/7: Reviewing Test Quality**
 
 Using Task tool to run test review workflow with fresh context...
@@ -391,6 +463,11 @@ Fix the issue and re-run: `/bmad:bmm:workflows:implement-story-complete story_id
   <output>✅ Step 6/7 Complete
 
 **Context cleared automatically** - Task agent completed
+  </output>
+</check>
+
+<check if="current_status is 'review' AND skip_tests is true">
+  <output>⏭️ **Step 6/7: Test Review - Skipped** (not required for this story)
   </output>
 </check>
 
@@ -580,22 +657,39 @@ backlog → [create-story] → ready-for-dev
                                 ↓
                          [story-context]
                                 ↓
-                           [atdd] (tests)
-                                ↓
-                         [dev-story] → review
-                                        ↓
-                                  [automate]
-                                        ↓
-                                  [test-review]
-                                        ↓
-                                  [code-review] → done ✓
-                                        ↓
-                                   in-progress
-                                        ↓
-                              [loop to dev-story]
-                               (max 5 iterations)
+                         [analyze-tests?]
+                          ↙            ↘
+                    tests needed    tests NOT needed
+                         ↓                  ↓
+                    [atdd]            (skip ATDD)
+                         ↓                  ↓
+                         └──→ [dev-story] ←┘
+                                   ↓
+                                review
+                          ↙            ↘
+                    tests needed    tests NOT needed
+                         ↓                  ↓
+                   [automate]         (skip automate)
+                         ↓                  ↓
+                   [test-review]      (skip test-review)
+                         ↓                  ↓
+                         └─→ [code-review] ←┘
+                                   ↓
+                             done ✓ or in-progress
+                                   ↓
+                              (if in-progress)
+                                   ↓
+                          [loop to dev-story]
+                           (max 5 iterations)
 ```
 
 Each workflow runs in a fresh Task agent, automatically clearing context between steps.
+
+**Test Detection Logic:**
+- Documentation stories → Skip tests
+- Configuration stories → Skip tests
+- Stories with "Tests Required: No" → Skip tests
+- Stories with testable acceptance criteria → Include tests
+- Code/behavior changes → Include tests
 
 </workflow>

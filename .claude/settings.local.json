@@ -53,7 +53,11 @@
       "Bash(powershell -Command:*)",
       "Bash(echo:*)",
       "Bash(timeout 60 npx playwright test:*)",
-      "Skill(bmad:bmm:workflows:workflow-status)"
+      "Skill(bmad:bmm:workflows:workflow-status)",
+      "Skill(bmad:bmm:workflows:epic-tech-context)",
+      "Bash(if not exist \"docs\\\\sprint-artifacts\" mkdir \"docs\\\\sprint-artifacts\")",
+      "Bash(if not exist \"C:\\\\Users\\\\AndrewPaul\\\\source\\\\repos\\\\PuzzleTrainer\\\\src\\\\lib\\\\supabase\" mkdir \"C:\\\\Users\\\\AndrewPaul\\\\source\\\\repos\\\\PuzzleTrainer\\\\src\\\\lib\\\\supabase\")",
+      "Bash(timeout 30 npm run dev:*)"
     ],
     "deny": [],
     "ask": []

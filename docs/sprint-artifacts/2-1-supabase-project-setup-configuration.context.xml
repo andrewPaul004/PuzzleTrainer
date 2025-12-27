@@ -1,0 +1,212 @@
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>2</epicId>
+    <storyId>1</storyId>
+    <title>Supabase Project Setup & Configuration</title>
+    <status>drafted</status>
+    <generatedAt>2025-12-25</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/2-1-supabase-project-setup-configuration.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>developer</asA>
+    <iWant>Supabase configured as the backend service with authentication and database</iWant>
+    <soThat>users can create accounts, store data in the cloud, and sync across devices</soThat>
+    <tasks>
+      - Task 1: Create Supabase project and enable Auth (AC: #1, #2)
+      - Task 2: Create database schema and tables (AC: #3)
+      - Task 3: Apply Row Level Security policies (AC: #4)
+      - Task 4: Configure environment variables (AC: #5)
+      - Task 5: Create Supabase client helper files (AC: #6)
+      - Task 6: Document Supabase setup and configuration (AC: All)
+      - Task 7: Write tests for Supabase integration (AC: All)
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <ac id="1">Supabase project created with PostgreSQL database</ac>
+    <ac id="2">Auth enabled with email/password provider</ac>
+    <ac id="3">Database tables created matching Dexie schema (`profiles`, `sessions`, `assessments`, `skill_progress`, `achievements`)</ac>
+    <ac id="4">Row Level Security (RLS) policies applied: users can only access own data</ac>
+    <ac id="5">Environment variables set in `.env.local`</ac>
+    <ac id="6">Supabase client helpers created for browser and server contexts</ac>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-2.md</path>
+        <title>Epic Technical Specification: User Authentication & Account Management</title>
+        <section>Database Schema Requirements</section>
+        <snippet>All tables must match the Dexie schema established in Story 1.4. Includes profiles, sessions, assessments, skill_progress, and achievements tables with specific column definitions and foreign key constraints to auth.users.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-2.md</path>
+        <title>Epic 2 Tech Spec</title>
+        <section>RLS Policy Pattern (lines 194-207)</section>
+        <snippet>Row Level Security policies enforce auth.uid() = id pattern on all tables. Includes SELECT, INSERT, UPDATE policies for user data isolation.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-2.md</path>
+        <title>Epic 2 Tech Spec</title>
+        <section>Environment Variables (lines 588-598)</section>
+        <snippet>NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY (public), SUPABASE_SERVICE_ROLE_KEY (server-only), NEXT_PUBLIC_SITE_URL for auth redirects.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-2.md</path>
+        <title>Epic 2 Tech Spec</title>
+        <section>Supabase Client Helpers (Services and Modules table)</section>
+        <snippet>Browser client uses createBrowserClient from @supabase/ssr. Server client uses createServerClient for Server Components and middleware. Both located in src/lib/supabase/</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture Document</title>
+        <section>ADR-003: Supabase for Backend Services</section>
+        <snippet>Supabase chosen for auth + PostgreSQL + real-time capabilities. Generous free tier (50k MAU, 500MB database). Integrates with Next.js 15 App Router via @supabase/ssr.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture Document</title>
+        <section>Supabase Clients Setup (lines 146-150)</section>
+        <snippet>Browser client for Client Components, server client for Server Components/middleware/Route Handlers. Cookie-based session management for persistence.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture Document</title>
+        <section>Row Level Security (lines 670-676)</section>
+        <snippet>PostgreSQL RLS policies enforce user data isolation at database level. Pattern: auth.uid() = user_id on all user-scoped tables.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/epic-1-retro-2025-12-25.md</path>
+        <title>Epic 1 Retrospective</title>
+        <section>Action 4: Security Checklist for Epic 2</section>
+        <snippet>RLS policies must be code-reviewed and penetration-tested. Passwords never stored client-side. Session tokens in httpOnly cookies. Input validation on all forms.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/epic-1-retro-2025-12-25.md</path>
+        <title>Epic 1 Retrospective</title>
+        <section>Action 7: Study Supabase + Next.js App Router</section>
+        <snippet>Follow official Supabase SSR guide before Story 2.1. Understand Server vs Client Component patterns with auth.</snippet>
+      </doc>
+    </docs>
+    <code>
+      <file>
+        <path>src/lib/db/index.ts</path>
+        <kind>database</kind>
+        <symbol>db (Dexie instance)</symbol>
+        <lines>all</lines>
+        <reason>Existing Dexie database schema from Story 1.4. Supabase tables must match this schema (users, sessions, assessments, skillProgress, achievements).</reason>
+      </file>
+      <file>
+        <path>.env.example</path>
+        <kind>config</kind>
+        <symbol>environment variables template</symbol>
+        <lines>all</lines>
+        <reason>Update with Supabase environment variable placeholders and descriptions (NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY).</reason>
+      </file>
+      <file>
+        <path>README.md</path>
+        <kind>documentation</kind>
+        <symbol>setup instructions</symbol>
+        <lines>all</lines>
+        <reason>Add Supabase setup section with instructions for creating project, configuring auth, and setting environment variables.</reason>
+      </file>
+    </code>
+    <dependencies>
+      <node>
+        <package name="@supabase/supabase-js" version="^2.87.1">Supabase JavaScript client for auth operations</package>
+        <package name="@supabase/ssr" version="^0.8.0">Supabase SSR helpers for Next.js App Router (Server Components, middleware)</package>
+        <package name="dexie" version="^4.2.1">IndexedDB wrapper (local database) - must sync with Supabase schema</package>
+        <package name="dexie-react-hooks" version="^4.2.0">React hooks for Dexie reactive queries</package>
+        <package name="zustand" version="^5.0.9">State management for auth state (userStore)</package>
+        <package name="next" version="^16.0.10">Next.js framework with App Router</package>
+        <package name="typescript" version="^5.9.3">TypeScript strict mode - types required for all Supabase code</package>
+      </node>
+      <devDependencies>
+        <package name="vitest" version="^4.0.15">Unit testing framework</package>
+        <package name="@playwright/test" version="^1.57.0">E2E testing framework</package>
+        <package name="fake-indexeddb" version="^6.2.5">Mock IndexedDB for testing</package>
+      </devDependencies>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>TypeScript strict mode enabled - all Supabase client code must have proper TypeScript types</constraint>
+    <constraint>Use @/ path aliases for all imports (e.g., @/lib/supabase/client, not relative paths)</constraint>
+    <constraint>Browser client: use createBrowserClient from @supabase/ssr in Client Components</constraint>
+    <constraint>Server client: use createServerClient from @supabase/ssr in Server Components, middleware, Route Handlers</constraint>
+    <constraint>Session tokens must be stored in httpOnly cookies (not accessible via JavaScript)</constraint>
+    <constraint>RLS policies must enforce auth.uid() = user_id pattern on all user-scoped tables</constraint>
+    <constraint>Environment variables: NEXT_PUBLIC_* for client-side, no NEXT_PUBLIC_ prefix for server-only secrets</constraint>
+    <constraint>Never commit .env.local to repository - ensure it's in .gitignore</constraint>
+    <constraint>Database schema must exactly match Dexie schema from Story 1.4 for sync compatibility</constraint>
+    <constraint>All passwords handled by Supabase Auth (bcrypt hashing) - never stored client-side</constraint>
+    <constraint>Follow Next.js 15 App Router + Supabase SSR official patterns (per Epic 1 Retro Action 7)</constraint>
+    <constraint>Build system uses webpack mode: cross-env NEXT_FORCE_WEBPACK=1 next build (from Story 1.7)</constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>createBrowserClient</name>
+      <kind>function signature</kind>
+      <signature>createBrowserClient(url: string, anonKey: string): SupabaseClient</signature>
+      <path>src/lib/supabase/client.ts (to be created)</path>
+      <description>Browser-side Supabase client for use in Client Components</description>
+    </interface>
+    <interface>
+      <name>createServerClient</name>
+      <kind>function signature</kind>
+      <signature>createServerClient(url: string, anonKey: string, options: { cookies: CookieOptions }): SupabaseClient</signature>
+      <path>src/lib/supabase/server.ts (to be created)</path>
+      <description>Server-side Supabase client for Server Components, middleware, and Route Handlers with cookie management</description>
+    </interface>
+    <interface>
+      <name>User (Supabase Type)</name>
+      <kind>TypeScript interface</kind>
+      <signature>
+interface User {
+  id: string;
+  email: string | null;
+  displayName: string;
+  isGuest: boolean;
+  createdAt: Date;
+  lastSyncedAt: Date | null;
+}
+      </signature>
+      <path>src/lib/supabase/types.ts (to be created)</path>
+      <description>User model matching Supabase auth.users and profiles table schema</description>
+    </interface>
+    <interface>
+      <name>Dexie Database Schema</name>
+      <kind>database schema</kind>
+      <signature>users, sessions, assessments, skillProgress, achievements tables</signature>
+      <path>src/lib/db/index.ts (from Story 1.4)</path>
+      <description>Existing local database schema that Supabase tables must match for sync compatibility</description>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Following test-levels-framework from BMad best practices and tests/README.md. Unit tests use Vitest for pure functions and helpers (fast, isolated). Integration tests validate Supabase ↔ Dexie sync, RLS policies, and database triggers (moderate speed). E2E tests use Playwright for auth flows (manual verification in Story 2.1, detailed coverage in Story 2.2+). All tests follow P0-P3 priority matrix. Security testing includes penetration testing for RLS policies (attempt cross-user data access, verify rejection). TypeScript strict mode required for all test files.
+    </standards>
+    <locations>
+      - tests/unit/ - Unit tests for environment variable loading, client instantiation, validation helpers
+      - tests/integration/ - Integration tests for RLS policies, database schema validation, triggers
+      - tests/e2e/ - E2E tests for manual Supabase UI verification (auth provider enabled, tables created)
+    </locations>
+    <ideas>
+      <test ac="1" priority="P0">E2E manual verification: Supabase project exists, database active in dashboard</test>
+      <test ac="2" priority="P0">E2E test: Signup with email/password succeeds (validates auth provider enabled)</test>
+      <test ac="3" priority="P1">Integration test: Query each table to verify schema exists (profiles, sessions, assessments, skill_progress, achievements)</test>
+      <test ac="3" priority="P1">Integration test: Verify foreign key constraints to auth.users</test>
+      <test ac="4" priority="P0">Integration test (penetration): Create two test users, attempt cross-user data access, verify RLS blocks it</test>
+      <test ac="4" priority="P1">Integration test: Test handle_new_user() trigger creates profile automatically</test>
+      <test ac="5" priority="P1">Unit test: Verify environment variables loaded correctly (NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY)</test>
+      <test ac="5" priority="P2">Unit test: Verify .env.local is in .gitignore (prevent secret leaks)</test>
+      <test ac="6" priority="P1">Unit test: Browser client instantiation succeeds with valid env vars</test>
+      <test ac="6" priority="P1">Unit test: Server client instantiation succeeds with valid env vars and cookie options</test>
+      <test ac="6" priority="P2">Unit test: Verify TypeScript types exported correctly from types.ts</test>
+    </ideas>
+  </tests>
+</story-context>
