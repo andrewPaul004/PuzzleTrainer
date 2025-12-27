@@ -1,6 +1,6 @@
 # Story 2.2: Sign Up Flow
 
-Status: review
+Status: in-progress
 
 ## Implementation Summary
 
@@ -446,6 +446,36 @@ function getPasswordStrength(password: string): 'weak' | 'medium' | 'strong' {
 
 ---
 
+### 2025-12-27 - Senior Developer Review - CHANGES REQUESTED
+
+**Agent:** Claude Sonnet 4.5 (Code Review Workflow)
+
+**Review Outcome:** CHANGES REQUESTED
+
+**Blocking Issues Found:**
+1. TypeScript compilation errors (6 errors in integration tests)
+2. Missing `isGuest: false` and `synced: false` properties in Dexie user creation
+3. Task 2.4 marked complete but not fully implemented
+
+**Action Items:**
+- Fix TypeScript errors in integration tests (HIGH)
+- Add `isGuest: false` to signUp and signIn Dexie user creation (HIGH)
+- Add `synced: false` to signUp and signIn Dexie user creation (HIGH)
+- Add integration test for handle_new_user() trigger (MEDIUM)
+
+**Positive Findings:**
+- Excellent UI/UX with comprehensive accessibility
+- Strong unit test coverage (28 tests passing)
+- Clean code organization
+- Production build succeeds
+
+**Status Change:** review → in-progress (for fixes)
+
+**Files Updated:**
+- `docs/sprint-artifacts/2-2-sign-up-flow.md` (added review section)
+
+---
+
 ## Dev Agent Record
 
 ### Context Reference
@@ -490,3 +520,171 @@ None - ATDD phase completed without issues
 
 **MODIFIED Files:**
 - `docs/sprint-artifacts/2-2-sign-up-flow.md` (this file - added change log)
+
+---
+
+## Senior Developer Review (AI)
+
+**Reviewer:** Andrew
+**Date:** 2025-12-27
+**Outcome:** CHANGES REQUESTED
+
+### Summary
+
+The signup flow implementation demonstrates strong engineering practices with excellent UI/UX (comprehensive accessibility, password strength indicator, real-time validation) and solid unit test coverage (28 tests passing). Code organization is clean with proper separation of concerns. However, **critical blocking issues prevent approval**: TypeScript compilation errors in integration tests and missing required schema properties (`isGuest`, `synced`) in Dexie user creation.
+
+### Key Findings
+
+#### HIGH Severity Issues (Blocking)
+
+**1. TypeScript Compilation Errors (BLOCKING)**
+- **Impact:** `npm run type-check` FAILS - blocks deployment
+- **Location:** `tests/integration/supabase/rls.test.ts` (2 errors), `tests/integration/supabase/schema.test.ts` (4 errors)
+- **Issue:** Database type definitions not properly applied to Supabase queries
+- **Context:** Story 2.1 code review identified this as tech debt to fix in Story 2.2
+- **Status:** Not fixed - integration tests still have TypeScript errors
+
+**2. Missing Required Schema Properties in Dexie User Creation**
+- **Impact:** Task 2.4 marked complete but NOT fully implemented
+- **Location:** `src/lib/auth/helpers.ts:84-90` (signUp), `helpers.ts:150-156` (signIn)
+- **Issue:** Dexie user created without `isGuest: false` and `synced: false` properties
+- **Task Requirement:** Subtask 2.4 explicitly states "Create user profile in Dexie users table with **isGuest: false**"
+- **Evidence:**
+  ```typescript
+  // Current code (INCORRECT):
+  const dexieUser: User = {
+    id: authData.user.id,
+    email: authData.user.email || email,
+    displayName: displayName || 'User',
+    createdAt: new Date(),
+    lastSyncedAt: new Date(),
+    // ❌ MISSING: isGuest: false
+    // ❌ MISSING: synced: false
+  };
+  ```
+- **Schema Definition (schema.ts:18-19):** Properties are optional but task explicitly requires setting them
+- **Impact:** Guest mode (Story 2.5) will fail; sync logic cannot determine state
+
+#### MEDIUM Severity Issues
+
+**3. Supabase Profile Trigger Not Verified**
+- **Impact:** AC2 status is ASSUMED (not verified)
+- **Location:** No verification code
+- **Issue:** Story 2.1 action item: "handle_new_user() trigger should be tested end-to-end in Story 2.2"
+- **Current State:** Trigger exists from Story 2.1 but no integration test confirms it works
+- **Risk:** If trigger fails in production, users have auth but no profile record
+
+### Acceptance Criteria Coverage
+
+| AC | Description | Status | Evidence | Issues |
+|----|-------------|--------|----------|---------|
+| AC1 | Supabase account creation | ✅ IMPLEMENTED | `helpers.ts:58-66` | None |
+| AC2 | User profile created | ⚠️ ASSUMED | Trigger from Story 2.1 | No verification test |
+| AC3 | Dexie user record | ⚠️ PARTIAL | `helpers.ts:84-96` | **Missing `isGuest` and `synced`** |
+| AC4 | Redirect to dashboard | ✅ IMPLEMENTED | `signup/page.tsx:137` | None |
+| AC5 | Welcome toast | ✅ IMPLEMENTED | `signup/page.tsx:131-133` | None |
+| AC6 | Email exists error | ✅ IMPLEMENTED | `signup/page.tsx:110-111` | None |
+| AC7 | Password requirements | ✅ IMPLEMENTED | `password.ts:34-40`, `signup/page.tsx:245-269` | None |
+| AC8 | Form validation | ✅ IMPLEMENTED | `signup/page.tsx:49-73, 88-99` | None |
+| AC9 | Loading spinner | ✅ IMPLEMENTED | `signup/page.tsx:291-298` | None |
+
+**Summary:** 7 of 9 fully implemented, 2 partial/questionable
+
+### Task Completion Validation
+
+✅ **Fully Verified Tasks:** Tasks 1 (UI), 3 (error handling), 4 (redirect), 5 (guest stub), 6 (login link), 7 (tests)
+
+❌ **Tasks with Issues:**
+- **Task 2.4:** Marked [x] complete but `isGuest` and `synced` properties NOT set (HIGH severity false completion)
+- **Task 2.6:** Marked [x] complete but trigger NOT verified in tests
+
+### Test Coverage and Gaps
+
+**Unit Tests:** ✅ 28 passing (20 validation + 8 auth helpers)
+**Integration Tests:** ❌ TypeScript errors prevent execution
+**E2E Tests:** ⚠️ Not executed in review
+**Type Check:** ❌ FAILS (6 TypeScript errors)
+**Build:** ✅ SUCCEEDS
+
+**Gaps:**
+- Integration tests have unresolved TypeScript errors from Story 2.1
+- Profile trigger verification missing (Story 2.1 action item)
+- E2E tests not run to verify end-to-end flow
+
+### Architectural Alignment
+
+✅ **Aligned:**
+- shadcn/ui components (Button, Input, Label)
+- Path aliases (@/ imports)
+- Next.js 15 App Router patterns
+- TypeScript strict mode enforcement
+- Dark mode theme support
+
+⚠️ **Minor Deviation:**
+- Direct redirect to `/dashboard` bypasses callback route pattern from tech spec (lines 360-375)
+- Acceptable for MVP but deviates from documented architecture
+
+### Security Notes
+
+✅ **GOOD:**
+- Passwords not stored client-side
+- Supabase handles password hashing (bcrypt)
+- Input validation on email and password
+- Error messages don't leak sensitive info
+- Session tokens will be in httpOnly cookies (callback route exists)
+
+### Best-Practices and References
+
+✅ **Follows Best Practices:**
+- React 19 functional components and hooks
+- Next.js 15 patterns (useRouter from next/navigation)
+- Supabase SSR patterns (@supabase/ssr)
+- Form validation (blur + submit)
+- Accessibility (ARIA labels, aria-invalid, aria-describedby, role="alert")
+- Loading state management
+
+**References:**
+- [React Accessibility](https://react.dev/learn/accessibility)
+- [Next.js 15 App Router](https://nextjs.org/docs/app)
+- [Supabase Auth](https://supabase.com/docs/guides/auth)
+- [WCAG 2.1 Guidelines](https://www.w3.org/WAI/WCAG21/quickref/)
+
+### Action Items
+
+#### Code Changes Required (BLOCKING)
+
+- [ ] **[HIGH]** Fix TypeScript errors in integration tests (6 errors total) [file: tests/integration/supabase/rls.test.ts, tests/integration/supabase/schema.test.ts]
+- [ ] **[HIGH]** Add `isGuest: false` property to Dexie user in `signUp` function [file: src/lib/auth/helpers.ts:84-90]
+- [ ] **[HIGH]** Add `synced: false` property to Dexie user in `signUp` function [file: src/lib/auth/helpers.ts:84-90]
+- [ ] **[HIGH]** Add `isGuest: false` property to Dexie user in `signIn` function [file: src/lib/auth/helpers.ts:150-156]
+- [ ] **[HIGH]** Add `synced: false` property to Dexie user in `signIn` function [file: src/lib/auth/helpers.ts:150-156]
+
+#### Recommended Improvements
+
+- [ ] **[MEDIUM]** Add integration test to verify handle_new_user() trigger execution [file: tests/integration/auth/signup.test.ts]
+- [ ] **[MEDIUM]** Add `isGuest` property to `getCurrentUser` for consistency [file: src/lib/auth/helpers.ts:245]
+
+#### Advisory Notes
+
+- Note: Consider using callback route pattern for consistency with tech spec (currently direct redirect)
+- Note: Password strength calculation on every keystroke is efficient but could be debounced if needed
+- Note: E2E tests should be run before marking story done
+
+### Positive Highlights
+
+1. ✅ Excellent UI/UX with comprehensive accessibility (ARIA labels, keyboard nav)
+2. ✅ Strong unit test coverage (28 tests, all passing)
+3. ✅ Clean code organization and separation of concerns
+4. ✅ Comprehensive error handling with user-friendly messages
+5. ✅ Password strength indicator with visual feedback
+6. ✅ Proper TypeScript types and JSDoc documentation
+7. ✅ Production build succeeds
+
+### Conclusion
+
+The signup flow demonstrates strong engineering practices overall. However, **TypeScript compilation errors** and **missing required schema properties** (`isGuest`, `synced`) are blocking issues that must be resolved before approval. These are straightforward fixes estimated at < 30 minutes.
+
+**Estimated Fix Time:** 30 minutes
+**Re-review Required:** Yes (after fixes)
+
+---
