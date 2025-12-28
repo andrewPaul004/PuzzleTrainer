@@ -1,0 +1,336 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id="story-2-3-login-flow" v="1.0">
+  <metadata>
+    <epicId>2</epicId>
+    <storyId>3</storyId>
+    <title>Login Flow</title>
+    <status>drafted</status>
+    <generatedAt>2025-12-28</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/2-3-login-flow.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>returning user</asA>
+    <iWant>to log in to my account</iWant>
+    <soThat>I can access my training history and progress</soThat>
+    <tasks>
+      <task id="1">Create login page UI (AC: #6, #7, #8, #9)
+        <subtask id="1.1">Create src/app/(auth)/login/page.tsx with 'use client' directive</subtask>
+        <subtask id="1.2">Implement form with email and password inputs using shadcn/ui Input components</subtask>
+        <subtask id="1.3">Add password visibility toggle (eye icon)</subtask>
+        <subtask id="1.4">Add "Remember me" checkbox with explanation tooltip</subtask>
+        <subtask id="1.5">Add form validation logic (email format, password required)</subtask>
+        <subtask id="1.6">Implement onBlur validation handlers for each field</subtask>
+        <subtask id="1.7">Add loading state to submit button with spinner</subtask>
+        <subtask id="1.8">Style form with consistent spacing and UX design tokens</subtask>
+        <subtask id="1.9">Add "Forgot Password?" link (styled as link button)</subtask>
+      </task>
+      <task id="2">Implement login logic (AC: #1, #2, #3)
+        <subtask id="2.1">Use existing signIn function from src/lib/auth/helpers.ts (created in Story 2.2)</subtask>
+        <subtask id="2.2">Call supabase.auth.signInWithPassword({ email, password })</subtask>
+        <subtask id="2.3">Handle Supabase response and errors</subtask>
+        <subtask id="2.4">Load user profile from Dexie users table or create if first login</subtask>
+        <subtask id="2.5">Update userStore with authenticated user data</subtask>
+        <subtask id="2.6">Trigger sync operation to pull cloud data to local Dexie</subtask>
+      </task>
+      <task id="3">Implement error handling (AC: #6)
+        <subtask id="3.1">Check for "invalid_credentials" Supabase error code</subtask>
+        <subtask id="3.2">Display inline error: "Invalid email or password"</subtask>
+        <subtask id="3.3">Handle "email_not_confirmed" error (future email verification)</subtask>
+        <subtask id="3.4">Handle network errors with user-friendly messages</subtask>
+        <subtask id="3.5">Log errors for debugging (development only)</subtask>
+      </task>
+      <task id="4">Implement redirect and success feedback (AC: #4, #5)
+        <subtask id="4.1">Use Next.js useRouter() to navigate to /dashboard</subtask>
+        <subtask id="4.2">Show toast notification with "Welcome back!" message</subtask>
+        <subtask id="4.3">Display user's display name in toast if available</subtask>
+      </task>
+      <task id="5">Implement "Remember me" functionality (AC: #8)
+        <subtask id="5.1">Pass session options to Supabase based on checkbox</subtask>
+        <subtask id="5.2">Short session (7 days) if unchecked, long session (30 days) if checked</subtask>
+        <subtask id="5.3">Store preference in localStorage for future logins</subtask>
+      </task>
+      <task id="6">Add link to signup page (UX requirement)
+        <subtask id="6.1">Add "Don't have an account? Sign up" link below form</subtask>
+        <subtask id="6.2">Link to /signup page</subtask>
+      </task>
+      <task id="7">Create auth callback route (AC: #2)
+        <subtask id="7.1">Verify src/app/api/auth/callback/route.ts exists from Story 2.2</subtask>
+        <subtask id="7.2">Extract session from URL parameters</subtask>
+        <subtask id="7.3">Set session cookie using Supabase SSR helpers</subtask>
+        <subtask id="7.4">Redirect to dashboard or original destination</subtask>
+      </task>
+      <task id="8">Write tests for login flow (AC: All)
+        <subtask id="8.1">Unit test: signIn helper function with valid credentials</subtask>
+        <subtask id="8.2">Unit test: signIn with invalid credentials returns error</subtask>
+        <subtask id="8.3">Integration test: Login creates/updates Dexie user record</subtask>
+        <subtask id="8.4">Integration test: Session cookie is set correctly</subtask>
+        <subtask id="8.5">E2E test: Complete login flow with valid credentials</subtask>
+        <subtask id="8.6">E2E test: Invalid credentials shows error</subtask>
+        <subtask id="8.7">E2E test: Remember me extends session duration</subtask>
+        <subtask id="8.8">E2E test: Loading spinner appears during submission</subtask>
+        <subtask id="8.9">E2E test: Forgot password link navigates correctly</subtask>
+      </task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="1">User is authenticated with Supabase when valid credentials submitted</criterion>
+    <criterion id="2">Session is established (JWT in httpOnly cookie)</criterion>
+    <criterion id="3">Local Dexie is synced with cloud data</criterion>
+    <criterion id="4">User is redirected to dashboard</criterion>
+    <criterion id="5">"Welcome back" toast is shown</criterion>
+    <criterion id="6">Inline error shown if credentials are invalid ("Invalid email or password")</criterion>
+    <criterion id="7">Loading spinner shows during submission</criterion>
+    <criterion id="8">"Remember me" checkbox extends session duration</criterion>
+    <criterion id="9">Link to password reset is available</criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-2.md</path>
+        <title>Epic Technical Specification: User Authentication</title>
+        <section>Login flow sequence (lines 376-388)</section>
+        <snippet>Login Page → Supabase Auth → Callback Route → Store Session (Cookie) → Dexie Cache. Session stored in httpOnly cookies via callback route.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture and Technical Decisions</title>
+        <section>Auth Pages Structure (lines 72-80)</section>
+        <snippet>(auth) route group for login/signup without navigation. (main) route group for protected routes with nav.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture and Technical Decisions</title>
+        <section>Supabase Client Usage (lines 146-150)</section>
+        <snippet>Browser Supabase client instantiation via src/lib/supabase/client.ts. Server client for API routes.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture and Technical Decisions</title>
+        <section>Error Handling Strategy (lines 444-470)</section>
+        <snippet>Standard error response format: { data: null, error: { code, message, details? } }. Async operations use try/catch with toast feedback.</snippet>
+      </doc>
+      <doc>
+        <path>docs/ux-design-specification.md</path>
+        <title>PuzzleTrainer UX Design Specification</title>
+        <section>Form Layout and Styling (section 7.1)</section>
+        <snippet>Form inputs with consistent Tailwind styling. Password visibility toggle. Loading states with spinners.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-2.md</path>
+        <title>Epic Technical Specification: User Authentication</title>
+        <section>Auth Helper Functions (lines 262-275)</section>
+        <snippet>signIn(email, password) function provided via src/lib/auth/helpers.ts. Returns { data: { user, session }, error }.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-2.md</path>
+        <title>Epic Technical Specification: User Authentication</title>
+        <section>Session Management (lines 400-420)</section>
+        <snippet>Session cookies configured with persistSession option. 7-day default session, 30-day with "remember me".</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-2.md</path>
+        <title>Epic Technical Specification: User Authentication</title>
+        <section>Security Requirements (lines 483-507)</section>
+        <snippet>Client-side validation + Supabase server-side validation. Email format validation. HTTPS enforced. httpOnly cookies prevent JavaScript access. Rate limiting on login attempts.</snippet>
+      </doc>
+      <doc>
+        <path>docs/prd.md</path>
+        <title>Product Requirements Document</title>
+        <section>FR2: Users can log in and maintain sessions across devices</section>
+        <snippet>Users authenticate with email/password. Sessions persist across browser sessions and devices via cloud sync.</snippet>
+      </doc>
+    </docs>
+
+    <code>
+      <artifact>
+        <path>src/lib/auth/helpers.ts</path>
+        <kind>service</kind>
+        <symbol>signIn</symbol>
+        <lines>127-176</lines>
+        <reason>Core login function already implemented in Story 2.2. Sign in with email/password, cache in Dexie, return user data or error.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/auth/helpers.ts</path>
+        <kind>service</kind>
+        <symbol>signUp</symbol>
+        <lines>49-113</lines>
+        <reason>Reference implementation for auth flow pattern. Shows Dexie caching and error handling approach to follow for login.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/auth/helpers.ts</path>
+        <kind>service</kind>
+        <symbol>getCurrentUser</symbol>
+        <lines>230-266</lines>
+        <reason>Pattern for retrieving current user from session and Dexie cache after login redirect.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/validation/email.ts</path>
+        <kind>utility</kind>
+        <symbol>isValidEmail</symbol>
+        <lines>N/A</lines>
+        <reason>Email validation regex already created in Story 2.2. Use for client-side form validation on login page.</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/(auth)/signup/page.tsx</path>
+        <kind>component</kind>
+        <symbol>SignupPage</symbol>
+        <lines>N/A</lines>
+        <reason>Reference implementation of auth form UI using shadcn/ui components. Copy styling patterns and form structure for login page.</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/api/auth/callback/route.ts</path>
+        <kind>api</kind>
+        <symbol>GET</symbol>
+        <lines>N/A</lines>
+        <reason>Callback route already created in Story 2.2. Handles Supabase OAuth redirect, sets session cookie, redirects to dashboard.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/supabase/client.ts</path>
+        <kind>service</kind>
+        <symbol>getSupabaseBrowserClient</symbol>
+        <lines>N/A</lines>
+        <reason>Browser Supabase client instance. Used in signIn() helper for auth operations.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/stores/user-store.ts</path>
+        <kind>store</kind>
+        <symbol>useUserStore</symbol>
+        <lines>N/A</lines>
+        <reason>Zustand store managing auth state. Update after successful login to reflect authenticated user.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/db/index.ts</path>
+        <kind>database</kind>
+        <symbol>db.users</symbol>
+        <lines>N/A</lines>
+        <reason>Dexie users table. Used in signIn() to cache authenticated user locally.</reason>
+      </artifact>
+    </code>
+
+    <dependencies>
+      <package manager="npm">
+        <name>@supabase/supabase-js</name>
+        <version>^2.x</version>
+        <reason>Supabase auth client. Already installed. Use signInWithPassword() method.</reason>
+      </package>
+      <package manager="npm">
+        <name>@supabase/ssr</name>
+        <version>^0.x</version>
+        <reason>Supabase SSR helpers for session cookie handling. Already installed.</reason>
+      </package>
+      <package manager="npm">
+        <name>dexie</name>
+        <version>^4.x</version>
+        <reason>IndexedDB wrapper for local user caching. Already installed.</reason>
+      </package>
+      <package manager="npm">
+        <name>zustand</name>
+        <version>^5.x</version>
+        <reason>State management for auth state. Already installed.</reason>
+      </package>
+      <package manager="npm">
+        <name>next</name>
+        <version>^15.x</version>
+        <reason>Next.js App Router with useRouter() for redirects. Already installed.</reason>
+      </package>
+      <package manager="npm">
+        <name>sonner</name>
+        <version>latest</version>
+        <reason>Toast notifications for success/error feedback. Already installed in Story 1.2.</reason>
+      </package>
+      <ui-components>
+        <component>Button</component>
+        <component>Input</component>
+        <component>Label</component>
+        <component>Checkbox</component>
+        <component>Toast</component>
+      </ui-components>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint type="architectural">Next.js 15 App Router: Login page MUST use 'use client' directive (form interactions). Use useRouter() from 'next/navigation' for redirects.</constraint>
+    <constraint type="architectural">Session Management: Cookies handled by Supabase SSR package (not manual cookie setting). Pattern: Login → Supabase creates session → Cookie set automatically by callback.</constraint>
+    <constraint type="architectural">Offline-First: All writes go to local Dexie first. After successful login, trigger background sync to pull cloud data to local database.</constraint>
+    <constraint type="development">TypeScript Strict Mode: All types must be properly typed. Use Database type from Supabase for type safety.</constraint>
+    <constraint type="development">Naming Conventions: Component files in kebab-case (login-form.tsx), React components in PascalCase (LoginForm), helper functions in camelCase (handleLogin).</constraint>
+    <constraint type="security">Client-side validation + Supabase server-side validation (defense in depth). Email format validation (HTML5 email type + isValidEmail regex). Password: required field only, no strength check for login.</constraint>
+    <constraint type="security">Session tokens in httpOnly cookies (not accessible via JavaScript). Rate limiting enforced by Supabase on login attempts.</constraint>
+    <constraint type="ux">Form validation triggers on blur for each field + on submit for form. Loading spinner visible during submission. Error messages displayed inline below field.</constraint>
+    <constraint type="ux">Dark mode default applied via theme system from layout.tsx. Form respects Tailwind design tokens for spacing, colors, typography.</constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>Supabase signInWithPassword</name>
+      <kind>REST API (Supabase)</kind>
+      <signature>supabase.auth.signInWithPassword({ email: string, password: string })</signature>
+      <returns>Promise&lt;{ data: { user: SupabaseUser, session: Session }, error: AuthError | null }&gt;</returns>
+      <path>src/lib/supabase/client.ts</path>
+      <errorCodes>invalid_credentials, email_not_confirmed, invalid_email</errorCodes>
+    </interface>
+    <interface>
+      <name>signIn helper function</name>
+      <kind>TypeScript function</kind>
+      <signature>signIn(email: string, password: string): Promise&lt;AuthResponse&gt;</signature>
+      <returns>{ data: User | null, error: AuthError | null }</returns>
+      <path>src/lib/auth/helpers.ts</path>
+      <description>Wrapper around Supabase auth + Dexie caching. Handles login and local user cache update.</description>
+    </interface>
+    <interface>
+      <name>Dexie users table</name>
+      <kind>IndexedDB database</kind>
+      <signature>db.users.put(user: User)</signature>
+      <returns>Promise&lt;string&gt; (user ID)</returns>
+      <path>src/lib/db/index.ts</path>
+      <description>Cache authenticated user locally after login. User interface has id, email, displayName, isGuest, createdAt, lastSyncedAt, synced properties.</description>
+    </interface>
+    <interface>
+      <name>Zustand userStore</name>
+      <kind>State management</kind>
+      <signature>useUserStore: { user: User | null, setUser: (user: User | null) => void, setLoading, setError, ... }</signature>
+      <path>src/lib/stores/user-store.ts</path>
+      <description>Update auth state after successful login. Set current user, clear loading/error states.</description>
+    </interface>
+    <interface>
+      <name>Sonner toast</name>
+      <kind>Toast notification</kind>
+      <signature>toast.success(message: string) | toast.error(message: string)</signature>
+      <returns>void</returns>
+      <description>Show "Welcome back!" on successful login, error message on auth failure.</description>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      PuzzleTrainer uses Vitest for unit tests (fast feedback), Playwright for E2E tests (cross-browser), and integration tests with Vitest + Supabase emulator. Tests organized in tests/unit/, tests/integration/, tests/e2e/ following project structure. Story 2.2 (Sign Up Flow) established patterns: mock Supabase auth, use dexie-testing utilities, playwright fixtures for auth state. Error cases and edge cases covered systematically. All async operations tested with proper try/catch and error assertions.
+    </standards>
+
+    <locations>
+      tests/unit/lib/auth/ - Unit tests for signIn helper and auth utilities
+      tests/integration/auth/ - Integration tests for login flow with Dexie + Supabase
+      tests/e2e/ - E2E tests for login user journey (login.spec.ts)
+      tests/support/factories/auth.factory.ts - Test data factories for auth tests
+    </locations>
+
+    <ideas>
+      <testIdea acId="1">Unit test: signIn helper with valid credentials returns { data: User, error: null }</testIdea>
+      <testIdea acId="1">Unit test: signIn with invalid credentials returns { data: null, error: AuthError with code 'invalid_credentials' }</testIdea>
+      <testIdea acId="2,3">Integration test: After signIn, session cookie is set and Dexie user record created with isGuest: false, synced: false</testIdea>
+      <testIdea acId="3">Integration test: After login, sync operation triggered to pull cloud data to Dexie</testIdea>
+      <testIdea acId="4,5">E2E test: Valid login flow - email input → password input → submit → redirect to /dashboard, "Welcome back!" toast shows</testIdea>
+      <testIdea acId="6">E2E test: Invalid credentials - enter bad password → submit → inline error "Invalid email or password" appears, stays on login page</testIdea>
+      <testIdea acId="7">E2E test: Loading spinner visible during form submission, disappears after response</testIdea>
+      <testIdea acId="8">E2E test: Remember me checkbox - checked → 30-day session, unchecked → 7-day session. Verify via session expiry.</testIdea>
+      <testIdea acId="9">E2E test: Forgot password link present and navigates to /reset-password page</testIdea>
+      <testIdea acId="N/A">E2E test: Form validation - email field shows error on blur if invalid format, password field shows error if empty</testIdea>
+      <testIdea acId="N/A">E2E test: Password visibility toggle - click eye icon, password visible, click again, password hidden</testIdea>
+      <testIdea acId="N/A">E2E test: Don't have account link - present below form, navigates to /signup</testIdea>
+      <testIdea acId="N/A">E2E test: Network error - simulate offline, show "Unable to connect" error, can retry</testIdea>
+    </ideas>
+  </tests>
+</story-context>

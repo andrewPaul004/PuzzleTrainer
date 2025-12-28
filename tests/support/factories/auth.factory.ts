@@ -5,6 +5,7 @@
  * Follows BMad best practices: pure functions, no randomness (except unique IDs).
  *
  * @see docs/tests/atdd-checklist-2-2-sign-up-flow.md
+ * @see docs/tests/atdd-checklist-2-3-login-flow.md
  */
 
 export interface TestUser {
@@ -17,6 +18,11 @@ export interface SignupData {
   email: string;
   password: string;
   displayName: string;
+}
+
+export interface LoginCredentials {
+  email: string;
+  password: string;
 }
 
 /**
@@ -112,4 +118,48 @@ export const createSignupDataWithoutDisplayName = (): Omit<SignupData, 'displayN
   email: `test-${Date.now()}@example.com`,
   password: 'SecurePass123!',
   displayName: '',
+});
+
+// ============================================================================
+// Login Flow Factories (Story 2.3)
+// ============================================================================
+
+/**
+ * Creates valid login credentials for existing test user
+ *
+ * @returns Login credentials object
+ */
+export const createValidLoginCredentials = (): LoginCredentials => ({
+  email: `existing-user-${Date.now()}@example.com`,
+  password: 'Test1234!@#$',
+});
+
+/**
+ * Creates invalid login credentials (wrong password)
+ *
+ * @returns Invalid login credentials
+ */
+export const createInvalidLoginCredentials = (): LoginCredentials => ({
+  email: `user-${Date.now()}@example.com`,
+  password: 'WrongPassword123!',
+});
+
+/**
+ * Creates login credentials with non-existent email
+ *
+ * @returns Credentials with non-existent email
+ */
+export const createNonExistentEmailCredentials = (): LoginCredentials => ({
+  email: `nonexistent-${Date.now()}@example.com`,
+  password: 'SomePassword123!',
+});
+
+/**
+ * Creates login credentials with invalid email format
+ *
+ * @returns Credentials with invalid email
+ */
+export const createInvalidEmailLoginCredentials = (): LoginCredentials => ({
+  email: 'not-an-email',
+  password: 'SomePassword123!',
 });
