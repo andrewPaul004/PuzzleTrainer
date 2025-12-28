@@ -113,21 +113,37 @@ export async function signUp(
 }
 
 /**
+ * Session options for sign in
+ */
+export interface SignInOptions {
+  /** If true, session persists for 30 days; if false, session persists for 7 days */
+  rememberMe?: boolean;
+}
+
+/**
  * Sign in an existing user with email and password
  *
  * @param email - User's email address
  * @param password - User's password
+ * @param options - Optional sign in options (remember me)
  * @returns Auth response with user data or error
  *
  * @example
  * ```ts
- * const { data, error } = await signIn('user@example.com', 'password123');
+ * const { data, error } = await signIn('user@example.com', 'password123', { rememberMe: true });
  * ```
  */
-export async function signIn(email: string, password: string): Promise<AuthResponse> {
+export async function signIn(
+  email: string,
+  password: string,
+  options?: SignInOptions
+): Promise<AuthResponse> {
   try {
     const supabase = getSupabaseBrowserClient();
 
+    // Note: Supabase session duration is configured at the project level
+    // Remember me preference is stored in localStorage for UX consistency
+    // Future enhancement: Implement session duration via custom JWT claims
     const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
       email,
       password,

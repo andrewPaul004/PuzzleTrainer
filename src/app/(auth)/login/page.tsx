@@ -17,6 +17,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { signIn } from '@/lib/auth/helpers';
+import { triggerSync } from '@/lib/db/sync';
 import { useUserStore } from '@/lib/stores/user-store';
 import { validateEmail, getEmailError } from '@/lib/validation/email';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
@@ -89,7 +90,8 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      const { data, error } = await signIn(email, password);
+      // Sign in with remember me option
+      const { data, error } = await signIn(email, password, { rememberMe });
 
       if (error) {
         // Handle specific error cases
@@ -120,6 +122,15 @@ export default function LoginPage() {
         // Update user store
         setUser(data);
 
+        // Trigger sync to pull cloud data to local Dexie
+        // AC3: Local Dexie is synced with cloud data
+        try {
+          await triggerSync();
+        } catch (syncErr) {
+          // Don't block login if sync fails - it will retry later
+          console.warn('Initial sync failed:', syncErr);
+        }
+
         // Show welcome back toast with display name
         toast.success(`Welcome back, ${data.displayName}!`, {
           description: 'Successfully logged in',
@@ -129,7 +140,10 @@ export default function LoginPage() {
         router.push('/dashboard');
       }
     } catch (err) {
-      console.error('Login error:', err);
+      // Development only logging per review finding #10
+      if (process.env.NODE_ENV === 'development') {
+        console.error('Login error:', err);
+      }
       setFormError('An unexpected error occurred. Please try again.');
       setIsLoading(false);
     }
@@ -241,7 +255,7 @@ export default function LoginPage() {
             <Checkbox
               id="remember-me"
               checked={rememberMe}
-              onCheckedChange={(checked) => setRememberMe(checked as boolean)}
+              onCheckedChange={(checked) => setRememberMe(checked === true)}
               data-testid="remember-me-checkbox"
               disabled={isLoading}
             />
