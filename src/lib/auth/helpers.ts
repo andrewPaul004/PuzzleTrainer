@@ -280,3 +280,129 @@ export async function getCurrentUser(): Promise<User | null> {
     return null;
   }
 }
+
+/**
+ * Request password reset email
+ * Story 2.4: Password Reset Flow
+ *
+ * Sends password reset email via Supabase Auth.
+ * Email contains link to reset password page with recovery token.
+ *
+ * @param email - User's email address
+ * @returns Auth response with empty data object or error
+ *
+ * @example
+ * ```ts
+ * const { error } = await resetPassword('user@example.com');
+ * if (error) {
+ *   console.error('Reset failed:', error.message);
+ * } else {
+ *   // Show "Check your email" message
+ * }
+ * ```
+ */
+export async function resetPassword(
+  email: string
+): Promise<{ data: Record<string, never> | null; error: AuthError | null }> {
+  try {
+    const supabase = getSupabaseBrowserClient();
+
+    // Get site URL from env or fallback to localhost
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+
+    const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${siteUrl}/reset-password`,
+    });
+
+    if (error) {
+      return { data: null, error };
+    }
+
+    // Supabase sends email, no data returned
+    return { data: {}, error: null };
+  } catch (err) {
+    console.error('Reset password error:', err);
+    return {
+      data: null,
+      error: {
+        name: 'ResetPasswordError',
+        message: 'Failed to send reset email',
+        code: 'RESET_FAILED',
+      } as unknown as AuthError,
+    };
+  }
+}
+
+/**
+ * Update user password with recovery token
+ * Story 2.4: Password Reset Flow
+ *
+ * Updates user password when valid recovery session exists.
+ * User must have clicked the email link to establish recovery session.
+ * After successful update, user is automatically logged in.
+ *
+ * @param newPassword - New password (min 8 characters)
+ * @returns Auth response with user data or error
+ *
+ * @example
+ * ```ts
+ * const { data, error } = await updatePassword('NewSecurePass123!');
+ * if (error) {
+ *   console.error('Update failed:', error.message);
+ * } else {
+ *   // User is now logged in with new password
+ *   // Redirect to dashboard
+ * }
+ * ```
+ */
+export async function updatePassword(newPassword: string): Promise<AuthResponse> {
+  try {
+    const supabase = getSupabaseBrowserClient();
+
+    // Update password (user must have valid recovery session from email link)
+    const { data: authData, error: authError } = await supabase.auth.updateUser({
+      password: newPassword,
+    });
+
+    if (authError) {
+      return { data: null, error: authError };
+    }
+
+    if (!authData.user) {
+      return {
+        data: null,
+        error: {
+          name: 'UpdatePasswordError',
+          message: 'Password update failed',
+          code: 'UPDATE_FAILED',
+        } as unknown as AuthError,
+      };
+    }
+
+    // User is now logged in with new password
+    // Cache user in Dexie
+    const dexieUser: User = {
+      id: authData.user.id,
+      email: authData.user.email || '',
+      displayName: authData.user.user_metadata?.display_name || 'User',
+      createdAt: new Date(authData.user.created_at),
+      lastSyncedAt: new Date(),
+      isGuest: false,
+      synced: false,
+    };
+
+    await db.users.put(dexieUser);
+
+    return { data: dexieUser, error: null };
+  } catch (err) {
+    console.error('Update password error:', err);
+    return {
+      data: null,
+      error: {
+        name: 'UnknownError',
+        message: 'Failed to update password',
+        code: 'UNKNOWN',
+      } as unknown as AuthError,
+    };
+  }
+}

@@ -6,6 +6,7 @@
  *
  * @see docs/tests/atdd-checklist-2-2-sign-up-flow.md
  * @see docs/tests/atdd-checklist-2-3-login-flow.md
+ * @see docs/tests/atdd-checklist-2-4-password-reset-flow.md
  */
 
 export interface TestUser {
@@ -162,4 +163,75 @@ export const createNonExistentEmailCredentials = (): LoginCredentials => ({
 export const createInvalidEmailLoginCredentials = (): LoginCredentials => ({
   email: 'not-an-email',
   password: 'SomePassword123!',
+});
+
+// ============================================================================
+// Password Reset Flow Factories (Story 2.4)
+// ============================================================================
+
+export interface PasswordResetRequestData {
+  email: string;
+}
+
+export interface PasswordResetData {
+  newPassword: string;
+  confirmPassword: string;
+}
+
+/**
+ * Creates valid password reset request data
+ *
+ * @returns Password reset request with valid email
+ */
+export const createPasswordResetRequest = (): PasswordResetRequestData => ({
+  email: `reset-user-${Date.now()}@example.com`,
+});
+
+/**
+ * Creates invalid password reset request data (invalid email format)
+ *
+ * @returns Password reset request with invalid email
+ */
+export const createInvalidEmailResetRequest = (): PasswordResetRequestData => ({
+  email: 'not-an-email',
+});
+
+/**
+ * Creates valid password reset data with matching passwords
+ *
+ * @returns Password reset data with strong matching passwords
+ */
+export const createPasswordResetData = (): PasswordResetData => ({
+  newPassword: 'NewSecurePass123!',
+  confirmPassword: 'NewSecurePass123!',
+});
+
+/**
+ * Creates password reset data with mismatched passwords
+ *
+ * @returns Password reset data with non-matching passwords
+ */
+export const createMismatchedPasswordResetData = (): PasswordResetData => ({
+  newPassword: 'NewSecurePass123!',
+  confirmPassword: 'DifferentPassword456!',
+});
+
+/**
+ * Creates password reset data with weak password
+ *
+ * @returns Password reset data with weak password (< 8 chars)
+ */
+export const createWeakPasswordResetData = (): PasswordResetData => ({
+  newPassword: 'weak',
+  confirmPassword: 'weak',
+});
+
+/**
+ * Creates password reset data with strong password
+ *
+ * @returns Password reset data with strong matching passwords
+ */
+export const createStrongPasswordResetData = (): PasswordResetData => ({
+  newPassword: 'VeryStrong123!@#$%',
+  confirmPassword: 'VeryStrong123!@#$%',
 });
