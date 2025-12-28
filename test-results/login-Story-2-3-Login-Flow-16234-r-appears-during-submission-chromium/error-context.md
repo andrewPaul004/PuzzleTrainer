@@ -11,7 +11,7 @@
         - text: Email
         - textbox "Email" [ref=e11]:
           - /placeholder: you@example.com
-          - text: new-user-1766945256822@example.com
+          - text: new-user-1766948606141@example.com
       - generic [ref=e12]:
         - text: Display Name
         - textbox "Display Name" [ref=e13]:

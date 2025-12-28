@@ -149,7 +149,7 @@ Each step includes:
 ## Step 1: Story 4.1 - Context & ATDD
 **Run Sequentially (1 instance):**
 - [ ] Instance 1: /bmad:bmm:workflows:story-context for Story 4.1
-- [ ] Instance 1: /bmad:bmm:workflows:atdd for Story 4.1
+- [ ] Instance 1: /bmad:bmm:agents:tea then *atdd for Story 4.1
 
 **Duration:** ~45-60 min
 **Notes:** Foundation story - must complete before others

@@ -278,7 +278,7 @@ Using Task tool to run ATDD workflow with fresh context...
   <action>Use Task tool with:
 - subagent_type: "general-purpose"
 - description: "Run ATDD for story {{story_id}}"
-- prompt: "Run the slash command `/bmad:bmm:workflows:testarch-atdd` for story {{story_key}}. Write failing acceptance tests before implementation. AUTO-CONTINUE through all checkpoints without waiting for user input. Wait for completion and report the result."
+- prompt: "Load the TEA (Test Architect) agent by running `/bmad:bmm:agents:tea`. Once the TEA agent is loaded, invoke the *atdd command for story {{story_key}}. Write failing acceptance tests before implementation. AUTO-CONTINUE through all checkpoints without waiting for user input. Wait for completion and report the result."
 - model: "sonnet"
   </action>
 
@@ -403,7 +403,7 @@ Using Task tool to run test automation workflow with fresh context...
   <action>Use Task tool with:
 - subagent_type: "general-purpose"
 - description: "Test automation for story {{story_id}}"
-- prompt: "Run the slash command `/bmad:bmm:workflows:testarch-automate` for story {{story_key}}. Expand test automation coverage after implementation. AUTO-CONTINUE through all checkpoints without waiting for user input. Wait for completion and report the result."
+- prompt: "Load the TEA (Test Architect) agent by running `/bmad:bmm:agents:tea`. Once the TEA agent is loaded, invoke the *automate command for story {{story_key}}. Expand test automation coverage after implementation. AUTO-CONTINUE through all checkpoints without waiting for user input. Wait for completion and report the result."
 - model: "haiku"
   </action>
 
@@ -443,7 +443,7 @@ Using Task tool to run test review workflow with fresh context...
   <action>Use Task tool with:
 - subagent_type: "general-purpose"
 - description: "Test review for story {{story_id}}"
-- prompt: "Run the slash command `/bmad:bmm:workflows:testarch-test-review` for story {{story_key}}. Review test quality and coverage. AUTO-CONTINUE through all checkpoints without waiting for user input. Wait for completion and report the result."
+- prompt: "Load the TEA (Test Architect) agent by running `/bmad:bmm:agents:tea`. Once the TEA agent is loaded, invoke the *test-review command for story {{story_key}}. Review test quality and coverage. AUTO-CONTINUE through all checkpoints without waiting for user input. Wait for completion and report the result."
 - model: "haiku"
   </action>
 

@@ -65,9 +65,9 @@ Generate a comprehensive parallel execution plan that:
 - `/bmad:bmm:workflows:dev-story` - Full story implementation
 - `/bmad:bmm:workflows:code-review` - Senior dev review
 - `/bmad:bmm:workflows:story-done` - Mark story complete
-- `/bmad:bmm:workflows:atdd` - ATDD test design
-- `/bmad:bmm:workflows:automate` - Expand test automation
-- `/bmad:bmm:workflows:test-review` - Review test quality
+- `/bmad:bmm:agents:tea` then `*atdd` - ATDD test design (via TEA agent)
+- `/bmad:bmm:agents:tea` then `*automate` - Expand test automation (via TEA agent)
+- `/bmad:bmm:agents:tea` then `*test-review` - Review test quality (via TEA agent)
 - `/bmad:bmm:workflows:retrospective` - Epic retrospective
 
 **Solo Developer - Optional but Helpful:**
@@ -108,7 +108,7 @@ For each phase, specify:
 ```
 Step 1: Story X - Context & ATDD
 - Instance 1: /bmad:bmm:workflows:story-context
-- Instance 1: /bmad:bmm:workflows:atdd
+- Instance 1: /bmad:bmm:agents:tea then *atdd
 Duration: 45-60 min
 Notes: Foundation story - must complete before others
 ```
@@ -125,7 +125,7 @@ Notes: Draft next story while coding current one
 **Pattern 3: Test + Prep (2-3 instances)**
 ```
 Step 3: Test Story X + Ready Story Y + Draft Story Z
-- Instance 1: /bmad:bmm:workflows:automate for Story X
+- Instance 1: /bmad:bmm:agents:tea then *automate for Story X
 - Instance 2: /bmad:bmm:workflows:story-ready for Story Y
 - Instance 3: /bmad:bmm:workflows:create-story for Story Z
 Duration: 1-2 hours

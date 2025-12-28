@@ -26,10 +26,10 @@ project_context: "**/project-context.md"
 
 # Related workflows (as slash commands)
 create_story_cmd: "/bmad:bmm:workflows:create-story"
-atdd_cmd: "/bmad:bmm:workflows:testarch-atdd"
+atdd_cmd: "/bmad:bmm:agents:tea then *atdd"  # Load TEA agent, invoke *atdd menu item
 dev_story_cmd: "/bmad:bmm:workflows:dev-story"
-test_automate_cmd: "/bmad:bmm:workflows:testarch-automate"
-test_review_cmd: "/bmad:bmm:workflows:testarch-test-review"
+test_automate_cmd: "/bmad:bmm:agents:tea then *automate"  # Load TEA agent, invoke *automate menu item
+test_review_cmd: "/bmad:bmm:agents:tea then *test-review"  # Load TEA agent, invoke *test-review menu item
 code_review_cmd: "/bmad:bmm:workflows:code-review"
 
 standalone: true
