@@ -61,7 +61,10 @@
       "Bash(find:*)",
       "Bash(npx:*)",
       "Skill(bmad:bmm:agents:tea)",
-      "Bash(New-Item -Path \"C:\\\\Users\\\\AndrewPaul\\\\source\\\\repos\\\\PuzzleTrainer\\\\tests\\\\e2e\\\\password-reset.spec.ts\" -ItemType File -Force)"
+      "Bash(New-Item -Path \"C:\\\\Users\\\\AndrewPaul\\\\source\\\\repos\\\\PuzzleTrainer\\\\tests\\\\e2e\\\\password-reset.spec.ts\" -ItemType File -Force)",
+      "Bash(if [ ! -f \"C:\\\\Users\\\\AndrewPaul\\\\source\\\\repos\\\\PuzzleTrainer\\\\tests\\\\unit\\\\lib\\\\auth\\\\guest.test.ts\" ])",
+      "Bash(then touch \"C:\\\\Users\\\\AndrewPaul\\\\source\\\\repos\\\\PuzzleTrainer\\\\tests\\\\unit\\\\lib\\\\auth\\\\guest.test.ts\")",
+      "Bash(fi)"
     ],
     "deny": [],
     "ask": []

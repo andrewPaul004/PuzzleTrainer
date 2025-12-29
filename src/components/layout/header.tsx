@@ -6,6 +6,7 @@ import { WifiOff } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { useOnlineStatus } from '@/hooks/use-online-status';
+import { useUserStore } from '@/lib/stores/user-store';
 import { toast } from 'sonner';
 
 /**
@@ -26,6 +27,7 @@ const navigationItems = [
 export function Header() {
   const pathname = usePathname();
   const isOnline = useOnlineStatus();
+  const currentUser = useUserStore((state) => state.currentUser);
   const [wasOffline, setWasOffline] = useState(false);
 
   // Show toast when connection is restored
@@ -88,13 +90,25 @@ export function Header() {
           <span>XP: 0 / 100</span>
         </div>
 
-        {/* User avatar placeholder */}
-        <div
-          className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center"
-          role="img"
-          aria-label="User avatar"
-        >
-          <span className="text-xs font-medium text-primary">U</span>
+        {/* User avatar with guest indicator */}
+        <div className="flex items-center gap-2">
+          {currentUser?.isGuest && (
+            <span
+              className="text-xs font-medium text-amber-600 dark:text-amber-400"
+              data-testid="guest-indicator-header"
+            >
+              Guest
+            </span>
+          )}
+          <div
+            className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center"
+            role="img"
+            aria-label={currentUser?.isGuest ? 'Guest user avatar' : 'User avatar'}
+          >
+            <span className="text-xs font-medium text-primary">
+              {currentUser?.isGuest ? 'G' : 'U'}
+            </span>
+          </div>
         </div>
       </div>
     </header>

@@ -1,6 +1,7 @@
 import { Header } from '@/components/layout/header';
 import { MobileNav } from '@/components/layout/mobile-nav';
 import { PageTransition } from '@/components/layout/page-transition';
+import { GuestBanner } from '@/components/auth/guest-banner';
 
 /**
  * Main app layout with responsive navigation
@@ -19,6 +20,9 @@ export default function MainLayout({
     <>
       {/* Desktop header - shows at ≥1024px */}
       <Header />
+
+      {/* Guest mode banner - shows when user.isGuest === true */}
+      <GuestBanner />
 
       {/* Main content area */}
       <main className="min-h-screen pb-16 lg:pb-0">

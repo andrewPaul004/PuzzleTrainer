@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Home, Dumbbell, TrendingUp, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useUserStore } from '@/lib/stores/user-store';
 
 /**
  * Mobile bottom navigation component with 4 tab items
@@ -23,6 +24,7 @@ const navigationItems = [
 
 export function MobileNav() {
   const pathname = usePathname();
+  const currentUser = useUserStore((state) => state.currentUser);
 
   return (
     <nav
@@ -46,7 +48,14 @@ export function MobileNav() {
               aria-label={item.name}
             >
               <Icon className="h-5 w-5" />
-              <span className="text-xs font-medium">{item.name}</span>
+              <span className="text-xs font-medium">
+                {item.name}
+                {item.name === 'Profile' && currentUser?.isGuest && (
+                  <span className="ml-1 text-amber-600 dark:text-amber-400" data-testid="guest-indicator-mobile">
+                    (Guest)
+                  </span>
+                )}
+              </span>
             </Link>
           );
         })}

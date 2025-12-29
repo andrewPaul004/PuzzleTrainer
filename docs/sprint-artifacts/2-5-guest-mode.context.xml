@@ -1,0 +1,283 @@
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>2</epicId>
+    <storyId>5</storyId>
+    <title>Guest Mode</title>
+    <status>drafted</status>
+    <generatedAt>2025-12-28</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/2-5-guest-mode.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>new user</asA>
+    <iWant>to try the app without creating an account</iWant>
+    <soThat>I can evaluate it before committing</soThat>
+    <tasks>
+      - Task 1: Create guest user creation helper (AC: #1, #3, #6)
+        - Subtask 1.1: Create createGuest() function in src/lib/auth/guest.ts
+        - Subtask 1.2: Generate UUID using crypto.randomUUID()
+        - Subtask 1.3: Create DexieUser object with isGuest: true
+        - Subtask 1.4: Save guest user to Dexie users table
+        - Subtask 1.5: Save guestUserId to localStorage for persistence
+        - Subtask 1.6: Update userStore with guest user data
+        - Subtask 1.7: Return standardized { data: User, error: null } response
+
+      - Task 2: Add "Continue as Guest" option to signup/landing pages (AC: #1)
+        - Subtask 2.1: Add "Continue as Guest" button to signup page
+        - Subtask 2.2: Add "Continue as Guest" button to landing page (if exists)
+        - Subtask 2.3: Style button as secondary variant (not primary)
+        - Subtask 2.4: Add onClick handler to call createGuest()
+        - Subtask 2.5: Show loading state during guest creation
+        - Subtask 2.6: Redirect to dashboard after guest created
+        - Subtask 2.7: Show welcome toast for guest users
+
+      - Task 3: Create guest mode banner component (AC: #4)
+        - Subtask 3.1: Create src/components/auth/guest-banner.tsx component
+        - Subtask 3.2: Display banner at top of main layout when isGuest === true
+        - Subtask 3.3: Show message: "Guest mode - Sign up to save your progress"
+        - Subtask 3.4: Add "Sign Up" CTA button in banner
+        - Subtask 3.5: Make banner persistent (not dismissible)
+        - Subtask 3.6: Style with warning/info color scheme (UX spec)
+        - Subtask 3.7: Ensure banner is responsive (mobile + desktop)
+
+      - Task 4: Add guest indicator to profile area (AC: #5)
+        - Subtask 4.1: Update header component to show "Guest" label
+        - Subtask 4.2: Update mobile nav profile tab to show "Guest" label
+        - Subtask 4.3: Show guest icon/badge next to user avatar
+        - Subtask 4.4: Update settings page to show guest mode notice
+        - Subtask 4.5: Disable certain settings for guest users (future)
+
+      - Task 5: Ensure guest session persistence (AC: #6)
+        - Subtask 5.1: Load guestUserId from localStorage on app init
+        - Subtask 5.2: Restore guest user from Dexie if guestUserId exists
+        - Subtask 5.3: Update userStore with restored guest data
+        - Subtask 5.4: Handle missing guest data (create new guest)
+        - Subtask 5.5: Test persistence across browser close/reopen
+
+      - Task 6: Prevent guest data from syncing to cloud (AC: #3)
+        - Subtask 6.1: Check isGuest flag in sync service before syncing
+        - Subtask 6.2: Skip Supabase sync operations for guest users
+        - Subtask 6.3: Ensure syncQueue not populated for guest data
+        - Subtask 6.4: Add unit tests verifying guest data isolation
+
+      - Task 7: Verify all features work in guest mode (AC: #2)
+        - Subtask 7.1: Test training session creation as guest
+        - Subtask 7.2: Test progress tracking as guest
+        - Subtask 7.3: Test XP/level system as guest
+        - Subtask 7.4: Test achievements as guest
+        - Subtask 7.5: Test settings persistence as guest
+        - Subtask 7.6: Ensure no Supabase errors for guest users
+
+      - Task 8: Write tests for guest mode (AC: All)
+        - Subtask 8.1: Unit test: createGuest() generates valid guest user
+        - Subtask 8.2: Unit test: createGuest() saves to Dexie and localStorage
+        - Subtask 8.3: Unit test: Guest data not added to syncQueue
+        - Subtask 8.4: Integration test: Guest session restored from localStorage
+        - Subtask 8.5: Integration test: Sync service skips guest data
+        - Subtask 8.6: E2E test: Click "Continue as Guest" creates guest session
+        - Subtask 8.7: E2E test: Guest banner appears for guest users
+        - Subtask 8.8: E2E test: Guest can complete training session
+        - Subtask 8.9: E2E test: Guest session persists across browser restart
+        - Subtask 8.10: E2E test: Guest indicator shown in profile area
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    1. Anonymous session created locally when "Continue as Guest" clicked
+    2. All features work (training, progress tracking, gamification)
+    3. Data stored in local Dexie only (not synced to cloud)
+    4. Persistent banner shown: "Guest mode - Sign up to save your progress"
+    5. Guest indicator shown in profile area
+    6. Guest data persists across browser sessions (localStorage/IndexedDB)
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      - path: docs/sprint-artifacts/tech-spec-epic-2.md
+        title: Epic 2 Technical Specification - User Authentication & Account Management
+        section: Guest Mode Architecture (lines 397-407, 532, 534, 775-781)
+        snippet: "Guest mode creates local-only user session with UUID, stored in Dexie with isGuest: true flag. Guest banner component with upgrade CTA. Data remains isolated in IndexedDB, never synced to Supabase."
+
+      - path: docs/architecture.md
+        title: System Architecture
+        section: User Model & Offline-First Sync (lines 118-126, 352-373)
+        snippet: "User model includes isGuest boolean field. Offline-first architecture: All writes to Dexie first. Sync service checks isGuest flag before syncing to Supabase."
+
+      - path: docs/ux-design-specification.md
+        title: UX Design Specification
+        section: Color System & Component Patterns (section 3.1)
+        snippet: "Guest banner uses warning/info color scheme from semantic palette. Secondary button variant for 'Continue as Guest'. Responsive design for mobile and desktop."
+
+      - path: docs/epics.md
+        title: Epic Breakdown & Story Planning
+        section: Story 2.5 Guest Mode Acceptance Criteria (lines 509-536)
+        snippet: "Guest users can try app without account, features fully functional in guest mode, data isolated locally, persistent banner encourages upgrade, session persists across browser sessions."
+
+      - path: docs/prd.md
+        title: Product Requirements Document
+        section: Functional Requirements FR1, FR5 (lines relevant to guest mode)
+        snippet: "FR1: Users can create account or continue as guest. FR5: Guest users can convert to full accounts without losing progress."
+    </docs>
+
+    <code>
+      - path: src/lib/auth/helpers.ts
+        kind: service
+        symbol: signUp, signIn, signOut, getCurrentUser, resetPassword, updatePassword
+        lines: 1-408
+        reason: Existing auth helper patterns to follow for guest.ts. Shows { data, error } response format, localStorage integration patterns, Dexie usage for user caching, Supabase client patterns.
+
+      - path: src/lib/stores/user-store.ts
+        kind: store
+        symbol: useUserStore, UserState
+        lines: 1-83
+        reason: User state management with isGuest property already defined. Guest mode detection logic checks user.id pattern. Need to enhance setUser() action for guest flows.
+
+      - path: src/lib/db/schema.ts
+        kind: types
+        symbol: User, Session, Assessment, SkillProgress, Achievement
+        lines: 1-113
+        reason: User interface already has isGuest and synced fields defined for guest mode. All data models include userId for data isolation.
+
+      - path: src/lib/db/index.ts
+        kind: database
+        symbol: db, users table
+        reason: Dexie database instance with users table where guest users will be stored. Need to verify table configuration for guest user records.
+
+      - path: src/lib/db/sync.ts
+        kind: service
+        symbol: syncToCloud (or similar)
+        reason: Sync service that must be enhanced to check isGuest flag before syncing to Supabase. Guest data must remain local-only.
+
+      - path: src/app/(auth)/signup/page.tsx
+        kind: component
+        symbol: SignupPage
+        reason: Existing signup page where "Continue as Guest" button will be added as secondary variant.
+
+      - path: src/components/layout/header.tsx
+        kind: component
+        symbol: Header
+        reason: Layout header where guest indicator (badge/label) will be shown. Need to integrate with userStore.isGuest.
+
+      - path: src/components/layout/mobile-nav.tsx
+        kind: component
+        symbol: MobileNav
+        reason: Mobile navigation for profile tab where guest indicator will be shown.
+
+      - path: src/app/(main)/layout.tsx
+        kind: layout
+        symbol: MainLayout
+        reason: Main app layout where guest-banner component will be conditionally rendered when user.isGuest === true.
+    </code>
+
+    <dependencies>
+      Node/npm:
+        - crypto: Built-in Node.js API for crypto.randomUUID() (available in modern browsers)
+        - zustand: ^5.x (already installed) - useUserStore for state management
+        - dexie: ^4.x (already installed) - db.users.put() for storing guest user
+        - @supabase/supabase-js: ^2.x (already installed) - Supabase client
+        - next: ^15.x (already installed) - Route groups, layouts
+        - tailwind: ^4.x (already installed) - Styling for guest banner
+        - shadcn/ui: (already installed) - Button (secondary), Card/Alert for banner, Badge for indicator, Toast for welcome message
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    - **TypeScript Strict Mode:** All new code must pass strict type checking. Use User type from schema.ts, ensure isGuest: boolean property is always set.
+    - **Path Aliases:** All imports use @/ alias (e.g., @/lib/auth/guest, @/lib/stores/user-store).
+    - **Error Handling:** Follow existing pattern from helpers.ts: return { data, error } format for async operations. Throw errors only for truly exceptional cases.
+    - **Auth Helper Pattern:** Guest creation should follow signUp/signIn pattern - return AuthResponse&lt;User&gt; with data and error fields.
+    - **Dexie Operations:** Use db.users.put() for guest user, db.users.get() for restoration. Handle conflicts gracefully (user may already exist).
+    - **localStorage:** Use key 'guestUserId' for consistency. Keep UUID string only (36 bytes). Clear on logout.
+    - **Sync Service Guard:** Before any Supabase operation, check: if (!user || user.isGuest) return; to prevent cloud sync.
+    - **Dark Mode:** Guest banner and components must respect dark mode theme (already set in layout.tsx).
+    - **Component Structure:** Use shadcn/ui components (Button secondary, Card/Alert for banner, Badge, Toast). No custom UI.
+    - **Responsive Design:** Guest banner must work on mobile (stack, reduce font) and desktop (full width).
+    - **Feature Parity:** All existing features (training, progress, gamification, settings) must work identically for guest users.
+    - **Data Isolation:** All queries (sessions, progress, achievements) must filter by userId. Guest cannot see authenticated user data.
+    - **Accessibility:** Guest banner and controls must be screen reader friendly. "Continue as Guest" button needs clear label. Guest indicator must be announced.
+  </constraints>
+
+  <interfaces>
+    - Guest Creation API:
+      name: createGuest()
+      kind: function signature
+      signature: async function createGuest(): Promise&lt;{ data: User; error: null }&gt;
+      path: src/lib/auth/guest.ts
+      purpose: Create new guest user locally without Supabase. Return UUID-based guest user with isGuest: true.
+
+    - Guest Session Restoration:
+      name: restoreGuestSession()
+      kind: function signature
+      signature: function restoreGuestSession(): Promise&lt;void&gt;
+      path: src/lib/auth/guest.ts (or root layout)
+      purpose: Load guestUserId from localStorage on app init, restore guest user from Dexie if exists.
+
+    - Sync Service Guard:
+      name: syncToCloud() modification
+      kind: function signature (existing, to be enhanced)
+      signature: async function syncToCloud(): Promise&lt;void&gt;
+      path: src/lib/db/sync.ts
+      purpose: Check isGuest flag before syncing. Skip Supabase operations for guest users.
+
+    - Guest Banner Component:
+      name: GuestBanner
+      kind: React component
+      signature: &lt;GuestBanner /&gt; (no props, reads from userStore.isGuest)
+      path: src/components/auth/guest-banner.tsx
+      purpose: Display persistent banner when guest user is logged in. Show upgrade CTA button.
+
+    - User Store Enhancement:
+      name: useUserStore.isGuest (computed)
+      kind: Store property (existing, to be used)
+      signature: isGuest: boolean (computed from currentUser.isGuest)
+      path: src/lib/stores/user-store.ts
+      purpose: Track whether current user is guest. Used to show guest banner, indicators, and guard Supabase operations.
+  </interfaces>
+
+  <tests>
+    <standards>
+      Testing framework: Vitest (unit), Playwright (E2E), fake-indexeddb (Dexie mocking).
+
+      Guest mode tests follow existing pattern from Story 2.2 (Sign Up) and Story 2.3 (Login).
+
+      Unit tests focus on: createGuest() generates valid UUID, saves to Dexie and localStorage, returns proper response format.
+
+      Integration tests verify: Guest session persists across browser close/reopen, sync service skips guest data, all features work in guest mode (training, progress, gamification).
+
+      E2E tests validate: Click "Continue as Guest" flow, guest banner visibility, guest data isolation, persistent session, no Supabase errors.
+
+      Test data: Mock crypto.randomUUID() for predictable IDs in unit tests. Use fake-indexeddb for Dexie tests. Mock localStorage in unit tests.
+
+      Acceptance criteria coverage: Each AC has at least one test (unit + E2E). Priority matrix: [P0] Click button flow, [P1] Data isolation, [P2] UI indicators, [P3] Edge cases (browser clear, etc).
+    </standards>
+
+    <locations>
+      Unit Tests: tests/unit/lib/auth/guest.test.ts (createGuest, guestUserId persistence, return format)
+
+      Integration Tests: tests/integration/auth/guest.test.ts (session restoration, sync guard, feature parity)
+
+      E2E Tests: tests/e2e/guest-mode.spec.ts (click button, banner, persistence, training in guest mode)
+
+      Existing test patterns: tests/unit/lib/auth/ (existing signup/login tests to follow), tests/e2e/ (existing auth flows)
+    </locations>
+
+    <ideas>
+      [P0] Unit: createGuest() returns valid User with isGuest: true and UUID id
+      [P0] Unit: guestUserId saved to localStorage after createGuest()
+      [P0] E2E: Click "Continue as Guest" button creates session and navigates to dashboard
+      [P1] Integration: Guest session restored from localStorage on app mount
+      [P1] Integration: Sync service skips Supabase operations for guest.isGuest === true
+      [P1] Integration: Guest can create training session and it's saved to local Dexie
+      [P1] E2E: Guest banner visible for guest users, not visible for authenticated users
+      [P1] E2E: Guest indicator shown in header (badge/label)
+      [P1] E2E: Guest data persists across browser restart
+      [P2] Unit: createGuest() handles Dexie conflicts (user already exists)
+      [P2] Integration: Guest progress tracking works (SkillProgress records saved locally)
+      [P2] Integration: Guest gamification works (XP, levels, achievements in Zustand persist)
+      [P2] E2E: Guest "Sign Up" button in banner navigates to signup page
+      [P3] Integration: Multiple guest sessions don't interfere (each has unique UUID)
+      [P3] E2E: localStorage clear removes guest session (tests data cleanup)
+    </ideas>
+  </tests>
+</story-context>

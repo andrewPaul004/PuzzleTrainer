@@ -235,3 +235,58 @@ export const createStrongPasswordResetData = (): PasswordResetData => ({
   newPassword: 'VeryStrong123!@#$%',
   confirmPassword: 'VeryStrong123!@#$%',
 });
+
+// ============================================================================
+// Guest Mode Factories (Story 2.5)
+// ============================================================================
+
+export interface GuestUser {
+  id: string;
+  email: null;
+  displayName: string;
+  isGuest: true;
+  createdAt: Date;
+  lastSyncedAt: null;
+  synced: false;
+}
+
+/**
+ * Creates a guest user with predictable UUID for testing
+ *
+ * @param overrides - Partial guest user data to override defaults
+ * @returns Guest user object matching DexieUser interface
+ */
+export const createGuestUser = (overrides?: Partial<GuestUser>): GuestUser => ({
+  id: `guest-${Date.now()}`,
+  email: null,
+  displayName: 'Guest User',
+  isGuest: true,
+  createdAt: new Date(),
+  lastSyncedAt: null,
+  synced: false,
+  ...overrides,
+});
+
+/**
+ * Creates a guest user with specific UUID (for persistence testing)
+ *
+ * @param uuid - Specific UUID to use
+ * @returns Guest user with specified UUID
+ */
+export const createGuestUserWithUUID = (uuid: string): GuestUser =>
+  createGuestUser({ id: uuid });
+
+/**
+ * Creates a mock authenticated user (for comparison with guest)
+ *
+ * @returns Authenticated user object (not guest)
+ */
+export const createAuthenticatedUser = () => ({
+  id: `auth-user-${Date.now()}`,
+  email: `user-${Date.now()}@example.com`,
+  displayName: 'Authenticated User',
+  isGuest: false,
+  createdAt: new Date(),
+  lastSyncedAt: new Date(),
+  synced: true,
+});

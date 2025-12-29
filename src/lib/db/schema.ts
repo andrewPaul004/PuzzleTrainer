@@ -14,7 +14,7 @@ export interface User {
   email: string;
   displayName: string;
   createdAt: Date;
-  lastSyncedAt: Date;
+  lastSyncedAt: Date | null; // null for guest users or users never synced
   isGuest?: boolean; // true for guest users (Story 2.5), false/undefined for authenticated
   synced?: boolean; // Has this been synced to Supabase? (false for guest users)
 }

@@ -10,6 +10,7 @@
 
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { db } from '@/lib/db';
+import { useUserStore } from '@/lib/stores/user-store';
 import type { User } from '@/lib/db/schema';
 
 /**
@@ -39,6 +40,16 @@ export interface SyncResult {
  */
 export async function triggerSync(): Promise<SyncResult> {
   try {
+    // Skip sync for guest users (Story 2.5: Guest Mode AC3)
+    const currentUser = useUserStore.getState().currentUser;
+    if (currentUser?.isGuest) {
+      return {
+        success: true,
+        syncedCount: 0,
+        errors: [], // Not an error - guests don't sync by design
+      };
+    }
+
     const supabase = getSupabaseBrowserClient();
 
     // Get current session to verify authentication
@@ -126,6 +137,11 @@ export async function shouldSync(userId: string): Promise<boolean> {
       return false; // No user to sync
     }
 
+    // Guest users never sync (Story 2.5: Guest Mode AC3)
+    if (user.isGuest) {
+      return false;
+    }
+
     if (!user.synced || !user.lastSyncedAt) {
       return true; // Never synced
     }
@@ -138,3 +154,9 @@ export async function shouldSync(userId: string): Promise<boolean> {
     return false;
   }
 }
+
+/**
+ * @deprecated Use triggerSync() instead
+ * @see triggerSync
+ */
+export const syncToCloud = triggerSync;

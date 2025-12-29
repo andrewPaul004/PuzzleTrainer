@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { signUp } from '@/lib/auth/helpers';
+import { createGuest } from '@/lib/auth/guest';
 import { useUserStore } from '@/lib/stores/user-store';
 import { validateEmail, getEmailError } from '@/lib/validation/email';
 import {
@@ -38,6 +39,7 @@ export default function SignUpPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isGuestLoading, setIsGuestLoading] = useState(false);
 
   // Validation state
   const [emailError, setEmailError] = useState('');
@@ -79,6 +81,42 @@ export default function SignUpPage() {
     const isDisplayNameValid = displayName.trim().length > 0;
 
     return isEmailValid && isPasswordValid && isDisplayNameValid;
+  };
+
+  // Handle guest mode
+  const handleContinueAsGuest = async () => {
+    setIsGuestLoading(true);
+
+    try {
+      const { data, error } = await createGuest();
+
+      if (error) {
+        toast.error('Failed to create guest session', {
+          description: 'Please try again',
+        });
+        setIsGuestLoading(false);
+        return;
+      }
+
+      if (data) {
+        // Update user store
+        setUser(data);
+
+        // Show welcome toast
+        toast.success('Welcome, Guest!', {
+          description: 'Try the app without creating an account',
+        });
+
+        // Redirect to dashboard
+        router.push('/dashboard');
+      }
+    } catch (err) {
+      console.error('Guest mode error:', err);
+      toast.error('Failed to create guest session', {
+        description: 'An unexpected error occurred. Please try again.',
+      });
+      setIsGuestLoading(false);
+    }
   };
 
   // Handle form submission
@@ -310,13 +348,20 @@ export default function SignUpPage() {
         </div>
 
         <Button
-          variant="ghost"
+          variant="secondary"
           className="w-full"
           data-testid="continue-as-guest-button"
-          onClick={() => toast.info('Guest mode coming soon', { description: 'Story 2.5' })}
-          disabled={isLoading}
+          onClick={handleContinueAsGuest}
+          disabled={isLoading || isGuestLoading}
         >
-          Continue as Guest
+          {isGuestLoading ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Creating guest session...
+            </>
+          ) : (
+            'Continue as Guest'
+          )}
         </Button>
 
         {/* Login Link */}
