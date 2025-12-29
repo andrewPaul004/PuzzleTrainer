@@ -1,22 +1,24 @@
 /**
  * Sign Up Page
  * Story 2.2: Sign Up Flow
+ * Story 2.6: Guest to Account Conversion
  *
  * User registration form with email/password
  * Creates account in Supabase Auth and local Dexie cache
+ * Supports guest-to-account conversion via ?conversion=true query param
  */
 
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { signUp } from '@/lib/auth/helpers';
-import { createGuest } from '@/lib/auth/guest';
+import { createGuest, convertGuestToAccount } from '@/lib/auth/guest';
 import { useUserStore } from '@/lib/stores/user-store';
 import { validateEmail, getEmailError } from '@/lib/validation/email';
 import {
@@ -31,7 +33,20 @@ import { Eye, EyeOff, Loader2 } from 'lucide-react';
 
 export default function SignUpPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const setUser = useUserStore((state) => state.setUser);
+
+  // Detect conversion mode (Subtask 3.1)
+  const isConversionMode = searchParams.get('conversion') === 'true';
+  const [guestUserId, setGuestUserId] = useState<string | null>(null);
+
+  // Load guest user ID from localStorage if in conversion mode
+  useEffect(() => {
+    if (isConversionMode) {
+      const storedGuestId = localStorage.getItem('guestUserId');
+      setGuestUserId(storedGuestId);
+    }
+  }, [isConversionMode]);
 
   // Form state
   const [email, setEmail] = useState('');
@@ -139,40 +154,94 @@ export default function SignUpPage() {
     setIsLoading(true);
 
     try {
-      const { data, error } = await signUp(email, password, displayName.trim());
+      // Subtask 3.4: Call convertGuestToAccount() if in conversion mode
+      if (isConversionMode && guestUserId) {
+        const { data, error } = await convertGuestToAccount(
+          guestUserId,
+          email,
+          password,
+          displayName.trim()
+        );
 
-      if (error) {
-        // Handle specific error cases
-        const errorMessage = error.message.toLowerCase();
+        if (error) {
+          // Subtask 3.7: Handle conversion errors
+          const errorMessage = error.message.toLowerCase();
 
-        if (errorMessage.includes('already') || errorMessage.includes('exists')) {
-          setEmailError('Email already registered');
-        } else if (errorMessage.includes('password') || errorMessage.includes('weak')) {
-          setPasswordError('Password must be at least 8 characters');
-        } else if (errorMessage.includes('email') || errorMessage.includes('invalid')) {
-          setEmailError('Please enter a valid email address');
-        } else {
-          toast.error('Signup failed', {
-            description: error.message || 'An unexpected error occurred',
-          });
+          if (errorMessage.includes('already') || errorMessage.includes('exists')) {
+            setEmailError('Email already registered');
+            toast.error('Email already in use', {
+              description: (
+                <div>
+                  This email is already registered.{' '}
+                  <Link href="/login" className="underline">
+                    Log in instead
+                  </Link>
+                </div>
+              ),
+            });
+          } else if (errorMessage.includes('password') || errorMessage.includes('weak')) {
+            setPasswordError('Password must be at least 8 characters');
+          } else if (errorMessage.includes('email') || errorMessage.includes('invalid')) {
+            setEmailError('Please enter a valid email address');
+          } else {
+            toast.error('Conversion failed', {
+              description: error.message || 'An unexpected error occurred. Please try again.',
+            });
+          }
+
+          setIsLoading(false);
+          return;
         }
 
-        setIsLoading(false);
-        return;
-      }
+        if (data) {
+          // Subtask 3.6: Handle conversion success
+          // Note: userStore already updated by convertGuestToAccount()
 
-      if (data) {
-        // Update user store
-        setUser(data);
+          // Subtask AC5: Show success toast
+          toast.success('Account created! Your progress has been saved.', {
+            description: 'All your training data has been preserved',
+          });
 
-        // Show welcome toast
-        toast.success('Welcome to PuzzleTrainer!', {
-          description: 'Your account has been created successfully',
-        });
+          // Redirect to dashboard
+          router.push('/dashboard');
+        }
+      } else {
+        // Regular signup flow
+        const { data, error } = await signUp(email, password, displayName.trim());
 
-        // Redirect to assessment or dashboard
-        // For MVP, redirect to dashboard (assessment flow in Epic 5)
-        router.push('/dashboard');
+        if (error) {
+          // Handle specific error cases
+          const errorMessage = error.message.toLowerCase();
+
+          if (errorMessage.includes('already') || errorMessage.includes('exists')) {
+            setEmailError('Email already registered');
+          } else if (errorMessage.includes('password') || errorMessage.includes('weak')) {
+            setPasswordError('Password must be at least 8 characters');
+          } else if (errorMessage.includes('email') || errorMessage.includes('invalid')) {
+            setEmailError('Please enter a valid email address');
+          } else {
+            toast.error('Signup failed', {
+              description: error.message || 'An unexpected error occurred',
+            });
+          }
+
+          setIsLoading(false);
+          return;
+        }
+
+        if (data) {
+          // Update user store
+          setUser(data);
+
+          // Show welcome toast
+          toast.success('Welcome to PuzzleTrainer!', {
+            description: 'Your account has been created successfully',
+          });
+
+          // Redirect to assessment or dashboard
+          // For MVP, redirect to dashboard (assessment flow in Epic 5)
+          router.push('/dashboard');
+        }
       }
     } catch (err) {
       console.error('Signup error:', err);
@@ -186,11 +255,15 @@ export default function SignUpPage() {
   return (
     <div className="flex min-h-screen items-center justify-center p-4">
       <div className="w-full max-w-md space-y-8">
-        {/* Header */}
+        {/* Header - Subtask 3.2: Show different heading for conversion */}
         <div className="text-center">
-          <h1 className="text-3xl font-bold tracking-tight">Create an account</h1>
+          <h1 className="text-3xl font-bold tracking-tight">
+            {isConversionMode ? 'Upgrade Your Guest Account' : 'Create an account'}
+          </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Start training your puzzle-solving skills
+            {isConversionMode
+              ? 'Save your progress permanently with a full account'
+              : 'Start training your puzzle-solving skills'}
           </p>
         </div>
 
@@ -319,7 +392,7 @@ export default function SignUpPage() {
             )}
           </div>
 
-          {/* Submit Button */}
+          {/* Submit Button - Subtask 3.5: Show loading state with progress message */}
           <Button
             type="submit"
             className="w-full"
@@ -329,40 +402,46 @@ export default function SignUpPage() {
             {isLoading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Creating account...
+                {isConversionMode ? 'Converting account...' : 'Creating account...'}
               </>
+            ) : isConversionMode ? (
+              'Upgrade to Full Account'
             ) : (
               'Sign Up'
             )}
           </Button>
         </form>
 
-        {/* Continue as Guest */}
-        <div className="relative">
-          <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-muted"></div>
-          </div>
-          <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-background px-2 text-muted-foreground">Or</span>
-          </div>
-        </div>
+        {/* Continue as Guest - Hide in conversion mode */}
+        {!isConversionMode && (
+          <>
+            <div className="relative">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-muted"></div>
+              </div>
+              <div className="relative flex justify-center text-xs uppercase">
+                <span className="bg-background px-2 text-muted-foreground">Or</span>
+              </div>
+            </div>
 
-        <Button
-          variant="secondary"
-          className="w-full"
-          data-testid="continue-as-guest-button"
-          onClick={handleContinueAsGuest}
-          disabled={isLoading || isGuestLoading}
-        >
-          {isGuestLoading ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Creating guest session...
-            </>
-          ) : (
-            'Continue as Guest'
-          )}
-        </Button>
+            <Button
+              variant="secondary"
+              className="w-full"
+              data-testid="continue-as-guest-button"
+              onClick={handleContinueAsGuest}
+              disabled={isLoading || isGuestLoading}
+            >
+              {isGuestLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Creating guest session...
+                </>
+              ) : (
+                'Continue as Guest'
+              )}
+            </Button>
+          </>
+        )}
 
         {/* Login Link */}
         <p className="text-center text-sm text-muted-foreground">

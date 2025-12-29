@@ -328,8 +328,8 @@ test.describe('Story 2.5: Guest Mode - Advanced Scenarios', () => {
       });
 
       // THEN: Banner still visible despite errors
-      const banner = await page.locator('[data-testid="guest-banner"]').isVisible();
-      expect(banner).toBe(true);
+      const banner = page.locator('[data-testid="guest-banner"]');
+      await expect(banner).toBeVisible();
 
       // AND: Banner text still readable
       const bannerText = await banner.textContent();

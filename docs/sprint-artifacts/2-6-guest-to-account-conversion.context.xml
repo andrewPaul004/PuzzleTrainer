@@ -1,0 +1,331 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id="bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>2</epicId>
+    <storyId>6</storyId>
+    <title>Guest to Account Conversion</title>
+    <status>ready-for-dev</status>
+    <generatedAt>2025-12-28</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/2-6-guest-to-account-conversion.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>guest user</asA>
+    <iWant>to convert to a full account without losing my progress</iWant>
+    <soThat>I can sync my data and access it on other devices</soThat>
+    <tasks>
+      - Task 1: Create guest-to-account conversion helper (AC: #1, #2, #3)
+      - Task 2: Add conversion trigger to guest banner (AC: #1)
+      - Task 3: Modify signup page for conversion flow (AC: #1, #2, #5)
+      - Task 4: Implement data migration logic (AC: #2)
+      - Task 5: Queue migrated data for sync (AC: #3)
+      - Task 6: Clean up guest session after conversion (AC: #4)
+      - Task 7: Handle edge cases and errors (AC: All)
+      - Task 8: Write tests for guest conversion (AC: All)
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC1">Signup form shown when upgrade clicked</criterion>
+    <criterion id="AC2">All local data migrated after account created: sessions, progress, achievements, XP, level</criterion>
+    <criterion id="AC3">Data syncs to Supabase cloud</criterion>
+    <criterion id="AC4">Guest banner disappears</criterion>
+    <criterion id="AC5">"Account created! Your progress has been saved." toast shown</criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/prd.md</path>
+        <title>Product Requirements Document</title>
+        <section>FR5: Guest users can convert to full accounts without losing progress</section>
+        <snippet>Users can create an account with email or continue as guest. Guest users can convert to full accounts without losing progress. All user progress and training data persists across sessions.</snippet>
+      </doc>
+      <doc>
+        <path>docs/prd.md</path>
+        <title>Product Requirements Document</title>
+        <section>NFR16: No data loss during conversion</section>
+        <snippet>No training progress should ever be lost due to technical issues. This applies to guest-to-account conversion which requires atomic data migration.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture Document</title>
+        <section>Offline-First Sync Architecture (lines 351-373)</section>
+        <snippet>All writes go to Dexie first (instant, works offline). Operations queued in syncQueue table with timestamp. When online, background sync processes queue. Conflicts resolved by timestamp (last-write-wins). On reconnect, pull remote changes, merge with local.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture Document</title>
+        <section>User model and Data Architecture (lines 545-655)</section>
+        <snippet>User interface includes id, email, displayName, createdAt, lastSyncedAt. isGuest field marks guest users. Session, SkillProgress, Achievement models store userId reference for data migration. SyncOperation queues pending changes.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture Document</title>
+        <section>Supabase Auth and PostgreSQL Storage (lines 299-304)</section>
+        <snippet>Authentication via Email/password, magic link, guest-to-account conversion. Tables mirror Dexie schema for sync compatibility. Row Level Security: User can only access own data.</snippet>
+      </doc>
+      <doc>
+        <path>docs/ux-design-specification.md</path>
+        <title>UX Design Specification</title>
+        <section>Success feedback patterns (section 6.1, 7.1)</section>
+        <snippet>Toast notifications for success feedback. Conversion success message: "Account created! Your progress has been saved." Guest banner disappears immediately after conversion.</snippet>
+      </doc>
+    </docs>
+    <code>
+      <artifact>
+        <path>src/lib/auth/guest.ts</path>
+        <kind>module</kind>
+        <symbol>createGuest, restoreGuestSession, clearGuestSession</symbol>
+        <lines>1-119</lines>
+        <reason>Guest user management functions already implemented. Story 2.6 adds convertGuestToAccount() to same file for consistency. Demonstrates the guest.ts pattern and error handling approach.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/db/schema.ts</path>
+        <kind>types</kind>
+        <symbol>User, Session, Assessment, SkillProgress, Achievement, SyncOperation</symbol>
+        <lines>1-113</lines>
+        <reason>Database schema interfaces used for data migration. User interface has isGuest and synced flags. Session, SkillProgress, Achievement all have userId field that needs migration. SyncOperation interface for queuing migrated records.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/db/index.ts</path>
+        <kind>module</kind>
+        <symbol>PuzzleTrainerDB, db</symbol>
+        <lines>1-61</lines>
+        <reason>Dexie database instance with transaction support. Tables schema shows userId indexing on sessions, progress, achievements - required for migration queries. Singleton instance for use in conversion helper.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/db/sync.ts</path>
+        <kind>module</kind>
+        <symbol>triggerSync, shouldSync, SyncResult</symbol>
+        <lines>1-163</lines>
+        <reason>Sync service already implemented for login flow. Story 2.6 calls triggerSync() after data migration. Shows pattern for queuing sync operations and handling guest users in sync logic.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/stores/user-store.ts</path>
+        <kind>module</kind>
+        <symbol>useUserStore, UserState</symbol>
+        <lines>1-83</lines>
+        <reason>Zustand user store for managing auth state. setUser() updates currentUser and isGuest flag. Story 2.6 conversion calls setUser(newAuthenticatedUser) to complete conversion. Demonstrates user store update pattern.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/auth/guest-banner.tsx</path>
+        <kind>component</kind>
+        <symbol>GuestBanner</symbol>
+        <reason>Guest banner component that triggers upgrade flow. Story 2.6 Task 2 modifies "Sign Up" button to add conversion=true query parameter and pass guestUserId to signup page.</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/(auth)/signup/page.tsx</path>
+        <kind>page</kind>
+        <symbol>SignupPage</symbol>
+        <reason>Signup page component that needs conversion mode handling. Story 2.6 Task 3 detects conversion=true query param, shows conversion-specific messaging, and calls convertGuestToAccount() instead of regular signUp().</reason>
+      </artifact>
+    </code>
+    <dependencies>
+      <npm>
+        <key>@supabase/supabase-js</key>
+        <version>2.x</version>
+        <reason>Client for Supabase auth.signUp() to create new account during guest conversion</reason>
+      </npm>
+      <npm>
+        <key>dexie</key>
+        <version>4.x</version>
+        <reason>Local database with transaction support for atomic data migration. db.transaction('rw', [...], async () => {...}) pattern required for all-or-nothing updates</reason>
+      </npm>
+      <npm>
+        <key>zustand</key>
+        <version>5.x</version>
+        <reason>State management store (useUserStore) for updating user after conversion completes</reason>
+      </npm>
+      <npm>
+        <key>sonner</key>
+        <version>latest</version>
+        <reason>Toast library for displaying success message: "Account created! Your progress has been saved."</reason>
+      </npm>
+      <npm>
+        <key>lucide-react</key>
+        <version>latest</version>
+        <reason>Icons for UI components. Loader2 icon used in loading state during conversion</reason>
+      </npm>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>
+      <category>Data Migration Atomicity</category>
+      <rule>Use Dexie.transaction() to ensure all-or-nothing updates across sessions, progress, and achievements tables. If any update fails, entire transaction rolls back. Guest data remains intact if conversion fails.</rule>
+      <reference>Architecture.md line 262-296, Story 2.6 Dev Notes line 259-263</reference>
+    </constraint>
+    <constraint>
+      <category>Sync Reliability</category>
+      <rule>Migrated data marked as synced: false to trigger upload. Sync queue contains all records to upload. Sync can fail without breaking conversion (data safe locally). Retry sync automatically when online.</rule>
+      <reference>Story 2.6 Dev Notes line 265-270</reference>
+    </constraint>
+    <constraint>
+      <category>Email Uniqueness</category>
+      <rule>Supabase enforces email uniqueness at database level. If email already exists, signUp() returns error. Show friendly message: "Email already registered. Would you like to log in instead?" and offer link to login.</rule>
+      <reference>Story 2.6 Dev Notes line 271-275</reference>
+    </constraint>
+    <constraint>
+      <category>Network Failure Handling</category>
+      <rule>Signup can fail due to network issues. Show retry button on error. Don't delete guest data until conversion fully succeeds. Preserve guest session if conversion fails.</rule>
+      <reference>Story 2.6 Dev Notes line 277-281</reference>
+    </constraint>
+    <constraint>
+      <category>Zero Data Loss Requirement</category>
+      <rule>NFR16: No data loss during conversion. Guest data stays in Dexie until conversion fully succeeds. No deletion until all steps complete successfully. Rollback mechanism preserves guest session on failure.</rule>
+      <reference>PRD.md NFR16, Story 2.6 Dev Notes line 380-384</reference>
+    </constraint>
+    <constraint>
+      <category>Client-Side Execution</category>
+      <rule>Next.js 15 App Router: Conversion flow is client-side ('use client' in signup page). Query parameters used for conversion mode detection. Server Components for layout (not affected by conversion flow).</rule>
+      <reference>Story 2.6 Dev Notes line 363-366</reference>
+    </constraint>
+    <constraint>
+      <category>Supabase Auth</category>
+      <rule>signUp() with email/password creates account. Returns user object with new user ID. Password hashing handled by Supabase (bcrypt). Email validation must occur before signup.</rule>
+      <reference>Story 2.6 Dev Notes line 374-378, Architecture.md line 659-668</reference>
+    </constraint>
+    <constraint>
+      <category>Code Organization</category>
+      <rule>Add convertGuestToAccount() to src/lib/auth/guest.ts (consistent with createGuest, restoreGuestSession, clearGuestSession). Response format: { data: User | null, error: AuthError | null }. Follow existing patterns in file.</rule>
+      <reference>Story 2.6 Dev Notes line 127-145</reference>
+    </constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>convertGuestToAccount()</name>
+      <kind>function signature</kind>
+      <signature>async function convertGuestToAccount(
+  guestUserId: string,
+  email: string,
+  password: string,
+  displayName: string
+): Promise&lt;{ data: User | null; error: AuthError | null }&gt;</signature>
+      <path>src/lib/auth/guest.ts</path>
+      <description>Convert guest user to authenticated account. Creates new Supabase account, migrates all Dexie records to new user ID using transaction, queues data for sync, cleans up guest session, returns new authenticated user.</description>
+      <details>
+        1. Call Supabase signUp() with email, password, displayName
+        2. Get new authenticated user ID from response
+        3. Call migrateGuestData(guestUserId, newUserId) with transaction
+        4. Call queueGuestDataForSync(newUserId) to add records to syncQueue
+        5. Call triggerSync() to upload migrated data to cloud
+        6. Delete guestUserId from localStorage
+        7. Update useUserStore with new authenticated user
+        8. Return standardized { data: User | null, error: AuthError | null }
+      </details>
+    </interface>
+    <interface>
+      <name>migrateGuestData()</name>
+      <kind>function signature</kind>
+      <signature>async function migrateGuestData(
+  guestId: string,
+  newUserId: string
+): Promise&lt;void&gt;</signature>
+      <path>src/lib/auth/guest.ts</path>
+      <description>Atomic transaction that updates all userId fields in sessions, progress, achievements tables. Rolls back entire transaction on any error.</description>
+      <details>
+        Uses pattern: db.transaction('rw', [db.sessions, db.progress, db.achievements], async () => {
+          - Query all sessions where userId == guestId
+          - Query all progress where userId == guestId
+          - Query all achievements where userId == guestId
+          - Update each record with userId = newUserId, synced = false
+          - Automatic rollback if any update fails
+        })
+      </details>
+    </interface>
+    <interface>
+      <name>queueGuestDataForSync()</name>
+      <kind>function signature</kind>
+      <signature>async function queueGuestDataForSync(userId: string): Promise&lt;void&gt;</signature>
+      <path>src/lib/auth/guest.ts</path>
+      <description>Queue all migrated records (sessions, progress, achievements) for sync to Supabase. Adds entries to syncQueue table with operation: 'create'.</description>
+      <details>
+        1. Query all sessions, progress, achievements for userId
+        2. Create syncOperation entries with:
+           - table: 'sessions' | 'progress' | 'achievements'
+           - operation: 'create'
+           - recordId: record.id
+           - userId: userId
+        3. Bulk add all operations to db.syncQueue
+      </details>
+    </interface>
+    <interface>
+      <name>Signup Page API</name>
+      <kind>query parameters</kind>
+      <signature>GET /signup?conversion=true&guestUserId=...</signature>
+      <path>src/app/(auth)/signup/page.tsx</path>
+      <description>Query parameters for conversion mode detection. conversion=true triggers conversion-specific UI and flow. guestUserId passed from guest banner for data migration.</description>
+      <details>
+        Parameters:
+        - conversion: boolean flag, shows "Upgrade Your Guest Account" heading instead of "Sign Up"
+        - guestUserId: optional, guestUserId from localStorage to enable migration after form submit
+
+        Form submission in conversion mode:
+        1. Validate email, password (8+ chars), displayName
+        2. Call convertGuestToAccount(guestUserId, email, password, displayName)
+        3. On success: Show success toast, redirect to /dashboard
+        4. On error: Display inline error, allow retry
+      </details>
+    </interface>
+    <interface>
+      <name>Guest Banner "Sign Up" Button</name>
+      <kind>component interaction</kind>
+      <signature>Button onClick={() => navigateWithConversion()}</signature>
+      <path>src/components/auth/guest-banner.tsx</path>
+      <description>Guest banner "Sign Up" button updated to initiate conversion flow. Stores guest user ID and navigates to signup with conversion flag.</description>
+      <details>
+        Implementation:
+        1. Get guestUserId from localStorage (already set by createGuest)
+        2. Store in localStorage before navigation (for signup page to access)
+        3. Navigate to /signup?conversion=true
+        4. Signup page detects params and loads guestUserId from localStorage
+        5. On form submit, calls convertGuestToAccount with guestUserId
+      </details>
+    </interface>
+    <interface>
+      <name>triggerSync()</name>
+      <kind>function signature</kind>
+      <signature>async function triggerSync(): Promise&lt;SyncResult&gt;</signature>
+      <path>src/lib/db/sync.ts</path>
+      <description>Existing sync service already implements guest check. Story 2.6 calls this after data migration to upload migrated records to Supabase cloud.</description>
+      <details>
+        Already implemented in Story 2.3. Skips sync for guest users (isGuest check). Story 2.6 calls after conversion completes (after setUser(newAuthenticatedUser)) so guest flag is false and sync proceeds.
+
+        Returns SyncResult: { success: boolean, syncedCount: number, errors: string[] }
+      </details>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Testing uses Vitest for unit tests, fake-indexeddb for Dexie mocking, and Playwright for E2E tests. Unit tests focus on conversion helper logic and data migration atomicity. Integration tests verify data integrity across tables. E2E tests cover full conversion user journey with form interaction and page redirects. Test data includes guest users with sessions, progress, and achievements. All tests validate zero data loss during conversion and proper guest session cleanup.
+    </standards>
+    <locations>
+      tests/unit/lib/auth/guest-conversion.test.ts (unit tests for convertGuestToAccount, data migration, transaction rollback, error handling)
+      tests/integration/auth/guest-conversion.test.ts (integration tests for end-to-end data migration with Dexie)
+      tests/e2e/guest-conversion.spec.ts (E2E tests for full conversion flow, UI interaction, redirects, toast notifications)
+    </locations>
+    <ideas>
+      AC1: testConversionFormShown - Verify signup form displays when upgrade clicked
+      AC1: testConversionHeading - Verify conversion-specific heading shown instead of generic signup
+      AC2: testDataMigrationSessions - Verify all sessions migrated with new userId
+      AC2: testDataMigrationProgress - Verify all progress records migrated with new userId
+      AC2: testDataMigrationAchievements - Verify all achievements migrated with new userId
+      AC2: testAtomicTransaction - Verify transaction rollback on migration failure
+      AC3: testSyncQueued - Verify migrated records added to syncQueue
+      AC3: testSyncTriggered - Verify triggerSync() called after migration
+      AC4: testGuestBannerDisappears - Verify isGuest flag false after conversion
+      AC5: testSuccessToastMessage - Verify toast displays exact message
+      AC5: testRedirectToDashboard - Verify redirect to /dashboard after conversion
+      Error: testEmailAlreadyExists - Verify friendly error message for duplicate email
+      Error: testNetworkFailure - Verify retry button on network error
+      Error: testGuestSessionPreserved - Verify guest session intact if conversion fails
+      P0: testEndToEndConversion - Click banner, fill form, verify data migrated, redirected
+      P1: testRollbackOnDexieError - Simulate Dexie failure, verify guest data unchanged
+      P2: testPartialSyncFailure - Verify data safe locally if sync fails
+    </ideas>
+  </tests>
+</story-context>

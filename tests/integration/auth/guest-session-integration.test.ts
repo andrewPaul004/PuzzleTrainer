@@ -202,7 +202,7 @@ describe('Story 2.5: Guest Mode - Session Integration', () => {
       // WHEN: Any sync-related operation occurs
       // THEN: Guest check prevents sync
       // This verifies the pattern guard works
-      const user = useUserStore.getState().user;
+      const user = useUserStore.getState().currentUser;
       expect(user?.isGuest).toBe(true);
 
       // AND: If isGuest, sync should be skipped (implementation detail)

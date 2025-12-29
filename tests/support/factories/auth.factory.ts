@@ -290,3 +290,119 @@ export const createAuthenticatedUser = () => ({
   lastSyncedAt: new Date(),
   synced: true,
 });
+
+// ============================================================================
+// Guest to Account Conversion Factories (Story 2.6)
+// ============================================================================
+
+export interface GuestConversionData {
+  guestUserId: string;
+  email: string;
+  password: string;
+  displayName: string;
+}
+
+export interface ConvertedUser {
+  id: string;
+  email: string;
+  displayName: string;
+  isGuest: false;
+  createdAt: Date;
+  lastSyncedAt: Date;
+  synced: boolean;
+}
+
+/**
+ * Creates guest conversion data for converting guest to account
+ *
+ * @param guestUserId - The guest user's UUID
+ * @param overrides - Partial conversion data to override defaults
+ * @returns Guest conversion data object
+ */
+export const createGuestConversionData = (
+  guestUserId: string,
+  overrides?: Partial<Omit<GuestConversionData, 'guestUserId'>>
+): GuestConversionData => ({
+  guestUserId,
+  email: `converted-${Date.now()}@example.com`,
+  password: 'SecurePass123!',
+  displayName: 'Converted User',
+  ...overrides,
+});
+
+/**
+ * Creates a converted user (post-conversion authenticated user)
+ *
+ * @param email - Email used during conversion
+ * @param overrides - Partial user data to override defaults
+ * @returns Converted user object
+ */
+export const createConvertedUser = (
+  email: string,
+  overrides?: Partial<Omit<ConvertedUser, 'email' | 'isGuest'>>
+): ConvertedUser => ({
+  id: `converted-${Date.now()}`,
+  email,
+  displayName: 'Converted User',
+  isGuest: false,
+  createdAt: new Date(),
+  lastSyncedAt: new Date(),
+  synced: true,
+  ...overrides,
+});
+
+/**
+ * Creates guest user with training data for migration testing
+ *
+ * @param guestUserId - Guest user's UUID
+ * @returns Object with guest user and mock training data
+ */
+export const createGuestWithTrainingData = (guestUserId: string) => {
+  const guestUser = createGuestUser({ id: guestUserId });
+
+  // Mock training data that will be migrated
+  const sessions = [
+    {
+      id: `session-1-${Date.now()}`,
+      userId: guestUserId,
+      exerciseType: 'memory',
+      score: 85,
+      completedAt: new Date(),
+      synced: false,
+    },
+    {
+      id: `session-2-${Date.now()}`,
+      userId: guestUserId,
+      exerciseType: 'pattern',
+      score: 92,
+      completedAt: new Date(),
+      synced: false,
+    },
+  ];
+
+  const progress = {
+    id: `progress-${Date.now()}`,
+    userId: guestUserId,
+    level: 3,
+    xp: 450,
+    streak: 5,
+    synced: false,
+  };
+
+  const achievements = [
+    {
+      id: `achievement-1-${Date.now()}`,
+      userId: guestUserId,
+      achievementType: 'first-session',
+      unlockedAt: new Date(),
+      synced: false,
+    },
+  ];
+
+  return {
+    guestUser,
+    sessions,
+    progress,
+    achievements,
+  };
+};

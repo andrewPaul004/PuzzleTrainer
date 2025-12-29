@@ -11,6 +11,8 @@
 import { db } from '@/lib/db';
 import { User } from '@/lib/db/schema';
 import { useUserStore } from '@/lib/stores/user-store';
+import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+import { triggerSync } from '@/lib/db/sync';
 
 const GUEST_USER_ID_KEY = 'guestUserId';
 
@@ -115,4 +117,172 @@ export async function clearGuestSession(): Promise<void> {
 
   // Clear user store
   useUserStore.getState().clearUser();
+}
+
+/**
+ * Migrate all guest data to new authenticated user ID
+ *
+ * Story 2.6: Guest to Account Conversion - AC2
+ * Updates userId field on all Dexie records using atomic transaction
+ * Marks all records as unsynced to trigger cloud upload
+ *
+ * @param guestId - Current guest user ID
+ * @param newUserId - New authenticated user ID from Supabase
+ * @returns Promise that resolves when migration completes
+ * @throws Error if transaction fails (automatic rollback)
+ */
+export async function migrateGuestData(guestId: string, newUserId: string): Promise<void> {
+  await db.transaction('rw', [db.sessions, db.progress, db.achievements], async () => {
+    // Update all sessions
+    const sessions = await db.sessions.where('userId').equals(guestId).toArray();
+    for (const session of sessions) {
+      await db.sessions.update(session.id, { userId: newUserId, synced: false });
+    }
+
+    // Update all progress records
+    const progressRecords = await db.progress.where('userId').equals(guestId).toArray();
+    for (const record of progressRecords) {
+      await db.progress.update(record.id, { userId: newUserId, synced: false });
+    }
+
+    // Update all achievements
+    const achievements = await db.achievements.where('userId').equals(guestId).toArray();
+    for (const achievement of achievements) {
+      await db.achievements.update(achievement.id, { userId: newUserId, synced: false });
+    }
+  });
+}
+
+/**
+ * Queue guest data for sync to Supabase cloud
+ *
+ * Story 2.6: Guest to Account Conversion - AC3
+ * Adds all migrated records to sync queue for upload
+ *
+ * @param userId - Authenticated user ID (after conversion)
+ * @returns Promise that resolves when queue operations complete
+ */
+export async function queueGuestDataForSync(userId: string): Promise<void> {
+  const sessions = await db.sessions.where('userId').equals(userId).toArray();
+  const progressRecords = await db.progress.where('userId').equals(userId).toArray();
+  const achievements = await db.achievements.where('userId').equals(userId).toArray();
+
+  const syncOperations = [
+    ...sessions.map((s) => ({
+      id: crypto.randomUUID(),
+      operation: 'create' as const,
+      table: 'sessions',
+      recordId: s.id,
+      payload: s as unknown,
+      createdAt: new Date(),
+      attempts: 0,
+    })),
+    ...progressRecords.map((p) => ({
+      id: crypto.randomUUID(),
+      operation: 'create' as const,
+      table: 'progress',
+      recordId: p.id,
+      payload: p as unknown,
+      createdAt: new Date(),
+      attempts: 0,
+    })),
+    ...achievements.map((a) => ({
+      id: crypto.randomUUID(),
+      operation: 'create' as const,
+      table: 'achievements',
+      recordId: a.id,
+      payload: a as unknown,
+      createdAt: new Date(),
+      attempts: 0,
+    })),
+  ];
+
+  await db.syncQueue.bulkAdd(syncOperations);
+}
+
+/**
+ * Convert guest user to full authenticated account
+ *
+ * Story 2.6: Guest to Account Conversion
+ * Creates Supabase account, migrates all local data, queues for sync
+ *
+ * Steps:
+ * 1. Sign up for Supabase account
+ * 2. Migrate all Dexie records (atomic transaction)
+ * 3. Queue all records for sync
+ * 4. Trigger sync to cloud
+ * 5. Clean up guest session
+ * 6. Update user store with new authenticated user
+ *
+ * @param guestUserId - Current guest user ID from localStorage
+ * @param email - Email for new account
+ * @param password - Password for new account (min 8 chars)
+ * @param displayName - Display name for new account
+ * @returns Promise resolving to { data: User | null, error: AuthError | null }
+ *
+ * @example
+ * ```ts
+ * const result = await convertGuestToAccount(guestId, 'user@example.com', 'password123', 'John Doe');
+ * if (result.error) {
+ *   // Handle error (email exists, network failure, etc.)
+ * } else {
+ *   // Conversion successful - user is now authenticated
+ * }
+ * ```
+ */
+export async function convertGuestToAccount(
+  guestUserId: string,
+  email: string,
+  password: string,
+  displayName: string
+): Promise<{ data: User | null; error: any | null }> {
+  try {
+    const supabase = getSupabaseBrowserClient();
+
+    // 1. Create Supabase account
+    const { data: authData, error: signUpError } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { displayName },
+      },
+    });
+
+    if (signUpError || !authData.user) {
+      return { data: null, error: signUpError };
+    }
+
+    const newUserId = authData.user.id;
+
+    // 2. Migrate all Dexie data (atomic transaction)
+    await migrateGuestData(guestUserId, newUserId);
+
+    // 3. Queue all records for sync
+    await queueGuestDataForSync(newUserId);
+
+    // 4. Trigger sync to cloud
+    await triggerSync();
+
+    // 5. Clean up guest session
+    localStorage.removeItem(GUEST_USER_ID_KEY);
+
+    // 6. Update user store with new authenticated user
+    const newUser: User = {
+      id: newUserId,
+      email,
+      displayName,
+      isGuest: false,
+      createdAt: new Date(),
+      lastSyncedAt: new Date(),
+      synced: true,
+    };
+
+    useUserStore.getState().setUser(newUser);
+
+    return { data: newUser, error: null };
+  } catch (err) {
+    // Rollback handled by Dexie transaction automatically
+    console.error('Guest conversion failed:', err);
+    return { data: null, error: err as any };
+  }
 }

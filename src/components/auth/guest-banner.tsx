@@ -23,6 +23,15 @@ export function GuestBanner() {
     return null;
   }
 
+  const handleSignupClick = () => {
+    // Store guest user ID in localStorage for conversion (Subtask 2.3)
+    if (currentUser?.id) {
+      localStorage.setItem('guestUserId', currentUser.id);
+    }
+    // Navigate to signup with conversion flag (Subtask 2.1, 2.2)
+    router.push('/signup?conversion=true');
+  };
+
   return (
     <div
       className="w-full bg-amber-500/10 border-b border-amber-500/20 dark:bg-amber-500/5 dark:border-amber-500/10"
@@ -52,7 +61,7 @@ export function GuestBanner() {
             <Button
               variant="default"
               size="sm"
-              onClick={() => router.push('/signup')}
+              onClick={handleSignupClick}
               className="w-full sm:w-auto bg-amber-600 hover:bg-amber-700 dark:bg-amber-500 dark:hover:bg-amber-600 text-white"
               data-testid="guest-banner-signup-button"
             >

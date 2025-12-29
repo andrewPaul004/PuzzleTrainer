@@ -1,6 +1,6 @@
 # Story 2.6: Guest to Account Conversion
 
-Status: ready-for-dev
+Status: review
 
 ## Story
 
@@ -455,7 +455,7 @@ tests/
 
 ### Context Reference
 
-<!-- Path(s) to story context XML will be added here by context workflow -->
+- docs/sprint-artifacts/2-6-guest-to-account-conversion.context.xml
 
 ### Agent Model Used
 
