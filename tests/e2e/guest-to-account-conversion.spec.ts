@@ -17,7 +17,87 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Story 2.6: Guest to Account Conversion', () => {
   test.beforeEach(async ({ page }) => {
-    // Navigate to a page first to avoid localStorage SecurityError
+    // Mock Supabase Auth API calls FIRST (network-first pattern)
+    // All tests use mock Supabase instance, so we need to mock the responses
+    await page.route('**/*.supabase.co/auth/v1/**', async (route) => {
+      const url = route.request().url();
+      const method = route.request().method();
+
+      // Mock signUp endpoint for guest conversion
+      if (url.includes('/auth/v1/signup') && method === 'POST') {
+        const postData = route.request().postDataJSON();
+
+        // Simulate "email already exists" error if email contains "existing"
+        if (postData?.email?.includes('existing')) {
+          await route.fulfill({
+            status: 400,
+            contentType: 'application/json',
+            body: JSON.stringify({
+              error: 'User already registered',
+              error_description: 'Email already exists',
+            }),
+          });
+          return;
+        }
+
+        // Default: successful signup
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            user: {
+              id: `user-${Date.now()}`,
+              email: postData?.email || 'test@example.com',
+              user_metadata: {
+                displayName: postData?.options?.data?.displayName || 'Test User',
+              },
+              created_at: new Date().toISOString(),
+            },
+            session: {
+              access_token: 'mock-access-token',
+              refresh_token: 'mock-refresh-token',
+            },
+          }),
+        });
+        return;
+      }
+
+      // Mock signOut endpoint
+      if (url.includes('/auth/v1/logout') && method === 'POST') {
+        await route.fulfill({
+          status: 204,
+        });
+        return;
+      }
+
+      // Mock signInWithPassword endpoint
+      if (url.includes('/auth/v1/token') && method === 'POST') {
+        const params = new URLSearchParams(route.request().postData() || '');
+        await route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            user: {
+              id: `user-${Date.now()}`,
+              email: params.get('email') || 'test@example.com',
+              user_metadata: {
+                displayName: 'Test User',
+              },
+            },
+            session: {
+              access_token: 'mock-access-token',
+              refresh_token: 'mock-refresh-token',
+            },
+          }),
+        });
+        return;
+      }
+
+      // Default: allow other requests through
+      await route.continue();
+    });
+
+    // Navigate to a page to enable localStorage
     await page.goto('/');
 
     // Clear storage to start fresh
@@ -269,7 +349,28 @@ test.describe('Story 2.6: Guest to Account Conversion', () => {
   test('[P2] Network failure during conversion preserves guest session', async ({
     page,
   }) => {
-    // GIVEN: Guest user session is created
+    // GIVEN: Override beforeEach mock to simulate network failure for this test
+    // Setup BEFORE any navigation (network-first pattern)
+    await page.route('**/*.supabase.co/auth/v1/**', async (route) => {
+      const url = route.request().url();
+
+      // Simulate 503 Service Unavailable for signup during this test
+      if (url.includes('/auth/v1/signup')) {
+        await route.fulfill({
+          status: 503,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            error: 'Service temporarily unavailable',
+          }),
+        });
+        return;
+      }
+
+      // Allow other auth endpoints through
+      await route.continue();
+    });
+
+    // AND: Guest user session is created
     await page.goto('/signup');
     await page.click('[data-testid="continue-as-guest-button"]');
     await page.waitForURL('/dashboard', { timeout: 10000 });
@@ -278,17 +379,6 @@ test.describe('Story 2.6: Guest to Account Conversion', () => {
       localStorage.getItem('guestUserId')
     );
     expect(guestId).toBeTruthy();
-
-    // AND: Network interception for signup failure (simulate 503 Service Unavailable)
-    await page.route('**/auth/v1/signup*', (route) =>
-      route.fulfill({
-        status: 503,
-        contentType: 'application/json',
-        body: JSON.stringify({
-          error: 'Service temporarily unavailable',
-        }),
-      })
-    );
 
     // WHEN: User attempts conversion
     await page.click('[data-testid="guest-banner-signup-button"]');
