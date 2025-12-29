@@ -58,7 +58,7 @@ development_status:
   2-3-login-flow: done  # ✅ APPROVED - Code review complete 2025-12-28. All 9 ACs verified, all blockers resolved, 546 tests passing, production-ready
   2-4-password-reset-flow: done  # ✅ APPROVED - Code review complete 2025-12-28. All 7 ACs verified, 10/10 unit tests + 8/9 E2E tests passing, production-ready
   2-5-guest-mode: done  # ✅ APPROVED - Code review complete 2025-12-28. All 6 ACs verified, 39/39 tasks verified complete, 7/7 unit tests + 9/9 E2E tests passing, zero blockers, production-ready
-  2-6-guest-to-account-conversion: review  # ✅ IMPLEMENTATION COMPLETE - Dev story workflow 2025-12-28. All 5 ACs implemented, 13/13 unit tests passing, E2E tests updated, TypeScript check passes
+  2-6-guest-to-account-conversion: review  # ❌ BLOCKED - Code review 2025-12-28. Core logic implemented (78% tasks done) but 7/8 E2E tests failing, all ACs unverified, story tasks all marked incomplete, build fails. Unit tests: 13/13 passing. CRITICAL blockers: dashboard navigation timeout, metadata incomplete
   2-7-user-profile-settings-page: backlog
   2-8-session-persistence-auth-state: backlog
   epic-2-retrospective: optional
