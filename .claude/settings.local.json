@@ -59,7 +59,9 @@
       "Bash(if not exist \"C:\\\\Users\\\\AndrewPaul\\\\source\\\\repos\\\\PuzzleTrainer\\\\src\\\\lib\\\\supabase\" mkdir \"C:\\\\Users\\\\AndrewPaul\\\\source\\\\repos\\\\PuzzleTrainer\\\\src\\\\lib\\\\supabase\")",
       "Bash(timeout 30 npm run dev:*)",
       "Bash(find:*)",
-      "Bash(npx:*)"
+      "Bash(npx:*)",
+      "Skill(bmad:bmm:agents:tea)",
+      "Bash(New-Item -Path \"C:\\\\Users\\\\AndrewPaul\\\\source\\\\repos\\\\PuzzleTrainer\\\\tests\\\\e2e\\\\password-reset.spec.ts\" -ItemType File -Force)"
     ],
     "deny": [],
     "ask": []
