@@ -132,25 +132,35 @@ export async function clearGuestSession(): Promise<void> {
  * @throws Error if transaction fails (automatic rollback)
  */
 export async function migrateGuestData(guestId: string, newUserId: string): Promise<void> {
+  let sessionCount = 0;
+  let progressCount = 0;
+  let achievementCount = 0;
+
   await db.transaction('rw', [db.sessions, db.progress, db.achievements], async () => {
     // Update all sessions
     const sessions = await db.sessions.where('userId').equals(guestId).toArray();
+    sessionCount = sessions.length;
     for (const session of sessions) {
       await db.sessions.update(session.id, { userId: newUserId, synced: false });
     }
 
     // Update all progress records
     const progressRecords = await db.progress.where('userId').equals(guestId).toArray();
+    progressCount = progressRecords.length;
     for (const record of progressRecords) {
       await db.progress.update(record.id, { userId: newUserId, synced: false });
     }
 
     // Update all achievements
     const achievements = await db.achievements.where('userId').equals(guestId).toArray();
+    achievementCount = achievements.length;
     for (const achievement of achievements) {
       await db.achievements.update(achievement.id, { userId: newUserId, synced: false });
     }
   });
+
+  // Subtask 4.6: Log migration success with record counts
+  console.log(`Guest data migration successful: ${sessionCount} sessions, ${progressCount} progress records, ${achievementCount} achievements migrated from guest ${guestId} to user ${newUserId}`);
 }
 
 /**
