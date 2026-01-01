@@ -2,6 +2,7 @@ import { Header } from '@/components/layout/header';
 import { MobileNav } from '@/components/layout/mobile-nav';
 import { PageTransition } from '@/components/layout/page-transition';
 import { GuestBanner } from '@/components/auth/guest-banner';
+import { UserProvider } from '@/components/providers/user-provider';
 
 /**
  * Main app layout with responsive navigation
@@ -17,7 +18,7 @@ export default function MainLayout({
   children: React.ReactNode;
 }) {
   return (
-    <>
+    <UserProvider>
       {/* Desktop header - shows at ≥1024px */}
       <Header />
 
@@ -34,6 +35,6 @@ export default function MainLayout({
 
       {/* Mobile bottom navigation - shows at <1024px */}
       <MobileNav />
-    </>
+    </UserProvider>
   );
 }

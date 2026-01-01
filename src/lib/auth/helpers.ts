@@ -98,6 +98,9 @@ export async function signUp(
       await db.users.put(dexieUser);
     }
 
+    // Save user ID to localStorage for session persistence
+    localStorage.setItem('lastUserId', authData.user.id);
+
     return { data: dexieUser, error: null };
   } catch (err) {
     console.error('Signup error:', err);
@@ -177,6 +180,9 @@ export async function signIn(
 
     await db.users.put(dexieUser);
 
+    // Save user ID to localStorage for session persistence
+    localStorage.setItem('lastUserId', authData.user.id);
+
     return { data: dexieUser, error: null };
   } catch (err) {
     console.error('Sign in error:', err);
@@ -216,6 +222,10 @@ export async function signOut(): Promise<{ error: AuthError | null }> {
     if (error) {
       return { error };
     }
+
+    // Clear localStorage user session
+    localStorage.removeItem('lastUserId');
+    localStorage.removeItem('guestUserId');
 
     return { error: null };
   } catch (err) {

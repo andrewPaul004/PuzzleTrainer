@@ -1,0 +1,444 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id="story-2-7-user-profile-settings-page" v="1.0">
+  <metadata>
+    <epicId>2</epicId>
+    <storyId>7</storyId>
+    <title>User Profile &amp; Settings Page</title>
+    <status>drafted</status>
+    <generatedAt>2025-12-31</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/2-7-user-profile-settings-page.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user</asA>
+    <iWant>to view and edit my profile settings</iWant>
+    <soThat>I can manage my account and preferences</soThat>
+    <tasks>
+      Task 1: Create settings page layout (AC: #1, #2, #3, #7)
+      - Create src/app/(main)/settings/page.tsx with main layout
+      - Add Tabs component from shadcn/ui with "Profile", "Preferences", "Accessibility" tabs
+      - Display user email (read-only) from userStore
+      - Display editable input field for displayName
+      - Display account creation date formatted with date-fns
+      - Add "Log Out" button with signOut() handler
+      - Ensure responsive layout (mobile: full-width, desktop: max-width 600px centered)
+
+      Task 2: Implement display name editing (AC: #2, #8, #9)
+      - Add onChange handler for displayName input
+      - Add debounced save (500ms) to avoid excessive updates
+      - Update user profile in Dexie on change
+      - Queue profile update for Supabase sync
+      - Show loading spinner during save
+      - Show success toast on save completion
+      - Handle save errors with inline error message
+
+      Task 3: Create change password dialog (AC: #4)
+      - Add "Change Password" button in settings
+      - Create Dialog component for password change
+      - Add current password input field (required for security)
+      - Add new password input field with validation (min 8 chars)
+      - Add confirm new password field with match validation
+      - Implement password change handler using supabase.auth.updateUser()
+      - Show success toast on password change
+      - Handle errors (wrong current password, weak new password)
+      - Close dialog on successful password change
+
+      Task 4: Create account deletion flow (AC: #5)
+      - Add "Delete Account" button in settings (destructive style)
+      - Create confirmation Dialog with warning text
+      - Require text confirmation (user types "DELETE" to confirm)
+      - Implement account deletion handler
+      - Delete user from Supabase (cascade delete via RLS)
+      - Clear all local Dexie data (users, sessions, progress, achievements)
+      - Clear userStore and localStorage
+      - Redirect to landing page after deletion
+      - Show final toast: "Account deleted successfully"
+
+      Task 5: Implement data export (AC: #6)
+      - Add "Export My Data" button in settings
+      - Create helper to gather all user data from Dexie
+      - Collect: profile, sessions, progress, achievements, settings
+      - Format as JSON with clear schema
+      - Add export metadata (timestamp, version, app name)
+      - Generate JSON file download (filename: puzzletrainer-export-{date}.json)
+      - Show success toast after download
+      - Handle export errors gracefully
+
+      Task 6: Sync profile updates to Supabase (AC: #9)
+      - Create helper to update Supabase profile
+      - Use Supabase client to update profiles table
+      - Queue update in syncQueue if offline
+      - Trigger sync after profile update
+      - Handle sync failures gracefully (data safe locally)
+      - Show sync status indicator (synced/pending/error)
+
+      Task 7: Add logout functionality (AC: #7)
+      - Use existing signOut() helper from auth/helpers.ts
+      - Clear Supabase session
+      - Update userStore to null
+      - Redirect to login page
+      - No confirmation dialog (instant logout per UX spec)
+
+      Task 8: Handle guest users in settings (Edge Case)
+      - Check if user isGuest flag is true
+      - Hide "Change Password" button for guest users
+      - Hide "Export My Data" for guests (no cloud sync)
+      - Show "Upgrade to Full Account" CTA for guests
+      - Allow display name editing for guests (local only)
+
+      Task 9: Write tests for profile settings (AC: All)
+      - Unit test: Display name update saves to Dexie
+      - Unit test: Profile updates queued for sync
+      - Unit test: Password change calls updateUser()
+      - Unit test: Account deletion clears all data
+      - Unit test: Data export generates correct JSON
+      - Integration test: Profile updates sync to Supabase
+      - Integration test: Account deletion cascades in Supabase
+      - E2E test: User can edit display name and see success toast
+      - E2E test: Change password flow works end-to-end
+      - E2E test: Account deletion requires confirmation
+      - E2E test: Data export downloads JSON file
+      - E2E test: Logout redirects to login page
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC1">Email address displayed (read-only)</criterion>
+    <criterion id="AC2">Display name is editable</criterion>
+    <criterion id="AC3">Account created date shown</criterion>
+    <criterion id="AC4">"Change Password" button available</criterion>
+    <criterion id="AC5">"Delete Account" button with confirmation available</criterion>
+    <criterion id="AC6">"Export My Data" button available</criterion>
+    <criterion id="AC7">"Log Out" button available</criterion>
+    <criterion id="AC8">Changes save immediately with success feedback</criterion>
+    <criterion id="AC9">Profile updates sync to Supabase</criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Project Architecture</title>
+        <section>Settings page location and design</section>
+        <snippet>Settings page location: src/app/(main)/settings/page.tsx. Uses Tabs for organizing settings sections (Profile, Preferences, Accessibility). Max-width container (600px) for readability.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Project Architecture</title>
+        <section>Zustand State Management</section>
+        <snippet>Zustand stores: userStore (current user, auth state), trainingStore (active session), settingsStore (persisted preferences), gamificationStore (XP, level, streak). Settings persisted to localStorage.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Project Architecture</title>
+        <section>Dexie Database</section>
+        <snippet>Tables: users (local user profile cache), sessions, progress, achievements, syncQueue (pending sync operations). All includes synced: boolean field.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Project Architecture</title>
+        <section>Data Architecture Models</section>
+        <snippet>User model: id (string), email, displayName, createdAt (Date), lastSyncedAt (Date). All user changes go to Dexie first, then queued for Supabase sync.</snippet>
+      </doc>
+      <doc>
+        <path>docs/prd.md</path>
+        <title>Product Requirements Document</title>
+        <section>User Account &amp; Data</section>
+        <snippet>FR4: Users can view and edit their profile settings. FR40: Users can export their progress data. NFR11: Users can delete their account and all associated data.</snippet>
+      </doc>
+      <doc>
+        <path>docs/ux-design-specification.md</path>
+        <title>UX Design Specification</title>
+        <section>Confirmation Patterns</section>
+        <snippet>Delete account requires modal with text confirmation. No confirmation for logout (instant action). Form patterns: Labels above inputs, inline errors below fields.</snippet>
+      </doc>
+      <doc>
+        <path>docs/ux-design-specification.md</path>
+        <title>UX Design Specification</title>
+        <section>Component Strategy</section>
+        <snippet>Use shadcn/ui components: Button, Card, Progress, Input, Toast, Dialog, Tabs. Custom components: SkillCard, ExerciseTile, StatsCard, StreakDisplay, AchievementBadge.</snippet>
+      </doc>
+      <doc>
+        <path>docs/epics.md</path>
+        <title>Epic Breakdown</title>
+        <section>Story 2.7: User Profile &amp; Settings Page</section>
+        <snippet>Acceptance criteria: Email (read-only), editable display name, account creation date, change password button, delete account with confirmation, export data button, logout button, immediate save with feedback, Supabase sync.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/2-7-user-profile-settings-page.md</path>
+        <title>Story 2.7 Details</title>
+        <section>Dev Notes - Requirements Context</section>
+        <snippet>This story implements the user profile and settings management interface where authenticated users can view and modify their account information, change passwords, export data, and delete their accounts. Must support both full account users and guest users with appropriate feature restrictions.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/2-7-user-profile-settings-page.md</path>
+        <title>Story 2.7 Details</title>
+        <section>Learnings from Previous Story (Story 2.6)</section>
+        <snippet>Services to reuse: signOut() from auth/helpers.ts, Supabase client patterns, Dexie database operations, sync service with triggerSync(), userStore with setUser(). Debounced input save pattern, password change dialog pattern, account deletion with text confirmation, data export as JSON.</snippet>
+      </doc>
+    </docs>
+
+    <code>
+      <artifact>
+        <path>src/lib/auth/helpers.ts</path>
+        <kind>service</kind>
+        <symbol>signOut</symbol>
+        <lines>210-231</lines>
+        <reason>Existing logout helper - already implements Supabase session clearing. Reuse this function in Task 7.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/stores/user-store.ts</path>
+        <kind>store</kind>
+        <symbol>useUserStore</symbol>
+        <lines>54-82</lines>
+        <reason>Manages current user state. Use setUser(null) on logout to clear auth state in Task 7.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/db/index.ts</path>
+        <kind>database</kind>
+        <symbol>db</symbol>
+        <reason>Dexie instance. Use db.users to fetch current user, db.sessions/progress/achievements for data export (Task 5).</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/db/sync.ts</path>
+        <kind>service</kind>
+        <symbol>triggerSync</symbol>
+        <reason>Triggers background sync to Supabase. Call after profile updates to sync displayName changes (Task 2, Task 6).</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/supabase/client.ts</path>
+        <kind>service</kind>
+        <symbol>getSupabaseBrowserClient</symbol>
+        <reason>Browser Supabase client for auth and database operations. Use for password change, account deletion, profile updates.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/ui/button.tsx</path>
+        <kind>component</kind>
+        <symbol>Button</symbol>
+        <reason>shadcn/ui Button component. Use with variant="destructive" for Delete Account button.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/ui/input.tsx</path>
+        <kind>component</kind>
+        <symbol>Input</symbol>
+        <reason>shadcn/ui Input component. Use for email (disabled), displayName (editable), password fields.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/ui/card.tsx</path>
+        <kind>component</kind>
+        <symbol>Card</symbol>
+        <reason>shadcn/ui Card component. Use to wrap settings sections for visual structure.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/ui/sonner.tsx</path>
+        <kind>component</kind>
+        <symbol>toast</symbol>
+        <reason>Toast notification component from sonner library. Use for save feedback, errors, deletion confirmation messages.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/auth/guest-banner.tsx</path>
+        <kind>component</kind>
+        <symbol>GuestBanner</symbol>
+        <reason>Existing guest mode indicator. Reference pattern for Task 8 (hide cloud features for guests).</reason>
+      </artifact>
+    </code>
+
+    <dependencies>
+      <dependency>
+        <name>react</name>
+        <version>^19.0.0</version>
+        <reason>Core React framework for UI components</reason>
+      </dependency>
+      <dependency>
+        <name>next</name>
+        <version>^15.0.0</version>
+        <reason>Next.js 15 App Router for page routing and server components</reason>
+      </dependency>
+      <dependency>
+        <name>@supabase/supabase-js</name>
+        <version>^2.x</version>
+        <reason>Supabase client for auth operations (password change, account deletion)</reason>
+      </dependency>
+      <dependency>
+        <name>dexie</name>
+        <version>^4.x</version>
+        <reason>IndexedDB wrapper for local data storage and export</reason>
+      </dependency>
+      <dependency>
+        <name>zustand</name>
+        <version>^5.x</version>
+        <reason>State management library for userStore (logout clears currentUser)</reason>
+      </dependency>
+      <dependency>
+        <name>sonner</name>
+        <version>^1.x</version>
+        <reason>Toast notification library for user feedback on save/delete/error</reason>
+      </dependency>
+      <dependency>
+        <name>date-fns</name>
+        <version>^3.x</version>
+        <reason>Date formatting for displaying account creation date</reason>
+      </dependency>
+      <dependency>
+        <name>tailwindcss</name>
+        <version>^4.x</version>
+        <reason>Styling framework for responsive layout</reason>
+      </dependency>
+      <dependency>
+        <name>shadcn-ui</name>
+        <version>latest</version>
+        <reason>Component library for Button, Input, Card, Dialog, Tabs</reason>
+      </dependency>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>
+      <category>Architecture</category>
+      <rule>Use (main) layout with navigation. Settings page should be at src/app/(main)/settings/page.tsx</rule>
+      <source>architecture.md:95-97</source>
+    </constraint>
+    <constraint>
+      <category>Data Pattern</category>
+      <rule>All writes go to Dexie first (offline-first), then queued for sync to Supabase. Profile updates must call triggerSync() after save.</rule>
+      <source>architecture.md:351-372</source>
+    </constraint>
+    <constraint>
+      <category>UX Pattern</category>
+      <rule>Delete account requires modal with text confirmation. No confirmation for logout (instant action).</rule>
+      <source>ux-design-specification.md:351-359</source>
+    </constraint>
+    <constraint>
+      <category>Form Pattern</category>
+      <rule>Labels above inputs. Inline errors below fields. Form validates on blur and on submit.</rule>
+      <source>ux-design-specification.md:335-342</source>
+    </constraint>
+    <constraint>
+      <category>Responsive Design</category>
+      <rule>Mobile: full-width. Desktop: max-width 600px centered. Breakpoints: mobile (0px), tablet (768px), desktop (1024px).</rule>
+      <source>ux-design-specification.md:373-393</source>
+    </constraint>
+    <constraint>
+      <category>Security</category>
+      <rule>Password change requires current password verification for security. Account deletion is hard delete (NFR11 compliance).</rule>
+      <source>2-7-user-profile-settings-page.md:435-446</source>
+    </constraint>
+    <constraint>
+      <category>Guest Support</category>
+      <rule>Hide "Change Password" button for guest users. Hide "Export My Data" for guests (no cloud sync). Show "Upgrade to Full Account" CTA instead.</rule>
+      <source>2-7-user-profile-settings-page.md:403-426</source>
+    </constraint>
+    <constraint>
+      <category>Component Pattern</category>
+      <rule>Use shadcn/ui Tabs component with "Profile", "Preferences", "Accessibility" tabs. Profile tab is primary for this story.</reason>
+      <source>architecture.md:96</source>
+    </constraint>
+    <constraint>
+      <category>Error Handling</category>
+      <rule>API errors return { data: null, error: { code, message } }. Display inline error messages on forms. Show toast notifications for user-facing errors.</rule>
+      <source>architecture.md:442-450</source>
+    </constraint>
+    <constraint>
+      <category>Naming</category>
+      <rule>Component files: kebab-case.tsx. Hooks: camelCase with use prefix. Stores: camelCase with Store suffix. Types: PascalCase.</rule>
+      <source>architecture.md:394-408</source>
+    </constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>User</name>
+      <kind>TypeScript Interface</kind>
+      <signature>interface User { id: string; email: string; displayName: string; createdAt: Date; lastSyncedAt: Date; isGuest: boolean; synced: boolean; }</signature>
+      <path>src/lib/db/schema.ts</path>
+      <reason>Core user data model. Used throughout for profile display and updates.</reason>
+    </interface>
+    <interface>
+      <name>useUserStore</name>
+      <kind>Zustand Store</kind>
+      <signature>const useUserStore = create&lt;UserState&gt;((set, get) =&gt; ({ currentUser, isAuthenticated, isGuest, setUser, clearUser, ... }))</signature>
+      <path>src/lib/stores/user-store.ts</path>
+      <reason>Manages current user state. Use setUser(null) on logout.</reason>
+    </interface>
+    <interface>
+      <name>signOut</name>
+      <kind>Async Function</kind>
+      <signature>async function signOut(): Promise&lt;{ error: AuthError | null }&gt;</signature>
+      <path>src/lib/auth/helpers.ts</path>
+      <reason>Clears Supabase session and signs out user. Already implemented for Task 7.</reason>
+    </interface>
+    <interface>
+      <name>updatePassword</name>
+      <kind>Async Function</kind>
+      <signature>async function updatePassword(newPassword: string): Promise&lt;AuthResponse&gt;</signature>
+      <path>src/lib/auth/helpers.ts</path>
+      <reason>Updates user password using Supabase. Use for Task 3 (change password dialog).</reason>
+    </interface>
+    <interface>
+      <name>Supabase Auth API</name>
+      <kind>Remote API</kind>
+      <signature>supabase.auth.updateUser({ password: string }) - Updates password after current password verification</signature>
+      <path>Supabase Backend</path>
+      <reason>Used in Task 3 for secure password change requiring current password.</reason>
+    </interface>
+    <interface>
+      <name>Supabase Database API</name>
+      <kind>Remote API</kind>
+      <signature>supabase.from('profiles').update().eq('id', userId) - Updates user profile</signature>
+      <path>Supabase Backend</path>
+      <reason>Used in Task 2 and Task 6 to sync displayName changes to Supabase.</reason>
+    </interface>
+    <interface>
+      <name>triggerSync</name>
+      <kind>Async Function</kind>
+      <signature>async function triggerSync(): Promise&lt;void&gt;</signature>
+      <path>src/lib/db/sync.ts</path>
+      <reason>Triggers background sync of queued operations to Supabase. Call after profile updates.</reason>
+    </interface>
+    <interface>
+      <name>db.users</name>
+      <kind>Dexie Table</kind>
+      <signature>Table&lt;User&gt; with methods: get(id), put(user), update(id, changes), delete(id), where(...).toArray()</signature>
+      <path>src/lib/db/index.ts</path>
+      <reason>Local IndexedDB table for user data. Used for fetching current user and updating profile.</reason>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Unit tests: Vitest with jsdom. Test pure functions (validators, formatters). Integration tests: Component interaction with Dexie. E2E tests: Playwright for full user flows. Test patterns: ATDD (red-green-refactor), fixtures for mock data, AAA (arrange-act-assert). Priority: P0 (critical), P1 (high), P2 (medium), P3 (low).
+    </standards>
+
+    <locations>
+      tests/unit/ - Utility and logic tests
+      tests/component/ - React component tests
+      tests/integration/ - Component + service interaction
+      tests/e2e/ - Full user journey Playwright tests
+      {story-path}*.test.ts - Collocated tests alongside source files
+    </locations>
+
+    <ideas>
+      [AC1-AC3] Unit: Test displayName update saves to Dexie with correct structure
+      [AC1-AC3] Unit: Test email field is read-only (disabled input)
+      [AC1-AC3] Unit: Test account creation date formats correctly using date-fns
+      [AC2, AC8-AC9] Unit: Test debounced save function queues profile update for sync
+      [AC2, AC8-AC9] Integration: Profile update triggers triggerSync() and queues in syncQueue
+      [AC4] Unit: Test password change validates current password before updateUser()
+      [AC4] Unit: Test password validation enforces min 8 characters
+      [AC4] Unit: Test new password and confirm password must match
+      [AC5] Unit: Test account deletion clears all local Dexie tables (users, sessions, progress, achievements)
+      [AC5] Unit: Test delete account requires exact text "DELETE" to confirm
+      [AC6] Unit: Test data export collects all user data and formats as JSON
+      [AC6] Unit: Test export file naming: puzzletrainer-export-{YYYY-MM-DD}.json
+      [AC7] Unit: Test signOut() clears Supabase session
+      [AC7] Unit: Test logout clears userStore (setUser(null))
+      [AC1-AC9] E2E: User logs in, navigates to settings, edits display name, sees success toast
+      [AC1-AC9] E2E: Change password flow - enter current password, new password, confirm, see success
+      [AC1-AC9] E2E: Delete account - click button, read warning, type "DELETE", confirm, redirected to landing
+      [AC1-AC9] E2E: Export data - click button, JSON file downloads, verify content
+      [AC1-AC9] E2E: Logout - click button, redirected to login immediately (no confirmation)
+      [AC1-AC9] E2E: Guest user settings - can edit name (local), cannot change password, upgrade CTA visible
+    </ideas>
+  </tests>
+</story-context>
