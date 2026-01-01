@@ -27,7 +27,7 @@ describe('SessionTimer Component', () => {
     expect(screen.getByText('02:15')).toBeInTheDocument();
   });
 
-  it('should count down from initial time', () => {
+  it('should count down from initial time', async () => {
     // GIVEN: SessionTimer with 60 seconds
     const onComplete = vi.fn();
     render(<SessionTimer initialSeconds={60} onComplete={onComplete} />);
@@ -36,25 +36,25 @@ describe('SessionTimer Component', () => {
     expect(screen.getByText('01:00')).toBeInTheDocument();
 
     // WHEN: 1 second passes
-    vi.advanceTimersByTime(1000);
+    await vi.advanceTimersByTimeAsync(1000);
 
     // THEN: Shows "00:59"
     expect(screen.getByText('00:59')).toBeInTheDocument();
 
     // WHEN: Another 58 seconds pass
-    vi.advanceTimersByTime(58000);
+    await vi.advanceTimersByTimeAsync(58000);
 
     // THEN: Shows "00:01"
     expect(screen.getByText('00:01')).toBeInTheDocument();
   });
 
-  it('should call onComplete when time reaches 0', () => {
+  it('should call onComplete when time reaches 0', async () => {
     // GIVEN: SessionTimer with 3 seconds
     const onComplete = vi.fn();
     render(<SessionTimer initialSeconds={3} onComplete={onComplete} />);
 
     // WHEN: 3 seconds pass
-    vi.advanceTimersByTime(3000);
+    await vi.advanceTimersByTimeAsync(3000);
 
     // THEN: onComplete is called
     expect(onComplete).toHaveBeenCalledOnce();
@@ -97,7 +97,7 @@ describe('SessionTimer Component', () => {
     expect(timer).toHaveClass('animate-pulse');
   });
 
-  it('should transition from normal to warning to critical states', () => {
+  it('should transition from normal to warning to critical states', async () => {
     // GIVEN: SessionTimer with 35 seconds
     const onComplete = vi.fn();
     const { container } = render(<SessionTimer initialSeconds={35} onComplete={onComplete} />);
@@ -107,21 +107,21 @@ describe('SessionTimer Component', () => {
     expect(timer).toHaveClass('text-white');
 
     // WHEN: 10 seconds pass (now at 25s)
-    vi.advanceTimersByTime(10000);
+    await vi.advanceTimersByTimeAsync(10000);
 
     // THEN: Warning state
     timer = container.querySelector('[data-testid="session-timer"]');
     expect(timer).toHaveClass('text-warning');
 
     // WHEN: 20 more seconds pass (now at 5s)
-    vi.advanceTimersByTime(20000);
+    await vi.advanceTimersByTimeAsync(20000);
 
     // THEN: Critical state
     timer = container.querySelector('[data-testid="session-timer"]');
     expect(timer).toHaveClass('text-error');
   });
 
-  it('should support pause functionality', () => {
+  it('should support pause functionality', async () => {
     // GIVEN: SessionTimer with isPaused prop
     const onComplete = vi.fn();
     const { rerender } = render(
@@ -129,39 +129,51 @@ describe('SessionTimer Component', () => {
     );
 
     // WHEN: 1 second passes
-    vi.advanceTimersByTime(1000);
+    await vi.advanceTimersByTimeAsync(1000);
 
     // THEN: Timer counts down to 29s
+    expect(screen.getByText('00:29')).toBeInTheDocument();
+
+    // WHEN: Timer is paused (keep same initialSeconds)
+    rerender(<SessionTimer initialSeconds={30} onComplete={onComplete} isPaused={true} />);
+
+    // AND: More time passes
+    await vi.advanceTimersByTimeAsync(5000);
+
+    // THEN: Timer remains at 29s (paused - timer doesn't change when paused)
+    expect(screen.getByText('00:29')).toBeInTheDocument();
+  });
+
+  it('should resume from paused state', async () => {
+    // GIVEN: SessionTimer that starts running, then paused at 29s
+    const onComplete = vi.fn();
+    const { rerender } = render(
+      <SessionTimer initialSeconds={30} onComplete={onComplete} isPaused={false} />
+    );
+
+    // WHEN: 1 second passes
+    await vi.advanceTimersByTimeAsync(1000);
+
+    // THEN: Shows "00:29"
     expect(screen.getByText('00:29')).toBeInTheDocument();
 
     // WHEN: Timer is paused
     rerender(<SessionTimer initialSeconds={30} onComplete={onComplete} isPaused={true} />);
 
-    // AND: More time passes
-    vi.advanceTimersByTime(5000);
+    // AND: Time passes (should not count down)
+    await vi.advanceTimersByTimeAsync(2000);
 
-    // THEN: Timer remains at 29s (paused)
+    // THEN: Still shows "00:29" (paused)
     expect(screen.getByText('00:29')).toBeInTheDocument();
-  });
-
-  it('should resume from paused state', () => {
-    // GIVEN: SessionTimer that is paused at 20s
-    const onComplete = vi.fn();
-    const { rerender } = render(
-      <SessionTimer initialSeconds={20} onComplete={onComplete} isPaused={true} />
-    );
-
-    // THEN: Shows "00:20"
-    expect(screen.getByText('00:20')).toBeInTheDocument();
 
     // WHEN: Timer resumes
-    rerender(<SessionTimer initialSeconds={20} onComplete={onComplete} isPaused={false} />);
+    rerender(<SessionTimer initialSeconds={30} onComplete={onComplete} isPaused={false} />);
 
     // AND: 1 second passes
-    vi.advanceTimersByTime(1000);
+    await vi.advanceTimersByTimeAsync(1000);
 
-    // THEN: Timer counts down to 19s
-    expect(screen.getByText('00:19')).toBeInTheDocument();
+    // THEN: Timer counts down to 28s (resumed from 29)
+    expect(screen.getByText('00:28')).toBeInTheDocument();
   });
 
   it('should use JetBrains Mono font', () => {

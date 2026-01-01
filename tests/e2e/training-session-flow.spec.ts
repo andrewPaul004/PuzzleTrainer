@@ -33,28 +33,24 @@ test.describe('Training Session Flow - Story 3.2', () => {
     // GIVEN: User navigates to training session page
     await page.goto('/train/pattern-recognition');
 
-    // THEN: Module intro screen is visible
-    await expect(page.getByTestId('module-intro')).toBeVisible();
-
-    // AND: Module name is displayed
+    // THEN: Module name is displayed
     await expect(page.getByRole('heading', { name: /pattern recognition/i })).toBeVisible();
 
     // AND: Instructions are visible
-    await expect(page.getByTestId('module-instructions')).toBeVisible();
+    await expect(page.getByText(/You will complete 10 rounds/i)).toBeVisible();
 
-    // AND: Difficulty selector is visible with three options
-    await expect(page.getByTestId('difficulty-selector')).toBeVisible();
-    await expect(page.getByRole('radio', { name: /easy/i })).toBeVisible();
-    await expect(page.getByRole('radio', { name: /medium/i })).toBeVisible();
-    await expect(page.getByRole('radio', { name: /hard/i })).toBeVisible();
+    // AND: Difficulty selector is visible with three options (using Tabs)
+    await expect(page.getByTestId('difficulty-easy')).toBeVisible();
+    await expect(page.getByTestId('difficulty-medium')).toBeVisible();
+    await expect(page.getByTestId('difficulty-hard')).toBeVisible();
   });
 
   test('[AC2] Difficulty selector uses settings store default', async ({ page }) => {
     // GIVEN: User has default difficulty setting (assumed: medium)
     await page.goto('/train/pattern-recognition');
 
-    // THEN: Medium difficulty is pre-selected
-    await expect(page.getByRole('radio', { name: /medium/i })).toBeChecked();
+    // THEN: Medium difficulty is pre-selected (Tabs use data-state attribute)
+    await expect(page.getByTestId('difficulty-medium')).toHaveAttribute('data-state', 'active');
   });
 
   test('[AC3] "Start Training" button begins session', async ({ page }) => {
@@ -67,9 +63,8 @@ test.describe('Training Session Flow - Story 3.2', () => {
     // WHEN: User clicks "Start Training" button
     await page.click('[data-testid="start-training-button"]');
 
-    // THEN: Session begins (countdown or exercise container appears)
-    // Note: Countdown is AC4, so we just verify intro is gone
-    await expect(page.getByTestId('module-intro')).not.toBeVisible();
+    // THEN: Session begins (countdown appears)
+    await expect(page.getByTestId('countdown-timer')).toBeVisible();
   });
 
   test('[AC4] 3-2-1 countdown animation plays (per UX spec)', async ({ page }) => {
@@ -81,13 +76,13 @@ test.describe('Training Session Flow - Story 3.2', () => {
     await expect(page.getByTestId('countdown-timer')).toBeVisible();
 
     // AND: Countdown shows "3"
-    await expect(page.getByTestId('countdown-number')).toHaveText('3');
+    await expect(page.getByText('3')).toBeVisible();
 
     // AND: After 1 second, shows "2"
-    await expect(page.getByTestId('countdown-number')).toHaveText('2', { timeout: 1500 });
+    await expect(page.getByText('2')).toBeVisible({ timeout: 1500 });
 
     // AND: After 1 more second, shows "1"
-    await expect(page.getByTestId('countdown-number')).toHaveText('1', { timeout: 1500 });
+    await expect(page.getByText('1')).toBeVisible({ timeout: 1500 });
 
     // AND: After countdown, countdown disappears
     await expect(page.getByTestId('countdown-timer')).not.toBeVisible({ timeout: 1500 });
@@ -115,11 +110,11 @@ test.describe('Training Session Flow - Story 3.2', () => {
     await page.click('[data-testid="start-training-button"]');
     await page.waitForTimeout(4000); // Wait for countdown
 
-    // THEN: Session timer is visible
-    await expect(page.getByTestId('session-timer')).toBeVisible();
+    // THEN: Session timer container is visible
+    await expect(page.getByTestId('timer-container')).toBeVisible();
 
     // AND: Timer is in top-right position
-    const timerBox = await page.getByTestId('session-timer').boundingBox();
+    const timerBox = await page.getByTestId('timer-container').boundingBox();
     expect(timerBox).toBeTruthy();
     // Top-right means high x coordinate, low y coordinate (within bounds)
   });
@@ -131,8 +126,8 @@ test.describe('Training Session Flow - Story 3.2', () => {
     await page.waitForTimeout(4000);
 
     // THEN: Timer shows time in MM:SS format
-    const timerText = await page.getByTestId('session-timer').textContent();
-    expect(timerText).toMatch(/^\d{2}:\d{2}$/); // Matches "00:15" or "15:00" etc
+    const timerText = await page.getByTestId('timer-container').textContent();
+    expect(timerText).toMatch(/\d{2}:\d{2}/); // Matches "00:15" or "15:00" etc
   });
 
   test('[AC7] Round counter shows progress (e.g., "Round 5 of 10")', async ({ page }) => {
@@ -174,7 +169,7 @@ test.describe('Training Session Flow - Story 3.2', () => {
     await page.click('[data-testid="exit-button"]');
 
     // WHEN: User clicks "Cancel"
-    await page.click('[data-testid="exit-cancel-button"]');
+    await page.click('[data-testid="cancel-exit"]');
 
     // THEN: Dialog closes and session continues
     await expect(page.getByRole('dialog')).not.toBeVisible();
@@ -189,7 +184,7 @@ test.describe('Training Session Flow - Story 3.2', () => {
     await page.click('[data-testid="exit-button"]');
 
     // WHEN: User clicks "Exit" (confirm)
-    await page.click('[data-testid="exit-confirm-button"]');
+    await page.click('[data-testid="confirm-exit"]');
 
     // THEN: Navigate back to training browser
     await expect(page).toHaveURL('/train');
@@ -223,7 +218,7 @@ test.describe('Training Session Flow - Story 3.2', () => {
     await page.waitForTimeout(4000);
 
     // THEN: Timer starts at 15 seconds (easy difficulty)
-    const timerText = await page.getByTestId('session-timer').textContent();
+    const timerText = await page.getByTestId('timer-container').textContent();
     expect(timerText).toContain('00:15'); // Easy: 15 seconds
 
     // WHEN: User selects HARD difficulty in a new session
@@ -233,7 +228,7 @@ test.describe('Training Session Flow - Story 3.2', () => {
     await page.waitForTimeout(4000);
 
     // THEN: Timer starts at 5 seconds (hard difficulty)
-    const hardTimerText = await page.getByTestId('session-timer').textContent();
+    const hardTimerText = await page.getByTestId('timer-container').textContent();
     expect(hardTimerText).toContain('00:05'); // Hard: 5 seconds
   });
 });

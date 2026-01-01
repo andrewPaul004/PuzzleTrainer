@@ -43,10 +43,12 @@ export interface ActiveSession {
 interface TrainingState {
   /** Current active session (null if no session active) */
   activeSession: ActiveSession | null;
+  /** Session ID from Dexie (for updating during session) */
+  sessionId: string | null;
 
   // Actions
   /** Start a new training session */
-  startSession: (moduleId: string, difficulty: 'easy' | 'medium' | 'hard') => void;
+  startSession: (moduleId: string, difficulty: 'easy' | 'medium' | 'hard') => Promise<void>;
   /** Update round and increment */
   updateRound: (roundResult: { correct: boolean; responseTime: number }) => void;
   /** Pause the active session */
@@ -83,12 +85,16 @@ interface TrainingState {
 export const useTrainingStore = create<TrainingState>()((set, get) => ({
   // Initial state
   activeSession: null,
+  sessionId: null,
 
   // Actions
-  startSession: (moduleId: string, difficulty: 'easy' | 'medium' | 'hard') => {
+  startSession: async (moduleId: string, difficulty: 'easy' | 'medium' | 'hard') => {
     // Set timer based on difficulty (AC10)
     const timeLimits = { easy: 15, medium: 10, hard: 5 };
     const timerSeconds = timeLimits[difficulty];
+
+    const sessionId = generateId();
+    const startedAt = new Date();
 
     const newSession: ActiveSession = {
       moduleId,
@@ -98,11 +104,35 @@ export const useTrainingStore = create<TrainingState>()((set, get) => ({
       currentRound: 1,
       totalRounds: 10, // Default total rounds
       paused: false,
-      startedAt: new Date(),
+      startedAt,
       rounds: [],
     };
 
-    set({ activeSession: newSession });
+    // Create session in Dexie immediately (status: in_progress)
+    const sessionRecord: Session = {
+      id: sessionId,
+      userId: 'guest-temp', // TODO: Replace with actual user ID from userStore
+      moduleId,
+      skillId: moduleId, // TODO: Map module to specific skill
+      difficulty,
+      startedAt,
+      // completedAt is undefined until session completes
+      status: 'in_progress',
+      durationMs: 0,
+      score: 0,
+      rounds: [],
+      xpEarned: 0,
+      synced: false,
+    };
+
+    try {
+      await db.sessions.add(sessionRecord);
+    } catch (error) {
+      console.error('Failed to create session in Dexie:', error);
+      // Continue anyway - session will work but won't be persisted if app crashes
+    }
+
+    set({ activeSession: newSession, sessionId });
   },
 
   updateRound: (roundResult: { correct: boolean; responseTime: number }) => {
@@ -162,43 +192,37 @@ export const useTrainingStore = create<TrainingState>()((set, get) => ({
   },
 
   endSession: async () => {
-    const { activeSession } = get();
+    const { activeSession, sessionId } = get();
 
-    if (!activeSession) return;
+    if (!activeSession || !sessionId) return;
 
     // Calculate session duration
     const durationMs = Date.now() - activeSession.startedAt.getTime();
 
-    // Create Session entity for Dexie
-    const sessionRecord: Session = {
-      id: generateId(),
-      userId: 'guest-temp', // TODO: Replace with actual user ID from userStore
-      moduleId: activeSession.moduleId,
-      skillId: activeSession.moduleId, // TODO: Map module to specific skill
-      difficulty: activeSession.difficulty,
-      startedAt: activeSession.startedAt,
-      completedAt: new Date(),
-      status: 'completed',
-      durationMs,
-      score: activeSession.score,
-      rounds: activeSession.rounds,
-      xpEarned: Math.floor((activeSession.score / 100) * 40) + 10, // Base 10 + score%
-      synced: false,
-    };
+    // Calculate final score and XP
+    const finalScore = activeSession.score;
+    const xpEarned = Math.floor((finalScore / 100) * 40) + 10; // Base 10 + score%
 
     try {
-      // Save to Dexie
-      await db.sessions.add(sessionRecord);
+      // Update existing session in Dexie
+      await db.sessions.update(sessionId, {
+        completedAt: new Date(),
+        status: 'completed',
+        durationMs,
+        score: finalScore,
+        rounds: activeSession.rounds,
+        xpEarned,
+      });
     } catch (error) {
-      console.error('Failed to save session to Dexie:', error);
+      console.error('Failed to update session in Dexie:', error);
       // Continue anyway - session will be lost but app doesn't crash
     }
 
-    // Clear active session
-    set({ activeSession: null });
+    // Clear active session and sessionId
+    set({ activeSession: null, sessionId: null });
   },
 
   resetSession: () => {
-    set({ activeSession: null });
+    set({ activeSession: null, sessionId: null });
   },
 }));

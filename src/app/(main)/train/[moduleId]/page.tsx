@@ -1,22 +1,330 @@
 /**
- * Training Module Page (Placeholder)
+ * Training Module Page
+ * Story 3.2: Training Session Container & Flow
  *
- * This placeholder page will be implemented in Story 3.2: Training Session Container & Flow
+ * Implements full training session lifecycle:
+ * - Intro screen with module info and difficulty selector
+ * - 3-2-1 countdown animation
+ * - Exercise container with timer, round counter, exit controls
+ * - Placeholder exercise content (actual exercises in Stories 3.5/3.6)
+ * - Session state machine: intro → countdown → exercise → complete
  *
  * Route: /train/[moduleId]
  *
  * @see docs/sprint-artifacts/3-2-training-session-container-flow.md
  */
 
-export default async function TrainingModulePage({ params }: { params: Promise<{ moduleId: string }> }) {
-  const { moduleId } = await params;
+'use client';
 
-  return (
-    <div className="space-y-6">
-      <h1 className="text-2xl font-bold">Training Module: {moduleId}</h1>
-      <p className="text-muted-foreground">
-        Training session interface will be implemented in Story 3.2.
-      </p>
-    </div>
-  );
+import { use, useState, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { CountdownTimer } from '@/components/training/countdown-timer';
+import { ExerciseContainer } from '@/components/training/exercise-container';
+import { getSkillById, type Skill } from '@/lib/constants/skills';
+import { useTrainingStore } from '@/lib/stores/training-store';
+import { useSettingsStore } from '@/lib/stores/settings-store';
+
+type SessionState = 'intro' | 'countdown' | 'exercise' | 'complete';
+type Difficulty = 'easy' | 'medium' | 'hard';
+
+export default function TrainingModulePage({ params }: { params: Promise<{ moduleId: string }> }) {
+  const { moduleId } = use(params);
+  const router = useRouter();
+
+  // Get module data from skills constants
+  const skill: Skill | null = getSkillById(moduleId) ?? null;
+
+  // State management
+  const [sessionState, setSessionState] = useState<SessionState>('intro');
+  const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty | null>(null);
+
+  // Zustand stores
+  const { activeSession, startSession, updateRound, endSession } = useTrainingStore();
+  const { defaultDifficulty } = useSettingsStore();
+
+  // Initialize difficulty from settings on first render
+  if (selectedDifficulty === null && defaultDifficulty) {
+    setSelectedDifficulty(defaultDifficulty);
+  }
+
+  // Handle invalid moduleId
+  if (!skill) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Card className="max-w-md">
+          <CardHeader>
+            <CardTitle>Module Not Found</CardTitle>
+            <CardDescription>
+              The training module &quot;{moduleId}&quot; does not exist.
+            </CardDescription>
+          </CardHeader>
+          <CardFooter>
+            <Button onClick={() => router.push('/train')}>
+              Back to Training Modules
+            </Button>
+          </CardFooter>
+        </Card>
+      </div>
+    );
+  }
+
+  // Handle unavailable module
+  if (!skill.isAvailable) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Card className="max-w-md">
+          <CardHeader>
+            <CardTitle>Module Locked</CardTitle>
+            <CardDescription>
+              The {skill.name} module is not yet available. Check back soon!
+            </CardDescription>
+          </CardHeader>
+          <CardFooter>
+            <Button onClick={() => router.push('/train')}>
+              Back to Training Modules
+            </Button>
+          </CardFooter>
+        </Card>
+      </div>
+    );
+  }
+
+  // Start training session
+  const handleStartTraining = useCallback(async () => {
+    if (!selectedDifficulty) return;
+
+    // Start session in training store (creates Dexie record)
+    await startSession(moduleId, selectedDifficulty);
+
+    // Transition to countdown
+    setSessionState('countdown');
+  }, [moduleId, selectedDifficulty, startSession]);
+
+  // After countdown completes
+  const handleCountdownComplete = useCallback(() => {
+    setSessionState('exercise');
+  }, []);
+
+  // Handle timer completion
+  const handleTimerComplete = useCallback(() => {
+    // In a real implementation, this would auto-submit the current exercise
+    // For now, we'll just advance to next round
+    if (activeSession) {
+      const isLastRound = activeSession.currentRound >= activeSession.totalRounds;
+
+      if (isLastRound) {
+        // Complete session
+        endSession();
+        setSessionState('complete');
+      } else {
+        // Advance to next round (with placeholder response)
+        updateRound({ correct: false, responseTime: activeSession.timer * 1000 });
+      }
+    }
+  }, [activeSession, updateRound, endSession]);
+
+  // Handle exit
+  const handleExit = useCallback(async () => {
+    // Save partial session if needed
+    if (activeSession) {
+      await endSession();
+    }
+
+    // Navigate back to training browser
+    router.push('/train');
+  }, [activeSession, endSession, router]);
+
+  // Handle placeholder exercise response
+  const handleExerciseResponse = useCallback((correct: boolean, responseTime: number) => {
+    if (!activeSession) return;
+
+    // Record round result
+    updateRound({ correct, responseTime });
+
+    // Check if session complete
+    const isLastRound = activeSession.currentRound >= activeSession.totalRounds;
+
+    if (isLastRound) {
+      // Complete session
+      endSession();
+      setSessionState('complete');
+    } else {
+      // Continue to next round (in real implementation, would show feedback first)
+      // For now, round is already incremented by updateRound
+    }
+  }, [activeSession, updateRound, endSession]);
+
+  // Intro Screen
+  if (sessionState === 'intro') {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4">
+        <Card className="max-w-2xl w-full">
+          <CardHeader>
+            <CardTitle className="text-3xl">{skill.name}</CardTitle>
+            <CardDescription className="text-lg">
+              {skill.description}
+            </CardDescription>
+          </CardHeader>
+
+          <CardContent className="space-y-6">
+            {/* Instructions */}
+            <div className="space-y-2">
+              <h3 className="font-semibold text-lg">Instructions</h3>
+              <p className="text-muted-foreground">
+                You will complete 10 rounds of exercises. Each round is timed based on your selected difficulty.
+                Answer as quickly and accurately as possible to maximize your score and XP.
+              </p>
+            </div>
+
+            {/* Difficulty Selector */}
+            <div className="space-y-3">
+              <h3 className="font-semibold text-lg">Select Difficulty</h3>
+              <Tabs
+                value={selectedDifficulty || 'medium'}
+                onValueChange={(value) => setSelectedDifficulty(value as Difficulty)}
+              >
+                <TabsList className="grid w-full grid-cols-3">
+                  <TabsTrigger value="easy" data-testid="difficulty-easy">
+                    Easy (15s)
+                  </TabsTrigger>
+                  <TabsTrigger value="medium" data-testid="difficulty-medium">
+                    Medium (10s)
+                  </TabsTrigger>
+                  <TabsTrigger value="hard" data-testid="difficulty-hard">
+                    Hard (5s)
+                  </TabsTrigger>
+                </TabsList>
+              </Tabs>
+              <p className="text-sm text-muted-foreground">
+                Time per round: {selectedDifficulty === 'easy' ? '15' : selectedDifficulty === 'hard' ? '5' : '10'} seconds
+              </p>
+            </div>
+          </CardContent>
+
+          <CardFooter>
+            <Button
+              size="lg"
+              className="w-full"
+              onClick={handleStartTraining}
+              disabled={!selectedDifficulty}
+              data-testid="start-training-button"
+            >
+              Start Training
+            </Button>
+          </CardFooter>
+        </Card>
+      </div>
+    );
+  }
+
+  // Countdown Screen
+  if (sessionState === 'countdown') {
+    return <CountdownTimer onComplete={handleCountdownComplete} />;
+  }
+
+  // Exercise Screen
+  if (sessionState === 'exercise' && activeSession) {
+    return (
+      <ExerciseContainer
+        moduleId={moduleId}
+        difficulty={activeSession.difficulty}
+        currentRound={activeSession.currentRound}
+        totalRounds={activeSession.totalRounds}
+        timerSeconds={activeSession.timer}
+        onTimerComplete={handleTimerComplete}
+        onExit={handleExit}
+        isPaused={activeSession.paused}
+      >
+        {/* Placeholder Exercise Content */}
+        {/* Actual exercises will be implemented in Stories 3.5/3.6 */}
+        <div className="flex flex-col items-center justify-center space-y-8">
+          <div className="text-center space-y-4">
+            <h2 className="text-2xl font-bold">Exercise Placeholder</h2>
+            <p className="text-muted-foreground">
+              Actual exercise content will be implemented in Stories 3.5 and 3.6.
+            </p>
+            <p className="text-sm text-muted-foreground">
+              For now, click a button below to simulate a response:
+            </p>
+          </div>
+
+          <div className="flex gap-4">
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={() => handleExerciseResponse(true, 2000)}
+              data-testid="placeholder-correct"
+            >
+              Correct Answer (Placeholder)
+            </Button>
+            <Button
+              variant="outline"
+              size="lg"
+              onClick={() => handleExerciseResponse(false, 3000)}
+              data-testid="placeholder-incorrect"
+            >
+              Incorrect Answer (Placeholder)
+            </Button>
+          </div>
+
+          <div className="text-xs text-muted-foreground">
+            Round {activeSession.currentRound} / {activeSession.totalRounds} • Score: {activeSession.score}
+          </div>
+        </div>
+      </ExerciseContainer>
+    );
+  }
+
+  // Complete Screen
+  if (sessionState === 'complete') {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4">
+        <Card className="max-w-md w-full">
+          <CardHeader>
+            <CardTitle className="text-2xl">Session Complete!</CardTitle>
+            <CardDescription>
+              Great work completing this training session.
+            </CardDescription>
+          </CardHeader>
+
+          <CardContent className="space-y-4">
+            <div className="text-center space-y-2">
+              <p className="text-sm text-muted-foreground">
+                Final Score: {activeSession?.score || 0}/100
+              </p>
+              <p className="text-sm text-muted-foreground">
+                XP Earned: {activeSession ? Math.floor((activeSession.score / 100) * 40) + 10 : 10}
+              </p>
+            </div>
+          </CardContent>
+
+          <CardFooter className="flex gap-2">
+            <Button
+              variant="outline"
+              onClick={() => router.push('/train')}
+              className="flex-1"
+            >
+              Back to Modules
+            </Button>
+            <Button
+              onClick={() => {
+                setSessionState('intro');
+                setSelectedDifficulty(defaultDifficulty);
+              }}
+              className="flex-1"
+              data-testid="train-again-button"
+            >
+              Train Again
+            </Button>
+          </CardFooter>
+        </Card>
+      </div>
+    );
+  }
+
+  // Fallback (should never reach here)
+  return null;
 }
