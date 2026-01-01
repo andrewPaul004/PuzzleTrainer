@@ -238,4 +238,58 @@ describe('trainingStore', () => {
       expect(() => updateRound({ correct: true, responseTime: 1000 })).not.toThrow();
     });
   });
+
+  describe('Story 3.2: Session Configuration', () => {
+    it('[AC9] should default totalRounds to 10', () => {
+      const { startSession } = useTrainingStore.getState();
+
+      startSession('pattern-recognition', 'medium');
+
+      const { activeSession } = useTrainingStore.getState();
+      expect(activeSession?.totalRounds).toBe(10);
+    });
+
+    it('[AC10] should set timer based on difficulty - EASY (15s)', () => {
+      const { startSession } = useTrainingStore.getState();
+
+      startSession('pattern-recognition', 'easy');
+
+      const { activeSession } = useTrainingStore.getState();
+      expect(activeSession?.timer).toBe(15); // Easy: 15 seconds
+    });
+
+    it('[AC10] should set timer based on difficulty - MEDIUM (10s)', () => {
+      const { startSession } = useTrainingStore.getState();
+
+      startSession('pattern-recognition', 'medium');
+
+      const { activeSession } = useTrainingStore.getState();
+      expect(activeSession?.timer).toBe(10); // Medium: 10 seconds
+    });
+
+    it('[AC10] should set timer based on difficulty - HARD (5s)', () => {
+      const { startSession } = useTrainingStore.getState();
+
+      startSession('pattern-recognition', 'hard');
+
+      const { activeSession } = useTrainingStore.getState();
+      expect(activeSession?.timer).toBe(5); // Hard: 5 seconds
+    });
+
+    it('[AC10] should reset timer to difficulty time after each round', () => {
+      const { startSession, updateRound } = useTrainingStore.getState();
+
+      startSession('pattern-recognition', 'easy'); // Timer: 15s
+
+      const initialTimer = useTrainingStore.getState().activeSession?.timer;
+      expect(initialTimer).toBe(15);
+
+      // Complete a round
+      updateRound({ correct: true, responseTime: 3000 });
+
+      // Timer should reset to 15s for next round
+      const timerAfterRound = useTrainingStore.getState().activeSession?.timer;
+      expect(timerAfterRound).toBe(15);
+    });
+  });
 });

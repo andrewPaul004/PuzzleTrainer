@@ -86,10 +86,14 @@ export const useTrainingStore = create<TrainingState>()((set, get) => ({
 
   // Actions
   startSession: (moduleId: string, difficulty: 'easy' | 'medium' | 'hard') => {
+    // Set timer based on difficulty (AC10)
+    const timeLimits = { easy: 15, medium: 10, hard: 5 };
+    const timerSeconds = timeLimits[difficulty];
+
     const newSession: ActiveSession = {
       moduleId,
       difficulty,
-      timer: 0,
+      timer: timerSeconds,
       score: 0,
       currentRound: 1,
       totalRounds: 10, // Default total rounds
@@ -117,6 +121,10 @@ export const useTrainingStore = create<TrainingState>()((set, get) => ({
     // Calculate score increment (simple: +10 for correct, +0 for incorrect)
     const scoreIncrement = roundResult.correct ? 10 : 0;
 
+    // Reset timer to difficulty-based time limit for next round (AC10)
+    const timeLimits = { easy: 15, medium: 10, hard: 5 };
+    const timerSeconds = timeLimits[activeSession.difficulty];
+
     // Update session state
     set({
       activeSession: {
@@ -124,6 +132,7 @@ export const useTrainingStore = create<TrainingState>()((set, get) => ({
         currentRound: activeSession.currentRound + 1,
         score: Math.min(100, activeSession.score + scoreIncrement), // Cap at 100
         rounds: [...activeSession.rounds, round],
+        timer: timerSeconds, // Reset timer for next round
       },
     });
   },

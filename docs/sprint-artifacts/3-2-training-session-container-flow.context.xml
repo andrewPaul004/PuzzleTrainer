@@ -1,0 +1,361 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>3</epicId>
+    <storyId>2</storyId>
+    <title>Training Session Container &amp; Flow</title>
+    <status>drafted</status>
+    <generatedAt>2026-01-01</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/3-2-training-session-container-flow.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user</asA>
+    <iWant>a distraction-free training session experience</iWant>
+    <soThat>I can focus completely on the exercises</soThat>
+    <tasks>
+      Task 1: Create training session page (AC: #1, #2, #3)
+        - Subtask 1.1: Create `src/app/(main)/train/[moduleId]/page.tsx`
+        - Subtask 1.2: Load module data from skills constants by moduleId
+        - Subtask 1.3: Create intro screen with module name, description, instructions
+        - Subtask 1.4: Add difficulty selector (easy/medium/hard) using shadcn Radio Group or Tabs
+        - Subtask 1.5: Use settingsStore.defaultDifficulty as initial value
+        - Subtask 1.6: Add "Start Training" button (primary CTA)
+        - Subtask 1.7: Hide main navigation when session starts (full-screen mode)
+        - Subtask 1.8: Handle invalid moduleId (404 or redirect to /train)
+
+      Task 2: Create CountdownTimer component (AC: #4)
+        - Subtask 2.1: Create `src/components/training/countdown-timer.tsx`
+        - Subtask 2.2: Display 3-2-1 countdown animation
+        - Subtask 2.3: Use Framer Motion for scale/opacity animation
+        - Subtask 2.4: Play each number for 1 second
+        - Subtask 2.5: Auto-advance to exercise after countdown
+        - Subtask 2.6: Respect prefers-reduced-motion (skip animation if set)
+        - Subtask 2.7: Add TypeScript interface: CountdownTimerProps
+
+      Task 3: Create ExerciseContainer component (AC: #5, #6, #7, #8)
+        - Subtask 3.1: Create `src/components/training/exercise-container.tsx`
+        - Subtask 3.2: Full-screen layout with dark overlay
+        - Subtask 3.3: Display session timer in top-right corner (high visibility)
+        - Subtask 3.4: Display round counter in top-center (e.g., "Round 5 of 10")
+        - Subtask 3.5: Display "Exit" button in top-left corner
+        - Subtask 3.6: Add exit confirmation dialog (shadcn Dialog)
+        - Subtask 3.7: Render exercise content in center (80% viewport)
+        - Subtask 3.8: Add responsive layout for mobile/desktop
+        - Subtask 3.9: Use children prop for exercise rendering
+        - Subtask 3.10: Add TypeScript interface: ExerciseContainerProps
+
+      Task 4: Create SessionTimer component (AC: #6, #10)
+        - Subtask 4.1: Create `src/components/training/session-timer.tsx`
+        - Subtask 4.2: Display timer in MM:SS format (e.g., "02:35")
+        - Subtask 4.3: Count down from round time limit
+        - Subtask 4.4: Update every second (setInterval or RequestAnimationFrame)
+        - Subtask 4.5: Add timer states: normal, warning (&lt;30s), critical (&lt;10s)
+        - Subtask 4.6: Style timer based on state (normal: white, warning: amber, critical: red)
+        - Subtask 4.7: Trigger callback when timer reaches 0
+        - Subtask 4.8: Add pause/resume support
+        - Subtask 4.9: Use JetBrains Mono font (per UX spec)
+        - Subtask 4.10: Add TypeScript interface: SessionTimerProps
+
+      Task 5: Create use-timer hook (AC: #6, #10)
+        - Subtask 5.1: Create `src/hooks/use-timer.ts`
+        - Subtask 5.2: Accept initial time in seconds
+        - Subtask 5.3: Return current time, state, and controls (start, pause, reset)
+        - Subtask 5.4: Use RequestAnimationFrame for smooth updates (60fps target)
+        - Subtask 5.5: Handle timer completion callback
+        - Subtask 5.6: Support pause/resume functionality
+        - Subtask 5.7: Clean up interval on unmount
+        - Subtask 5.8: Add TypeScript interface: UseTimerReturn
+
+      Task 6: Create training store (Zustand) (AC: #5, #9, #10)
+        - Subtask 6.1: Create `src/lib/stores/training-store.ts` [EXISTS - Story 1.5]
+        - Subtask 6.2: State: sessionId, moduleId, difficulty, currentRound, totalRounds, score, rounds, timerSeconds, isPaused
+        - Subtask 6.3: Action: startSession(moduleId, difficulty) - create session in Dexie, set initial state
+        - Subtask 6.4: Action: completeRound(result: RoundResult) - save to Dexie, increment round
+        - Subtask 6.5: Action: pauseSession() - pause timer, mark session as paused
+        - Subtask 6.6: Action: resumeSession() - resume timer, mark session as active
+        - Subtask 6.7: Action: endSession() - calculate final score, save session, return summary
+        - Subtask 6.8: Action: resetSession() - clear all state
+        - Subtask 6.9: Default totalRounds: 10
+        - Subtask 6.10: Add TypeScript interfaces: TrainingState, TrainingActions
+
+      Task 7: Implement session lifecycle (AC: #2, #3, #4, #5)
+        - Subtask 7.1: State machine: intro → countdown → exercise → feedback → (repeat) → complete
+        - Subtask 7.2: On "Start Training": call trainingStore.startSession(), transition to countdown
+        - Subtask 7.3: After countdown: transition to first exercise
+        - Subtask 7.4: After user response: show feedback, call trainingStore.completeRound()
+        - Subtask 7.5: After feedback: auto-advance to next round or complete screen
+        - Subtask 7.6: After 10 rounds: call trainingStore.endSession(), navigate to complete screen
+        - Subtask 7.7: On exit: confirm, save partial session if needed, navigate back
+
+      Task 8: Integrate difficulty configuration (AC: #2, #10)
+        - Subtask 8.1: Load settingsStore.defaultDifficulty as initial value
+        - Subtask 8.2: Allow user to override on intro screen
+        - Subtask 8.3: Pass difficulty to exercise generators (future stories)
+        - Subtask 8.4: Difficulty affects round time limits (easy: 15s, medium: 10s, hard: 5s - placeholder values)
+        - Subtask 8.5: Store difficulty in session record
+
+      Task 9: Unit test countdown timer component (AC: #4)
+        - Subtask 9.1: Create `tests/unit/components/countdown-timer.test.tsx`
+        - Subtask 9.2: Test: renders 3-2-1 countdown
+        - Subtask 9.3: Test: auto-advances after countdown
+        - Subtask 9.4: Test: calls onComplete callback
+        - Subtask 9.5: Test: respects reduced motion
+
+      Task 10: Unit test session timer component (AC: #6, #10)
+        - Subtask 10.1: Create `tests/unit/components/session-timer.test.tsx`
+        - Subtask 10.2: Test: displays time in MM:SS format
+        - Subtask 10.3: Test: counts down from initial time
+        - Subtask 10.4: Test: changes style based on state (normal/warning/critical)
+        - Subtask 10.5: Test: calls onComplete when time reaches 0
+        - Subtask 10.6: Test: pause/resume functionality
+
+      Task 11: Unit test use-timer hook (AC: #6)
+        - Subtask 11.1: Create `tests/unit/hooks/use-timer.test.ts`
+        - Subtask 11.2: Test: initializes with correct time
+        - Subtask 11.3: Test: counts down correctly
+        - Subtask 11.4: Test: triggers callback on completion
+        - Subtask 11.5: Test: pause/resume controls
+        - Subtask 11.6: Test: reset functionality
+        - Subtask 11.7: Test: cleanup on unmount
+
+      Task 12: Unit test training store (AC: #5, #9)
+        - Subtask 12.1: Create `tests/unit/stores/training-store.test.ts`
+        - Subtask 12.2: Test: startSession creates session in Dexie
+        - Subtask 12.3: Test: completeRound increments round counter
+        - Subtask 12.4: Test: completeRound saves to Dexie
+        - Subtask 12.5: Test: endSession calculates final score
+        - Subtask 12.6: Test: resetSession clears state
+        - Subtask 12.7: Test: totalRounds defaults to 10
+
+      Task 13: E2E test training session flow (AC: #1-#10)
+        - Subtask 13.1: Create `tests/e2e/training-session-flow.spec.ts`
+        - Subtask 13.2: Test: Click module card → navigate to /train/pattern-recognition
+        - Subtask 13.3: Test: See module intro with difficulty selector
+        - Subtask 13.4: Test: Select difficulty, click "Start Training"
+        - Subtask 13.5: Test: See 3-2-1 countdown animation
+        - Subtask 13.6: Test: See exercise container with timer and round counter
+        - Subtask 13.7: Test: Exit button shows confirmation dialog
+        - Subtask 13.8: Test: Timer counts down from initial time
+        - Subtask 13.9: Test: Round counter shows "Round 1 of 10"
+        - Subtask 13.10: Test: Main navigation hidden during session
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC1">User clicks training module → full-screen mode activates (navigation hidden)</criterion>
+    <criterion id="AC2">Module intro displays with instructions and difficulty selector (easy/medium/hard)</criterion>
+    <criterion id="AC3">"Start Training" button begins session</criterion>
+    <criterion id="AC4">3-2-1 countdown animation plays (per UX spec)</criterion>
+    <criterion id="AC5">Exercises present one at a time</criterion>
+    <criterion id="AC6">Session timer visible in top-right (high visibility)</criterion>
+    <criterion id="AC7">Round counter shows progress (e.g., "Round 5 of 10")</criterion>
+    <criterion id="AC8">"Exit" button (top-left) exits with confirmation</criterion>
+    <criterion id="AC9">10 rounds per session by default</criterion>
+    <criterion id="AC10">Each round has individual time limit based on difficulty</criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/prd.md</path>
+        <title>Product Requirements Document</title>
+        <section>MVP - Core Capability 2: Training Modules</section>
+        <snippet>Training modules (4 initial) covering Pattern Recognition, Color Discrimination, Mental Rotation, Visual Search. Each module provides targeted exercises to strengthen specific cognitive skills.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture Document</title>
+        <section>Project Structure - Training Routes and Components</section>
+        <snippet>Route structure: /train (module browser), /train/[moduleId] (training session). Components: exercise-container.tsx, countdown-timer.tsx, session-timer.tsx. Training session page implements full-screen distraction-free training experience with timer, round counter, and exit controls.</snippet>
+      </doc>
+      <doc>
+        <path>docs/ux-design-specification.md</path>
+        <title>UX Design Specification</title>
+        <section>Training Drill Interface - Novel UX Patterns (lines 89-111)</section>
+        <snippet>Full-screen, distraction-free layout. Timer in top-right corner (high visibility). Exercise area centered at 60-80% viewport. Immediate color feedback (green/red flash). Subtle progress bar. Minimal controls (just Exit button). 3-2-1 countdown builds anticipation before exercise.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-3.md</path>
+        <title>Epic 3 Technical Specification</title>
+        <section>Services and Modules - Session Management</section>
+        <snippet>TrainingSessionContainer manages session lifecycle, orchestrates rounds, handles timer, exit flow. ExerciseContainer provides full-screen wrapper with timer, round counter, exit button. Training Store (Zustand) manages active session state. Session entity stored in Dexie with status: in_progress/completed/abandoned.</snippet>
+      </doc>
+    </docs>
+
+    <code>
+      <artifact>
+        <path>src/lib/stores/training-store.ts</path>
+        <kind>store</kind>
+        <symbol>useTrainingStore</symbol>
+        <reason>Existing Zustand store managing active training session state (created in Story 1.5). Story 3.2 extends this with enhanced lifecycle management, session creation in Dexie, round completion tracking, and pause/resume functionality.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/constants/skills.ts</path>
+        <kind>constants</kind>
+        <symbol>getSkillById, SKILLS</symbol>
+        <reason>Contains 21-skill model with module metadata. Story 3.2 uses getSkillById(moduleId) to load module name, description, and instructions for the intro screen. Available modules: pattern-recognition, color-discrimination, mental-rotation, visual-search.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/stores/settings-store.ts</path>
+        <kind>store</kind>
+        <symbol>useSettingsStore</symbol>
+        <reason>Provides persisted user preferences including defaultDifficulty. Story 3.2 uses this to pre-select difficulty on intro screen based on user's stored preference.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/stores/user-store.ts</path>
+        <kind>store</kind>
+        <symbol>useUserStore</symbol>
+        <reason>Manages current user (authenticated or guest). Story 3.2 uses this to get userId when creating session records in Dexie for offline-first persistence.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/db/index.ts</path>
+        <kind>database</kind>
+        <symbol>db</symbol>
+        <reason>Dexie database instance with sessions table. Story 3.2 uses db.sessions.add() to create new session records and db.sessions.update() to save round results incrementally during training.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/ui/button.tsx</path>
+        <kind>component</kind>
+        <symbol>Button</symbol>
+        <reason>shadcn/ui Button component for "Start Training" CTA and Exit button in session. Used for primary and secondary button actions throughout the training flow.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/ui/dialog.tsx</path>
+        <kind>component</kind>
+        <symbol>Dialog</symbol>
+        <reason>shadcn/ui Dialog component for exit confirmation modal. Prevents accidental loss of session progress with user confirmation before exiting.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/ui/tabs.tsx</path>
+        <kind>component</kind>
+        <symbol>Tabs</symbol>
+        <reason>shadcn/ui Tabs component option for difficulty selector on intro screen. Allows user to select easy/medium/hard before starting training session.</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/(main)/train/page.tsx</path>
+        <kind>page</kind>
+        <symbol>TrainingModuleBrowser</symbol>
+        <reason>Training module browser (Story 3.1, completed). Story 3.2 page is linked from this browser. Users click module cards here to navigate to /train/[moduleId] for session.</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/(main)/train/[moduleId]/page.tsx</path>
+        <kind>page</kind>
+        <symbol>TrainingModulePage</symbol>
+        <lines>1-23</lines>
+        <reason>Placeholder page for Story 3.2. Implements training session container with intro screen, difficulty selector, countdown, exercise area, timer, round counter, and exit controls. Currently contains minimal placeholder implementation.</reason>
+      </artifact>
+    </code>
+
+    <dependencies>
+      <npm>
+        <package name="zustand" version="^5.x">State management for active training session (minimal boilerplate, TypeScript-friendly)</package>
+        <package name="framer-motion" version="^11.x">Animation library for 3-2-1 countdown timer (GPU-accelerated scale/opacity)</package>
+        <package name="dexie" version="^4.x">IndexedDB wrapper for offline-first session persistence</package>
+        <package name="react" version="^18.x">React 18 with hooks for state management and lifecycle</package>
+        <package name="next" version="^15.x">Next.js 15 App Router for routing and server components</package>
+        <package name="tailwind" version="^4.x">Styling for full-screen layout, timer states, responsive design</package>
+      </npm>
+      <shadcn-ui>
+        <component>Button</component>
+        <component>Dialog</component>
+        <component>Tabs or RadioGroup</component>
+        <component>Card (for intro screen)</component>
+      </shadcn-ui>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>Session Lifecycle: Create session in Dexie immediately when "Start Training" clicked. Session status: 'in_progress' until completed or abandoned. Save rounds incrementally to Dexie (after each round). Calculate final score and XP on endSession. Target: &lt; 100ms session creation time (NFR2).</constraint>
+    <constraint>Timer Requirements: Use RequestAnimationFrame for smooth 60fps updates. Time limits by difficulty: easy: 15s, medium: 10s, hard: 5s (placeholder, can adjust). Timer states: normal (&gt;30s), warning (10-30s amber), critical (&lt;10s red). Respect prefers-reduced-motion for countdown animation. Clean up timers on unmount (prevent memory leaks).</constraint>
+    <constraint>Full-Screen Mode: Hide main navigation during active session. Restore navigation on exit or completion. Full viewport utilization (fixed inset-0). Responsive: works on mobile and desktop. Exit confirmation prevents accidental loss of progress.</constraint>
+    <constraint>Difficulty Integration: Load settingsStore.defaultDifficulty as initial value. Allow user override on intro screen. Pass difficulty to exercise generators (future stories). Store difficulty in session record. Difficulty affects round time limits.</constraint>
+    <constraint>State Management: Zustand trainingStore manages active session state. Dexie sessions table persists session data. No network calls during session (offline-first). State cleanup on session end (reset to initial). Incremental saves prevent data loss.</constraint>
+    <constraint>Animation Performance: Framer Motion for countdown animation. GPU-accelerated transforms (scale, opacity). Respect prefers-reduced-motion media query. Target: 60fps smooth animations. No jank on mobile devices.</constraint>
+    <constraint>TypeScript Strict Mode: All code must pass TypeScript strict mode compilation. No type errors allowed. Full type coverage for components, hooks, stores, and interfaces.</constraint>
+    <constraint>Design System Compliance: Use Energetic Purple theme (#8b5cf6) for primary elements. Dark mode default (background #0c0a1d, card #1a1333). Inter font for text, JetBrains Mono for timers. Spacing: 4px base unit (--space-xs through --space-2xl). Consistent with shadcn/ui New York style.</constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>ActiveSession</name>
+      <kind>TypeScript Interface</kind>
+      <signature>interface ActiveSession { moduleId: string; difficulty: 'easy' | 'medium' | 'hard'; timer: number; score: number; currentRound: number; totalRounds: number; paused: boolean; startedAt: Date; rounds: RoundResult[]; }</signature>
+      <path>src/lib/stores/training-store.ts</path>
+    </interface>
+    <interface>
+      <name>TrainingState</name>
+      <kind>TypeScript Interface</kind>
+      <signature>interface TrainingState { activeSession: ActiveSession | null; startSession: (moduleId: string, difficulty: 'easy' | 'medium' | 'hard') => void; updateRound: (roundResult: { correct: boolean; responseTime: number }) => void; pauseSession: () => void; resumeSession: () => void; endSession: () => Promise&lt;void&gt;; resetSession: () => void; }</signature>
+      <path>src/lib/stores/training-store.ts</path>
+    </interface>
+    <interface>
+      <name>Session (Dexie entity)</name>
+      <kind>TypeScript Interface</kind>
+      <signature>interface Session { id: string; userId: string; moduleId: string; skillId: string; difficulty: 'easy' | 'medium' | 'hard'; startedAt: Date; completedAt: Date | null; durationMs: number; score: number; rounds: RoundResult[]; xpEarned: number; status: 'in_progress' | 'completed' | 'abandoned'; synced: boolean; }</signature>
+      <path>src/lib/db/schema.ts</path>
+    </interface>
+    <interface>
+      <name>RoundResult</name>
+      <kind>TypeScript Interface</kind>
+      <signature>interface RoundResult { roundNumber: number; correct: boolean; responseTimeMs: number; timestamp: Date; exerciseType?: string; }</signature>
+      <path>src/lib/db/schema.ts</path>
+    </interface>
+    <interface>
+      <name>CountdownTimerProps</name>
+      <kind>React Component Props</kind>
+      <signature>interface CountdownTimerProps { onComplete: () => void; }</signature>
+      <path>src/components/training/countdown-timer.tsx</path>
+    </interface>
+    <interface>
+      <name>ExerciseContainerProps</name>
+      <kind>React Component Props</kind>
+      <signature>interface ExerciseContainerProps { moduleId: string; difficulty: 'easy' | 'medium' | 'hard'; currentRound: number; totalRounds: number; timerSeconds: number; onTimerComplete: () => void; onExit: () => void; children: React.ReactNode; }</signature>
+      <path>src/components/training/exercise-container.tsx</path>
+    </interface>
+    <interface>
+      <name>SessionTimerProps</name>
+      <kind>React Component Props</kind>
+      <signature>interface SessionTimerProps { initialSeconds: number; onComplete: () => void; isPaused?: boolean; }</signature>
+      <path>src/components/training/session-timer.tsx</path>
+    </interface>
+    <interface>
+      <name>UseTimerReturn</name>
+      <kind>React Hook Return Type</kind>
+      <signature>interface UseTimerReturn { seconds: number; state: 'normal' | 'warning' | 'critical'; start: () => void; pause: () => void; reset: () => void; }</signature>
+      <path>src/hooks/use-timer.ts</path>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>Unit tests (Vitest) for components, hooks, stores. Integration tests for Dexie database operations. E2E tests (Playwright) for user journeys. All tests follow ATDD (Acceptance Test Driven Development) pattern: tests written first describing acceptance criteria, then implementation follows to pass tests. Tests use fixtures and factories from tests/support for clean, maintainable test data setup. Code coverage targets: 80%+ for components and hooks, 90%+ for stores and utilities.</standards>
+    <locations>
+      <location glob="tests/unit/components/*.test.tsx">Component unit tests for countdown-timer, session-timer, exercise-container</location>
+      <location glob="tests/unit/hooks/*.test.ts">Hook unit tests for use-timer</location>
+      <location glob="tests/unit/stores/*.test.ts">Store unit tests for training-store</location>
+      <location glob="tests/e2e/*.spec.ts">E2E tests for training session flow (Playwright)</location>
+      <location glob="tests/integration/*.ts">Integration tests for Dexie session persistence</location>
+    </locations>
+    <ideas>
+      <idea acId="AC1">Test: User clicks training module card, navigates to /train/pattern-recognition, full-screen mode activates, main navigation is hidden</idea>
+      <idea acId="AC2">Test: Module intro screen displays with module name, description, instructions, and difficulty selector (easy/medium/hard radio buttons or tabs)</idea>
+      <idea acId="AC3">Test: "Start Training" button is clickable and enabled when difficulty is selected, initiates training session</idea>
+      <idea acId="AC4">Test: 3-2-1 countdown animation plays with Framer Motion scale/opacity effects, each number displays for 1 second, countdown auto-advances to first exercise</idea>
+      <idea acId="AC4-Accessibility">Test: Countdown respects prefers-reduced-motion media query, skips animation if reduced motion enabled</idea>
+      <idea acId="AC5">Test: Exercises present one at a time in exercise container, user can respond, feedback is shown, round completes</idea>
+      <idea acId="AC6">Test: Session timer displays in top-right corner in MM:SS format, counts down from round time limit (easy: 15s, medium: 10s, hard: 5s)</idea>
+      <idea acId="AC6-Timer-States">Test: Timer changes color/style based on state: normal (white) &gt;30s, warning (amber) 10-30s, critical (red) &lt;10s, pulses in warning/critical</idea>
+      <idea acId="AC6-Timer-Completion">Test: Timer triggers callback when reaching 0, advances to next round or complete screen</idea>
+      <idea acId="AC7">Test: Round counter displays in top-center showing "Round X of Y" (e.g., "Round 5 of 10"), updates after each round</idea>
+      <idea acId="AC8">Test: Exit button in top-left corner is visible and clickable, shows confirmation dialog on click, confirms before exiting</idea>
+      <idea acId="AC8-Exit-Confirmation">Test: Exit dialog shows message "Your progress will be saved, but you won't earn XP for incomplete sessions." with Cancel and Exit buttons</idea>
+      <idea acId="AC9">Test: Default totalRounds is 10, verified via trainingStore.activeSession.totalRounds</idea>
+      <idea acId="AC10">Test: Round time limits based on difficulty: easy 15s, medium 10s, hard 5s, verified in SessionTimer component</idea>
+      <idea acId="Integration-Dexie">Test: Session is created in Dexie when startSession() called, rounds are saved incrementally on completeRound(), final score and XP calculated on endSession()</idea>
+      <idea acId="Integration-Settings">Test: settingsStore.defaultDifficulty is loaded on page mount and pre-selects difficulty on intro screen</idea>
+      <idea acId="Responsive">Test: Training session layout is responsive and works on mobile (320px), tablet (768px), and desktop (1920px) viewports</idea>
+      <idea acId="Performance">Test: Session creation takes &lt;100ms, timer updates at 60fps with no jank, countdown animation smooth on mobile devices</idea>
+    </ideas>
+  </tests>
+</story-context>
