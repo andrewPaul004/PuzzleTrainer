@@ -225,8 +225,11 @@ test.describe('Story 3.1: Training Module Browser', () => {
     const patternRecognitionCard = page.locator('[data-testid="skill-card-pattern-recognition"]');
     await expect(patternRecognitionCard).toBeVisible();
 
-    // Click the card (which is wrapped in a link)
-    await patternRecognitionCard.click();
+    // Click the card (which is wrapped in a link) and wait for navigation
+    await Promise.all([
+      page.waitForURL(/\/train\/pattern-recognition/, { timeout: 10000 }),
+      patternRecognitionCard.click(),
+    ]);
 
     // THEN: Browser navigates to /train/pattern-recognition
     await expect(page).toHaveURL(/\/train\/pattern-recognition/);

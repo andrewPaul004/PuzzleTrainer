@@ -34,7 +34,7 @@ import { SkillCard } from '@/components/assessment/skill-card';
 export default function TrainPage() {
   // Get current user (authenticated or guest)
   const currentUser = useUserStore((state) => state.currentUser);
-  const userId = currentUser?.id || currentUser?.guestUserId;
+  const userId = currentUser?.id;
 
   // Fetch skill progress from Dexie (reactive with useLiveQuery)
   const skillProgress = useLiveQuery(
@@ -43,13 +43,11 @@ export default function TrainPage() {
   );
 
   // Fetch latest assessment for recommendations (reactive)
-  const latestAssessment = useLiveQuery(
-    () =>
-      userId
-        ? db.assessments.where({ userId }).reverse().sortBy('completedAt').then((assessments) => assessments[0])
-        : undefined,
-    [userId]
-  );
+  const latestAssessment = useLiveQuery(async () => {
+    if (!userId) return undefined;
+    const assessments = await db.assessments.where({ userId }).reverse().sortBy('completedAt');
+    return assessments[0];
+  }, [userId]);
 
   // Create progress lookup map for efficient access
   const progressMap = new Map(

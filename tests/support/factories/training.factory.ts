@@ -19,11 +19,10 @@ export interface SkillProgressData {
   userId: string;
   skillId: string;
   level: number;
-  xp: number;
   sessionsCompleted: number;
-  lastSessionAt: string;
-  createdAt: string;
-  updatedAt: string;
+  lastTrainedAt: Date;
+  recordedAt: Date;
+  synced: boolean;
 }
 
 export const createSkillProgress = (
@@ -33,11 +32,10 @@ export const createSkillProgress = (
   userId: faker.string.uuid(),
   skillId: 'pattern-recognition', // Default to MVP skill
   level: faker.number.int({ min: 1, max: 5 }),
-  xp: faker.number.int({ min: 0, max: 500 }),
   sessionsCompleted: faker.number.int({ min: 0, max: 20 }),
-  lastSessionAt: faker.date.recent({ days: 7 }).toISOString(),
-  createdAt: faker.date.past({ years: 1 }).toISOString(),
-  updatedAt: faker.date.recent({ days: 1 }).toISOString(),
+  lastTrainedAt: faker.date.recent({ days: 7 }),
+  recordedAt: faker.date.recent({ days: 1 }),
+  synced: false,
   ...overrides,
 });
 
@@ -48,15 +46,11 @@ export const createSkillProgress = (
 export interface AssessmentData {
   id: string;
   userId: string;
-  completedAt: string;
-  overallScore: number;
-  recommendations: string[]; // Array of skill IDs to recommend
-  results: {
-    skillId: string;
-    score: number;
-    percentile: number;
-  }[];
-  duration: number; // in seconds
+  completedAt: Date;
+  skillScores: Record<string, number>; // skillId -> score (0-100)
+  weakestSkills: string[]; // Array of skillIds, sorted by weakness
+  recommendations: string[]; // Array of recommended moduleIds
+  synced: boolean;
 }
 
 export const createAssessment = (
@@ -64,22 +58,16 @@ export const createAssessment = (
 ): AssessmentData => ({
   id: faker.string.uuid(),
   userId: faker.string.uuid(),
-  completedAt: faker.date.recent({ days: 30 }).toISOString(),
-  overallScore: faker.number.int({ min: 50, max: 100 }),
+  completedAt: faker.date.recent({ days: 30 }),
+  skillScores: {
+    'pattern-recognition': faker.number.int({ min: 40, max: 80 }),
+    'mental-rotation': faker.number.int({ min: 40, max: 80 }),
+    'color-discrimination': faker.number.int({ min: 50, max: 90 }),
+    'visual-search': faker.number.int({ min: 50, max: 90 }),
+  },
+  weakestSkills: ['pattern-recognition', 'mental-rotation'],
   recommendations: ['pattern-recognition', 'mental-rotation'], // Default recommendations
-  results: [
-    {
-      skillId: 'pattern-recognition',
-      score: faker.number.int({ min: 40, max: 80 }),
-      percentile: faker.number.int({ min: 20, max: 60 }),
-    },
-    {
-      skillId: 'mental-rotation',
-      score: faker.number.int({ min: 40, max: 80 }),
-      percentile: faker.number.int({ min: 20, max: 60 }),
-    },
-  ],
-  duration: faker.number.int({ min: 300, max: 1800 }), // 5-30 minutes
+  synced: false,
   ...overrides,
 });
 
@@ -107,14 +95,16 @@ export const createAssessmentWithWeakSkills = (
   userId: string,
   weakSkillIds: string[]
 ): AssessmentData => {
+  const skillScores: Record<string, number> = {};
+  weakSkillIds.forEach((skillId) => {
+    skillScores[skillId] = faker.number.int({ min: 30, max: 60 }); // Low scores
+  });
+
   return createAssessment({
     userId,
+    skillScores,
+    weakestSkills: weakSkillIds,
     recommendations: weakSkillIds,
-    results: weakSkillIds.map((skillId) => ({
-      skillId,
-      score: faker.number.int({ min: 30, max: 60 }), // Low scores
-      percentile: faker.number.int({ min: 10, max: 40 }), // Low percentiles
-    })),
   });
 };
 
@@ -158,11 +148,10 @@ export const createFirstTimeUserProgress = (userId: string): SkillProgressData[]
       userId,
       skillId,
       level: 1,
-      xp: 0,
       sessionsCompleted: 0,
-      lastSessionAt: new Date().toISOString(),
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+      lastTrainedAt: new Date(),
+      recordedAt: new Date(),
+      synced: false,
     })
   );
 };
@@ -179,7 +168,6 @@ export const createAdvancedUserProgress = (
       userId,
       skillId,
       level: faker.number.int({ min: 3, max: 10 }),
-      xp: faker.number.int({ min: 200, max: 1000 }),
       sessionsCompleted: faker.number.int({ min: 10, max: 50 }),
     })
   );
