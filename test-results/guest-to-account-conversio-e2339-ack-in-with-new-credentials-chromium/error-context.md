@@ -12,7 +12,7 @@
         - text: Email
         - textbox "Email" [ref=e12]:
           - /placeholder: you@example.com
-          - text: logout-test-1767224010803@example.com
+          - text: logout-test-1767224938306@example.com
       - generic [ref=e13]:
         - generic [ref=e14]:
           - generic [ref=e15]: Password
