@@ -1,0 +1,224 @@
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>3</epicId>
+    <storyId>1</storyId>
+    <title>Training Module Browser</title>
+    <status>drafted</status>
+    <generatedAt>2025-12-31</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/3-1-training-module-browser.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user</asA>
+    <iWant>to browse available training modules by skill category</iWant>
+    <soThat>I can choose what to train</soThat>
+    <tasks>
+      1. Create 21-skill model definitions
+      2. Create SkillCard component
+      3. Create Training Module Browser page
+      4. Implement skill progress loading
+      5. Implement recommended badge logic
+      6. Implement card navigation
+      7. Implement responsive layout
+      8. Unit test skill definitions
+      9. Unit test SkillCard component
+      10. E2E test training module browser
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC1">User navigates to `/train` and sees grid of skill cards</criterion>
+    <criterion id="AC2">Each card shows: skill icon, name, description, progress bar, current level</criterion>
+    <criterion id="AC3">Cards are grouped by category (Visual Processing, Spatial Reasoning, etc.)</criterion>
+    <criterion id="AC4">Available modules are clickable; locked modules show lock icon</criterion>
+    <criterion id="AC5">"Recommended" badge appears on modules matching weak skills (if assessment done)</criterion>
+    <criterion id="AC6">Clicking a card navigates to `/train/[moduleId]`</criterion>
+    <criterion id="AC7">Layout is responsive: 1 column mobile, 2 tablet, 3-4 desktop</criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-3.md</path>
+        <title>Epic 3 Technical Specification</title>
+        <section>AC-3.1: Training Module Browser</section>
+        <snippet>User navigates to `/train` and sees grid of skill cards. Each card shows: skill icon, name, description, progress bar, current level. Cards are grouped by category (Visual Processing, Spatial Reasoning, etc.). Available modules are clickable; locked modules show lock icon. "Recommended" badge appears on modules matching weak skills. Clicking a card navigates to `/train/[moduleId]`. Layout is responsive: 1 column mobile, 2 tablet, 3-4 desktop.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>System Architecture</title>
+        <section>Services and Modules: TrainingModuleBrowser</section>
+        <snippet>Display available training modules, show progress, handle navigation. Route: `src/app/(main)/train/page.tsx`. Component: `src/components/assessment/skill-card.tsx`. Skills Definitions: `src/lib/constants/skills.ts` (21-skill model).</snippet>
+      </doc>
+      <doc>
+        <path>docs/ux-design-specification.md</path>
+        <title>UX Design Specification</title>
+        <section>SkillCard Component Design</section>
+        <snippet>SkillCard displays skill icon, name, description, progress bar (example 72%), and level badge. Card states: default, hover (elevation), selected, locked (grayed + lock icon). Responsive grid layout: `grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6`. Category grouping with section headers.</snippet>
+      </doc>
+      <doc>
+        <path>docs/prd.md</path>
+        <title>Product Requirements Document</title>
+        <section>FR14: Browse Training Modules</section>
+        <snippet>Users can browse available training modules by skill category to choose what to train. Core requirement across all cognitive training features.</snippet>
+      </doc>
+    </docs>
+    <code>
+      <artifact>
+        <path>src/lib/stores/user-store.ts</path>
+        <kind>service</kind>
+        <symbol>useUserStore</symbol>
+        <reason>Provides current user (authenticated or guest) for querying skill progress by userId. Pattern: `const user = useUserStore(state => state.currentUser); const userId = user?.id || user?.guestUserId`</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/db/schema.ts</path>
+        <kind>types</kind>
+        <symbol>SkillProgress, Assessment</symbol>
+        <reason>Defines data models for skill progress (level, sessionsCompleted) and assessment (recommendations). SkillProgress used for progress bars, Assessment used for recommendation badges.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/db/hooks.ts</path>
+        <kind>hooks</kind>
+        <symbol>useProgress, useLiveQuery</symbol>
+        <lines>47-51</lines>
+        <reason>useProgress provides reactive queries to fetch SkillProgress[] for current user. Pattern: reactive updates when progress data changes in Dexie.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/stores/settings-store.ts</path>
+        <kind>service</kind>
+        <symbol>useSettingsStore</symbol>
+        <reason>Provides user preference for default difficulty (easy/medium/hard) and sound settings. Can be extended for other preferences. Persists to localStorage.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/ui/card.tsx</path>
+        <kind>component</kind>
+        <symbol>Card, CardContent</symbol>
+        <reason>shadcn/ui Card component - base for SkillCard. Provides styling, layout, and accessibility foundation. Can be extended with custom classes for elevation effects.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/ui/progress.tsx</path>
+        <kind>component</kind>
+        <symbol>Progress</symbol>
+        <reason>shadcn/ui Progress component - displays progress bar for skill progression. Shows sessionsCompleted progress within current level.</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/(main)/layout.tsx</path>
+        <kind>layout</kind>
+        <symbol>Main layout</symbol>
+        <reason>Provides main app layout with navigation. Training module browser page goes in (main) route group. Navigation available during module selection.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/ui</path>
+        <kind>directory</kind>
+        <symbol>Button, Badge, Dialog, Input</symbol>
+        <reason>Additional shadcn/ui components available for extension. Badge can be used for "Recommended" label, Button for future interactions, Input for filters (future).</reason>
+      </artifact>
+    </code>
+    <dependencies>
+      <ecosystem name="npm">
+        <package name="next" version="^15.0.0">Framework with App Router and React Server Components</package>
+        <package name="react" version="^18.3.0">UI library for interactive components</package>
+        <package name="typescript" version="^5.0.0">Type safety for story implementation</package>
+        <package name="tailwindcss" version="^4.0.0">Utility-first CSS for responsive grid layout</package>
+        <package name="dexie" version="^4.0.0">IndexedDB for offline-first progress data storage</package>
+        <package name="dexie-react-hooks" version="^1.1.0">useLiveQuery for reactive progress updates</package>
+        <package name="zustand" version="^5.0.0">State management for user and settings store</package>
+        <package name="lucide-react">Icon library for skill icons and lock icon</package>
+      </ecosystem>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint id="C1">All data loads from Dexie (offline-first, no network calls during page render)</constraint>
+    <constraint id="C2">Target &lt; 100ms load time from cache (reactive updates via useLiveQuery)</constraint>
+    <constraint id="C3">Guest users supported: both authenticated users (user.id) and guests (user.guestUserId) work seamlessly</constraint>
+    <constraint id="C4">Skill progress defaults to level 1, 0% if no Dexie data exists (first-time user)</constraint>
+    <constraint id="C5">Recommendation badge only shows if assessment completed AND skill is in assessment.recommendations array</constraint>
+    <constraint id="C6">Locked modules (17 of 21 skills) show lock icon, are grayed out, not clickable</constraint>
+    <constraint id="C7">Responsive grid: 1 column mobile (&lt;768px), 2 columns tablet (768-1023px), 3 columns desktop (1024-1279px), 4 columns large (≥1280px)</constraint>
+    <constraint id="C8">All path imports use @/ alias (no relative imports). Example: `import { Button } from '@/components/ui/button'`</constraint>
+    <constraint id="C9">Use Tailwind utility classes for styling. No CSS files unless absolutely necessary (shadcn/ui components already styled)</constraint>
+    <constraint id="C10">TypeScript strict mode enabled. No type errors allowed.</constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>Skill (to be defined in src/lib/constants/skills.ts)</name>
+      <kind>TypeScript Interface</kind>
+      <signature>interface Skill {
+  id: string;
+  name: string;
+  description: string;
+  category: SkillCategory;
+  iconName: string;
+  isAvailable: boolean;
+  moduleId?: string;
+}</signature>
+      <path>src/lib/constants/skills.ts</path>
+    </interface>
+    <interface>
+      <name>SkillProgress (from schema)</name>
+      <kind>Dexie Entity</kind>
+      <signature>interface SkillProgress {
+  id: string;
+  userId: string;
+  skillId: string;
+  level: number;
+  sessionsCompleted: number;
+  lastTrainedAt: Date;
+  recordedAt: Date;
+  synced: boolean;
+}</signature>
+      <path>src/lib/db/schema.ts</path>
+    </interface>
+    <interface>
+      <name>Assessment (from schema)</name>
+      <kind>Dexie Entity</kind>
+      <signature>interface Assessment {
+  id: string;
+  userId: string;
+  completedAt: Date;
+  skillScores: Record&lt;string, number&gt;;
+  weakestSkills: string[];
+  recommendations: string[];
+  synced: boolean;
+}</signature>
+      <path>src/lib/db/schema.ts</path>
+    </interface>
+    <interface>
+      <name>useProgress Hook</name>
+      <kind>React Hook</kind>
+      <signature>function useProgress(userId: string): SkillProgress[] | undefined</signature>
+      <path>src/lib/db/hooks.ts</path>
+    </interface>
+    <interface>
+      <name>useUserStore Hook</name>
+      <kind>Zustand Store</kind>
+      <signature>const { currentUser, isAuthenticated, isGuest } = useUserStore();</signature>
+      <path>src/lib/stores/user-store.ts</path>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Unit tests use Vitest with React Testing Library for component tests. E2E tests use Playwright. Test structure follows ATDD (Acceptance Test-Driven Development) with RED-GREEN-REFACTOR phases. All tests isolated with fixtures. Path structure: tests/unit/ for unit, tests/e2e/ for E2E. Naming: [file].test.ts or [file].spec.ts. Coverage target: 80%+ for utilities, 100% AC coverage for E2E.
+    </standards>
+    <locations>
+      tests/unit/constants/skills.test.ts
+      tests/unit/components/skill-card.test.tsx
+      tests/e2e/training-module-browser.spec.ts
+    </locations>
+    <ideas>
+      <idea acId="AC1,AC3">E2E: Navigate to /train, verify grid of skill cards appears, verify cards grouped by category sections</idea>
+      <idea acId="AC2">Unit (skill-card): Render SkillCard with progress data, verify name, description, progress bar display, level display</idea>
+      <idea acId="AC2,AC4">Unit (skill-card): Locked card shows lock icon, disabled state; available card shows hover effect</idea>
+      <idea acId="AC3">Unit (skills): Verify SKILLS array organized by category, getSkillsByCategory() returns correct subset</idea>
+      <idea acId="AC4">E2E: Click available card (pattern-recognition), verify navigates to /train/pattern-recognition; click locked card, verify no navigation</idea>
+      <idea acId="AC5">Unit (skill-card): Pass isRecommended=true, verify "Recommended" badge appears; isRecommended=false, badge absent</idea>
+      <idea acId="AC5">E2E: Load assessment with recommendations, navigate to /train, verify badges on recommended skills</idea>
+      <idea acId="AC6">E2E: Click each available module card, verify correct navigation to /train/[moduleId]</idea>
+      <idea acId="AC7">E2E: Responsive test - mobile (1 col), tablet (2 col), desktop (3-4 col) - verify layout adapts</idea>
+    </ideas>
+  </tests>
+</story-context>
