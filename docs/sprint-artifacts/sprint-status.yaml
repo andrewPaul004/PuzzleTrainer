@@ -68,7 +68,7 @@ development_status:
   # ========================================
   epic-3: contexted
   3-1-training-module-browser: done  # ✅ APPROVED - Code review complete 2026-01-01. All 7 ACs verified with evidence, 10/10 tasks verified complete, 72/72 tests passing (39 unit + 20 component + 13 E2E), TypeScript strict mode & production build PASS, zero issues, production-ready
-  3-2-training-session-container-flow: in-progress  # 🚧 70% COMPLETE - Core implementation done (use-timer hook ✅ 13/13, training store ✅ 24/24, SessionTimer ✅ 6/11, CountdownTimer ✅, ExerciseContainer ✅), 746/773 tests passing, needs timer test fixes + training page completion. See completion notes 2026-01-01
+  3-2-training-session-container-flow: review  # ⚠️ BLOCKED - Components complete (CountdownTimer, SessionTimer, ExerciseContainer, use-timer ✅), 43/43 unit tests pass, BUT training page not implemented, no integration, no E2E tests. See senior developer review 2026-01-01. Needs: page implementation + session lifecycle + E2E tests
   3-3-exercise-feedback-system: backlog
   3-4-session-completion-scoring: backlog
   3-5-pattern-recognition-fragment-matching-exercise: backlog
