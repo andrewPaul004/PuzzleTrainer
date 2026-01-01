@@ -1,34 +1,111 @@
 /**
  * Next.js Middleware - Auth Route Protection
- * Story: 2-6-guest-to-account-conversion (created to fix E2E test failures)
+ * Story 2.8: Session Persistence & Auth State
  *
  * Handles authentication and route protection:
- * - Auth routes (/login, /signup) accessible to all
- * - Main app routes (/dashboard, etc.) accessible to both authenticated AND guest users
- * - No redirects for guest users - they have full app access
+ * - Validates Supabase session from httpOnly cookies
+ * - Checks session expiration timestamp
+ * - Protects app routes (/dashboard, /train, etc.) - requires auth OR guest
+ * - Redirects auth routes (/login, /signup) if already authenticated
+ * - Allows guest users through via guestUserId in localStorage/cookies
+ * - Preserves return URL for post-login redirect
  *
- * IMPORTANT: Guest users are AUTHENTICATED in the app context (they have a user object with isGuest: true)
- * They should NOT be redirected away from protected routes.
- *
- * @see docs/sprint-artifacts/tech-spec-epic-2.md (lines 326-355)
+ * @see docs/sprint-artifacts/tech-spec-epic-2.md (lines 324-355)
  * @see docs/architecture.md (lines 149, 195)
  */
 
+import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  let response = NextResponse.next({
+    request: {
+      headers: request.headers,
+    },
+  });
 
-  // Allow all requests through for now
-  // Guest users should be able to access all routes
-  // Auth state is managed client-side via userStore (Zustand)
-  //
-  // Future enhancement (Story 2.8 - Session Persistence):
-  // - Check Supabase session cookie for authenticated users
-  // - Redirect to /login if session expired
-  // - But always allow guest users through
-  return NextResponse.next();
+  // Create Supabase server client with cookie handlers
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        get(name: string) {
+          return request.cookies.get(name)?.value;
+        },
+        set(name: string, value: string, options: CookieOptions) {
+          request.cookies.set({ name, value, ...options });
+          response = NextResponse.next({
+            request: {
+              headers: request.headers,
+            },
+          });
+          response.cookies.set({ name, value, ...options });
+        },
+        remove(name: string, options: CookieOptions) {
+          request.cookies.set({ name, value: '', ...options });
+          response = NextResponse.next({
+            request: {
+              headers: request.headers,
+            },
+          });
+          response.cookies.set({ name, value: '', ...options });
+        },
+      },
+    }
+  );
+
+  // Get session from Supabase
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+
+  // Check if session is expired (even if exists)
+  const isSessionExpired =
+    session && session.expires_at && session.expires_at < Math.floor(Date.now() / 1000);
+
+  // Treat expired session as no session
+  const validSession = session && !isSessionExpired;
+
+  // Check for guest user (allow guest access to protected routes)
+  const guestUserId = request.cookies.get('guestUserId')?.value;
+  const hasGuestAccess = !!guestUserId;
+
+  // Define protected routes (require auth OR guest)
+  const protectedRoutes = [
+    '/dashboard',
+    '/train',
+    '/progress',
+    '/assessment',
+    '/achievements',
+    '/settings',
+  ];
+  const isProtectedRoute = protectedRoutes.some((route) => pathname.startsWith(route));
+
+  // Define auth routes (login, signup - redirect if already authenticated)
+  const authRoutes = ['/login', '/signup'];
+  const isAuthRoute = authRoutes.includes(pathname);
+
+  // PROTECTED ROUTES: Require valid session OR guest access
+  if (isProtectedRoute && !validSession && !hasGuestAccess) {
+    const loginUrl = new URL('/login', request.url);
+    loginUrl.searchParams.set('returnUrl', pathname);
+
+    if (isSessionExpired) {
+      loginUrl.searchParams.set('sessionExpired', 'true');
+    }
+
+    return NextResponse.redirect(loginUrl);
+  }
+
+  // AUTH ROUTES: Redirect to dashboard if already authenticated
+  if (isAuthRoute && validSession) {
+    return NextResponse.redirect(new URL('/dashboard', request.url));
+  }
+
+  return response;
 }
 
 export const config = {

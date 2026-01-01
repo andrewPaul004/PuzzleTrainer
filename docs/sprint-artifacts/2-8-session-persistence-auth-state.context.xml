@@ -1,0 +1,225 @@
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>2</epicId>
+    <storyId>8</storyId>
+    <title>Session Persistence & Auth State</title>
+    <status>ready-for-dev</status>
+    <generatedAt>2025-12-31</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/2-8-session-persistence-auth-state.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user</asA>
+    <iWant>to stay logged in across browser sessions</iWant>
+    <soThat>I don't have to log in every time I open the app</soThat>
+    <tasks>
+      <task n="1">Implement session cookie persistence (AC: #1, #2, #6)
+        <subtasks>
+          <subtask>Verify Supabase session stored in httpOnly cookie (Supabase SSR handles this)</subtask>
+          <subtask>Verify middleware reads session cookie and validates JWT</subtask>
+          <subtask>Update middleware to handle session expiration gracefully</subtask>
+          <subtask>Add session refresh logic when token expires in &lt; 60 minutes</subtask>
+          <subtask>Load user from Dexie cache on app mount (UserProvider already exists from Story 2.7)</subtask>
+          <subtask>Update userStore from cached user immediately (before Supabase check)</subtask>
+          <subtask>Verify protected routes redirect to login when no session</subtask>
+        </subtasks>
+      </task>
+      <task n="2">Implement middleware auth protection (AC: #6)
+        <subtasks>
+          <subtask>Create src/middleware.ts if not exists (may already exist from Story 2.7)</subtask>
+          <subtask>Use createServerClient from @supabase/ssr to read session</subtask>
+          <subtask>Check session validity for routes starting with /(main)</subtask>
+          <subtask>Redirect to /login if no valid session for protected routes</subtask>
+          <subtask>Redirect to /dashboard if session exists and user visits /(auth) routes</subtask>
+          <subtask>Set matcher config for /(main)/:path* and /(auth)/:path*</subtask>
+          <subtask>Handle guest users (check for guestUserId in localStorage)</subtask>
+        </subtasks>
+      </task>
+      <task n="3">Implement session expiration handling (AC: #4)
+        <subtasks>
+          <subtask>Check session expiration timestamp in middleware</subtask>
+          <subtask>If expired, clear Supabase session and redirect to login</subtask>
+          <subtask>Show toast message "Your session has expired. Please log in again."</subtask>
+          <subtask>Preserve return URL in query params for post-login redirect</subtask>
+          <subtask>Handle edge case: session expires mid-use (show toast, redirect)</subtask>
+        </subtasks>
+      </task>
+      <task n="4">Implement background sync on app load (AC: #3)
+        <subtasks>
+          <subtask>Use UserProvider (from Story 2.7) to trigger sync on mount</subtask>
+          <subtask>Call triggerSync() from src/lib/db/sync.ts after user loads</subtask>
+          <subtask>Show sync status indicator (optional, LOW priority)</subtask>
+          <subtask>Handle sync errors gracefully (log, don't block UI)</subtask>
+          <subtask>Verify sync only runs if user is authenticated (not guest)</subtask>
+        </subtasks>
+      </task>
+      <task n="5">Implement logout session cleanup (AC: #5)
+        <subtasks>
+          <subtask>Verify signOut() helper clears Supabase session (from Story 2.3)</subtask>
+          <subtask>Update signOut() to clear userStore (set to null)</subtask>
+          <subtask>Clear lastUserId from localStorage (from Story 2.7)</subtask>
+          <subtask>Do NOT clear guestUserId (allow guest re-entry)</subtask>
+          <subtask>Do NOT clear Dexie data (data persists for re-login)</subtask>
+          <subtask>Redirect to /login after logout</subtask>
+          <subtask>Verify logout works offline (clears local session)</subtask>
+        </subtasks>
+      </task>
+      <task n="6">Test session persistence across browser restarts (AC: #1, #2)</task>
+      <task n="7">Test protected route access control (AC: #6)</task>
+      <task n="8">Test session expiration flows (AC: #4)</task>
+      <task n="9">Test logout session cleanup (AC: #5)</task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="1">User stays logged in when returning to app (session persisted)</criterion>
+    <criterion id="2">User data loads from local cache immediately</criterion>
+    <criterion id="3">Background sync checks for cloud updates</criterion>
+    <criterion id="4">Redirected to login with message if session expired</criterion>
+    <criterion id="5">Logging out clears session and local auth state</criterion>
+    <criterion id="6">Protected routes redirect to login if not authenticated</criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-2.md</path>
+        <title>Epic 2 Technical Specification</title>
+        <section>Session Persistence on App Load (lines 450-467)</section>
+        <snippet>Session persistence flow: httpOnly cookie → middleware validation → Dexie cache → userStore update. If session expired, redirect to /login with message.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-2.md</path>
+        <title>Epic 2 Technical Specification</title>
+        <section>Session Persistence Requirements (lines 725-733)</section>
+        <snippet>Users stay logged in for 7 days (Supabase default), with automatic token refresh. Session refresh if &lt; 60 min remaining on expiration. Offline auth check is instant (no network delay).</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-2.md</path>
+        <title>Epic 2 Technical Specification</title>
+        <section>Middleware Auth Protection (lines 324-355)</section>
+        <snippet>Middleware reads Supabase session cookie, validates JWT, checks session expiration. Protects /(main) routes, redirects /(auth) routes if already logged in. Guest users allowed via guestUserId check.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture Document</title>
+        <section>Middleware Location (line 149)</section>
+        <snippet>Middleware location: src/middleware.ts. Pattern: Check session cookie from httpOnly, validate JWT expiration, protect routes based on auth status.</snippet>
+      </doc>
+      <doc>
+        <path>docs/prd.md</path>
+        <title>Product Requirements Document</title>
+        <section>FR2 and FR6 (lines 146-152)</section>
+        <snippet>FR2: Users can log in and maintain sessions across devices. FR6: All user progress and training data persists across sessions.</snippet>
+      </doc>
+    </docs>
+    <code>
+      <artifact>
+        <path>src/lib/stores/user-store.ts</path>
+        <kind>store</kind>
+        <symbol>useUserStore</symbol>
+        <lines>54-82</lines>
+        <reason>Zustand store managing authentication state. Story 2.8 extends this to validate session expiration and manage session refresh. Uses setUser() to update from cached user, clearUser() for logout.</reason>
+      </artifact>
+      <artifact>
+        <path>src/middleware.ts</path>
+        <kind>middleware</kind>
+        <symbol>middleware</symbol>
+        <lines>20-32</lines>
+        <reason>Next.js middleware for route protection. Currently allows all requests through. Story 2.8 implements session validation, expiration check, and conditional redirects for protected routes.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/auth/helpers.ts</path>
+        <kind>service</kind>
+        <symbol>signOut</symbol>
+        <lines>216-241</lines>
+        <reason>Sign-out function clears Supabase session and localStorage. Story 2.8 ensures clears lastUserId while preserving guestUserId, calls clearUser() on store.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/providers/user-provider.tsx</path>
+        <kind>component</kind>
+        <symbol>UserProvider</symbol>
+        <lines>13-50</lines>
+        <reason>Client component loading user on mount. Story 2.8 extends this to trigger session refresh (if &lt; 60 min remaining) and background sync. Pattern: useEffect on mount → Load from Dexie → Validate session → Trigger sync.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/db/sync.ts</path>
+        <kind>service</kind>
+        <symbol>triggerSync</symbol>
+        <lines>41-124</lines>
+        <reason>Background sync service called after user loads. Skips guest users automatically. Story 2.8 integrates this into UserProvider flow for AC3 (background sync on app load).</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/supabase/client.ts</path>
+        <kind>service</kind>
+        <symbol>getSupabaseBrowserClient</symbol>
+        <reason>Browser Supabase client. Story 2.8 uses this in UserProvider to call auth.getSession(), auth.refreshSession() for session validation and refresh.</reason>
+      </artifact>
+    </code>
+    <dependencies>
+      <dependency name="@supabase/supabase-js" version="^2.87.1">Session management, JWT validation</dependency>
+      <dependency name="@supabase/ssr" version="^0.8.0">Server-side Supabase client for middleware session reading</dependency>
+      <dependency name="zustand" version="^5.0.9">Client-side auth state management (userStore)</dependency>
+      <dependency name="dexie" version="^4.2.1">Local Dexie cache for instant user data loading</dependency>
+      <dependency name="next" version="^16.0.10">Middleware for route protection</dependency>
+      <dependency name="sonner" version="^2.0.7">Toast notifications for session expiration messages</dependency>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint priority="P0">Session persistence uses Supabase default (7 days). Token refresh automatically triggered by Supabase client when &lt; 60 min remaining.</constraint>
+    <constraint priority="P0">httpOnly cookie management: Supabase SSR automatically handles; no manual cookie manipulation needed. Middleware reads via createServerClient.</constraint>
+    <constraint priority="P0">Guest users must be allowed access to protected routes via guestUserId check in middleware. Cannot block guest access.</constraint>
+    <constraint priority="P1">Session expiration redirect must preserve returnUrl in query params for post-login redirect back to original page.</constraint>
+    <constraint priority="P1">Background sync must NOT block UI. Errors logged but not shown to user (keep UI responsive).</constraint>
+    <constraint priority="P1">Session refresh only runs if &lt; 60 min remaining. Check auth.expires_at timestamp before calling refreshSession().</constraint>
+    <constraint priority="P2">Logout clears lastUserId and Supabase session, but keeps guestUserId and Dexie data intact for re-login recovery.</constraint>
+    <constraint priority="P2">Offline behavior: Protected routes accessible offline if user cached in Dexie. Sync only runs online.</constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>Session Refresh</name>
+      <kind>function</kind>
+      <signature>checkAndRefreshSession(timeUntilExpiry: number): Promise&lt;{ error?: AuthError }&gt;</signature>
+      <path>src/components/providers/user-provider.tsx</path>
+      <description>Check session expiration timestamp and refresh if &lt; 60 minutes remaining. Redirect to /login with toast if refresh fails.</description>
+    </interface>
+    <interface>
+      <name>Session Validation</name>
+      <kind>middleware</kind>
+      <signature>middleware(request: NextRequest): Promise&lt;NextResponse&gt;</signature>
+      <path>src/middleware.ts</path>
+      <description>Read session cookie via createServerClient, validate JWT, check expiration. Redirect based on route and auth status.</description>
+    </interface>
+    <interface>
+      <name>Background Sync</name>
+      <kind>function</kind>
+      <signature>triggerSync(): Promise&lt;SyncResult&gt;</signature>
+      <path>src/lib/db/sync.ts</path>
+      <description>Sync local Dexie data with Supabase after user loads. Automatically skips guest users. Returns sync status.</description>
+    </interface>
+    <interface>
+      <name>Sign Out</name>
+      <kind>function</kind>
+      <signature>signOut(): Promise&lt;{ error: AuthError | null }&gt;</signature>
+      <path>src/lib/auth/helpers.ts</path>
+      <description>Clear Supabase session, userStore, and lastUserId. Keep guestUserId and Dexie data. Redirect to /login.</description>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>Session persistence tests follow ATDD (Acceptance Test-Driven Development) pattern from Epic 1. Unit tests for helpers (Vitest), integration tests for Dexie/Supabase sync (fake-indexeddb), E2E tests for user flows (Playwright). Priority: P0 for session persistence, middleware, and logout. P1 for session refresh and expiration. P2 for edge cases. Code coverage target: &gt;80% for new auth code.</standards>
+    <locations>tests/unit/auth/, tests/integration/, tests/e2e/</locations>
+    <ideas>
+      <testIdea acId="1">E2E: Login → close browser → reopen → verify still logged in and user data loaded instantly from cache</testIdea>
+      <testIdea acId="2">Unit: Mock Dexie query, verify user data returned in &lt; 100ms</testIdea>
+      <testIdea acId="3">Integration: Verify triggerSync() called after user loads; skip for guest users</testIdea>
+      <testIdea acId="4">E2E: Simulate expired session token → verify redirect to /login with "session expired" message; return URL preserved</testIdea>
+      <testIdea acId="5">E2E: Click logout → verify session cookie deleted, userStore cleared, lastUserId removed; keep guestUserId</testIdea>
+      <testIdea acId="6">E2E: Access /dashboard unauthenticated → verify redirect to /login; authenticated user NOT redirected</testIdea>
+      <testIdea acId="6">E2E: Verify guest user with guestUserId can access /dashboard (not redirected)</testIdea>
+    </ideas>
+  </tests>
+</story-context>

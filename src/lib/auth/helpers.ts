@@ -199,9 +199,10 @@ export async function signIn(
 
 /**
  * Sign out the current user
+ * Story 2.8: Session Persistence & Auth State (AC5)
  *
- * Clears Supabase session and updates user store
- * Keeps local Dexie data for potential re-login
+ * Clears Supabase session, userStore, and lastUserId
+ * Preserves guestUserId and Dexie data for re-entry
  *
  * @returns Auth response with null data or error
  *
@@ -217,19 +218,37 @@ export async function signOut(): Promise<{ error: AuthError | null }> {
   try {
     const supabase = getSupabaseBrowserClient();
 
+    // Sign out from Supabase (clears httpOnly cookie)
     const { error } = await supabase.auth.signOut();
+
+    // ALWAYS clear local state, even if Supabase signOut fails (offline support)
+    // Clear userStore
+    const { useUserStore } = await import('@/lib/stores/user-store');
+    useUserStore.getState().clearUser();
+
+    // Clear lastUserId from localStorage (AC5)
+    localStorage.removeItem('lastUserId');
+
+    // Keep guestUserId for guest re-entry (AC5)
+    // Keep Dexie data for re-login (AC5)
 
     if (error) {
       return { error };
     }
 
-    // Clear localStorage user session
-    localStorage.removeItem('lastUserId');
-    localStorage.removeItem('guestUserId');
-
     return { error: null };
   } catch (err) {
     console.error('Sign out error:', err);
+
+    // Still try to clear local state on error (offline support)
+    try {
+      const { useUserStore } = await import('@/lib/stores/user-store');
+      useUserStore.getState().clearUser();
+      localStorage.removeItem('lastUserId');
+    } catch {
+      // Ignore errors during cleanup
+    }
+
     return {
       error: {
         name: 'SignOutError',
