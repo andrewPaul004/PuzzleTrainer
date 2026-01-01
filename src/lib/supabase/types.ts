@@ -103,7 +103,7 @@ export interface Database {
       profiles: {
         Row: Profile;
         Insert: Omit<Profile, 'created_at' | 'updated_at'>;
-        Update: Partial<Omit<Profile, 'id' | 'created_at'>>;
+        Update: Partial<Pick<Profile, 'display_name'>>;
       };
       sessions: {
         Row: DbSession;

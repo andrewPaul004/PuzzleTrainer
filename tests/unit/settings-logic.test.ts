@@ -375,7 +375,7 @@ describe('[P1] Export Filename Generation', () => {
   it('[P1] has .json extension', () => {
     const filename = generateExportFilename();
 
-    expect(filename).toEndWith('.json');
+    expect(filename).toMatch(/\.json$/);
   });
 });
 

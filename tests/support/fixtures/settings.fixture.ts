@@ -217,21 +217,23 @@ export const test = base.extend<SettingsPageFixture>({
       /**
        * Get email address display text
        *
-       * @returns Email address
+       * @returns Email address or null if not found
        */
       getEmailDisplay: async () => {
         const emailDisplay = page.locator('[data-testid="email-display"]');
-        return await emailDisplay.textContent();
+        const text = await emailDisplay.textContent();
+        return text || '';
       },
 
       /**
        * Get account created date display text
        *
-       * @returns Created date text
+       * @returns Created date text or empty string if not found
        */
       getAccountCreatedDate: async () => {
         const createdDate = page.locator('[data-testid="account-created-date"]');
-        return await createdDate.textContent();
+        const text = await createdDate.textContent();
+        return text || '';
       },
     };
 
