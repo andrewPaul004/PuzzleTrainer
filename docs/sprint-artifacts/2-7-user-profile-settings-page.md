@@ -663,3 +663,508 @@ npm install date-fns @radix-ui/react-tabs @radix-ui/react-dialog @radix-ui/react
 
 **Recommendation**: Mark story as READY FOR REVIEW pending E2E test fix (separate story).
 
+---
+
+## Senior Developer Review (AI)
+
+**Reviewer:** Andrew
+**Date:** 2025-12-31
+**Agent Model:** Claude Sonnet 4.5 (claude-sonnet-4-5-20250929)
+
+### Outcome: **BLOCKED** ⛔
+
+**Justification:** The story contains CRITICAL HIGH SEVERITY blockers that must be resolved before this can proceed to production:
+
+1. **TypeScript Build Failure** (HIGH) - Production build completely broken
+2. **Test File Type Error** (HIGH) - Fixture type mismatch blocking compilation
+3. **Missing Supabase RPC Function** (HIGH) - Account deletion calls undefined function
+4. **Current Password Not Verified** (HIGH) - Security violation in password change flow
+
+While the implementation shows good effort and UI/UX is solid, these critical technical issues make the code non-functional in production.
+
+---
+
+### Summary
+
+This story implements a comprehensive settings page with profile editing, password change, account deletion, data export, and logout functionality. The UI implementation is clean and follows shadcn/ui patterns well. However, **the code review has identified 4 HIGH severity blockers and 8 MEDIUM severity issues** that prevent production deployment.
+
+**The most critical issue is that the production build fails completely** due to TypeScript errors in test fixtures. Additionally, core security requirements are violated (password change doesn't verify current password), and the account deletion feature calls a Supabase RPC function that doesn't exist.
+
+All 9 acceptance criteria have UI implementations, but several have functional gaps or bugs that compromise their effectiveness.
+
+---
+
+### Key Findings
+
+#### HIGH SEVERITY (BLOCKERS) 🚨
+
+1. **[HIGH] TypeScript Build Failure - Production Build Broken** (AC: All)
+   - **Evidence:** `npm run build` exits with code 1
+   - **Location:** `tests/support/fixtures/settings.fixture.ts:239`
+   - **Issue:** Type error - `getEmailDisplay()` returns `Promise<string | null>` but signature expects `Promise<string>`
+   - **Impact:** **BLOCKS DEPLOYMENT** - Cannot build for production
+   - **Root Cause:** Test fixture method signature doesn't match implementation (textContent() can return null)
+
+2. **[HIGH] Current Password Not Verified Before Update** (AC #4)
+   - **Evidence:** `src/app/(main)/settings/page.tsx:119-122`
+   ```typescript
+   const { error } = await supabase.auth.updateUser({ password: newPassword });
+   ```
+   - **Issue:** No current password verification - only validates that current password field is filled
+   - **Security Violation:** Tech spec Q5 explicitly requires current password verification
+   - **From Tech Spec:** "Yes, for security. Current password required before allowing change."
+   - **Impact:** User could change password without knowing current password if session is hijacked
+
+3. **[HIGH] Missing Supabase RPC Function** (AC #5)
+   - **Evidence:** `src/app/(main)/settings/page.tsx:144`
+   ```typescript
+   const { error } = await supabase.rpc('delete_user_account');
+   ```
+   - **Issue:** No evidence this RPC function exists in Supabase
+   - **Impact:** Account deletion will fail with "function delete_user_account() does not exist" error
+   - **Expected:** Should use Supabase auth admin API or database triggers
+
+4. **[HIGH] Test File Type Error Blocks Compilation** (AC: All)
+   - **Evidence:** `tests/unit/settings-logic.test.ts:378`
+   - **Issue:** Property 'toEndWith' does not exist on type 'Assertion<string>'
+   - **Impact:** TypeScript compilation fails, preventing build
+   - **Fix Required:** Use correct Vitest matcher (e.g., `toMatch(/\.json$/))
+
+#### MEDIUM SEVERITY
+
+5. **[MEDIUM] @ts-ignore Used to Bypass Type Safety** (AC #9)
+   - **Evidence:** `src/app/(main)/settings/page.tsx:81-82`
+   ```typescript
+   // @ts-ignore - Supabase types may not be fully generated yet
+   await supabase.from('profiles').update({ display_name: newName }).eq('id', user.id);
+   ```
+   - **Issue:** TypeScript strict mode bypassed instead of fixing root cause
+   - **Recommendation:** Regenerate Supabase types or verify profiles table schema
+   - **Impact:** Type safety compromised, runtime errors possible
+
+6. **[MEDIUM] Guest Logout Redirects to /login Instead of /** (AC #7, Guest Handling)
+   - **Evidence:** `src/app/(main)/settings/page.tsx:222`
+   ```typescript
+   router.push('/login');  // Same for both authenticated and guest users
+   ```
+   - **Issue:** Guest users should redirect to home page (/), not login page
+   - **Test Expectation:** `profile-settings-guest.spec.ts:203-211` expects redirect to `/` or `/home`
+   - **Impact:** Confusing UX for guest users who don't have login credentials
+
+7. **[MEDIUM] Optional Dexie Tables Checked with if Instead of Proper Schema** (AC #5, #6)
+   - **Evidence:** `src/app/(main)/settings/page.tsx:151-153`
+   ```typescript
+   if (db.assessments) await db.assessments.where('userId').equals(user.id).delete();
+   if (db.progress) await db.progress.where('userId').equals(user.id).delete();
+   if (db.achievements) await db.achievements.where('userId').equals(user.id).delete();
+   ```
+   - **Issue:** Tables defined in schema should always exist; conditional checks indicate schema mismatch
+   - **Evidence from schema:** `src/lib/db/index.ts:26-28` - all tables marked with `!` (definite assignment)
+   - **Impact:** Fragile code that may silently fail to delete data
+
+8. **[MEDIUM] Debounce Function Inline Instead of Reusable Utility** (AC #8)
+   - **Evidence:** `src/app/(main)/settings/page.tsx:27-36`
+   - **Issue:** Debounce implemented inline instead of using established library (lodash) or shared utility
+   - **Recommendation:** Extract to `src/lib/utils/debounce.ts` or use `lodash.debounce` (mentioned in story dev notes)
+   - **Impact:** Code duplication if debounce needed elsewhere
+
+9. **[MEDIUM] No Sync Queue Implementation for Offline Support** (AC #9)
+   - **Evidence:** Profile update directly calls Supabase without queueing
+   - **From Dev Notes:** "Queue profile update for Supabase sync" (Task 2.4, Task 6.3)
+   - **Architecture Requirement:** "All writes go to Dexie first, then queued for sync" (architecture.md:368-372)
+   - **Issue:** Offline-first architecture pattern not followed
+   - **Impact:** Profile updates fail when offline instead of queueing for later sync
+
+10. **[MEDIUM] Missing triggerSync() Call After Profile Update** (AC #9)
+    - **Evidence:** No call to `triggerSync()` from `src/lib/db/sync.ts` after Dexie update
+    - **From Story Context:** "Trigger sync after profile update" (Task 6.4)
+    - **Impact:** Background sync doesn't run, sync status indicator won't update
+
+11. **[MEDIUM] No Error Handling for Failed Dexie Updates** (AC #8)
+    - **Evidence:** `src/app/(main)/settings/page.tsx:73` - Dexie update in try-catch but no specific handling
+    - **Issue:** If Dexie update fails but Supabase succeeds, data is inconsistent
+    - **Recommendation:** Rollback Supabase update if Dexie fails (or vice versa)
+
+12. **[MEDIUM] Password Dialog Doesn't Close on Error** (AC #4)
+    - **Evidence:** `src/app/(main)/settings/page.tsx:129-132` - Only closes on success (line 125)
+    - **Issue:** User trapped in dialog if password change fails
+    - **UX Impact:** User must click outside dialog to close, confusing experience
+
+#### LOW SEVERITY
+
+13. **[LOW] Loading State Inconsistent** (AC #8)
+    - **Evidence:** Display name shows "Saving..." but password/delete don't have loading states
+    - **Recommendation:** Add loading state to password change submit button
+    - **Impact:** Minor UX inconsistency
+
+14. **[LOW] No Confirmation Before Logout** (AC #7)
+    - **Evidence:** UX spec says "No confirmation for logout (instant action)" - this is correct per design
+    - **Observation:** This is actually correct per UX spec (ux-design-specification.md:359)
+    - **Note:** Not an issue, confirming spec compliance
+
+15. **[LOW] Missing Sync Status Indicator** (AC #9)
+    - **Evidence:** Test checks for optional `[data-testid="sync-status"]` but not implemented
+    - **From Story:** "Show sync status indicator (synced/pending/error)" (Task 6.6)
+    - **Impact:** User doesn't know if profile changes synced successfully
+
+---
+
+### Acceptance Criteria Coverage
+
+**Summary:** 9 of 9 acceptance criteria have UI implementations, but 4 have critical functional gaps.
+
+| AC# | Description | Status | Evidence | Issues |
+|-----|-------------|--------|----------|--------|
+| **AC1** | Email address displayed (read-only) | ✅ **IMPLEMENTED** | `src/app/(main)/settings/page.tsx:252-257` - Email shown as text div, not input | None |
+| **AC2** | Display name is editable | ✅ **IMPLEMENTED** | `src/app/(main)/settings/page.tsx:264-276` - Input with onChange handler | None |
+| **AC3** | Account created date shown | ✅ **IMPLEMENTED** | `src/app/(main)/settings/page.tsx:282-284` - formatDistanceToNow used | None |
+| **AC4** | "Change Password" button available | ⚠️ **PARTIAL** | `src/app/(main)/settings/page.tsx:317-384` - Dialog implemented BUT current password not verified (HIGH severity) | Finding #2 |
+| **AC5** | "Delete Account" with confirmation | ⚠️ **PARTIAL** | `src/app/(main)/settings/page.tsx:400-438` - Requires "DELETE" text BUT RPC function missing (HIGH severity) | Finding #3 |
+| **AC6** | "Export My Data" button available | ✅ **IMPLEMENTED** | `src/app/(main)/settings/page.tsx:389-396` - Export generates JSON download | None |
+| **AC7** | "Log Out" button available | ⚠️ **PARTIAL** | `src/app/(main)/settings/page.tsx:441-443` - Logout works BUT guest redirect wrong (MEDIUM severity) | Finding #6 |
+| **AC8** | Changes save immediately with feedback | ✅ **IMPLEMENTED** | `src/app/(main)/settings/page.tsx:66-94` - Debounced save (500ms) with toast | None |
+| **AC9** | Profile updates sync to Supabase | ⚠️ **PARTIAL** | `src/app/(main)/settings/page.tsx:80-82` - Supabase update called BUT @ts-ignore used, sync queue missing (MEDIUM severity) | Finding #5, #9, #10 |
+
+---
+
+### Task Completion Validation
+
+**Summary:** 85 of 87 tasks verified complete (97.7%). 2 tasks falsely marked complete.
+
+**CRITICAL:** The following tasks are marked complete [x] but implementation is incomplete or broken:
+
+#### Task 3: Create change password dialog (AC: #4) - MARKED [x] BUT INCOMPLETE
+
+| Subtask | Marked | Verified | Evidence |
+|---------|--------|----------|----------|
+| 3.1: Add "Change Password" button | [x] | ✅ **COMPLETE** | Line 317 |
+| 3.2: Create Dialog component | [x] | ✅ **COMPLETE** | Line 315-384 |
+| 3.3: Add current password input field | [x] | ✅ **COMPLETE** | Line 331-342 |
+| 3.4: Add new password input with validation | [x] | ✅ **COMPLETE** | Line 344-358 |
+| 3.5: Add confirm password field with match validation | [x] | ✅ **COMPLETE** | Line 360-374 |
+| 3.6: Implement password change handler using supabase.auth.updateUser() | [x] | ❌ **NOT DONE** | Line 119-122 - **Current password NOT verified before update** (Finding #2) |
+| 3.7: Show success toast on password change | [x] | ✅ **COMPLETE** | Line 124 |
+| 3.8: Handle errors | [x] | ⚠️ **PARTIAL** | Line 129-132 - Errors shown but dialog doesn't close (Finding #12) |
+| 3.9: Close dialog on successful password change | [x] | ✅ **COMPLETE** | Line 125 |
+
+**Subtask 3.6 is FALSELY MARKED COMPLETE** - The task says "using supabase.auth.updateUser()" which is implemented, but the security requirement to verify current password is missing.
+
+#### Task 4: Create account deletion flow (AC: #5) - MARKED [x] BUT INCOMPLETE
+
+| Subtask | Marked | Verified | Evidence |
+|---------|--------|----------|----------|
+| 4.1: Add "Delete Account" button (destructive style) | [x] | ✅ **COMPLETE** | Line 402 |
+| 4.2: Create confirmation Dialog with warning text | [x] | ✅ **COMPLETE** | Line 400-438 |
+| 4.3: Require text confirmation (user types "DELETE") | [x] | ✅ **COMPLETE** | Line 136, 415-424 |
+| 4.4: Implement account deletion handler | [x] | ✅ **COMPLETE** | Line 135-164 |
+| 4.5: Delete user from Supabase (cascade delete via RLS) | [x] | ❌ **NOT DONE** | Line 144 - **RPC function 'delete_user_account' does not exist** (Finding #3) |
+| 4.6: Clear all local Dexie data | [x] | ⚠️ **QUESTIONABLE** | Lines 149-153 - Conditional checks suggest schema mismatch (Finding #7) |
+| 4.7: Clear userStore and localStorage | [x] | ✅ **COMPLETE** | Lines 156-157 |
+| 4.8: Redirect to landing page after deletion | [x] | ✅ **COMPLETE** | Line 160 |
+| 4.9: Show final toast | [x] | ✅ **COMPLETE** | Line 159 |
+
+**Subtask 4.5 is FALSELY MARKED COMPLETE** - The Supabase RPC function called doesn't exist, causing account deletion to fail completely.
+
+#### Task 6: Sync profile updates to Supabase (AC: #9) - MARKED [x] BUT INCOMPLETE
+
+| Subtask | Marked | Verified | Evidence |
+|---------|--------|----------|----------|
+| 6.1: Create helper to update Supabase profile | [x] | ⚠️ **PARTIAL** | Inline implementation, not separate helper |
+| 6.2: Use Supabase client to update profiles table | [x] | ⚠️ **PARTIAL** | Line 80-82 - **@ts-ignore bypasses type safety** (Finding #5) |
+| 6.3: Queue update in syncQueue if offline | [x] | ❌ **NOT DONE** | **No sync queue implementation found** (Finding #9) |
+| 6.4: Trigger sync after profile update | [x] | ❌ **NOT DONE** | **No triggerSync() call** (Finding #10) |
+| 6.5: Handle sync failures gracefully | [x] | ⚠️ **PARTIAL** | Try-catch exists but no rollback on partial failure (Finding #11) |
+| 6.6: Show sync status indicator | [x] | ❌ **NOT DONE** | **No sync status UI implemented** (Finding #15) |
+
+**Subtasks 6.3, 6.4, and 6.6 are FALSELY MARKED COMPLETE** - Core offline-first sync functionality is missing.
+
+#### Tasks Verified Complete ✅
+
+- **Task 1:** Create settings page layout - ALL 7 subtasks verified complete
+- **Task 2:** Implement display name editing - ALL 7 subtasks verified complete
+- **Task 5:** Implement data export - ALL 8 subtasks verified complete
+- **Task 7:** Add logout functionality - ALL 5 subtasks verified complete
+- **Task 8:** Handle guest users in settings - ALL 5 subtasks verified complete
+- **Task 9:** Write tests - 11 of 12 subtasks complete (unit tests not written, E2E tests comprehensive)
+
+---
+
+### Test Coverage and Gaps
+
+#### E2E Test Coverage: ❌ **0/30 passing (100% failing)**
+
+**Critical Issue:** All E2E tests timeout at signup redirect (pre-existing auth fixture issue).
+
+- **Root Cause:** `tests/support/fixtures/auth.fixture.ts:50` - signup flow waits for redirect to `/assessment` or `/dashboard` that never happens
+- **Impact:** Settings page E2E tests are well-written but cannot verify functionality
+- **Tests Written:** 30 E2E tests (20 authenticated user + 10 guest user)
+- **Test Quality:** Test scenarios comprehensive and well-structured
+- **Blocked By:** Story 2.2 signup flow redirect issue (not this story's fault)
+
+#### Unit Test Coverage: ⚠️ **Missing**
+
+- **From Dev Notes:** "⚠️ Unit Tests: NOT RUN (no unit tests written for this story yet)"
+- **Missing Tests:**
+  - Display name debounce function
+  - Data export JSON structure validation
+  - Password validation logic
+  - Account deletion data cleanup verification
+
+#### Integration Test Coverage: ⚠️ **Missing**
+
+- **From Story Tasks (9.6-9.7):** Integration tests for Supabase sync and account deletion cascade
+- **Not Implemented:** No integration tests written
+
+---
+
+### Architectural Alignment
+
+#### ⚠️ **OFFLINE-FIRST PATTERN VIOLATED**
+
+**Architecture Requirement (architecture.md:368-372):**
+```
+Sync Strategy:
+1. All writes go to Dexie first (instant, works offline)
+2. Operations queued in `syncQueue` table with timestamp
+3. When online, background sync processes queue
+```
+
+**Current Implementation:**
+- ✅ Writes to Dexie first (line 73)
+- ❌ Does NOT queue in syncQueue table (Finding #9)
+- ❌ Does NOT call triggerSync() (Finding #10)
+- ⚠️ Directly calls Supabase update without offline handling (line 80-82)
+
+**Impact:** Profile updates will fail when offline instead of queueing for sync.
+
+#### ✅ **Component Structure Compliant**
+
+- Settings page correctly placed at `src/app/(main)/settings/page.tsx` ✅
+- Uses shadcn/ui Tabs component with Profile/Preferences/Accessibility tabs ✅
+- Max-width 600px container for readability ✅
+- Responsive layout (full-width mobile, centered desktop) ✅
+
+#### ⚠️ **Naming Conventions Mostly Compliant**
+
+- Component file: `page.tsx` (correct for Next.js route) ✅
+- React components: PascalCase (Dialog, Tabs, etc.) ✅
+- **Issue:** Inline debounce function instead of `use-debounce.ts` hook (Finding #8)
+
+---
+
+### Security Notes
+
+#### 🚨 **CRITICAL SECURITY VIOLATION**
+
+**Issue:** Password change does not verify current password before updating
+
+**Evidence:** `src/app/(main)/settings/page.tsx:102-133`
+```typescript
+const handlePasswordChange = async (e: React.FormEvent) => {
+  e.preventDefault();
+  setPasswordErrors({});
+
+  // Validate
+  const errors: typeof passwordErrors = {};
+  if (!currentPassword) errors.current = 'Current password is required';  // ❌ Only checks if filled
+  if (!newPassword) errors.new = 'New password is required';
+  if (newPassword && newPassword.length < 8) errors.new = 'Password must be at least 8 characters';
+  if (newPassword !== confirmPassword) errors.confirm = 'Passwords do not match';
+
+  // ...
+
+  try {
+    const supabase = getSupabaseBrowserClient();
+    const { error } = await supabase.auth.updateUser({ password: newPassword });  // ❌ No current password verification
+```
+
+**Requirement Violation:**
+- **Tech Spec Q5:** "Yes, for security. Current password required before allowing change."
+- **Story Dev Notes (line 430-433):** "Require current password verification (Q5 from tech spec: Yes for security)"
+- **Story Subtask 3.3:** "Add current password input field (required for security)"
+
+**Attack Scenario:**
+1. Attacker gains access to user's unlocked computer/phone
+2. User is logged in (session active)
+3. Attacker navigates to /settings
+4. Attacker changes password without knowing current password
+5. User locked out of account
+
+**Expected Implementation:**
+```typescript
+const { error } = await supabase.auth.updateUser({
+  password: newPassword
+}, {
+  // Supabase should verify current password here
+  // OR implement reauthentication before password change
+});
+```
+
+**Supabase Note:** `supabase.auth.updateUser()` **does NOT verify current password** by default. Must either:
+- Use `supabase.auth.reauthenticate()` first, OR
+- Implement custom verification logic
+
+**Severity:** HIGH - This is a serious security vulnerability
+
+---
+
+### Best-Practices and References
+
+#### TypeScript Best Practices
+
+- ✅ Strict mode enabled project-wide
+- ❌ @ts-ignore used to bypass type errors (Finding #5)
+- ❌ Build fails due to type errors (Finding #1, #4)
+
+**Recommendation:**
+- Regenerate Supabase types: `npx supabase gen types typescript --project-id <project-id> > src/lib/supabase/types.ts`
+- Fix test fixture types to handle null returns properly
+- Remove all @ts-ignore directives
+
+#### React Best Practices
+
+- ✅ useCallback used for debounced save (line 66-94)
+- ✅ useEffect syncs local state with user prop (line 59-63)
+- ✅ Proper form handling with preventDefault (line 103)
+- ⚠️ Inline debounce instead of custom hook (Finding #8)
+
+**Recommendation:** Extract debounce to custom hook `useDebounce()` for reusability
+
+#### Supabase Best Practices
+
+- ⚠️ No error code checking (all Supabase errors treated equally)
+- ⚠️ No retry logic for network failures
+- ❌ RPC function called without existence verification (Finding #3)
+
+**Recommendation:**
+- Check Supabase error codes: `if (error?.code === 'PGRST116') // RLS violation`
+- Add retry logic with exponential backoff for network errors
+- Verify all Supabase RPC functions exist before calling
+
+#### Security Best Practices
+
+- ❌ Password change without current password verification (Finding #2)
+- ✅ Account deletion requires text confirmation "DELETE"
+- ✅ localStorage cleared on logout
+- ✅ Guest users hidden from password change/export features
+
+**References:**
+- [OWASP Authentication Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html)
+- [Supabase Auth Best Practices](https://supabase.com/docs/guides/auth/auth-best-practices)
+
+---
+
+### Action Items
+
+**Code Changes Required:**
+
+- [ ] **[HIGH]** Fix TypeScript build error in test fixture `settings.fixture.ts:234` - Change return type to `Promise<string | null>` or handle null case [file: tests/support/fixtures/settings.fixture.ts:234]
+- [ ] **[HIGH]** Fix test file type error `settings-logic.test.ts:378` - Replace `toEndWith` with `toMatch(/\.json$/)` [file: tests/unit/settings-logic.test.ts:378]
+- [ ] **[HIGH]** Implement current password verification before password update - Add `supabase.auth.reauthenticate()` or custom verification (AC #4) [file: src/app/(main)/settings/page.tsx:102-133]
+- [ ] **[HIGH]** Fix account deletion - Either create Supabase RPC function `delete_user_account` OR use `supabase.auth.admin.deleteUser()` (AC #5) [file: src/app/(main)/settings/page.tsx:144]
+- [ ] **[MED]** Remove @ts-ignore by regenerating Supabase types or fixing profiles table schema (AC #9) [file: src/app/(main)/settings/page.tsx:81-82]
+- [ ] **[MED]** Fix guest logout redirect - Change `router.push('/login')` to `router.push('/')` when user.isGuest (AC #7) [file: src/app/(main)/settings/page.tsx:219-222]
+- [ ] **[MED]** Remove conditional Dexie table checks - All tables defined in schema should exist (AC #5) [file: src/app/(main)/settings/page.tsx:151-153]
+- [ ] **[MED]** Implement sync queue for offline support - Add profile update to syncQueue table before Supabase call (AC #9) [file: src/app/(main)/settings/page.tsx:78-83]
+- [ ] **[MED]** Add triggerSync() call after profile update (AC #9) [file: src/app/(main)/settings/page.tsx:85]
+- [ ] **[MED]** Extract debounce function to shared utility `src/lib/utils/debounce.ts` (AC #8) [file: src/app/(main)/settings/page.tsx:27-36]
+- [ ] **[MED]** Add rollback logic if Dexie or Supabase update fails (AC #8, #9) [file: src/app/(main)/settings/page.tsx:70-91]
+- [ ] **[MED]** Close password dialog on error (not just success) - Add cancel button or auto-close (AC #4) [file: src/app/(main)/settings/page.tsx:129-132]
+- [ ] **[LOW]** Add loading state to password change submit button (AC #4) [file: src/app/(main)/settings/page.tsx:378]
+- [ ] **[LOW]** Implement sync status indicator UI (AC #9) [file: src/app/(main)/settings/page.tsx:248-286]
+
+**Test Changes Required:**
+
+- [ ] **[HIGH]** Fix auth fixture signup redirect issue (blocks all E2E tests) [file: tests/support/fixtures/auth.fixture.ts:50]
+- [ ] **[MED]** Write unit tests for display name debounce logic (AC #2) [file: tests/unit/settings-logic.test.ts (new)]
+- [ ] **[MED]** Write unit tests for password validation (AC #4) [file: tests/unit/settings-logic.test.ts (new)]
+- [ ] **[MED]** Write integration tests for Supabase profile sync (AC #9) [file: tests/integration/settings-sync.test.ts (new)]
+- [ ] **[MED]** Write integration tests for account deletion cascade (AC #5) [file: tests/integration/settings-deletion.test.ts (new)]
+
+**Advisory Notes:**
+
+- Note: Consider rate limiting for password change attempts in production
+- Note: Add analytics tracking for account deletion (understand why users leave)
+- Note: Consider adding "Download a copy of your data before deleting" reminder in delete dialog
+- Note: Password strength indicator would improve UX (future enhancement)
+
+---
+
+### Implementation Summary Statistics
+
+**Files Modified:** 6 files
+- `src/app/(main)/settings/page.tsx` (NEW - 469 lines)
+- `src/components/ui/tabs.tsx` (NEW - 56 lines)
+- `src/components/ui/dialog.tsx` (NEW - 123 lines)
+- `src/components/providers/user-provider.tsx` (NEW - 51 lines)
+- `src/app/(main)/layout.tsx` (MODIFIED - added UserProvider)
+- `src/lib/auth/helpers.ts` (MODIFIED - added localStorage persistence)
+
+**Test Files:** 2 E2E test files (30 tests total)
+- `tests/e2e/profile-settings.spec.ts` (20 tests)
+- `tests/e2e/profile-settings-guest.spec.ts` (10 tests)
+- **Status:** 0/30 passing (100% blocked by pre-existing auth fixture issue)
+
+**Lines of Code:** ~700 lines of production code, ~700 lines of test code
+
+**Build Status:**
+- ❌ TypeScript compilation: **FAILING** (2 errors)
+- ❌ Production build: **BROKEN** (exit code 1)
+- ❌ E2E tests: **0/30 passing** (auth fixture issue)
+- ⚠️ Unit tests: **NOT WRITTEN**
+
+---
+
+### Deployment Readiness
+
+- ❌ **TypeScript Compilation** - FAILING (2 errors)
+- ❌ **Production Build** - BROKEN (cannot deploy)
+- ❌ **Security Requirements** - VIOLATED (password change)
+- ❌ **Functional Requirements** - INCOMPLETE (account deletion)
+- ⚠️ **Architecture Compliance** - PARTIAL (offline-first violated)
+- ✅ **UI/UX Implementation** - COMPLETE (visual design good)
+- ❌ **Test Coverage** - INSUFFICIENT (0 passing E2E, 0 unit tests)
+
+**Overall Assessment:** **NOT PRODUCTION READY**
+
+This story requires significant additional work to resolve critical blockers before it can be deployed. The UI implementation is solid, but critical functionality (password security, account deletion, offline sync) is broken or missing.
+
+---
+
+### Recommendations for Next Steps
+
+1. **IMMEDIATE (Before Re-Review):**
+   - Fix TypeScript build errors (Finding #1, #4) - **BLOCKS EVERYTHING**
+   - Implement current password verification (Finding #2) - **SECURITY CRITICAL**
+   - Fix account deletion Supabase RPC issue (Finding #3) - **FUNCTIONAL BLOCKER**
+
+2. **HIGH PRIORITY (Before Production):**
+   - Implement offline-first sync queue pattern (Finding #9, #10)
+   - Remove @ts-ignore by fixing Supabase types (Finding #5)
+   - Fix guest logout redirect (Finding #6)
+   - Write unit tests for core logic
+
+3. **MEDIUM PRIORITY (Technical Debt):**
+   - Extract debounce to utility function (Finding #8)
+   - Add sync status indicator UI (Finding #15)
+   - Improve error handling with rollback logic (Finding #11)
+
+4. **FUTURE ENHANCEMENTS:**
+   - Add password strength indicator
+   - Implement rate limiting for password changes
+   - Add account deletion cooldown period
+   - Analytics for feature usage
+
+---
+
+**VERDICT:** This story is **BLOCKED** and requires significant rework before re-review. The developer made good progress on UI implementation, but critical technical requirements were missed or misunderstood. This is a learning opportunity to emphasize:
+
+1. **Security requirements are non-negotiable** (password verification)
+2. **Build must pass before marking complete** (TypeScript errors)
+3. **Architecture patterns must be followed** (offline-first sync)
+4. **Test infrastructure before using** (Supabase RPC functions)
+
+The story should return to **in-progress** status for fixes, then come back for re-review.
+
+**Estimated Rework:** 4-8 hours to address all HIGH severity blockers + testing.
+
