@@ -37,3 +37,7 @@ yarn-error.log*
 next-env.d.ts
 .env.example
 nul
+
+# Playwright test artifacts
+playwright-report/data/
+test-results/
