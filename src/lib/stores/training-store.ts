@@ -10,6 +10,7 @@ import { create } from 'zustand';
 import { db } from '@/lib/db';
 import type { Session, RoundResult } from '@/lib/db/schema';
 import { generateId } from '@/lib/utils/id';
+import { calculateXP, isPersonalBest } from '@/lib/utils/scoring';
 
 /**
  * ActiveSession Interface
@@ -37,6 +38,27 @@ export interface ActiveSession {
 }
 
 /**
+ * SessionSummary Interface
+ * Summary data returned after session completion
+ */
+export interface SessionSummary {
+  /** Final score (0-100 percentage) */
+  score: number;
+  /** XP earned this session */
+  xpEarned: number;
+  /** Total session duration in milliseconds */
+  durationMs: number;
+  /** Accuracy breakdown */
+  accuracy: {
+    correct: number;
+    incorrect: number;
+    timedOut: number;
+  };
+  /** Is this a personal best score? */
+  personalBest: boolean;
+}
+
+/**
  * TrainingState Interface
  * Defines training session state management
  */
@@ -56,7 +78,7 @@ interface TrainingState {
   /** Resume the paused session */
   resumeSession: () => void;
   /** End the session and save to Dexie */
-  endSession: () => Promise<void>;
+  endSession: () => Promise<SessionSummary | null>;
   /** Reset session state (clear active session) */
   resetSession: () => void;
 }
@@ -194,14 +216,29 @@ export const useTrainingStore = create<TrainingState>()((set, get) => ({
   endSession: async () => {
     const { activeSession, sessionId } = get();
 
-    if (!activeSession || !sessionId) return;
+    if (!activeSession || !sessionId) return null;
 
     // Calculate session duration
     const durationMs = Date.now() - activeSession.startedAt.getTime();
 
-    // Calculate final score and XP
-    const finalScore = activeSession.score;
-    const xpEarned = Math.floor((finalScore / 100) * 40) + 10; // Base 10 + score%
+    // Calculate final score from rounds
+    const correctCount = activeSession.rounds.filter((r) => r.correct).length;
+    const totalRounds = activeSession.rounds.length;
+    const finalScore = totalRounds > 0 ? Math.round((correctCount / totalRounds) * 100) : 0;
+
+    // Calculate XP using utility function
+    const xpEarned = calculateXP(finalScore);
+
+    // Calculate accuracy breakdown
+    const accuracy = {
+      correct: correctCount,
+      incorrect: activeSession.rounds.filter((r) => !r.correct).length,
+      timedOut: 0, // TODO: Track timed-out rounds when timer functionality is added
+    };
+
+    // Check if this is a personal best
+    const userId = 'guest-temp'; // TODO: Get from userStore
+    const personalBest = await isPersonalBest(finalScore, activeSession.moduleId, userId);
 
     try {
       // Update existing session in Dexie
@@ -213,13 +250,59 @@ export const useTrainingStore = create<TrainingState>()((set, get) => ({
         rounds: activeSession.rounds,
         xpEarned,
       });
+
+      // Add to sync queue
+      await db.syncQueue.add({
+        id: generateId(),
+        operation: 'update',
+        table: 'sessions',
+        recordId: sessionId,
+        payload: null,
+        createdAt: new Date(),
+        attempts: 0,
+      });
+
+      // Update skill progress
+      const existingProgress = await db.progress
+        .where(['userId', 'skillId'])
+        .equals([userId, activeSession.moduleId])
+        .first();
+
+      if (existingProgress) {
+        await db.progress.update(existingProgress.id, {
+          sessionsCompleted: existingProgress.sessionsCompleted + 1,
+          lastTrainedAt: new Date(),
+          recordedAt: new Date(),
+        });
+      } else {
+        // Create new progress record
+        await db.progress.add({
+          id: generateId(),
+          userId,
+          skillId: activeSession.moduleId,
+          level: 1,
+          sessionsCompleted: 1,
+          lastTrainedAt: new Date(),
+          recordedAt: new Date(),
+          synced: false,
+        });
+      }
     } catch (error) {
       console.error('Failed to update session in Dexie:', error);
-      // Continue anyway - session will be lost but app doesn't crash
+      // Continue anyway - return summary even if persistence fails
     }
 
     // Clear active session and sessionId
     set({ activeSession: null, sessionId: null });
+
+    // Return session summary
+    return {
+      score: finalScore,
+      xpEarned,
+      durationMs,
+      accuracy,
+      personalBest,
+    };
   },
 
   resetSession: () => {

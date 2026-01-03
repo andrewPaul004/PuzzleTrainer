@@ -66,7 +66,18 @@
       "Bash(then touch \"C:\\\\Users\\\\AndrewPaul\\\\source\\\\repos\\\\PuzzleTrainer\\\\tests\\\\unit\\\\lib\\\\auth\\\\guest.test.ts\")",
       "Bash(fi)",
       "Skill(bmad:bmm:workflows:story-ready)",
-      "Bash(node:*)"
+      "Bash(node:*)",
+      "Bash(where:*)",
+      "WebFetch(domain:pixabay.com)",
+      "Bash(\"docs/sprint-artifacts/3-3-exercise-feedback-system.md\" )",
+      "Bash(\"docs/sprint-artifacts/sprint-status.yaml\" )",
+      "Bash(\"docs/tests/automation-summary-story-3-3.md\" )",
+      "Bash(\"docs/tests/story-3-3-test-execution-report.md\" )",
+      "Bash(\"public/audio/correct.wav\" )",
+      "Bash(\"public/audio/incorrect.wav\" )",
+      "Bash(\"src/lib/audio/feedback.ts\" )",
+      "Bash(\"tests/e2e/05-exercise-feedback-system.spec.ts\" )",
+      "Bash(\"tests/README.md\" )"
     ],
     "deny": [],
     "ask": []

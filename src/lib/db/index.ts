@@ -34,11 +34,12 @@ export class PuzzleTrainerDB extends Dexie {
     // Define database schema version 1
     // Note: In Dexie, ++id means auto-incrementing primary key
     // Other fields listed are indexed for efficient querying
+    // Compound indexes use [field1+field2] syntax
     this.version(1).stores({
       users: '++id, email',
-      sessions: '++id, userId, moduleId, startedAt, synced',
+      sessions: '++id, userId, moduleId, startedAt, synced, [userId+moduleId]',
       assessments: '++id, userId, completedAt, synced',
-      progress: '++id, userId, skillId, recordedAt',
+      progress: '++id, userId, skillId, recordedAt, [userId+skillId]',
       achievements: '++id, userId, earnedAt',
       syncQueue: '++id, operation, createdAt',
     });

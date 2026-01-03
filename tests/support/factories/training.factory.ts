@@ -172,3 +172,134 @@ export const createAdvancedUserProgress = (
     })
   );
 };
+
+/**
+ * RoundResult factory
+ * Story 3.4: Session Completion & Scoring
+ * Creates round result data for a session
+ */
+export interface RoundResultData {
+  roundNumber: number;
+  correct: boolean;
+  responseTimeMs: number;
+  userAnswer: string | null;
+  correctAnswer: string;
+  timedOut?: boolean;
+}
+
+export const createRoundResult = (
+  overrides: Partial<RoundResultData> = {}
+): RoundResultData => ({
+  roundNumber: faker.number.int({ min: 1, max: 10 }),
+  correct: faker.datatype.boolean(),
+  responseTimeMs: faker.number.int({ min: 1000, max: 10000 }),
+  userAnswer: `option-${faker.helpers.arrayElement(['a', 'b', 'c', 'd'])}`,
+  correctAnswer: `option-${faker.helpers.arrayElement(['a', 'b', 'c', 'd'])}`,
+  timedOut: false,
+  ...overrides,
+});
+
+/**
+ * Session factory
+ * Story 3.4: Session Completion & Scoring
+ * Creates session data with rounds
+ */
+export interface SessionData {
+  id: string;
+  userId: string;
+  moduleId: string;
+  skillId: string;
+  difficulty: 'easy' | 'medium' | 'hard';
+  startedAt: Date;
+  completedAt: Date | null;
+  durationMs: number;
+  score: number;
+  rounds: RoundResultData[];
+  xpEarned: number;
+  status: 'in_progress' | 'completed' | 'abandoned';
+  synced: boolean;
+}
+
+export const createSession = (
+  overrides: Partial<SessionData> = {}
+): SessionData => {
+  const difficulty = overrides.difficulty || faker.helpers.arrayElement(['easy', 'medium', 'hard'] as const);
+  const isCompleted = overrides.status === 'completed' || faker.datatype.boolean();
+  const score = overrides.score ?? faker.number.int({ min: 0, max: 100 });
+  const xpEarned = overrides.xpEarned ?? Math.round(10 + (score / 100) * 40);
+
+  return {
+    id: faker.string.uuid(),
+    userId: faker.string.uuid(),
+    moduleId: 'pattern-recognition',
+    skillId: 'pattern-recognition',
+    difficulty,
+    startedAt: faker.date.recent({ days: 1 }),
+    completedAt: isCompleted ? faker.date.recent({ days: 1 }) : null,
+    durationMs: faker.number.int({ min: 60000, max: 600000 }), // 1-10 minutes
+    score,
+    rounds: [],
+    xpEarned,
+    status: isCompleted ? 'completed' : 'in_progress',
+    synced: false,
+    ...overrides,
+  };
+};
+
+/**
+ * Creates session with full round results
+ */
+export const createCompletedSession = (
+  userId: string,
+  moduleId: string,
+  correctRounds: number = 7
+): SessionData => {
+  const rounds: RoundResultData[] = [];
+
+  for (let i = 1; i <= 10; i++) {
+    const isCorrect = i <= correctRounds;
+    rounds.push(
+      createRoundResult({
+        roundNumber: i,
+        correct: isCorrect,
+        userAnswer: isCorrect ? 'option-a' : 'option-b',
+        correctAnswer: 'option-a',
+        responseTimeMs: faker.number.int({ min: 2000, max: 8000 }),
+      })
+    );
+  }
+
+  const score = (correctRounds / 10) * 100;
+  const xpEarned = Math.round(10 + (score / 100) * 40);
+
+  return createSession({
+    userId,
+    moduleId,
+    skillId: moduleId,
+    status: 'completed',
+    completedAt: new Date(),
+    rounds,
+    score,
+    xpEarned,
+  });
+};
+
+/**
+ * Creates high-scoring session (>80%)
+ */
+export const createHighScoreSession = (
+  userId: string,
+  moduleId: string
+): SessionData => {
+  return createCompletedSession(userId, moduleId, 9); // 90% score
+};
+
+/**
+ * Creates low-scoring session (<50%)
+ */
+export const createLowScoreSession = (
+  userId: string,
+  moduleId: string
+): SessionData => {
+  return createCompletedSession(userId, moduleId, 4); // 40% score
+};

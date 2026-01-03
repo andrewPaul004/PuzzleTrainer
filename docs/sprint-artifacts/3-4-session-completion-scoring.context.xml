@@ -1,0 +1,345 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>3</epicId>
+    <storyId>4</storyId>
+    <title>Session Completion &amp; Scoring</title>
+    <status>drafted</status>
+    <generatedAt>2026-01-03</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/3-4-session-completion-scoring.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user</asA>
+    <iWant>to see my results after completing a training session</iWant>
+    <soThat>I know how well I did and feel motivated to continue</soThat>
+    <tasks>
+      <task id="1">Create SessionComplete component (AC: #1-#8)
+        <subtask>1.1 Create src/components/training/session-complete.tsx</subtask>
+        <subtask>1.2 Accept props: sessionId, score, xpEarned, duration, accuracy, personalBest, onTrainAgain, onBackToModules</subtask>
+        <subtask>1.3 Display total score as percentage (e.g., "85%")</subtask>
+        <subtask>1.4 Display XP earned with animated counter</subtask>
+        <subtask>1.5 Display time taken in MM:SS format</subtask>
+        <subtask>1.6 Display accuracy breakdown (correct/incorrect/timed out counts)</subtask>
+        <subtask>1.7 Show "Personal Best!" badge if personalBest is true</subtask>
+        <subtask>1.8 "Train Again" button that calls onTrainAgain</subtask>
+        <subtask>1.9 "Back to Modules" button that calls onBackToModules</subtask>
+        <subtask>1.10 Celebratory confetti animation for score &gt;80% using Framer Motion</subtask>
+        <subtask>1.11 Add TypeScript interface: SessionCompleteProps</subtask>
+      </task>
+      <task id="2">Create scoring utilities (AC: #2, #5)
+        <subtask>2.1 Create src/lib/utils/scoring.ts</subtask>
+        <subtask>2.2 Function: calculateXP(score: number) - returns base 10 + score% * 40</subtask>
+        <subtask>2.3 Function: isPersonalBest(currentScore: number, moduleId: string, userId: string) - queries Dexie for previous sessions</subtask>
+        <subtask>2.4 Add TypeScript types for scoring functions</subtask>
+      </task>
+      <task id="3">Update training store for session completion (AC: #9)
+        <subtask>3.1 Update src/lib/stores/training-store.ts</subtask>
+        <subtask>3.2 Add endSession() action</subtask>
+        <subtask>3.3 Calculate final score from all rounds</subtask>
+        <subtask>3.4 Calculate XP using scoring utility</subtask>
+        <subtask>3.5 Set session status to 'completed'</subtask>
+        <subtask>3.6 Return session summary object with score, xp, duration</subtask>
+      </task>
+      <task id="4">Save session to Dexie (AC: #9, #10)
+        <subtask>4.1 Update src/lib/db/index.ts if needed</subtask>
+        <subtask>4.2 In endSession: save complete Session entity to Dexie</subtask>
+        <subtask>4.3 Set session.completedAt timestamp</subtask>
+        <subtask>4.4 Set session.synced = false</subtask>
+        <subtask>4.5 Add session to syncQueue for cloud sync</subtask>
+      </task>
+      <task id="5">Update skill progress (AC: #11)
+        <subtask>5.1 Query SkillProgress for current user/skill</subtask>
+        <subtask>5.2 Increment sessionsCompleted count</subtask>
+        <subtask>5.3 Update lastTrainedAt timestamp</subtask>
+        <subtask>5.4 Calculate new skill level from session scores</subtask>
+        <subtask>5.5 Save updated SkillProgress to Dexie</subtask>
+      </task>
+      <task id="6">Integrate SessionComplete into training flow (AC: #1-#11)
+        <subtask>6.1 Update src/app/(main)/train/[moduleId]/page.tsx</subtask>
+        <subtask>6.2 Add 'complete' state to session state machine</subtask>
+        <subtask>6.3 On last round complete: call trainingStore.endSession()</subtask>
+        <subtask>6.4 Transition to 'complete' state</subtask>
+        <subtask>6.5 Render SessionComplete component with session data</subtask>
+        <subtask>6.6 Handle "Train Again" - reset session, return to intro</subtask>
+        <subtask>6.7 Handle "Back to Modules" - navigate to /train</subtask>
+      </task>
+      <task id="7">Add confetti animation (AC: #8)
+        <subtask>7.1 Install or create confetti utility</subtask>
+        <subtask>7.2 Trigger confetti on mount if score &gt;80%</subtask>
+        <subtask>7.3 Use Framer Motion for animation</subtask>
+        <subtask>7.4 Respect prefers-reduced-motion</subtask>
+      </task>
+      <task id="8">Format time duration (AC: #3)
+        <subtask>8.1 Create utility function formatDuration(ms: number) → "MM:SS"</subtask>
+        <subtask>8.2 Handle hours if session &gt;60min (HH:MM:SS)</subtask>
+        <subtask>8.3 Add to scoring.ts or create separate time utils</subtask>
+      </task>
+      <task id="9">Unit test SessionComplete component (AC: #1-#8)
+        <subtask>9.1 Create tests/unit/components/session-complete.test.tsx</subtask>
+        <subtask>9.2 Test: renders score, XP, time, accuracy</subtask>
+        <subtask>9.3 Test: shows personal best badge when personalBest=true</subtask>
+        <subtask>9.4 Test: shows confetti for score &gt;80%</subtask>
+        <subtask>9.5 Test: "Train Again" button calls callback</subtask>
+        <subtask>9.6 Test: "Back to Modules" button calls callback</subtask>
+      </task>
+      <task id="10">Unit test scoring utilities (AC: #2, #5)
+        <subtask>10.1 Create tests/unit/lib/utils/scoring.test.ts</subtask>
+        <subtask>10.2 Test: calculateXP(0) = 10</subtask>
+        <subtask>10.3 Test: calculateXP(50) = 30</subtask>
+        <subtask>10.4 Test: calculateXP(100) = 50</subtask>
+        <subtask>10.5 Test: isPersonalBest queries Dexie correctly</subtask>
+      </task>
+      <task id="11">Integration test session completion flow (AC: #9-#11)
+        <subtask>11.1 Create tests/integration/session-completion.test.tsx</subtask>
+        <subtask>11.2 Test: endSession saves to Dexie</subtask>
+        <subtask>11.3 Test: session queued for sync</subtask>
+        <subtask>11.4 Test: skill progress updated</subtask>
+        <subtask>11.5 Test: personal best detection</subtask>
+      </task>
+      <task id="12">E2E test session completion (AC: #1-#11)
+        <subtask>12.1 Update tests/e2e/training-session-flow.spec.ts</subtask>
+        <subtask>12.2 Test: complete all rounds → see session complete screen</subtask>
+        <subtask>12.3 Test: verify score, XP, time displayed</subtask>
+        <subtask>12.4 Test: "Train Again" resets session</subtask>
+        <subtask>12.5 Test: "Back to Modules" navigates to /train</subtask>
+        <subtask>12.6 Test: personal best indicator when applicable</subtask>
+        <subtask>12.7 Test: confetti animation for high score</subtask>
+      </task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC1">After completing all rounds → session complete screen shows total score (percentage correct)</criterion>
+    <criterion id="AC2">Session complete screen shows XP earned (base 10 + score% * 40)</criterion>
+    <criterion id="AC3">Session complete screen shows time taken</criterion>
+    <criterion id="AC4">Session complete screen shows accuracy breakdown (correct/incorrect/timed out)</criterion>
+    <criterion id="AC5">Session complete screen shows personal best indicator if achieved</criterion>
+    <criterion id="AC6">"Train Again" button available</criterion>
+    <criterion id="AC7">"Back to Modules" button available</criterion>
+    <criterion id="AC8">Celebratory animation for scores &gt;80%</criterion>
+    <criterion id="AC9">Session saved to Dexie with all round results</criterion>
+    <criterion id="AC10">Session queued for cloud sync</criterion>
+    <criterion id="AC11">Skill progress updated</criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-3.md</path>
+        <title>Epic 3 Technical Specification</title>
+        <section>AC-3.4: Session Completion &amp; Scoring (Story 3.4)</section>
+        <snippet>After completing all rounds → session complete screen shows: Total score (percentage correct), XP earned (base 10 + score% * 40), Time taken, Accuracy breakdown (correct/incorrect/timed out), Personal best indicator if achieved. "Train Again" button available. "Back to Modules" button available. Celebratory animation for scores &gt;80%. Session saved to Dexie with all round results. Session queued for cloud sync. Skill progress updated.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-3.md</path>
+        <title>Epic 3 Technical Specification</title>
+        <section>Session Entity (Dexie + Supabase)</section>
+        <snippet>Session interface defines: id (UUID), userId, moduleId, skillId, difficulty, startedAt, completedAt (optional), durationMs, score (0-100), rounds (RoundResult[]), xpEarned (base 10 + score% * 40), status ('in_progress' | 'completed' | 'abandoned'), synced (boolean)</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-3.md</path>
+        <title>Epic 3 Technical Specification</title>
+        <section>SkillProgress Entity (Dexie + Supabase)</section>
+        <snippet>SkillProgress interface defines: id (UUID), userId, skillId, level (1-100 calculated from session scores), sessionsCompleted, lastTrainedAt, recordedAt</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture</title>
+        <section>Gamification Consistency</section>
+        <snippet>XP per session: Base 10 XP + (score percentage * 40) = max 50 XP. Level formula: XP needed = level * 100. Achievement unlock: Toast notification + confetti animation.</snippet>
+      </doc>
+      <doc>
+        <path>docs/ux-design-specification.md</path>
+        <title>PuzzleTrainer UX Design Specification</title>
+        <section>Session Complete - UI Layout</section>
+        <snippet>Session complete shows: score percentage prominently, XP earned display, time taken, accuracy breakdown (correct/incorrect/timed out counts), personal best badge if applicable, "Train Again" (primary) and "Back to Modules" (secondary) buttons, confetti animation for scores &gt;80%</snippet>
+      </doc>
+    </docs>
+    <code>
+      <artifact>
+        <path>src/lib/stores/training-store.ts</path>
+        <kind>store</kind>
+        <symbol>useTrainingStore</symbol>
+        <lines>85-228</lines>
+        <reason>Existing training store that manages active session state. Story 3.4 must update endSession() action to calculate final score, XP, duration; return session summary with accuracy breakdown; and persist to Dexie. Currently has stub implementation.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/db/schema.ts</path>
+        <kind>types</kind>
+        <symbol>Session, RoundResult, SkillProgress</symbol>
+        <lines>27-84</lines>
+        <reason>TypeScript interfaces for Session (with status, completedAt, score, xpEarned, rounds), RoundResult (with correct, responseTimeMs), and SkillProgress (with level, sessionsCompleted, lastTrainedAt). Story 3.4 must populate these correctly when saving to Dexie.</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/(main)/train/[moduleId]/page.tsx</path>
+        <kind>page</kind>
+        <symbol>TrainingModulePage</symbol>
+        <lines>32, 173-184</lines>
+        <reason>Training session page with state machine. Currently has 'complete' state (line 32) and placeholder session complete UI (lines 325-368). Story 3.4 must replace placeholder with SessionComplete component, properly calculate score/XP, pass accuracy breakdown and personalBest flag.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/training/feedback-flash.tsx</path>
+        <kind>component</kind>
+        <symbol>FeedbackFlash</symbol>
+        <reason>Existing feedback component used during exercise. Story 3.4 context: feedback flow transitions to session complete screen after all rounds, not a dependency for this story but good pattern reference.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/db/index.ts</path>
+        <kind>file</kind>
+        <symbol>db</symbol>
+        <reason>Dexie database instance with tables (sessions, progress, etc.). Story 3.4 must use db.sessions.update() to persist completed session and db.progress to update SkillProgress.</reason>
+      </artifact>
+    </code>
+    <dependencies>
+      <dependency>
+        <name>framer-motion</name>
+        <version>^11.0.0</version>
+        <usage>Confetti animation for scores &gt;80% (AC8). Existing animations in countdown-timer and feedback-flash provide patterns.</usage>
+      </dependency>
+      <dependency>
+        <name>zustand</name>
+        <version>^5.0.0</version>
+        <usage>useTrainingStore for session state and endSession() action. SkillProgress update may use gamification-store.</usage>
+      </dependency>
+      <dependency>
+        <name>dexie</name>
+        <version>^4.0.0</version>
+        <usage>Session persistence via db.sessions.update(), db.progress for SkillProgress update, db.syncQueue for queuing cloud sync.</usage>
+      </dependency>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>
+      <title>XP Calculation Formula</title>
+      <description>XP = Base 10 + (score% * 40) = max 50 XP. Must be deterministic: same score always yields same XP. Examples: 0% = 10 XP, 50% = 30 XP, 85% = 44 XP, 100% = 50 XP.</description>
+      <source>tech-spec-epic-3.md:142-143, architecture.md:538</source>
+    </constraint>
+    <constraint>
+      <title>Personal Best Detection</title>
+      <description>Query all previous sessions for same module + user. Compare current score to max(previous.score). First session always counts as personal best. Must be accurate with no false positives/negatives.</description>
+      <source>tech-spec-epic-3.md:146, story tasks: 5.1-5.5</source>
+    </constraint>
+    <constraint>
+      <title>Session Persistence</title>
+      <description>Save to Dexie sessions table with status='completed', completedAt timestamp, synced=false. Add to syncQueue for background cloud sync. Must not lose data on app crash.</description>
+      <source>tech-spec-epic-3.md:148-150</source>
+    </constraint>
+    <constraint>
+      <title>Skill Progress Update</title>
+      <description>Increment sessionsCompleted count, update lastTrainedAt timestamp, recalculate skill level from session scores, save to Dexie. Must be consistent with gamification rules.</description>
+      <source>tech-spec-epic-3.md:150, architecture.md:575-580</source>
+    </constraint>
+    <constraint>
+      <title>Confetti Animation</title>
+      <description>Trigger only for score &gt;80%. Use Framer Motion for animation. Respect prefers-reduced-motion media query. Auto-dismiss after animation completes.</description>
+      <source>tech-spec-epic-3.md:601-603, architecture.md:697</source>
+    </constraint>
+    <constraint>
+      <title>Time Formatting</title>
+      <description>Display MM:SS for sessions &lt;1 hour. Display HH:MM:SS for sessions ≥1 hour. Zero-pad minutes and seconds (e.g., "05:03" not "5:3").</description>
+      <source>tech-spec-epic-3.md:606-608</source>
+    </constraint>
+    <constraint>
+      <title>State Machine Integration</title>
+      <description>Add 'complete' as final state in SessionState enum. Transition: feedback → complete (after last round). "Train Again" → resetSession(), return to 'intro' state. "Back to Modules" → navigate('/train').</description>
+      <source>tech-spec-epic-3.md:610-615</source>
+    </constraint>
+    <constraint>
+      <title>Accessibility</title>
+      <description>Screen reader announcements for score and XP. Keyboard navigation for buttons. Confetti animation respects reduced motion. High contrast for score display.</description>
+      <source>tech-spec-epic-3.md:617-621</source>
+    </constraint>
+    <constraint>
+      <title>Component Props Interface</title>
+      <description>SessionCompleteProps must include: score (0-100), xpEarned, durationMs, accuracy ({correct, incorrect, timedOut}), personalBest (boolean), onTrainAgain callback, onBackToModules callback.</description>
+      <source>story tasks: 1.2, dev notes example code</source>
+    </constraint>
+    <constraint>
+      <title>Display Score as Percentage</title>
+      <description>Show score as percentage integer (e.g., "85%") not decimal (0.85). Calculate from rounds: (correct_count / total_rounds) * 100.</description>
+      <source>tech-spec-epic-3.md:140, story AC1</source>
+    </constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>SessionCompleteProps</name>
+      <kind>React Component Props</kind>
+      <signature>interface SessionCompleteProps { score: number; xpEarned: number; durationMs: number; accuracy: { correct: number; incorrect: number; timedOut: number; }; personalBest: boolean; onTrainAgain: () => void; onBackToModules: () => void; }</signature>
+      <path>src/components/training/session-complete.tsx</path>
+    </interface>
+    <interface>
+      <name>calculateXP</name>
+      <kind>Function</kind>
+      <signature>function calculateXP(score: number): number // Returns base 10 + (score% * 40), max 50</signature>
+      <path>src/lib/utils/scoring.ts</path>
+    </interface>
+    <interface>
+      <name>isPersonalBest</name>
+      <kind>Function</kind>
+      <signature>async function isPersonalBest(currentScore: number, moduleId: string, userId: string): Promise&lt;boolean&gt;</signature>
+      <path>src/lib/utils/scoring.ts</path>
+    </interface>
+    <interface>
+      <name>formatDuration</name>
+      <kind>Function</kind>
+      <signature>function formatDuration(ms: number): string // "MM:SS" or "HH:MM:SS"</signature>
+      <path>src/lib/utils/scoring.ts</path>
+    </interface>
+    <interface>
+      <name>endSession</name>
+      <kind>Store Action</kind>
+      <signature>endSession: () => Promise&lt;void&gt; // Calculates final score/XP, saves to Dexie, updates SkillProgress</signature>
+      <path>src/lib/stores/training-store.ts</path>
+    </interface>
+    <interface>
+      <name>Session.status</name>
+      <kind>Enum Field</kind>
+      <signature>'in_progress' | 'completed' | 'abandoned'</signature>
+      <path>src/lib/db/schema.ts</path>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Unit tests use Vitest with React Testing Library. Component tests verify rendering, user interactions, and callback invocations. Utility tests verify calculations (XP formula, personal best logic) with multiple test cases. Integration tests verify Dexie persistence, sync queue operations, and SkillProgress updates. E2E tests verify complete training flow: start session → complete all rounds → see session complete screen → verify score/XP display → test buttons. All tests follow ATDD workflow: write tests first (RED), implement feature (GREEN), refactor. Use test priorities: P0 (critical, must pass), P1 (high, ATDD acceptance), P2 (medium, helpers), P3 (low, edge cases).
+    </standards>
+    <locations>
+      tests/unit/components/session-complete.test.tsx
+      tests/unit/lib/utils/scoring.test.ts
+      tests/integration/session-completion.test.tsx
+      tests/e2e/training-session-flow.spec.ts (update existing)
+    </locations>
+    <ideas>
+      <idea acId="AC1">Unit: SessionComplete renders score as percentage (e.g., "85%")</idea>
+      <idea acId="AC1">Unit: SessionComplete renders all passed props correctly (score, xpEarned, time, accuracy)</idea>
+      <idea acId="AC2">Unit: calculateXP(0) = 10, calculateXP(50) = 30, calculateXP(100) = 50</idea>
+      <idea acId="AC2">Integration: endSession calculates XP correctly from final score</idea>
+      <idea acId="AC3">Unit: formatDuration(65000) = "01:05", formatDuration(3661000) = "01:01:01"</idea>
+      <idea acId="AC4">Unit: SessionComplete displays accuracy breakdown counts: {correct: 8, incorrect: 2, timedOut: 0}</idea>
+      <idea acId="AC5">Unit: PersonalBest badge shows when personalBest=true</idea>
+      <idea acId="AC5">Integration: isPersonalBest(85, "pattern-recognition", userId) returns true for first session</idea>
+      <idea acId="AC5">Integration: isPersonalBest(80, "pattern-recognition", userId) returns false when max previous score is 85</idea>
+      <idea acId="AC6">Unit: "Train Again" button calls onTrainAgain callback</idea>
+      <idea acId="AC7">Unit: "Back to Modules" button calls onBackToModules callback</idea>
+      <idea acId="AC8">Unit: Confetti component renders when score &gt; 80, hidden otherwise</idea>
+      <idea acId="AC8">Unit: Confetti respects prefers-reduced-motion (no animation, no render if enabled)</idea>
+      <idea acId="AC9">Integration: endSession saves session to Dexie with status='completed', completedAt set</idea>
+      <idea acId="AC9">Integration: Session.rounds array contains all 10 RoundResult objects after save</idea>
+      <idea acId="AC10">Integration: Completed session added to syncQueue with operation='session_complete'</idea>
+      <idea acId="AC11">Integration: SkillProgress.sessionsCompleted incremented after session complete</idea>
+      <idea acId="AC11">Integration: SkillProgress.lastTrainedAt updated to current timestamp</idea>
+      <idea acId="AC11">Integration: SkillProgress.level recalculated from session scores</idea>
+      <idea acId="1">E2E: Complete 10 rounds of placeholder exercises, see session complete screen</idea>
+      <idea acId="1">E2E: Session complete screen shows correct score calculation (correct_count/10*100)</idea>
+      <idea acId="1">E2E: XP calculation correct (base 10 + score%*40)</idea>
+      <idea acId="1">E2E: "Train Again" resets session state and returns to intro screen</idea>
+      <idea acId="1">E2E: "Back to Modules" navigates to /train</idea>
+      <idea acId="1">E2E: Personal best indicator shown on first session for module</idea>
+      <idea acId="1">E2E: Confetti animation triggers for score &gt;80% (visual verification)</idea>
+    </ideas>
+  </tests>
+</story-context>

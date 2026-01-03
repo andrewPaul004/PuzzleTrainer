@@ -24,8 +24,9 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CountdownTimer } from '@/components/training/countdown-timer';
 import { ExerciseContainer } from '@/components/training/exercise-container';
 import { FeedbackFlash } from '@/components/training/feedback-flash';
+import { SessionComplete } from '@/components/training/session-complete';
 import { getSkillById, type Skill } from '@/lib/constants/skills';
-import { useTrainingStore } from '@/lib/stores/training-store';
+import { useTrainingStore, type SessionSummary } from '@/lib/stores/training-store';
 import { useSettingsStore } from '@/lib/stores/settings-store';
 import { useAudio } from '@/hooks/use-audio';
 
@@ -44,6 +45,7 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
   const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty | null>(null);
   const [feedbackType, setFeedbackType] = useState<'correct' | 'incorrect' | null>(null);
   const [roundStartTime, setRoundStartTime] = useState<number>(0);
+  const [sessionSummary, setSessionSummary] = useState<SessionSummary | null>(null);
 
   // Zustand stores
   const { activeSession, startSession, completeRound, endSession } = useTrainingStore();
@@ -167,7 +169,7 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
     setFeedbackType(null);
 
     // 500ms pause before next round (AC3)
-    setTimeout(() => {
+    setTimeout(async () => {
       if (!activeSession) return;
 
       // Check if session complete
@@ -175,7 +177,10 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
 
       if (isLastRound) {
         // Complete session
-        endSession();
+        const summary = await endSession();
+        if (summary) {
+          setSessionSummary(summary);
+        }
         setSessionState('complete');
       } else {
         // Continue to next round
@@ -322,49 +327,21 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
     }
 
     // Complete Screen
-    if (sessionState === 'complete') {
+    if (sessionState === 'complete' && sessionSummary) {
       return (
-      <div className="min-h-screen flex items-center justify-center p-4">
-        <Card className="max-w-md w-full">
-          <CardHeader>
-            <CardTitle className="text-2xl">Session Complete!</CardTitle>
-            <CardDescription>
-              Great work completing this training session.
-            </CardDescription>
-          </CardHeader>
-
-          <CardContent className="space-y-4">
-            <div className="text-center space-y-2">
-              <p className="text-sm text-muted-foreground">
-                Final Score: {activeSession?.score || 0}/100
-              </p>
-              <p className="text-sm text-muted-foreground">
-                XP Earned: {activeSession ? Math.floor((activeSession.score / 100) * 40) + 10 : 10}
-              </p>
-            </div>
-          </CardContent>
-
-          <CardFooter className="flex gap-2">
-            <Button
-              variant="outline"
-              onClick={() => router.push('/train')}
-              className="flex-1"
-            >
-              Back to Modules
-            </Button>
-            <Button
-              onClick={() => {
-                setSessionState('intro');
-                setSelectedDifficulty(defaultDifficulty);
-              }}
-              className="flex-1"
-              data-testid="train-again-button"
-            >
-              Train Again
-            </Button>
-          </CardFooter>
-          </Card>
-        </div>
+        <SessionComplete
+          score={sessionSummary.score}
+          xpEarned={sessionSummary.xpEarned}
+          durationMs={sessionSummary.durationMs}
+          accuracy={sessionSummary.accuracy}
+          personalBest={sessionSummary.personalBest}
+          onTrainAgain={() => {
+            setSessionState('intro');
+            setSelectedDifficulty(defaultDifficulty);
+            setSessionSummary(null);
+          }}
+          onBackToModules={() => router.push('/train')}
+        />
       );
     }
 
