@@ -65,7 +65,8 @@
       "Bash(if [ ! -f \"C:\\\\Users\\\\AndrewPaul\\\\source\\\\repos\\\\PuzzleTrainer\\\\tests\\\\unit\\\\lib\\\\auth\\\\guest.test.ts\" ])",
       "Bash(then touch \"C:\\\\Users\\\\AndrewPaul\\\\source\\\\repos\\\\PuzzleTrainer\\\\tests\\\\unit\\\\lib\\\\auth\\\\guest.test.ts\")",
       "Bash(fi)",
-      "Skill(bmad:bmm:workflows:story-ready)"
+      "Skill(bmad:bmm:workflows:story-ready)",
+      "Bash(node:*)"
     ],
     "deny": [],
     "ask": []

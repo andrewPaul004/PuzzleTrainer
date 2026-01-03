@@ -49,8 +49,8 @@ interface TrainingState {
   // Actions
   /** Start a new training session */
   startSession: (moduleId: string, difficulty: 'easy' | 'medium' | 'hard') => Promise<void>;
-  /** Update round and increment */
-  updateRound: (roundResult: { correct: boolean; responseTime: number }) => void;
+  /** Complete current round and increment */
+  completeRound: (roundResult: { correct: boolean; responseTimeMs: number }) => void;
   /** Pause the active session */
   pauseSession: () => void;
   /** Resume the paused session */
@@ -72,10 +72,10 @@ interface TrainingState {
  * import { useTrainingStore } from '@/lib/stores/training-store';
  *
  * function TrainingSession() {
- *   const { activeSession, startSession, updateRound, endSession } = useTrainingStore();
+ *   const { activeSession, startSession, completeRound, endSession } = useTrainingStore();
  *
  *   const handleStart = () => startSession('pattern-recognition', 'medium');
- *   const handleAnswer = (correct: boolean, time: number) => updateRound({ correct, responseTime: time });
+ *   const handleAnswer = (correct: boolean, time: number) => completeRound({ correct, responseTimeMs: time });
  *   const handleFinish = async () => await endSession();
  *
  *   return <div>Round {activeSession?.currentRound} / {activeSession?.totalRounds}</div>;
@@ -135,7 +135,7 @@ export const useTrainingStore = create<TrainingState>()((set, get) => ({
     set({ activeSession: newSession, sessionId });
   },
 
-  updateRound: (roundResult: { correct: boolean; responseTime: number }) => {
+  completeRound: (roundResult: { correct: boolean; responseTimeMs: number }) => {
     const { activeSession } = get();
 
     if (!activeSession) return; // No active session, do nothing
@@ -144,7 +144,7 @@ export const useTrainingStore = create<TrainingState>()((set, get) => ({
     const round: RoundResult = {
       roundNumber: activeSession.currentRound,
       correct: roundResult.correct,
-      responseTimeMs: roundResult.responseTime,
+      responseTimeMs: roundResult.responseTimeMs,
       timestamp: new Date(),
     };
 

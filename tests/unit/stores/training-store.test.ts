@@ -58,11 +58,11 @@ describe('trainingStore', () => {
       useTrainingStore.getState().startSession('color-discrimination', 'easy');
     });
 
-    it('[P1] should update round when updateRound is called', () => {
-      const { updateRound } = useTrainingStore.getState();
+    it('[P1] should update round when completeRound is called', () => {
+      const { completeRound } = useTrainingStore.getState();
       const initialRound = useTrainingStore.getState().activeSession?.currentRound;
 
-      updateRound({ correct: true, responseTime: 1500 });
+      completeRound({ correct: true, responseTimeMs: 1500 });
 
       const { activeSession } = useTrainingStore.getState();
       expect(activeSession?.currentRound).toBe((initialRound || 1) + 1);
@@ -115,7 +115,7 @@ describe('trainingStore', () => {
 
       expect(store).toBeDefined();
       expect(typeof store.startSession).toBe('function');
-      expect(typeof store.updateRound).toBe('function');
+      expect(typeof store.completeRound).toBe('function');
       expect(typeof store.pauseSession).toBe('function');
       expect(typeof store.resumeSession).toBe('function');
       expect(typeof store.endSession).toBe('function');
@@ -146,7 +146,7 @@ describe('trainingStore', () => {
 
       expect(store.activeSession).toBeDefined();
       expect(store.startSession).toBeDefined();
-      expect(store.updateRound).toBeDefined();
+      expect(store.completeRound).toBeDefined();
       expect(store.pauseSession).toBeDefined();
       expect(store.resumeSession).toBeDefined();
       expect(store.endSession).toBeDefined();
@@ -156,16 +156,16 @@ describe('trainingStore', () => {
 
   describe('Session lifecycle', () => {
     it('[P1] should handle complete session lifecycle: start -> rounds -> end', async () => {
-      const { startSession, updateRound, endSession } = useTrainingStore.getState();
+      const { startSession, completeRound, endSession } = useTrainingStore.getState();
 
       // Start
       startSession('pattern-recognition', 'medium');
       expect(useTrainingStore.getState().activeSession).not.toBeNull();
 
       // Play rounds
-      updateRound({ correct: true, responseTime: 1200 });
-      updateRound({ correct: false, responseTime: 2500 });
-      updateRound({ correct: true, responseTime: 1000 });
+      completeRound({ correct: true, responseTimeMs: 1200 });
+      completeRound({ correct: false, responseTimeMs: 2500 });
+      completeRound({ correct: true, responseTimeMs: 1000 });
 
       const sessionBeforeEnd = useTrainingStore.getState().activeSession;
       expect(sessionBeforeEnd?.currentRound).toBe(4); // Started at 1, incremented 3 times
@@ -176,12 +176,12 @@ describe('trainingStore', () => {
     });
 
     it('[P2] should handle pause and resume during session', () => {
-      const { startSession, pauseSession, resumeSession, updateRound } = useTrainingStore.getState();
+      const { startSession, pauseSession, resumeSession, completeRound } = useTrainingStore.getState();
 
       startSession('visual-search', 'easy');
 
       // Play a round
-      updateRound({ correct: true, responseTime: 1500 });
+      completeRound({ correct: true, responseTimeMs: 1500 });
 
       // Pause
       pauseSession();
@@ -192,7 +192,7 @@ describe('trainingStore', () => {
       expect(useTrainingStore.getState().activeSession?.paused).toBe(false);
 
       // Continue playing
-      updateRound({ correct: true, responseTime: 1300 });
+      completeRound({ correct: true, responseTimeMs: 1300 });
       expect(useTrainingStore.getState().activeSession?.currentRound).toBe(3);
     });
 
@@ -232,10 +232,10 @@ describe('trainingStore', () => {
       await expect(endSession()).resolves.not.toThrow();
     });
 
-    it('[P2] should not crash when calling updateRound without active session', () => {
-      const { updateRound } = useTrainingStore.getState();
+    it('[P2] should not crash when calling completeRound without active session', () => {
+      const { completeRound } = useTrainingStore.getState();
 
-      expect(() => updateRound({ correct: true, responseTime: 1000 })).not.toThrow();
+      expect(() => completeRound({ correct: true, responseTimeMs: 1000 })).not.toThrow();
     });
   });
 
@@ -277,7 +277,7 @@ describe('trainingStore', () => {
     });
 
     it('[AC10] should reset timer to difficulty time after each round', () => {
-      const { startSession, updateRound } = useTrainingStore.getState();
+      const { startSession, completeRound } = useTrainingStore.getState();
 
       startSession('pattern-recognition', 'easy'); // Timer: 15s
 
@@ -285,7 +285,7 @@ describe('trainingStore', () => {
       expect(initialTimer).toBe(15);
 
       // Complete a round
-      updateRound({ correct: true, responseTime: 3000 });
+      completeRound({ correct: true, responseTimeMs: 3000 });
 
       // Timer should reset to 15s for next round
       const timerAfterRound = useTrainingStore.getState().activeSession?.timer;

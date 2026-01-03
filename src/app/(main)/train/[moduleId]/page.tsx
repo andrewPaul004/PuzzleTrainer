@@ -16,18 +16,20 @@
 
 'use client';
 
-import { use, useState, useCallback } from 'react';
+import { use, useState, useCallback, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CountdownTimer } from '@/components/training/countdown-timer';
 import { ExerciseContainer } from '@/components/training/exercise-container';
+import { FeedbackFlash } from '@/components/training/feedback-flash';
 import { getSkillById, type Skill } from '@/lib/constants/skills';
 import { useTrainingStore } from '@/lib/stores/training-store';
 import { useSettingsStore } from '@/lib/stores/settings-store';
+import { useAudio } from '@/hooks/use-audio';
 
-type SessionState = 'intro' | 'countdown' | 'exercise' | 'complete';
+type SessionState = 'intro' | 'countdown' | 'exercise' | 'feedback' | 'complete';
 type Difficulty = 'easy' | 'medium' | 'hard';
 
 export default function TrainingModulePage({ params }: { params: Promise<{ moduleId: string }> }) {
@@ -40,15 +42,27 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
   // State management
   const [sessionState, setSessionState] = useState<SessionState>('intro');
   const [selectedDifficulty, setSelectedDifficulty] = useState<Difficulty | null>(null);
+  const [feedbackType, setFeedbackType] = useState<'correct' | 'incorrect' | null>(null);
+  const [roundStartTime, setRoundStartTime] = useState<number>(0);
 
   // Zustand stores
-  const { activeSession, startSession, updateRound, endSession } = useTrainingStore();
+  const { activeSession, startSession, completeRound, endSession } = useTrainingStore();
   const { defaultDifficulty } = useSettingsStore();
+
+  // Audio feedback
+  const { playCorrect, playIncorrect } = useAudio();
 
   // Initialize difficulty from settings on first render
   if (selectedDifficulty === null && defaultDifficulty) {
     setSelectedDifficulty(defaultDifficulty);
   }
+
+  // Set round start time when entering exercise state
+  useEffect(() => {
+    if (sessionState === 'exercise') {
+      setRoundStartTime(Date.now());
+    }
+  }, [sessionState, activeSession?.currentRound]);
 
   // Handle invalid moduleId
   if (!skill) {
@@ -108,23 +122,34 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
     setSessionState('exercise');
   }, []);
 
+  // Handle placeholder exercise response
+  const handleExerciseResponse = useCallback((correct: boolean) => {
+    if (!activeSession) return;
+
+    // Calculate response time
+    const responseTimeMs = Date.now() - roundStartTime;
+
+    // Show feedback (AC1)
+    setFeedbackType(correct ? 'correct' : 'incorrect');
+    setSessionState('feedback');
+
+    // Play audio feedback (AC2)
+    if (correct) {
+      playCorrect();
+    } else {
+      playIncorrect();
+    }
+
+    // Record round result (AC4, AC5)
+    completeRound({ correct, responseTimeMs });
+  }, [activeSession, roundStartTime, playCorrect, playIncorrect, completeRound]);
+
   // Handle timer completion
   const handleTimerComplete = useCallback(() => {
     // In a real implementation, this would auto-submit the current exercise
-    // For now, we'll just advance to next round
-    if (activeSession) {
-      const isLastRound = activeSession.currentRound >= activeSession.totalRounds;
-
-      if (isLastRound) {
-        // Complete session
-        endSession();
-        setSessionState('complete');
-      } else {
-        // Advance to next round (with placeholder response)
-        updateRound({ correct: false, responseTime: activeSession.timer * 1000 });
-      }
-    }
-  }, [activeSession, updateRound, endSession]);
+    // For now, we'll treat timeout as incorrect answer
+    handleExerciseResponse(false);
+  }, [handleExerciseResponse]);
 
   // Handle exit
   const handleExit = useCallback(async () => {
@@ -137,30 +162,48 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
     router.push('/train');
   }, [activeSession, endSession, router]);
 
-  // Handle placeholder exercise response
-  const handleExerciseResponse = useCallback((correct: boolean, responseTime: number) => {
-    if (!activeSession) return;
+  // Handle feedback flash complete (AC3)
+  const handleFeedbackComplete = useCallback(() => {
+    setFeedbackType(null);
 
-    // Record round result
-    updateRound({ correct, responseTime });
+    // 500ms pause before next round (AC3)
+    setTimeout(() => {
+      if (!activeSession) return;
 
-    // Check if session complete
-    const isLastRound = activeSession.currentRound >= activeSession.totalRounds;
+      // Check if session complete
+      const isLastRound = activeSession.currentRound > activeSession.totalRounds;
 
-    if (isLastRound) {
-      // Complete session
-      endSession();
-      setSessionState('complete');
-    } else {
-      // Continue to next round (in real implementation, would show feedback first)
-      // For now, round is already incremented by updateRound
-    }
-  }, [activeSession, updateRound, endSession]);
+      if (isLastRound) {
+        // Complete session
+        endSession();
+        setSessionState('complete');
+      } else {
+        // Continue to next round
+        setSessionState('exercise');
+      }
+    }, 500);
+  }, [activeSession, endSession]);
 
-  // Intro Screen
-  if (sessionState === 'intro') {
-    return (
-      <div className="min-h-screen flex items-center justify-center p-4">
+  // Render function
+  return (
+    <>
+      {/* Feedback Flash Overlay (AC1, AC7, AC8) */}
+      <FeedbackFlash type={feedbackType} onComplete={handleFeedbackComplete} />
+
+      {/* Session Content */}
+      {renderSessionContent()}
+    </>
+  );
+
+  // Session content renderer
+  function renderSessionContent() {
+    // Safety check (should never happen due to earlier checks)
+    if (!skill) return null;
+
+    // Intro Screen
+    if (sessionState === 'intro') {
+      return (
+        <div className="min-h-screen flex items-center justify-center p-4">
         <Card className="max-w-2xl w-full">
           <CardHeader>
             <CardTitle className="text-3xl">{skill.name}</CardTitle>
@@ -215,19 +258,19 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
               Start Training
             </Button>
           </CardFooter>
-        </Card>
-      </div>
-    );
-  }
+          </Card>
+        </div>
+      );
+    }
 
-  // Countdown Screen
-  if (sessionState === 'countdown') {
-    return <CountdownTimer onComplete={handleCountdownComplete} />;
-  }
+    // Countdown Screen
+    if (sessionState === 'countdown') {
+      return <CountdownTimer onComplete={handleCountdownComplete} />;
+    }
 
-  // Exercise Screen
-  if (sessionState === 'exercise' && activeSession) {
-    return (
+    // Exercise Screen (AC6: feedback does not interrupt timer)
+    if ((sessionState === 'exercise' || sessionState === 'feedback') && activeSession) {
+      return (
       <ExerciseContainer
         moduleId={moduleId}
         difficulty={activeSession.difficulty}
@@ -255,7 +298,7 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
             <Button
               variant="outline"
               size="lg"
-              onClick={() => handleExerciseResponse(true, 2000)}
+              onClick={() => handleExerciseResponse(true)}
               data-testid="placeholder-correct"
             >
               Correct Answer (Placeholder)
@@ -263,7 +306,7 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
             <Button
               variant="outline"
               size="lg"
-              onClick={() => handleExerciseResponse(false, 3000)}
+              onClick={() => handleExerciseResponse(false)}
               data-testid="placeholder-incorrect"
             >
               Incorrect Answer (Placeholder)
@@ -273,14 +316,14 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
           <div className="text-xs text-muted-foreground">
             Round {activeSession.currentRound} / {activeSession.totalRounds} • Score: {activeSession.score}
           </div>
-        </div>
-      </ExerciseContainer>
-    );
-  }
+          </div>
+        </ExerciseContainer>
+      );
+    }
 
-  // Complete Screen
-  if (sessionState === 'complete') {
-    return (
+    // Complete Screen
+    if (sessionState === 'complete') {
+      return (
       <div className="min-h-screen flex items-center justify-center p-4">
         <Card className="max-w-md w-full">
           <CardHeader>
@@ -320,11 +363,12 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
               Train Again
             </Button>
           </CardFooter>
-        </Card>
-      </div>
-    );
-  }
+          </Card>
+        </div>
+      );
+    }
 
-  // Fallback (should never reach here)
-  return null;
+    // Fallback (should never reach here)
+    return null;
+  }
 }
