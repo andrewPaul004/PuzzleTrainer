@@ -28,7 +28,7 @@ describe('Session Completion Integration - Story 3.4', () => {
     await db.syncQueue.clear();
 
     // Reset training store
-    useTrainingStore.getState().reset?.();
+    useTrainingStore.getState().resetSession();
   });
 
   afterEach(async () => {
@@ -44,16 +44,13 @@ describe('Session Completion Integration - Story 3.4', () => {
       const store = useTrainingStore.getState();
 
       // Initialize session
-      await store.startSession?.(testModuleId, 'easy', testUserId);
+      await store.startSession?.(testModuleId, 'easy');
 
       // Complete 10 rounds
       for (let i = 0; i < 10; i++) {
         await store.completeRound?.({
-          roundNumber: i + 1,
           correct: i < 7, // 7 correct, 3 incorrect = 70% score
           responseTimeMs: 5000,
-          userAnswer: 'option-a',
-          correctAnswer: i < 7 ? 'option-a' : 'option-b',
         });
       }
 
@@ -75,15 +72,12 @@ describe('Session Completion Integration - Story 3.4', () => {
     it('[AC9] @P1 should calculate correct score from round results', async () => {
       // GIVEN: Session with 8 correct, 2 incorrect (80% score)
       const store = useTrainingStore.getState();
-      await store.startSession?.(testModuleId, 'medium', testUserId);
+      await store.startSession?.(testModuleId, 'medium');
 
       for (let i = 0; i < 10; i++) {
         await store.completeRound?.({
-          roundNumber: i + 1,
           correct: i < 8, // 8 correct
           responseTimeMs: 5000,
-          userAnswer: 'option-a',
-          correctAnswer: i < 8 ? 'option-a' : 'option-b',
         });
       }
 
@@ -97,15 +91,12 @@ describe('Session Completion Integration - Story 3.4', () => {
     it('[AC2] @P1 should calculate correct XP earned', async () => {
       // GIVEN: Session with 100% score
       const store = useTrainingStore.getState();
-      await store.startSession?.(testModuleId, 'hard', testUserId);
+      await store.startSession?.(testModuleId, 'hard');
 
       for (let i = 0; i < 10; i++) {
         await store.completeRound?.({
-          roundNumber: i + 1,
           correct: true, // All correct
           responseTimeMs: 3000,
-          userAnswer: 'option-a',
-          correctAnswer: 'option-a',
         });
       }
 
@@ -121,17 +112,14 @@ describe('Session Completion Integration - Story 3.4', () => {
       const store = useTrainingStore.getState();
       const startTime = Date.now();
 
-      await store.startSession?.(testModuleId, 'easy', testUserId);
+      await store.startSession?.(testModuleId, 'easy');
 
       // Simulate some time passing (use store's startedAt)
       // Complete rounds quickly
       for (let i = 0; i < 10; i++) {
         await store.completeRound?.({
-          roundNumber: i + 1,
           correct: true,
           responseTimeMs: 2000,
-          userAnswer: 'option-a',
-          correctAnswer: 'option-a',
         });
       }
 
@@ -146,38 +134,28 @@ describe('Session Completion Integration - Story 3.4', () => {
     it('[AC4] @P1 should calculate accuracy breakdown', async () => {
       // GIVEN: Session with 6 correct, 3 incorrect, 1 timed out
       const store = useTrainingStore.getState();
-      await store.startSession?.(testModuleId, 'medium', testUserId);
+      await store.startSession?.(testModuleId, 'medium');
 
       // 6 correct
       for (let i = 0; i < 6; i++) {
         await store.completeRound?.({
-          roundNumber: i + 1,
           correct: true,
           responseTimeMs: 4000,
-          userAnswer: 'option-a',
-          correctAnswer: 'option-a',
         });
       }
 
       // 3 incorrect
       for (let i = 6; i < 9; i++) {
         await store.completeRound?.({
-          roundNumber: i + 1,
           correct: false,
           responseTimeMs: 5000,
-          userAnswer: 'option-b',
-          correctAnswer: 'option-a',
         });
       }
 
       // 1 timed out
       await store.completeRound?.({
-        roundNumber: 10,
         correct: false,
         responseTimeMs: 10000, // Exceeded time limit
-        userAnswer: null, // No answer
-        correctAnswer: 'option-a',
-        timedOut: true,
       });
 
       // WHEN: Ending session
@@ -192,15 +170,12 @@ describe('Session Completion Integration - Story 3.4', () => {
     it('[AC5] @P1 should detect personal best for first session', async () => {
       // GIVEN: No previous sessions for this module
       const store = useTrainingStore.getState();
-      await store.startSession?.(testModuleId, 'easy', testUserId);
+      await store.startSession?.(testModuleId, 'easy');
 
       for (let i = 0; i < 10; i++) {
         await store.completeRound?.({
-          roundNumber: i + 1,
           correct: i < 5, // 50% score
           responseTimeMs: 5000,
-          userAnswer: 'option-a',
-          correctAnswer: i < 5 ? 'option-a' : 'option-b',
         });
       }
 
@@ -231,15 +206,12 @@ describe('Session Completion Integration - Story 3.4', () => {
 
       // WHEN: Completing new session with 85% score
       const store = useTrainingStore.getState();
-      await store.startSession?.(testModuleId, 'medium', testUserId);
+      await store.startSession?.(testModuleId, 'medium');
 
       for (let i = 0; i < 10; i++) {
         await store.completeRound?.({
-          roundNumber: i + 1,
           correct: i < 8 || i === 9, // 9 correct = 90% (beats 70%)
           responseTimeMs: 5000,
-          userAnswer: 'option-a',
-          correctAnswer: i < 8 || i === 9 ? 'option-a' : 'option-b',
         });
       }
 
@@ -254,15 +226,12 @@ describe('Session Completion Integration - Story 3.4', () => {
     it('[AC10] @P1 should add session to sync queue on completion', async () => {
       // GIVEN: Active session
       const store = useTrainingStore.getState();
-      await store.startSession?.(testModuleId, 'easy', testUserId);
+      await store.startSession?.(testModuleId, 'easy');
 
       for (let i = 0; i < 10; i++) {
         await store.completeRound?.({
-          roundNumber: i + 1,
           correct: true,
           responseTimeMs: 5000,
-          userAnswer: 'option-a',
-          correctAnswer: 'option-a',
         });
       }
 
@@ -271,29 +240,26 @@ describe('Session Completion Integration - Story 3.4', () => {
 
       // THEN: Sync queue entry exists
       const syncEntries = await db.syncQueue
-        .where('entityType')
-        .equals('session')
+        .where('table')
+        .equals('sessions')
         .toArray();
 
       expect(syncEntries.length).toBeGreaterThan(0);
 
       const latestEntry = syncEntries[syncEntries.length - 1];
-      expect(latestEntry.operation).toMatch(/session.*complete/i);
-      expect(latestEntry.entityId).toBe(store.sessionId);
+      expect(latestEntry.operation).toBe('update');
+      expect(latestEntry.recordId).toBe(store.sessionId);
     });
 
     it('[AC10] @P1 should mark session as not synced', async () => {
       // GIVEN: Active session
       const store = useTrainingStore.getState();
-      await store.startSession?.(testModuleId, 'easy', testUserId);
+      await store.startSession?.(testModuleId, 'easy');
 
       for (let i = 0; i < 10; i++) {
         await store.completeRound?.({
-          roundNumber: i + 1,
           correct: true,
           responseTimeMs: 5000,
-          userAnswer: 'option-a',
-          correctAnswer: 'option-a',
         });
       }
 
@@ -322,15 +288,12 @@ describe('Session Completion Integration - Story 3.4', () => {
 
       // WHEN: Completing session
       const store = useTrainingStore.getState();
-      await store.startSession?.(testModuleId, 'easy', testUserId);
+      await store.startSession?.(testModuleId, 'easy');
 
       for (let i = 0; i < 10; i++) {
         await store.completeRound?.({
-          roundNumber: i + 1,
           correct: true,
           responseTimeMs: 5000,
-          userAnswer: 'option-a',
-          correctAnswer: 'option-a',
         });
       }
 
@@ -361,15 +324,12 @@ describe('Session Completion Integration - Story 3.4', () => {
 
       // WHEN: Completing session
       const store = useTrainingStore.getState();
-      await store.startSession?.(testModuleId, 'easy', testUserId);
+      await store.startSession?.(testModuleId, 'easy');
 
       for (let i = 0; i < 10; i++) {
         await store.completeRound?.({
-          roundNumber: i + 1,
           correct: true,
           responseTimeMs: 5000,
-          userAnswer: 'option-a',
-          correctAnswer: 'option-a',
         });
       }
 
@@ -393,15 +353,12 @@ describe('Session Completion Integration - Story 3.4', () => {
 
       // WHEN: Completing session
       const store = useTrainingStore.getState();
-      await store.startSession?.(testModuleId, 'easy', testUserId);
+      await store.startSession?.(testModuleId, 'easy');
 
       for (let i = 0; i < 10; i++) {
         await store.completeRound?.({
-          roundNumber: i + 1,
           correct: true,
           responseTimeMs: 5000,
-          userAnswer: 'option-a',
-          correctAnswer: 'option-a',
         });
       }
 
@@ -435,14 +392,11 @@ describe('Session Completion Integration - Story 3.4', () => {
       const store = useTrainingStore.getState();
 
       // Session 1: 100% score
-      await store.startSession?.(testModuleId, 'easy', testUserId);
+      await store.startSession?.(testModuleId, 'easy');
       for (let i = 0; i < 10; i++) {
         await store.completeRound?.({
-          roundNumber: i + 1,
           correct: true,
           responseTimeMs: 5000,
-          userAnswer: 'option-a',
-          correctAnswer: 'option-a',
         });
       }
       await store.endSession?.();

@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -19,6 +20,79 @@ export interface SessionCompleteProps {
   onBackToModules: () => void;
 }
 
+/**
+ * Confetti Component
+ * Animated confetti particles for high score celebration
+ */
+function Confetti() {
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+
+    // Check for prefers-reduced-motion (with fallback for test environments)
+    if (typeof window !== 'undefined' && window.matchMedia) {
+      const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+      setPrefersReducedMotion(mediaQuery.matches);
+
+      // Listen for changes
+      const handler = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
+      mediaQuery.addEventListener('change', handler);
+      return () => mediaQuery.removeEventListener('change', handler);
+    }
+  }, []);
+
+  // Don't render until mounted (client-side only) or if user prefers reduced motion
+  if (!isMounted || prefersReducedMotion) {
+    return null;
+  }
+
+  // Generate random confetti particles
+  const particles = Array.from({ length: 50 }, (_, i) => ({
+    id: i,
+    x: Math.random() * 100, // Random horizontal position (%)
+    delay: Math.random() * 0.5, // Random delay for stagger effect
+    duration: 2 + Math.random() * 2, // Random duration (2-4s)
+    rotation: Math.random() * 360, // Random initial rotation
+    color: ['#8b5cf6', '#10b981', '#f43f5e', '#3b82f6', '#f59e0b'][Math.floor(Math.random() * 5)],
+  }));
+
+  return (
+    <div
+      data-testid="confetti"
+      className="absolute inset-0 pointer-events-none overflow-hidden"
+      aria-hidden="true"
+    >
+      {particles.map((particle) => (
+        <motion.div
+          key={particle.id}
+          className="absolute top-0 w-2 h-2 rounded-sm"
+          style={{
+            left: `${particle.x}%`,
+            backgroundColor: particle.color,
+          }}
+          initial={{
+            y: -20,
+            opacity: 1,
+            rotate: particle.rotation,
+          }}
+          animate={{
+            y: typeof window !== 'undefined' ? window.innerHeight + 20 : 1000,
+            opacity: 0,
+            rotate: particle.rotation + 360,
+          }}
+          transition={{
+            duration: particle.duration,
+            delay: particle.delay,
+            ease: 'linear',
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 export function SessionComplete({
   score,
   xpEarned,
@@ -33,9 +107,7 @@ export function SessionComplete({
 
   return (
     <div className="flex flex-col items-center justify-center min-h-screen p-6 bg-background">
-      {isHighScore && (
-        <div data-testid="confetti" className="absolute inset-0 pointer-events-none" />
-      )}
+      {isHighScore && <Confetti />}
 
       <motion.div
         initial={{ opacity: 0, y: 20 }}

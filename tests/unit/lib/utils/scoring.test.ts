@@ -236,5 +236,97 @@ describe('Scoring Utilities', () => {
       const result = await isPersonalBest(80, testModuleId, testUserId);
       expect(result).toBe(true);
     });
+
+    it('handles sessions with zero score correctly', async () => {
+      await db.sessions.add({
+        id: 'session-1',
+        userId: testUserId,
+        moduleId: testModuleId,
+        skillId: testModuleId,
+        difficulty: 'medium' as const,
+        startedAt: new Date(Date.now() - 86400000),
+        completedAt: new Date(Date.now() - 86400000),
+        durationMs: 300000,
+        score: 0,
+        rounds: [],
+        xpEarned: 10,
+        status: 'completed' as const,
+        synced: false,
+      });
+
+      const result = await isPersonalBest(1, testModuleId, testUserId);
+      expect(result).toBe(true);
+    });
+
+    it('correctly identifies personal best with score of 100', async () => {
+      await db.sessions.add({
+        id: 'session-1',
+        userId: testUserId,
+        moduleId: testModuleId,
+        skillId: testModuleId,
+        difficulty: 'medium' as const,
+        startedAt: new Date(Date.now() - 86400000),
+        completedAt: new Date(Date.now() - 86400000),
+        durationMs: 300000,
+        score: 100,
+        rounds: [],
+        xpEarned: 50,
+        status: 'completed' as const,
+        synced: false,
+      });
+
+      const result = await isPersonalBest(100, testModuleId, testUserId);
+      expect(result).toBe(false);
+    });
+  });
+
+  describe('XP Calculation Edge Cases', () => {
+    it('handles fractional scores correctly', () => {
+      expect(calculateXP(1)).toBe(10);
+      expect(calculateXP(5)).toBe(12);
+      expect(calculateXP(25)).toBe(20);
+      expect(calculateXP(75)).toBe(40);
+      expect(calculateXP(99)).toBe(50);
+    });
+
+    it('returns deterministic results for same input', () => {
+      const score1 = calculateXP(42);
+      const score2 = calculateXP(42);
+      expect(score1).toBe(score2);
+    });
+
+    it('follows formula: 10 + (score/100 * 40)', () => {
+      for (let score = 0; score <= 100; score += 5) {
+        const expected = Math.round(10 + (score / 100) * 40);
+        expect(calculateXP(score)).toBe(expected);
+      }
+    });
+  });
+
+  describe('Duration Formatting Edge Cases', () => {
+    it('handles exactly 1 hour duration', () => {
+      expect(formatDuration(3600000)).toBe('1:00:00');
+    });
+
+    it('handles duration slightly under 1 hour', () => {
+      expect(formatDuration(3599999)).toBe('59:59');
+    });
+
+    it('handles multiple hours correctly', () => {
+      expect(formatDuration(7200000)).toBe('2:00:00');
+      expect(formatDuration(10800000)).toBe('3:00:00');
+    });
+
+    it('maintains zero-padding in all components', () => {
+      expect(formatDuration(61000)).toBe('1:01');
+      expect(formatDuration(61000)).not.toMatch(/1:1$/);
+      expect(formatDuration(3605000)).toBe('1:00:05');
+      expect(formatDuration(3605000)).not.toMatch(/1:0:5$/);
+    });
+
+    it('handles very small durations', () => {
+      expect(formatDuration(1000)).toBe('0:01');
+      expect(formatDuration(999)).toBe('0:00');
+    });
   });
 });

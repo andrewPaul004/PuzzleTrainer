@@ -271,9 +271,9 @@ test.describe('Session Completion & Scoring - Story 3.4', () => {
 
     // Verify sync queue entry exists
     expect(syncQueueEntry).toBeTruthy();
-    expect(syncQueueEntry.operation).toMatch(/session.*complete/i);
-    expect(syncQueueEntry.entityType).toBe('session');
-    expect(syncQueueEntry.entityId).toBeTruthy();
+    expect(syncQueueEntry.operation).toBe('update');
+    expect(syncQueueEntry.table).toBe('sessions');
+    expect(syncQueueEntry.recordId).toBeTruthy();
   });
 
   test('[AC11] @P1 Skill progress updated after session completion', async ({ page }) => {
@@ -314,17 +314,19 @@ test.describe('Session Completion & Scoring - Story 3.4', () => {
     // Verify progress was updated
     expect(updatedProgress).toBeTruthy();
 
-    if (initialProgress) {
+    if (initialProgress && updatedProgress) {
       // Sessions completed should increment
       expect(updatedProgress.sessionsCompleted).toBeGreaterThan(initialProgress.sessionsCompleted);
-    } else {
+    } else if (updatedProgress) {
       // First session for this skill
       expect(updatedProgress.sessionsCompleted).toBe(1);
     }
 
     // lastTrainedAt should be recent
-    const lastTrainedMs = new Date(updatedProgress.lastTrainedAt).getTime();
-    const nowMs = Date.now();
-    expect(nowMs - lastTrainedMs).toBeLessThan(10000); // Within 10 seconds
+    if (updatedProgress) {
+      const lastTrainedMs = new Date(updatedProgress.lastTrainedAt).getTime();
+      const nowMs = Date.now();
+      expect(nowMs - lastTrainedMs).toBeLessThan(10000); // Within 10 seconds
+    }
   });
 });
