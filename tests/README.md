@@ -225,9 +225,48 @@ Will be added in Epic 2+ for auth, API requests, database operations.
 - Component Tests: 19 tests (shadcn/ui components, requires CT setup)
 - Total: 141 test scenarios
 
-**Combined Total: 186 test scenarios**
+**Story 3.2: Training Session Container Flow**
+- Status: ✅ GREEN phase complete (all tests passing)
+- E2E Tests: 8 tests
+- Component Tests: 6 tests
+- Unit Tests: 24 tests
+- Integration Tests: 5 tests
+- Total: 43 test scenarios
 
-See `docs/tests/test-automation-summary-story-1-2.md` for Story 1.2 automation details.
+**Story 3.3: Exercise Feedback System**
+- Status: ✅ Test automation complete (RED phase)
+- E2E Tests: 10 tests (visual/audio feedback, timing)
+- Component Tests: 9 tests (FeedbackFlash component)
+- Unit Tests: 18 tests (audio utilities, use-audio hook)
+- Integration Tests: 8 tests (feedback flow integration)
+- Total: 45 test scenarios
+- Acceptance Criteria Coverage: 100% (all 8 ACs covered)
+
+See `docs/tests/automation-summary-story-3-3.md` for Story 3.3 automation details.
+
+**Combined Total: 231 test scenarios** (up from 186)
+
+### Running Story 3.3 Tests
+
+```bash
+# All Story 3.3 tests
+npm run test -- --grep "3.3|feedback|FeedbackFlash|Exercise Feedback"
+
+# E2E tests
+npx playwright test 05-exercise-feedback-system.spec.ts
+
+# Component tests
+npm run test -- feedback-flash.test.tsx
+
+# Unit tests
+npm run test -- tests/unit/lib/audio/ tests/unit/hooks/use-audio.test.ts
+
+# Integration tests
+npm run test -- tests/integration/feedback-flow.test.tsx
+
+# P0 + P1 tests only
+npm run test -- --grep "@P0|@P1"
+```
 
 ## Test Reports
 

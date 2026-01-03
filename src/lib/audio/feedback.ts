@@ -7,11 +7,11 @@ let incorrectAudio: HTMLAudioElement | null = null;
 // Preload audio files on module load (client-side only)
 if (typeof window !== 'undefined') {
   try {
-    correctAudio = new Audio('/audio/correct.mp3');
+    correctAudio = new Audio('/audio/correct.wav');
     correctAudio.volume = 0.7; // AC2: Default volume
     correctAudio.preload = 'auto'; // AC2: Preload for instant playback
 
-    incorrectAudio = new Audio('/audio/incorrect.mp3');
+    incorrectAudio = new Audio('/audio/incorrect.wav');
     incorrectAudio.volume = 0.7;
     incorrectAudio.preload = 'auto';
   } catch (error) {
