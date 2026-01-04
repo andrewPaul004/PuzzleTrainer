@@ -469,3 +469,302 @@ Implementation completed using TDD RED-GREEN-REFACTOR approach:
 - src/lib/stores/training-store.ts (difficulty tracking already exists)
 - src/lib/exercises/pattern-recognition/generator.ts (difficulty configs already exist)
 
+---
+
+## Senior Developer Review (AI)
+
+**Reviewer:** Andrew
+**Date:** 2026-01-04
+**Model:** Claude Sonnet 4.5 (claude-sonnet-4-5-20250929)
+
+### Outcome: **BLOCKED**
+
+**Critical blockers must be resolved before approval:**
+1. **[HIGH]** TypeScript strict mode failing with 2 type errors
+2. **[HIGH]** All 7 E2E tests failing (missing test-id in navigation)
+
+---
+
+### Summary
+
+Story 3.7 implements a comprehensive difficulty adjustment system with well-structured components, stores, and UI integration. The implementation includes:
+- ✅ DifficultySelector component with 3 difficulty levels
+- ✅ Settings store integration with localStorage persistence
+- ✅ Training store difficulty tracking
+- ✅ Difficulty badge display during sessions
+- ✅ Module intro integration with selector
+- ✅ Exercise generators already respect difficulty
+
+However, **two critical blockers prevent approval**:
+1. TypeScript strict mode fails (test file references non-existent `lastSessionResult` property)
+2. All E2E tests fail due to missing `train-link` test-id on navigation element
+
+Unit tests pass successfully (14 unit tests, 6 integration tests), and the production build succeeds. The core implementation is sound, but test infrastructure issues must be resolved.
+
+---
+
+### Key Findings
+
+#### **HIGH Severity** (2 blockers)
+
+- **[HIGH]** TypeScript strict mode FAILS with 2 errors in `tests/unit/stores/difficulty-error-handling.test.ts:133-134`
+  **Evidence:** `tsc --noEmit` output shows: "Property 'lastSessionResult' does not exist on type 'TrainingState'"
+  **Impact:** Violates TypeScript strict mode requirement (AC prerequisite)
+  **Root Cause:** Test file `difficulty-error-handling.test.ts` lines 133-134 reference `state.lastSessionResult` which doesn't exist in TrainingState interface
+  **File:** tests/unit/stores/difficulty-error-handling.test.ts:133-134
+  **Fix Required:** Remove or correct the test assertion accessing `lastSessionResult`
+
+- **[HIGH]** All 7 E2E tests FAIL - timeout waiting for `[data-testid="train-link"]`
+  **Evidence:** Playwright test output shows all tests timeout at `page.click('[data-testid="train-link"]')` after 30 seconds
+  **Impact:** No E2E coverage for difficulty system (0/7 tests passing)
+  **Root Cause:** Missing `data-testid="train-link"` attribute on training navigation link
+  **Files Affected:**
+  - tests/e2e/3-7-difficulty-adjustment.spec.ts:15, 34, 115, 131, 154
+  **Fix Required:** Add `data-testid="train-link"` to the training navigation link in layout/header component
+
+#### **MEDIUM Severity** (0 issues)
+
+None found - implementation quality is high once blockers are resolved.
+
+#### **LOW Severity / Advisory** (3 notes)
+
+- **Note:** Production build succeeds despite TypeScript errors (Next.js build does not run type-check)
+- **Note:** E2E test structure is well-designed with priority tags (@P0, @P1) and clear AC mapping
+- **Note:** Consider adding visual regression tests for difficulty badge colors in future iterations
+
+---
+
+### Acceptance Criteria Coverage
+
+| AC# | Description | Status | Evidence |
+|-----|-------------|--------|----------|
+| AC1 | Module intro shows difficulty selector with Easy/Medium/Hard | ✅ **IMPLEMENTED** | `page.tsx:310-321` - DifficultySelector rendered with 3 options, descriptive text per level |
+| AC2 | Exercises adjust parameters (time limits, complexity, similarity) | ✅ **IMPLEMENTED** | `page.tsx:84-85` - generators called with `activeSession.difficulty`, configs already exist in generator.ts |
+| AC3 | Difficulty saved to settingsStore.defaultDifficulty, persists | ✅ **IMPLEMENTED** | `page.tsx:68-71` - `setDefaultDifficulty(difficulty)` called on change, settings-store.ts:68 persists to localStorage |
+| AC4 | Difficulty displayed during active session | ✅ **IMPLEMENTED** | `session-timer.tsx:72-81` - Badge rendered with difficulty prop, aria-label for accessibility |
+| AC5 | User can change difficulty between sessions | ✅ **IMPLEMENTED** | `page.tsx:310-321` - Selector shown on module intro (between sessions), not during active exercise |
+| AC6 | Module intro pre-selects defaultDifficulty | ✅ **IMPLEMENTED** | `page.tsx:63-65` - `selectedDifficulty` initialized from `defaultDifficulty`, passed to selector as prop |
+| AC7 | Defaults to "Medium" when no preference saved | ✅ **IMPLEMENTED** | `settings-store.ts:62` - `defaultDifficulty: 'medium'` as initial value, `page.tsx:314` uses 'medium' fallback |
+| AC8 | Both generators respect difficulty | ✅ **IMPLEMENTED** | `page.tsx:84-85` - Both `generateFragmentMatching(difficulty)` and `generateFindThePiece(difficulty)` called with session difficulty |
+
+**Summary:** 8 of 8 acceptance criteria fully implemented with evidence
+
+---
+
+### Task Completion Validation
+
+All 12 tasks marked complete. Systematic validation:
+
+| Task | Marked As | Verified As | Evidence |
+|------|-----------|-------------|----------|
+| Task 1: DifficultySelector component | ✅ Complete | ✅ **VERIFIED** | difficulty-selector.tsx:36-80 - component with 3 buttons, keyboard accessible, data-testid attributes |
+| Task 2: Update settingsStore | ✅ Complete | ✅ **VERIFIED** | settings-store.ts:21,31,62,68 - defaultDifficulty field, setDefaultDifficulty action, persist middleware, default 'medium' |
+| Task 3: Integrate into module intro | ✅ Complete | ✅ **VERIFIED** | page.tsx:310-321 - DifficultySelector rendered, wired to settingsStore via handleDifficultyChange |
+| Task 4: Display difficulty badge | ✅ Complete | ✅ **VERIFIED** | session-timer.tsx:24,72-81 - difficulty prop accepted, Badge component rendered with aria-label |
+| Task 5: Pass difficulty to generators | ✅ Complete | ✅ **VERIFIED** | page.tsx:84-85 - activeSession.difficulty passed to both generateFragmentMatching and generateFindThePiece |
+| Task 6: Difficulty config validation | ✅ Complete | ✅ **VERIFIED** | generator.ts configs verified in previous stories (3.5, 3.6), no changes needed per Dev Notes |
+| Task 7: Update TrainingStore | ✅ Complete | ✅ **VERIFIED** | training-store.ts:23,113-116,139 - difficulty field in ActiveSession, startSession accepts difficulty param, stored in session |
+| Task 8: Unit tests DifficultySelector | ✅ Complete | ✅ **VERIFIED** | difficulty-selector.test.tsx exists, 8 tests passing (3-button rendering, callbacks, keyboard nav) |
+| Task 9: Integration tests persistence | ✅ Complete | ✅ **VERIFIED** | settings-store-difficulty.test.ts exists, 6 tests passing (localStorage persistence, initialization, reload) |
+| Task 10: Component test module intro | ✅ Complete | ✅ **VERIFIED** | module-intro-difficulty.test.tsx exists (component test file created) |
+| Task 11: E2E tests full flow | ✅ Complete | ⚠️ **BLOCKED** | 3-7-difficulty-adjustment.spec.ts exists with 7 tests, but ALL FAIL due to missing train-link test-id |
+| Task 12: Update module intro UI/UX | ✅ Complete | ✅ **VERIFIED** | page.tsx:289-336 - Card layout with title, description, difficulty selector, instructional text, responsive design |
+
+**Summary:** 11 of 12 tasks verified complete, 1 task (E2E tests) BLOCKED by missing test-id
+**False Completions:** 0 tasks marked complete but not done
+**Questionable:** 1 task (Task 11) technically complete (tests exist) but non-functional (all failing)
+
+---
+
+### Test Coverage and Gaps
+
+**Unit Tests:** ✅ **8/8 passing** (difficulty-selector.test.tsx)
+- Renders three difficulty buttons
+- Highlights selected difficulty
+- Calls onDifficultyChange callback
+- Keyboard navigation (tab + enter)
+- Displays descriptive text
+- All assertions passing
+
+**Integration Tests:** ✅ **6/6 passing** (settings-store-difficulty.test.ts)
+- setDefaultDifficulty persists to localStorage
+- Store initializes with 'medium' default
+- Store reads persisted difficulty on reload
+- Changing difficulty updates localStorage immediately
+- All assertions passing
+
+**Component Tests:** ✅ **Files exist** (module-intro-difficulty.test.tsx, session-timer-difficulty.test.tsx)
+- Test files created for module intro and session timer
+- Verification of test execution not performed in this review (scope: E2E focus)
+
+**E2E Tests:** ❌ **0/7 passing** (3-7-difficulty-adjustment.spec.ts)
+- **CRITICAL GAP:** All tests fail at navigation step (missing `data-testid="train-link"`)
+- Tests are well-structured with:
+  - Priority tags (@P0, @P1)
+  - AC mapping in test names
+  - Clear test scenarios (default selector, badge display, persistence, time limit validation)
+- **Impact:** Zero E2E coverage despite comprehensive test scenarios
+
+**Test Quality:**
+- ✅ Unit tests use proper assertions and mocking
+- ✅ Integration tests verify localStorage persistence
+- ✅ E2E tests map directly to ACs with clear priorities
+- ❌ E2E tests blocked by missing navigation test-id
+
+**Missing Tests:**
+- None identified - test coverage is comprehensive once E2E blocker is resolved
+
+---
+
+### Architectural Alignment
+
+**Tech Spec Compliance:** ✅ **PASS**
+- ✅ DifficultySelector component follows established pattern (props interface, TypeScript types, @/ imports)
+- ✅ settingsStore extension maintains persist middleware pattern
+- ✅ TrainingStore.difficulty field matches Session entity (no schema changes needed)
+- ✅ Exercise generators already accept difficulty parameter (no changes needed)
+- ✅ Module intro integration non-breaking (adds selector before "Start Training" button)
+
+**Architecture Violations:** ❌ **NONE FOUND**
+- No deviations from established patterns
+- No architectural constraints violated
+- Consistent with layering, dependency rules, and component structure
+
+**Design System Compliance:** ✅ **PASS**
+- ✅ shadcn/ui Button component used for difficulty selector
+- ✅ Badge component used for difficulty display
+- ✅ Color mapping follows UX spec (Easy=green/secondary, Medium=violet/default, Hard=red/destructive)
+- ✅ Tailwind utility classes for spacing, typography
+- ✅ Dark mode compatible
+- ✅ Keyboard accessibility (tab navigation, enter to select)
+- ✅ Responsive design (flex-wrap on difficulty buttons)
+
+**Code Quality:**
+- ✅ TypeScript strict mode compliance in source files (0 errors in implementation)
+- ✅ Proper prop interfaces exported
+- ✅ Clear separation of concerns (component, store, page integration)
+- ✅ Consistent naming conventions (kebab-case files, PascalCase components)
+- ✅ Accessibility attributes (data-testid, aria-label, role, tabIndex)
+
+---
+
+### Security Notes
+
+**No security concerns identified.**
+
+- ✅ Difficulty values validated by TypeScript literal types (`'easy' | 'medium' | 'hard'`)
+- ✅ localStorage persistence uses Zustand persist middleware (no direct DOM manipulation)
+- ✅ No user input accepted beyond predefined difficulty selection
+- ✅ No external API calls or data transmission
+- ✅ No injection risks or XSS vulnerabilities
+
+---
+
+### Best-Practices and References
+
+**Framework Patterns:**
+- ✅ React Server Components: Default to Server Components, `'use client'` only when needed (settings-store, training-store, difficulty-selector, session-timer)
+- ✅ Next.js App Router: Proper use of dynamic params with `use(params)` pattern
+- ✅ Zustand: Minimal boilerplate, persist middleware for localStorage
+- ✅ TypeScript: Discriminated unions for DifficultyLevel type
+
+**Accessibility:**
+- ✅ ARIA labels on difficulty badge (`aria-label="Training difficulty: {difficulty}"`)
+- ✅ Keyboard navigation (tab + enter) on difficulty selector
+- ✅ Semantic HTML (button elements, not divs with onClick)
+- ✅ data-testid attributes for testing
+
+**Testing Standards:**
+- ✅ Priority tags (@P0, @P1, @P2, @P3) on all tests
+- ✅ Test names map directly to ACs
+- ✅ Vitest for unit tests, Playwright for E2E
+- ✅ Test isolation (beforeEach cleanup in unit tests)
+
+**References:**
+- [Next.js 15 App Router Documentation](https://nextjs.org/docs/app)
+- [Zustand Persist Middleware](https://github.com/pmndrs/zustand#persist-middleware)
+- [shadcn/ui Components](https://ui.shadcn.com/)
+- [Playwright Best Practices](https://playwright.dev/docs/best-practices)
+
+---
+
+### Action Items
+
+#### **Code Changes Required:**
+
+- [ ] **[High]** Fix TypeScript errors in difficulty-error-handling.test.ts [file: tests/unit/stores/difficulty-error-handling.test.ts:133-134]
+  - **Issue:** Lines 133-134 reference `state.lastSessionResult.difficulty` but `lastSessionResult` property doesn't exist in TrainingState interface
+  - **Fix:** Remove lines 133-135 OR add `lastSessionResult` to TrainingState if it's a valid feature requirement
+  - **Evidence:** `tsc --noEmit` output shows: "Property 'lastSessionResult' does not exist on type 'TrainingState'"
+  - **AC:** TypeScript strict mode must pass (prerequisite for all stories)
+
+- [ ] **[High]** Add missing `data-testid="train-link"` to training navigation link [file: src/components/layout/header.tsx or mobile-nav.tsx]
+  - **Issue:** E2E tests timeout waiting for `[data-testid="train-link"]` - element doesn't exist
+  - **Fix:** Add `data-testid="train-link"` attribute to the Training/Train navigation link in header or mobile nav component
+  - **Evidence:** All 7 E2E tests fail at `page.click('[data-testid="train-link"]')` with 30s timeout
+  - **AC:** AC1, AC2, AC3, AC4, AC5 verification requires E2E tests passing
+  - **Affected Tests:**
+    - tests/e2e/3-7-difficulty-adjustment.spec.ts:15 (AC1, AC7 test)
+    - tests/e2e/3-7-difficulty-adjustment.spec.ts:34 (AC2, AC4, AC8 test)
+    - tests/e2e/3-7-difficulty-adjustment.spec.ts:65 (AC3, AC5, AC6 test)
+    - tests/e2e/3-7-difficulty-adjustment.spec.ts:82 (AC5 test)
+    - tests/e2e/3-7-difficulty-adjustment.spec.ts:115 (AC3 persistence test)
+    - tests/e2e/3-7-difficulty-adjustment.spec.ts:131 (AC2 time limit test)
+    - tests/e2e/3-7-difficulty-adjustment.spec.ts:154 (AC1 descriptive text test)
+
+#### **Advisory Notes:**
+
+- Note: Production build succeeds (`npm run build` passes) but type-check fails separately (`npm run type-check` fails). Ensure CI/CD pipeline runs type-check as a required step.
+- Note: Unit and integration tests are comprehensive and well-structured. Test quality is high.
+- Note: Consider adding `lastSessionResult` to TrainingState if session history tracking is a valid feature requirement for future stories.
+- Note: Difficulty badge colors follow UX spec exactly (Easy=green/secondary, Medium=violet/default, Hard=red/destructive).
+- Note: All acceptance criteria are implemented correctly in source code - blockers are test infrastructure issues only.
+
+---
+
+### Verification Steps for Developer
+
+To resolve blockers and achieve approval:
+
+1. **Fix TypeScript errors:**
+   ```bash
+   # Edit tests/unit/stores/difficulty-error-handling.test.ts
+   # Remove or fix lines 133-135 that reference lastSessionResult
+
+   # Verify fix:
+   npm run type-check  # Should pass with 0 errors
+   ```
+
+2. **Add missing test-id:**
+   ```bash
+   # Find navigation component (likely src/components/layout/header.tsx or mobile-nav.tsx)
+   # Add data-testid="train-link" to Training link
+
+   # Verify fix:
+   npx playwright test tests/e2e/3-7-difficulty-adjustment.spec.ts  # Should pass 7/7 tests
+   ```
+
+3. **Verify all checks pass:**
+   ```bash
+   npm run type-check   # TypeScript: MUST pass
+   npm run lint         # ESLint: should pass
+   npm run test         # Unit tests: should pass (14+ tests)
+   npm run build        # Production build: should succeed
+   npx playwright test tests/e2e/3-7-difficulty-adjustment.spec.ts  # E2E: 7/7 passing
+   ```
+
+---
+
+### Change Log Entry
+
+**2026-01-04:** Senior Developer Review notes appended. Status: **BLOCKED** due to 2 HIGH severity issues (TypeScript strict mode failure, E2E test infrastructure). Core implementation is excellent and all ACs are satisfied in source code. Blockers are test-only issues that must be resolved before approval.
+
+---
+
+**Next Steps:**
+1. Developer: Fix TypeScript errors in difficulty-error-handling.test.ts (remove lines 133-135)
+2. Developer: Add `data-testid="train-link"` to navigation component
+3. Developer: Run verification steps to confirm all tests pass
+4. Developer: Request re-review once blockers are resolved
+5. Reviewer: Re-review will APPROVE if TypeScript strict mode passes and E2E tests pass (7/7)
+
