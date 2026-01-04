@@ -91,6 +91,7 @@ export function ExerciseContainer({
             initialSeconds={timerSeconds}
             onComplete={onTimerComplete}
             isPaused={isPaused}
+            difficulty={difficulty}
           />
         </div>
       </div>

@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>3</epicId>
+    <storyId>7</storyId>
+    <title>Difficulty Adjustment System</title>
+    <status>ready-for-dev</status>
+    <generatedAt>2026-01-04</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/3-7-difficulty-adjustment-system.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user</asA>
+    <iWant>to adjust the difficulty of training exercises</iWant>
+    <soThat>I can train at a level appropriate for my skill</soThat>
+    <tasks>
+12 tasks with 94 subtasks total covering component creation, store updates, integration, testing, and validation.
+Key tasks:
+- Task 1: Create DifficultySelector component
+- Task 2: Update settingsStore with defaultDifficulty
+- Task 3: Integrate selector into module intro
+- Task 4: Display difficulty badge during session
+- Task 5: Pass difficulty to exercise generators
+- Task 6: Validate difficulty configurations
+- Task 7: Update TrainingStore to track difficulty
+- Task 8-11: Unit, integration, component, and E2E tests
+- Task 12: Update UI/UX for module intro
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+AC1: Module intro shows difficulty selector with Easy/Medium/Hard options
+AC2: Exercises adjust parameters based on difficulty (time limits, visual complexity, distractor similarity)
+AC3: Difficulty preference saved to settingsStore.defaultDifficulty and persists across sessions
+AC4: Selected difficulty level displayed during active training session
+AC5: User can change difficulty between sessions
+AC6: Module intro pre-selects defaultDifficulty from settings
+AC7: Defaults to "Medium" difficulty when no preference saved
+AC8: Both exercise generators (Fragment Matching, Find the Piece) respect difficulty setting
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <artifact>
+        <path>docs/prd.md</path>
+        <title>Product Requirements Document</title>
+        <section>Executive Summary, Core Capabilities 1-5, Training Modules</section>
+        <snippet>PuzzleTrainer is a cognitive training application for speed puzzlers. Core Capability 2 covers 4 initial training modules including Pattern Recognition Drills. Core Capability 3 provides progress tracking. Users can adjust difficulty level within training modules (FR20).</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/architecture.md</path>
+        <title>Technical Architecture</title>
+        <section>Zustand Store Implementation (lines 305-347), State Management Pattern, Exercise Generator Interface</section>
+        <snippet>settingsStore manages user preferences with persist middleware for localStorage. Interface includes: soundEnabled (boolean), defaultDifficulty ('easy'|'medium'|'hard'), theme, colorBlindMode. Actions: setSoundEnabled, setDefaultDifficulty, setTheme, setColorBlindMode. Exercise generators accept difficulty parameter and return exercise data with time limits and complexity adjusted accordingly.</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/sprint-artifacts/tech-spec-epic-3.md</path>
+        <title>Epic 3 Technical Specification</title>
+        <section>Overview (lines 12-15), Detailed Design - Services (lines 74-88), Data Models (lines 90-152), Workflows (lines 271-373), Acceptance Criteria (lines 531-623), Traceability Mapping (lines 625-652)</section>
+        <snippet>Epic 3 implements core training framework with Pattern Recognition module covering FR20 (difficulty adjustment). TrainingStore manages activeSession with difficulty field. settingsStore provides defaultDifficulty preference. Session entity includes difficulty field. Exercise generators (Fragment Matching, Find the Piece) accept difficulty parameter and adjust: time limits, piece/fragment counts, visual similarity. AC-3.7 requires difficulty selector on module intro, persisted preference, display during session, ability to change between sessions.</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/epics.md</path>
+        <title>Epics Breakdown</title>
+        <section>Story 3.7: Difficulty Adjustment System (lines 851-879)</section>
+        <snippet>Story 3.7 defines AC for difficulty selection on module intro, parameter adjustment in exercises, settingsStore persistence, display during session, ability to change between sessions. Technical notes: create difficulty configuration object per module, pass to generators, store defaultDifficulty in settingsStore, show badge on session timer, consider adaptive difficulty for future.</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/ux-design-specification.md</path>
+        <title>UX Design Specification</title>
+        <section>Design System, Theme Configuration, Component Patterns, Color Tokens</section>
+        <snippet>Energetic Purple (#8b5cf6) base color, dark mode default, violet design tokens for primary actions. Component patterns use shadcn/ui (Button, Badge, Card). Spacing from 4px base unit (--space-xs through --space-2xl). Interactive elements need hover states and keyboard accessibility.</snippet>
+      </artifact>
+    </docs>
+
+    <code>
+      <artifact>
+        <path>src/lib/stores/settings-store.ts</path>
+        <kind>store</kind>
+        <symbol>useSettingsStore</symbol>
+        <lines>1-77</lines>
+        <reason>EXISTING store managing user preferences. Already includes defaultDifficulty field and setDefaultDifficulty action with persist middleware (localStorage key: 'puzzletrainer-settings'). Story 3.7 will extend this to integrate with module intro UI and pass difficulty to session.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/stores/training-store.ts</path>
+        <kind>store</kind>
+        <symbol>useTrainingStore, ActiveSession, startSession</symbol>
+        <lines>1-313</lines>
+        <reason>EXISTING store managing active training session state. activeSession interface includes difficulty field (line 23). startSession already accepts difficulty parameter (line 113). completeRound (line 160) and endSession (line 217) use difficulty for timer management. Story 3.7 integrates UI component that calls startSession with selected difficulty.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/exercises/pattern-recognition/generator.ts</path>
+        <kind>module</kind>
+        <symbol>generateFragmentMatching, generateFindThePiece, DIFFICULTY_CONFIGS, FIND_THE_PIECE_CONFIGS</symbol>
+        <lines>1-360</lines>
+        <reason>EXISTING exercise generators already implement difficulty system. generateFragmentMatching (line 159) and generateFindThePiece (line 308) both accept difficulty parameter and use config lookups (DIFFICULTY_CONFIGS at line 52, FIND_THE_PIECE_CONFIGS at line 225). Configs define timeLimit, fragmentSizePercent, distractorCount, contrastLevel, visualSimilarity by difficulty. Story 3.7 will pass user-selected difficulty from UI to these generators.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/training/session-timer.tsx</path>
+        <kind>component</kind>
+        <symbol>SessionTimer</symbol>
+        <reason>EXISTING session timer component displays countdown during exercise. Story 3.7 will pass difficulty prop and render difficulty badge (Easy/Medium/Hard) in appropriate color (green for easy, yellow for medium, red for hard).</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/training/exercise-container.tsx</path>
+        <kind>component</kind>
+        <symbol>ExerciseContainer</symbol>
+        <reason>EXISTING full-screen training wrapper. Story 3.7 may add difficulty badge display here or in session header to make difficulty visible throughout active session.</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/(main)/train/[moduleId]/page.tsx</path>
+        <kind>page</kind>
+        <reason>EXISTING training module page with session flow logic (module intro → countdown → exercises → complete). Story 3.7 will add DifficultySelector component to module intro section, wire up to useSettingsStore for default value, and pass selectedDifficulty to startSession().</reason>
+      </artifact>
+    </code>
+
+    <dependencies>
+      <ecosystem name="node">
+        <package name="react">^18.3.0</package>
+        <package name="next">^15.0.0</package>
+        <package name="typescript">^5.0.0</package>
+        <package name="zustand">^5.0.0</package>
+        <package name="tailwindcss">^4.0.0</package>
+        <package name="framer-motion">^11.0.0</package>
+        <package name="dexie">^4.0.0</package>
+        <package name="vitest">^2.0.0</package>
+        <package name="@playwright/test">^1.0.0</package>
+      </ecosystem>
+      <internal>
+        <module name="shadcn/ui">Button, Badge (for difficulty selector and display)</module>
+        <module name="design-system">Colors (primary violet), spacing, typography from globals.css</module>
+        <module name="exercise-generators">Pattern Recognition generators already accept difficulty parameter</module>
+        <module name="dexie-schema">Session entity already includes difficulty field</module>
+      </internal>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>TypeScript strict mode must pass with zero errors</constraint>
+    <constraint>DifficultySelector component must be keyboard accessible (tab navigation, enter to select)</constraint>
+    <constraint>Difficulty preference persists to localStorage via settingsStore persist middleware</constraint>
+    <constraint>Exercise generators must already accept difficulty parameter (no generator changes needed)</constraint>
+    <constraint>Session entity in Dexie already has difficulty field (no schema changes needed)</constraint>
+    <constraint>Use shadcn/ui Button component for difficulty toggle (following design system)</constraint>
+    <constraint>Badge colors: Easy=green (#10b981), Medium=yellow (#f59e0b), Hard=red (#f43f5e)</constraint>
+    <constraint>Component must follow established pattern: props interface exported, TypeScript types, @/ imports</constraint>
+    <constraint>Responsive design required (mobile-first approach)</constraint>
+    <constraint>Reduce motion support required via prefers-reduced-motion media query</constraint>
+    <constraint>Module intro must allow changing difficulty before session starts (not during)</constraint>
+    <constraint>Default to Medium difficulty when no preference saved</constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>DifficultyLevel</name>
+      <kind>TypeScript type</kind>
+      <signature>type DifficultyLevel = 'easy' | 'medium' | 'hard';</signature>
+      <path>src/lib/exercises/pattern-recognition/types.ts or src/components/training/difficulty-selector.tsx</path>
+    </interface>
+    <interface>
+      <name>DifficultySelectorProps</name>
+      <kind>React component props interface</kind>
+      <signature>interface DifficultySelectorProps { selectedDifficulty: DifficultyLevel; onDifficultyChange: (difficulty: DifficultyLevel) => void; className?: string; }</signature>
+      <path>src/components/training/difficulty-selector.tsx</path>
+    </interface>
+    <interface>
+      <name>useSettingsStore</name>
+      <kind>Zustand store hook</kind>
+      <signature>const { defaultDifficulty, setDefaultDifficulty } = useSettingsStore();</signature>
+      <path>src/lib/stores/settings-store.ts</path>
+    </interface>
+    <interface>
+      <name>useTrainingStore.startSession</name>
+      <kind>Function</kind>
+      <signature>startSession(moduleId: string, difficulty: 'easy' | 'medium' | 'hard'): Promise&lt;void&gt;</signature>
+      <path>src/lib/stores/training-store.ts</path>
+    </interface>
+    <interface>
+      <name>generateFragmentMatching</name>
+      <kind>Function</kind>
+      <signature>async function generateFragmentMatching(difficulty: DifficultyLevel): Promise&lt;FragmentMatchingExercise&gt;</signature>
+      <path>src/lib/exercises/pattern-recognition/generator.ts</path>
+    </interface>
+    <interface>
+      <name>generateFindThePiece</name>
+      <kind>Function</kind>
+      <signature>async function generateFindThePiece(difficulty: DifficultyLevel): Promise&lt;FindThePieceExercise&gt;</signature>
+      <path>src/lib/exercises/pattern-recognition/generator.ts</path>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>Unit tests (Vitest) test DifficultySelector component rendering and callbacks. Integration tests verify settingsStore persistence to localStorage. Component tests confirm module intro displays selector and pre-selects default value. E2E tests (Playwright) cover full flow: navigate to module, select difficulty, start session, verify difficulty badge, complete round, verify time limit matches difficulty config. Test priorities: P0 (critical path), P1 (core functionality), P2 (edge cases).</standards>
+    <locations>tests/unit/components/training/difficulty-selector.test.tsx, tests/integration/settings-store-difficulty.test.ts, tests/component/module-intro.test.tsx, tests/e2e/3-7-difficulty-adjustment.spec.ts</locations>
+    <ideas>
+[P1] Test DifficultySelector renders three buttons (Easy, Medium, Hard) with correct labels
+[P1] Test DifficultySelector highlights selectedDifficulty prop with primary color
+[P1] Test DifficultySelector calls onDifficultyChange when button clicked
+[P1] Test DifficultySelector keyboard accessible (tab navigation, enter to select)
+[P1] Test DifficultySelector displays descriptive text per difficulty level
+[P1] Test settingsStore.defaultDifficulty persists to localStorage
+[P1] Test settingsStore initializes with defaultDifficulty='medium' on first load
+[P1] Test settingsStore reads persisted difficulty from localStorage on reload
+[P1] Test module intro displays DifficultySelector component
+[P1] Test module intro pre-selects defaultDifficulty from settingsStore
+[P1] Test module intro defaults to "Medium" when no preference saved
+[P1] Test module intro calls setDefaultDifficulty when difficulty changes
+[P1] Test startSession receives selected difficulty from module intro
+[P0] E2E: Navigate to Pattern Recognition module → see difficulty selector defaulting to Medium
+[P0] E2E: Select "Hard" → start session → verify "Hard" badge displayed
+[P0] E2E: Complete session → return to module intro → "Hard" still selected
+[P0] E2E: Change to "Easy" → start session → verify time limit is generous (20s for Find the Piece)
+[P0] E2E: Refresh page → verify "Easy" difficulty persists
+[P0] E2E: Verify session saved with difficulty='easy' in Dexie
+[P1] Test Fragment Matching generator receives difficulty and returns correct time limit
+[P1] Test Find the Piece generator receives difficulty and returns correct time limit
+[P2] Test difficulty configs match Tech Spec values (Easy: 15s/20s, Medium: 10s/12s, Hard: 5s/5s)
+[P2] Test fragment size varies by difficulty (Easy: 20-30%, Medium: 10-20%, Hard: 5-10%)
+[P2] Test piece count varies by difficulty (Easy: 5-8, Medium: 10-15, Hard: 20-30)
+    </ideas>
+  </tests>
+</story-context>

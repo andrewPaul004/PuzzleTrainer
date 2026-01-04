@@ -20,11 +20,11 @@ import { use, useState, useCallback, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CountdownTimer } from '@/components/training/countdown-timer';
 import { ExerciseContainer } from '@/components/training/exercise-container';
 import { FeedbackFlash } from '@/components/training/feedback-flash';
 import { SessionComplete } from '@/components/training/session-complete';
+import { DifficultySelector } from '@/components/training/difficulty-selector';
 import { FragmentMatching } from '@/components/training/exercises/fragment-matching';
 import { FindThePiece } from '@/components/training/exercises/find-the-piece';
 import { getSkillById, type Skill } from '@/lib/constants/skills';
@@ -54,7 +54,7 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
 
   // Zustand stores
   const { activeSession, startSession, completeRound, endSession } = useTrainingStore();
-  const { defaultDifficulty } = useSettingsStore();
+  const { defaultDifficulty, setDefaultDifficulty } = useSettingsStore();
 
   // Audio feedback
   const { playCorrect, playIncorrect } = useAudio();
@@ -63,6 +63,12 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
   if (selectedDifficulty === null && defaultDifficulty) {
     setSelectedDifficulty(defaultDifficulty);
   }
+
+  // Handle difficulty change and persist to settings
+  const handleDifficultyChange = useCallback((difficulty: Difficulty) => {
+    setSelectedDifficulty(difficulty);
+    setDefaultDifficulty(difficulty);
+  }, [setDefaultDifficulty]);
 
   // Generate exercise and set round start time when entering exercise state
   // Story 3.6: Alternates between Fragment Matching (even rounds) and Find the Piece (odd rounds)
@@ -303,25 +309,13 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
 
             {/* Difficulty Selector */}
             <div className="space-y-3">
-              <h3 className="font-semibold text-lg">Select Difficulty</h3>
-              <Tabs
-                value={selectedDifficulty || 'medium'}
-                onValueChange={(value) => setSelectedDifficulty(value as Difficulty)}
-              >
-                <TabsList className="grid w-full grid-cols-3">
-                  <TabsTrigger value="easy" data-testid="difficulty-easy">
-                    Easy (15s)
-                  </TabsTrigger>
-                  <TabsTrigger value="medium" data-testid="difficulty-medium">
-                    Medium (10s)
-                  </TabsTrigger>
-                  <TabsTrigger value="hard" data-testid="difficulty-hard">
-                    Hard (5s)
-                  </TabsTrigger>
-                </TabsList>
-              </Tabs>
+              <h3 className="font-semibold text-lg">Choose your training difficulty level</h3>
+              <DifficultySelector
+                selectedDifficulty={selectedDifficulty || 'medium'}
+                onDifficultyChange={handleDifficultyChange}
+              />
               <p className="text-sm text-muted-foreground">
-                Time per round: {selectedDifficulty === 'easy' ? '15' : selectedDifficulty === 'hard' ? '5' : '10'} seconds
+                Time per round: {selectedDifficulty === 'easy' ? '15-20' : selectedDifficulty === 'hard' ? '5' : '10-12'} seconds
               </p>
             </div>
           </CardContent>

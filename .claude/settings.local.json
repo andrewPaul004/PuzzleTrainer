@@ -82,7 +82,8 @@
       "Skill(bmad:bmm:workflows:implement-story-complete)",
       "Bash(timeout 60 tail:*)",
       "Bash(timeout /t 15)",
-      "Bash(ping:*)"
+      "Bash(ping:*)",
+      "Bash(mv:*)"
     ],
     "deny": [],
     "ask": []

@@ -255,7 +255,19 @@ See `docs/tests/automation-summary-story-3-3.md` for Story 3.3 automation detail
 
 See `docs/tests/atdd-checklist-3-6-pattern-recognition-find-the-piece-exercise.md` for complete ATDD details.
 
-**Combined Total: 249 test scenarios** (up from 231)
+**Story 3.7: Difficulty Adjustment System**
+- Status: ✅ ATDD complete (RED phase verified)
+- E2E Tests: 17 tests (difficulty selector, persistence, badge display, exercise parameters)
+- Unit Tests: 18 tests (DifficultySelector component)
+- Integration Tests: 13 tests (settings store persistence)
+- Component Tests: 12 tests (module intro integration)
+- Total: 60 test scenarios
+- Acceptance Criteria Coverage: 100% (all 8 ACs covered)
+- Priority Distribution: 3 P0 tests, 39 P1 tests, 16 P2 tests, 2 P3 tests
+
+See `docs/tests/atdd-checklist-3-7-difficulty-adjustment-system.md` and `docs/tests/automation-summary-story-3-7.md` for complete ATDD details.
+
+**Combined Total: 309 test scenarios** (up from 249)
 
 ### Running Story 3.3 Tests
 
@@ -299,6 +311,31 @@ npx playwright test 3-6-pattern-recognition-find-the-piece.spec.ts --debug -g "d
 
 # Run all Pattern Recognition tests (Stories 3.5 + 3.6)
 npx playwright test 3-5-pattern-recognition-fragment-matching.spec.ts 3-6-pattern-recognition-find-the-piece.spec.ts
+```
+
+### Running Story 3.7 Tests
+
+```bash
+# All Story 3.7 E2E tests (Difficulty Adjustment System)
+npx playwright test tests/e2e/3-7-difficulty-adjustment.spec.ts
+
+# Unit tests (DifficultySelector component)
+npm run test -- difficulty-selector.test.tsx
+
+# Integration tests (settings store persistence)
+npm run test -- settings-store-difficulty.test.ts
+
+# Component tests (module intro integration)
+npm run test -- module-intro-difficulty.test.tsx
+
+# Run P0 + P1 tests only (critical path - 42 tests)
+npx playwright test 3-7-difficulty-adjustment.spec.ts --grep "@P0|@P1"
+
+# Debug specific test
+npx playwright test 3-7-difficulty-adjustment.spec.ts --debug -g "should default to Medium"
+
+# Run all difficulty-related tests (search pattern)
+npm run test -- difficulty
 ```
 
 ## Test Reports
