@@ -50,6 +50,7 @@ export interface RoundResult {
   correct: boolean;
   responseTimeMs: number; // Time to respond in milliseconds
   timestamp: Date;
+  exerciseType?: string; // Optional: Type of exercise (e.g., "fragment-matching")
 }
 
 /**

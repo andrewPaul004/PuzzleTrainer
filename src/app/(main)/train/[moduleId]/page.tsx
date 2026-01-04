@@ -25,10 +25,13 @@ import { CountdownTimer } from '@/components/training/countdown-timer';
 import { ExerciseContainer } from '@/components/training/exercise-container';
 import { FeedbackFlash } from '@/components/training/feedback-flash';
 import { SessionComplete } from '@/components/training/session-complete';
+import { FragmentMatching } from '@/components/training/exercises/fragment-matching';
 import { getSkillById, type Skill } from '@/lib/constants/skills';
 import { useTrainingStore, type SessionSummary } from '@/lib/stores/training-store';
 import { useSettingsStore } from '@/lib/stores/settings-store';
 import { useAudio } from '@/hooks/use-audio';
+import { generateFragmentMatching } from '@/lib/exercises/pattern-recognition/generator';
+import type { FragmentMatchingExercise } from '@/lib/exercises/pattern-recognition/types';
 
 type SessionState = 'intro' | 'countdown' | 'exercise' | 'feedback' | 'complete';
 type Difficulty = 'easy' | 'medium' | 'hard';
@@ -46,6 +49,7 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
   const [feedbackType, setFeedbackType] = useState<'correct' | 'incorrect' | null>(null);
   const [roundStartTime, setRoundStartTime] = useState<number>(0);
   const [sessionSummary, setSessionSummary] = useState<SessionSummary | null>(null);
+  const [currentExercise, setCurrentExercise] = useState<FragmentMatchingExercise | null>(null);
 
   // Zustand stores
   const { activeSession, startSession, completeRound, endSession } = useTrainingStore();
@@ -59,12 +63,20 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
     setSelectedDifficulty(defaultDifficulty);
   }
 
-  // Set round start time when entering exercise state
+  // Generate exercise and set round start time when entering exercise state
   useEffect(() => {
-    if (sessionState === 'exercise') {
-      setRoundStartTime(Date.now());
+    if (sessionState === 'exercise' && activeSession && moduleId === 'pattern-recognition') {
+      // Generate new exercise for this round
+      generateFragmentMatching(activeSession.difficulty)
+        .then((exercise) => {
+          setCurrentExercise(exercise);
+          setRoundStartTime(Date.now());
+        })
+        .catch((error) => {
+          console.error('Failed to generate exercise:', error);
+        });
     }
-  }, [sessionState, activeSession?.currentRound]);
+  }, [sessionState, activeSession?.currentRound, activeSession?.difficulty, moduleId]);
 
   // Handle invalid moduleId
   if (!skill) {
@@ -145,6 +157,31 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
     // Record round result (AC4, AC5)
     completeRound({ correct, responseTimeMs });
   }, [activeSession, roundStartTime, playCorrect, playIncorrect, completeRound]);
+
+  // Handle Fragment Matching answer
+  const handleFragmentMatchingAnswer = useCallback((selectedIndex: number, responseTimeMs: number) => {
+    if (!currentExercise) return;
+
+    const isCorrect = selectedIndex === currentExercise.correctIndex;
+
+    // Show feedback
+    setFeedbackType(isCorrect ? 'correct' : 'incorrect');
+    setSessionState('feedback');
+
+    // Play audio feedback
+    if (isCorrect) {
+      playCorrect();
+    } else {
+      playIncorrect();
+    }
+
+    // Record round result with exercise type
+    completeRound({
+      correct: isCorrect,
+      responseTimeMs,
+      exerciseType: 'fragment-matching'
+    });
+  }, [currentExercise, playCorrect, playIncorrect, completeRound]);
 
   // Handle timer completion
   const handleTimerComplete = useCallback(() => {
@@ -286,42 +323,50 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
         onExit={handleExit}
         isPaused={activeSession.paused}
       >
-        {/* Placeholder Exercise Content */}
-        {/* Actual exercises will be implemented in Stories 3.5/3.6 */}
-        <div className="flex flex-col items-center justify-center space-y-8">
-          <div className="text-center space-y-4">
-            <h2 className="text-2xl font-bold">Exercise Placeholder</h2>
-            <p className="text-muted-foreground">
-              Actual exercise content will be implemented in Stories 3.5 and 3.6.
-            </p>
-            <p className="text-sm text-muted-foreground">
-              For now, click a button below to simulate a response:
-            </p>
-          </div>
+        {/* Pattern Recognition: Fragment Matching Exercise */}
+        {moduleId === 'pattern-recognition' && currentExercise ? (
+          <FragmentMatching
+            exercise={currentExercise}
+            onAnswer={handleFragmentMatchingAnswer}
+            startTime={roundStartTime}
+          />
+        ) : (
+          /* Placeholder for other modules or loading state */
+          <div className="flex flex-col items-center justify-center space-y-8">
+            <div className="text-center space-y-4">
+              <h2 className="text-2xl font-bold">Exercise Placeholder</h2>
+              <p className="text-muted-foreground">
+                Actual exercise content will be implemented in Stories 3.5 and 3.6.
+              </p>
+              <p className="text-sm text-muted-foreground">
+                For now, click a button below to simulate a response:
+              </p>
+            </div>
 
-          <div className="flex gap-4">
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={() => handleExerciseResponse(true)}
-              data-testid="placeholder-correct"
-            >
-              Correct Answer (Placeholder)
-            </Button>
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={() => handleExerciseResponse(false)}
-              data-testid="placeholder-incorrect"
-            >
-              Incorrect Answer (Placeholder)
-            </Button>
-          </div>
+            <div className="flex gap-4">
+              <Button
+                variant="outline"
+                size="lg"
+                onClick={() => handleExerciseResponse(true)}
+                data-testid="placeholder-correct"
+              >
+                Correct Answer (Placeholder)
+              </Button>
+              <Button
+                variant="outline"
+                size="lg"
+                onClick={() => handleExerciseResponse(false)}
+                data-testid="placeholder-incorrect"
+              >
+                Incorrect Answer (Placeholder)
+              </Button>
+            </div>
 
-          <div className="text-xs text-muted-foreground">
-            Round {activeSession.currentRound} / {activeSession.totalRounds} • Score: {activeSession.score}
+            <div className="text-xs text-muted-foreground">
+              Round {activeSession.currentRound} / {activeSession.totalRounds} • Score: {activeSession.score}
+            </div>
           </div>
-          </div>
+        )}
         </ExerciseContainer>
       );
     }

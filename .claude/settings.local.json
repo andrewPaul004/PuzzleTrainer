@@ -77,7 +77,9 @@
       "Bash(\"public/audio/incorrect.wav\" )",
       "Bash(\"src/lib/audio/feedback.ts\" )",
       "Bash(\"tests/e2e/05-exercise-feedback-system.spec.ts\" )",
-      "Bash(\"tests/README.md\" )"
+      "Bash(\"tests/README.md\" )",
+      "Bash(if not exist \"public\\\\images\\\\exercises\\\\pattern-recognition\" mkdir \"public\\\\images\\\\exercises\\\\pattern-recognition\")",
+      "Skill(bmad:bmm:workflows:implement-story-complete)"
     ],
     "deny": [],
     "ask": []

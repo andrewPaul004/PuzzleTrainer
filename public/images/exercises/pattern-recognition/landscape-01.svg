@@ -1,0 +1,6 @@
+<svg width="1200" height="800" xmlns="http://www.w3.org/2000/svg"><defs>
+        <linearGradient id="sky-1" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" style="stop-color:#87CEEB;stop-opacity:1" />
+          <stop offset="100%" style="stop-color:#E0F6FF;stop-opacity:1" />
+        </linearGradient>
+      </defs><rect width="1200" height="480" fill="url(#sky-1)" /><rect y="480" width="1200" height="320" fill="#8B7355" /><rect x="190" y="428.8703518639959" width="20" height="51.129648136004114" fill="#2D5016" rx="5"/><rect x="390" y="428.56904626440326" width="20" height="51.430953735596745" fill="#2D5016" rx="5"/><rect x="590" y="424.5131514128044" width="20" height="55.48684858719557" fill="#2D5016" rx="5"/><rect x="790" y="411.5398165289357" width="20" height="68.4601834710643" fill="#2D5016" rx="5"/><rect x="990" y="430.873893865732" width="20" height="49.12610613426801" fill="#2D5016" rx="5"/></svg>

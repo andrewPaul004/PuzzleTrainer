@@ -1,0 +1,466 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id="3-5-pattern-recognition-fragment-matching-exercise" v="1.0">
+  <metadata>
+    <epicId>3</epicId>
+    <storyId>5</storyId>
+    <title>Pattern Recognition - Fragment Matching Exercise</title>
+    <status>ready-for-dev</status>
+    <generatedAt>2026-01-03</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/3-5-pattern-recognition-fragment-matching-exercise.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user</asA>
+    <iWant>to practice identifying image fragments in larger images</iWant>
+    <soThat>I improve my ability to recognize partial puzzle pieces</soThat>
+    <tasks>
+      <task id="1" title="Create Pattern Recognition Exercise Generator" relatedACs="1-7,9">
+        <subtask id="1.1">Create src/lib/exercises/pattern-recognition/types.ts with FragmentMatchingExercise interface</subtask>
+        <subtask id="1.2">Define FragmentMatchingExercise interface with target fragment, options array, correctIndex</subtask>
+        <subtask id="1.3">Define DifficultyConfig with fragment size ranges, time limits, distractor count</subtask>
+        <subtask id="1.4">Create src/lib/exercises/pattern-recognition/generator.ts</subtask>
+        <subtask id="1.5">Implement generateFragmentMatching(difficulty: Difficulty): FragmentMatchingExercise</subtask>
+        <subtask id="1.6">Select random source image from exercise assets</subtask>
+        <subtask id="1.7">Extract random fragment based on difficulty (use canvas API)</subtask>
+        <subtask id="1.8">Generate 3-5 distractor sections from same or different source images</subtask>
+        <subtask id="1.9">Shuffle options array with correct answer at random position</subtask>
+        <subtask id="1.10">Return exercise with fragment, options, correctIndex</subtask>
+      </task>
+      <task id="2" title="Create Fragment Matching UI Component" relatedACs="1-5,8">
+        <subtask id="2.1">Create src/components/training/exercises/fragment-matching.tsx</subtask>
+        <subtask id="2.2">Accept props: exercise data, difficulty, onAnswer callback, timeLimit</subtask>
+        <subtask id="2.3">Display target fragment prominently at top (Card with border highlight)</subtask>
+        <subtask id="2.4">Display option sections in responsive grid (2 columns mobile, 3-4 desktop)</subtask>
+        <subtask id="2.5">Make sections clickable with hover state (scale transform)</subtask>
+        <subtask id="2.6">Handle answer selection → call onAnswer(selectedIndex, responseTimeMs)</subtask>
+        <subtask id="2.7">Disable further clicks after answer selected</subtask>
+        <subtask id="2.8">Add TypeScript interface: FragmentMatchingProps</subtask>
+      </task>
+      <task id="3" title="Source Image Asset Management" relatedACs="7">
+        <subtask id="3.1">Create public/images/exercises/pattern-recognition/ directory</subtask>
+        <subtask id="3.2">Add 10-15 diverse source images (landscapes, textures, abstract patterns)</subtask>
+        <subtask id="3.3">Optimize images for web (JPEG 80% quality, max 1200px width)</subtask>
+        <subtask id="3.4">Create image manifest in generator (paths array)</subtask>
+        <subtask id="3.5">Ensure procedural variety → track recently used images, avoid repetition</subtask>
+      </task>
+      <task id="4" title="Canvas-based Fragment Extraction" relatedACs="6">
+        <subtask id="4.1">Create src/lib/exercises/pattern-recognition/image-utils.ts</subtask>
+        <subtask id="4.2">Implement extractFragment(imageUrl, x, y, width, height): Promise&lt;string&gt;</subtask>
+        <subtask id="4.3">Load image to canvas, extract region, return as data URL</subtask>
+        <subtask id="4.4">Implement extractSection(imageUrl, x, y, width, height): Promise&lt;string&gt;</subtask>
+        <subtask id="4.5">Calculate fragment sizes based on difficulty config</subtask>
+        <subtask id="4.6">Ensure fragment coordinates are within image bounds</subtask>
+      </task>
+      <task id="5" title="Difficulty Configuration" relatedACs="5,6">
+        <subtask id="5.1">Define difficulty configs: Easy (20-30% fragment, 15s), Medium (10-20%, 10s), Hard (5-10%, 5s)</subtask>
+        <subtask id="5.2">Pass difficulty config to fragment extraction</subtask>
+        <subtask id="5.3">Select distractor generation strategy based on difficulty</subtask>
+        <subtask id="5.4">Return timeLimit with exercise data</subtask>
+      </task>
+      <task id="6" title="Distractor Generation Strategy" relatedACs="3,6">
+        <subtask id="6.1">Easy: Use sections from different areas of same image (obvious visual difference)</subtask>
+        <subtask id="6.2">Medium: Mix same-image sections and different-image sections (moderate similarity)</subtask>
+        <subtask id="6.3">Hard: Use visually similar sections (same color palette, similar patterns)</subtask>
+        <subtask id="6.4">Ensure distractors are plausible but definitively incorrect</subtask>
+        <subtask id="6.5">Randomize distractor positions in options array</subtask>
+      </task>
+      <task id="7" title="Integrate with Training Session Flow" relatedACs="8,9">
+        <subtask id="7.1">Update src/app/(main)/train/[moduleId]/page.tsx</subtask>
+        <subtask id="7.2">Add Pattern Recognition module to module registry</subtask>
+        <subtask id="7.3">On round start for pattern-recognition → call generateFragmentMatching(difficulty)</subtask>
+        <subtask id="7.4">Render FragmentMatching component within ExerciseContainer</subtask>
+        <subtask id="7.5">Handle onAnswer callback → check correctIndex, call handleAnswer(isCorrect, responseTime)</subtask>
+        <subtask id="7.6">Save round result to trainingStore.completeRound(roundResult)</subtask>
+        <subtask id="7.7">Trigger FeedbackFlash and proceed to next round</subtask>
+      </task>
+      <task id="8" title="Pattern Recognition Module Registration" relatedACs="10">
+        <subtask id="8.1">Update src/lib/constants/skills.ts if needed</subtask>
+        <subtask id="8.2">Create module config: id="pattern-recognition", name="Pattern Recognition"</subtask>
+        <subtask id="8.3">Add description: "Identify image fragments in larger images"</subtask>
+        <subtask id="8.4">Set unlocked=true (available in MVP)</subtask>
+        <subtask id="8.5">Add icon/illustration for module card</subtask>
+      </task>
+      <task id="9" title="Scoring and Response Time Tracking" relatedACs="9">
+        <subtask id="9.1">Capture click timestamp on answer selection</subtask>
+        <subtask id="9.2">Calculate responseTime = clickTime - roundStartTime</subtask>
+        <subtask id="9.3">Return RoundResult with: correct, responseTimeMs, difficulty, exerciseType="fragment-matching"</subtask>
+        <subtask id="9.4">Store in session.rounds[] via trainingStore</subtask>
+      </task>
+      <task id="10" title="Unit Test Fragment Matching Generator" relatedACs="1-7">
+        <subtask id="10.1">Create tests/unit/lib/exercises/pattern-recognition/generator.test.ts</subtask>
+        <subtask id="10.2">Test: generateFragmentMatching returns valid exercise structure</subtask>
+        <subtask id="10.3">Test: Easy difficulty has larger fragments, more time</subtask>
+        <subtask id="10.4">Test: Hard difficulty has smaller fragments, less time</subtask>
+        <subtask id="10.5">Test: Options array contains correctIndex</subtask>
+        <subtask id="10.6">Test: Fragment and options are different (no duplicates)</subtask>
+        <subtask id="10.7">Test: Multiple calls return varied exercises (not repetitive)</subtask>
+      </task>
+      <task id="11" title="Component Test Fragment Matching UI" relatedACs="1-5">
+        <subtask id="11.1">Create tests/component/fragment-matching.test.tsx</subtask>
+        <subtask id="11.2">Test: Renders target fragment image</subtask>
+        <subtask id="11.3">Test: Renders 4-6 option sections</subtask>
+        <subtask id="11.4">Test: Clicking option calls onAnswer with correct index</subtask>
+        <subtask id="11.5">Test: Clicking option after answer selected does nothing (disabled)</subtask>
+        <subtask id="11.6">Test: Hover state shows visual feedback</subtask>
+        <subtask id="11.7">Test: Responsive grid layout (2 cols mobile, 3-4 desktop)</subtask>
+      </task>
+      <task id="12" title="E2E Test Pattern Recognition Training Flow" relatedACs="1-10">
+        <subtask id="12.1">Create tests/e2e/3-5-pattern-recognition-fragment-matching.spec.ts</subtask>
+        <subtask id="12.2">Test: Navigate to Pattern Recognition module → see Fragment Matching intro</subtask>
+        <subtask id="12.3">Test: Start session → see countdown → exercise loads</subtask>
+        <subtask id="12.4">Test: See target fragment and option sections</subtask>
+        <subtask id="12.5">Test: Click correct option → green feedback flash</subtask>
+        <subtask id="12.6">Test: Click incorrect option → red feedback flash</subtask>
+        <subtask id="12.7">Test: Complete all rounds → see session complete screen</subtask>
+        <subtask id="12.8">Test: Session saved to Dexie with round results</subtask>
+        <subtask id="12.9">Test: Different difficulty levels load appropriate exercises</subtask>
+      </task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC1" priority="P0" status="pending">
+      When a Fragment Matching exercise loads → I see a target image fragment displayed prominently at the top
+    </criterion>
+    <criterion id="AC2" priority="P0" status="pending">
+      Below the target fragment → I see 4-6 larger image sections displayed as clickable options
+    </criterion>
+    <criterion id="AC3" priority="P0" status="pending">
+      One section contains the exact fragment → All other sections are distractors
+    </criterion>
+    <criterion id="AC4" priority="P0" status="pending">
+      When I click a section → Immediate feedback (correct/incorrect) is shown
+    </criterion>
+    <criterion id="AC5" priority="P0" status="pending">
+      Timer counts down for this round → Time limit is 5-15 seconds based on difficulty
+    </criterion>
+    <criterion id="AC6" priority="P1" status="pending">
+      Fragment sizes vary by difficulty: Easy (20-30%), Medium (10-20%), Hard (5-10%)
+    </criterion>
+    <criterion id="AC7" priority="P1" status="pending">
+      Images are procedurally varied → Not repetitive across rounds
+    </criterion>
+    <criterion id="AC8" priority="P0" status="pending">
+      Exercise integrates with existing training session flow → Uses ExerciseContainer, countdown, feedback, session completion
+    </criterion>
+    <criterion id="AC9" priority="P0" status="pending">
+      Round results saved to session → Includes correct/incorrect, response time, difficulty
+    </criterion>
+    <criterion id="AC10" priority="P1" status="pending">
+      Pattern Recognition module shows Fragment Matching as available exercise type
+    </criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/prd.md</path>
+        <title>Product Requirements Document</title>
+        <section>Pattern Recognition Module (FR22-24)</section>
+        <snippet>FR22: Users can practice identifying image fragments in larger images. FR23: Users can practice "find the piece" exercises with cluttered visual fields. FR24: Difficulty scales via fragment size, noise level, and time pressure.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>System Architecture</title>
+        <section>Exercise Generators Location</section>
+        <snippet>src/lib/exercises/pattern-recognition/ contains generator.ts for generating pattern exercises and scorer.ts for score calculation. Exercise generators follow common interface for difficulty-based generation.</snippet>
+      </doc>
+      <doc>
+        <path>docs/epics.md</path>
+        <title>Epic Breakdown</title>
+        <section>Story 3.5: Pattern Recognition - Fragment Matching Exercise</section>
+        <snippet>Users practice identifying image fragments in larger images. Difficulty varies by fragment size (20-30% easy, 10-20% medium, 5-10% hard), time limit (15s, 10s, 5s), and distractor count (3, 4, 5). Procedurally varied images prevent repetition.</snippet>
+      </doc>
+      <doc>
+        <path>docs/ux-design-specification.md</path>
+        <title>UX Design Specification</title>
+        <section>Exercise Container Pattern</section>
+        <snippet>Training exercises follow established patterns: full-screen immersive mode, countdown animation (3-2-1), real-time timer, immediate feedback (300ms flash), and progress indication. Responsive layout: 2 cols mobile, 3-4 cols desktop.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/3-2-training-session-container-flow.md</path>
+        <title>Story 3.2: Training Session Container Flow</title>
+        <section>ExerciseContainer Component Pattern</section>
+        <snippet>ExerciseContainer provides full-screen training wrapper with session timer, round counter, exit controls, and exercise content slot. Implements session state machine: intro → countdown → exercise → feedback → complete.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/3-3-exercise-feedback-system.md</path>
+        <title>Story 3.3: Exercise Feedback System</title>
+        <section>FeedbackFlash Component</section>
+        <snippet>Green/red feedback flash animation (300ms duration) respects prefers-reduced-motion. Audio feedback (correct.mp3, incorrect.mp3) plays when toggled on. Integrates with training flow for immediate answer validation.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/3-4-session-completion-scoring.md</path>
+        <title>Story 3.4: Session Completion & Scoring</title>
+        <section>Session Persistence and Scoring Utilities</section>
+        <snippet>trainingStore.endSession() persists session to Dexie with status='completed'. Round results include: correct (boolean), responseTimeMs, difficulty. Scoring utilities calculate XP and detect personal bests. All operations queue for sync when offline.</snippet>
+      </doc>
+    </docs>
+    <code>
+      <artifact>
+        <path>src/components/training/exercise-container.tsx</path>
+        <kind>component</kind>
+        <symbol>ExerciseContainer</symbol>
+        <reason>Core wrapper for all exercises. Fragment Matching will render within this container, inheriting timer, session state management, and exit controls.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/training/feedback-flash.tsx</path>
+        <kind>component</kind>
+        <symbol>FeedbackFlash</symbol>
+        <reason>Provides immediate visual feedback (green/red flash) after user selection. Called from exercise answer handler with correct/incorrect boolean.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/training/session-complete.tsx</path>
+        <kind>component</kind>
+        <symbol>SessionComplete</symbol>
+        <reason>Displays session results (score, XP, time, accuracy) at end of training. Integrates with trainingStore to show metrics from completed session.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/stores/training-store.ts</path>
+        <kind>store</kind>
+        <symbol>useTrainingStore</symbol>
+        <reason>Zustand store managing active session state: startSession(), completeRound(), endSession(). Fragment matching will call completeRound() for each answer with RoundResult data.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/stores/settings-store.ts</path>
+        <kind>store</kind>
+        <symbol>useSettingsStore</symbol>
+        <reason>Provides defaultDifficulty setting to initialize difficulty selector. Settings persist to localStorage.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/constants/skills.ts</path>
+        <kind>file</kind>
+        <symbol>getSkillById, SKILLS array</symbol>
+        <reason>Module registry defining all available training modules. Fragment Matching must be registered here with id="pattern-recognition", name, description, unlocked=true.</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/(main)/train/[moduleId]/page.tsx</path>
+        <kind>page</kind>
+        <symbol>TrainingModulePage</symbol>
+        <reason>Training session orchestrator. Must import and call generateFragmentMatching(difficulty) on round start, render FragmentMatching component, handle onAnswer callbacks, and integrate with training flow state machine.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/db/index.ts</path>
+        <kind>file</kind>
+        <symbol>db (Dexie instance)</symbol>
+        <reason>IndexedDB database. Session objects with rounds[] array persist round results including exerciseType, difficulty, responseTimeMs, correct. Fragment matching results saved here.</reason>
+      </artifact>
+      <artifact>
+        <path>tests/e2e</path>
+        <kind>directory</kind>
+        <symbol>Playwright test files</symbol>
+        <reason>E2E test location following pattern from previous stories. Tests should cover: module loading, countdown, exercise rendering, correct/incorrect answer flows, feedback display, session persistence.</reason>
+      </artifact>
+      <artifact>
+        <path>src/hooks/use-audio.ts</path>
+        <kind>hook</kind>
+        <symbol>useAudio</symbol>
+        <reason>Audio feedback utilities (playCorrect, playIncorrect). Training page uses this for immediate feedback audio. Respects settings store toggle.</reason>
+      </artifact>
+    </code>
+    <dependencies>
+      <ecosystem name="npm">
+        <package name="next" version="15.x" reason="App Router, React Server Components, API routes for training session management">
+        </package>
+        <package name="react" version="18.x" reason="UI component library, hooks (useState, useCallback, useEffect)">
+        </package>
+        <package name="typescript" version="5.x" reason="Type safety for exercise generators, component props, store interfaces">
+        </package>
+        <package name="zustand" version="5.x" reason="State management for training store (session tracking, round results)">
+        </package>
+        <package name="dexie" version="4.x" reason="IndexedDB wrapper for session persistence (rounds, exercises, sync queue)">
+        </package>
+        <package name="framer-motion" version="11.x" reason="Animation for canvas drawing, option hover states, feedback flash timing">
+        </package>
+        <package name="tailwindcss" version="4.x" reason="Utility CSS for responsive grid (2 cols mobile, 3-4 desktop), hover states">
+        </package>
+        <package name="shadcn/ui" version="latest" reason="Card, Button, Dialog components for UI structure">
+        </package>
+        <package name="canvas-api" version="native" reason="HTML5 Canvas for fragment/section extraction from images (no npm package)">
+        </package>
+      </ecosystem>
+      <ecosystem name="dev">
+        <package name="vitest" version="2.x" reason="Unit testing for generator functions (easy/medium/hard difficulty configs, distractor generation, image variety)">
+        </package>
+        <package name="@testing-library/react" version="latest" reason="Component testing: rendering, user interactions, accessibility">
+        </package>
+        <package name="@playwright/test" version="1.x" reason="E2E testing: navigation, session flow, visual feedback validation">
+        </package>
+      </ecosystem>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint type="technical" priority="P0">
+      TypeScript strict mode enabled - all files must compile with zero errors. Use strict null checks for canvas operations (null-coalesce on ctx, img.onload handlers).
+    </constraint>
+    <constraint type="technical" priority="P0">
+      Canvas API usage: Load images with Image() constructor, draw to canvas context, export as data URLs. Handle CORS for public/images/ assets. Document image loading pattern.
+    </constraint>
+    <constraint type="pattern" priority="P0">
+      Reuse existing patterns: ExerciseContainer (Story 3.2), FeedbackFlash (Story 3.3), trainingStore (Story 3.4). Do not duplicate session management or feedback logic.
+    </constraint>
+    <constraint type="pattern" priority="P0">
+      Exercise generators must follow common interface: accept Difficulty parameter, return typed exercise object with type discriminator. See Story 3.2 for pattern.
+    </constraint>
+    <constraint type="ui" priority="P0">
+      Responsive layout: 2-column grid on mobile (stacked), 3-4 columns on tablet/desktop. Touch targets minimum 44x44px. Hover states: subtle scale(1.05) with spring animation.
+    </constraint>
+    <constraint type="ui" priority="P0">
+      Fragment display at top with Card + border-primary highlight. Options below in grid. All images displayed with object-contain or object-cover + rounded corners. Consistency with Story 3.2 UI patterns.
+    </constraint>
+    <constraint type="data" priority="P0">
+      Round results must include: exerciseType="fragment-matching", difficulty, responseTimeMs, correct (boolean). Saved to session.rounds[] via trainingStore.completeRound(). Syncs to Dexie.
+    </constraint>
+    <constraint type="image" priority="P1">
+      Source images stored in public/images/exercises/pattern-recognition/. 10-15 diverse images (landscapes, textures, abstract patterns). JPEG 80% quality, max 1200px width, total &lt;5MB.
+    </constraint>
+    <constraint type="procedural" priority="P1">
+      Track last 5 used images in generator, avoid immediate repetition. Randomize fragment position within source image. Shuffle options array every round. No duplicate fragments per session.
+    </constraint>
+    <constraint type="difficulty" priority="P1">
+      Difficulty scaling exact parameters: Easy (20-30% fragment, 15s, 3 distractors), Medium (10-20%, 10s, 4), Hard (5-10%, 5s, 5). Easy uses high contrast, Medium uses moderate contrast, Hard uses similar textures.
+    </constraint>
+    <constraint type="distractor" priority="P1">
+      Easy: sections from different areas of same image. Medium: mix of same/different image sections. Hard: visually similar sections (same color palette, similar patterns). All must be plausible but incorrect.
+    </constraint>
+    <constraint type="testing" priority="P0">
+      Tests must be executable: no mocking of canvas operations without fallback. Use @testing-library/user-event for click interactions. E2E tests should handle image loading (wait for img src to load). Follow priority matrix from tests/README.md.
+    </constraint>
+    <constraint type="accessibility" priority="P1">
+      Keyboard navigation for options (arrow keys + enter). Screen reader labels for fragment and options. High contrast borders for selected state. Respects prefers-reduced-motion for animations.
+    </constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>FragmentMatchingExercise</name>
+      <kind>TypeScript Interface</kind>
+      <path>src/lib/exercises/pattern-recognition/types.ts</path>
+      <signature>
+interface FragmentMatchingExercise {
+  type: 'fragment-matching';
+  targetFragment: string;    // Data URL of fragment
+  options: FragmentOption[];
+  correctIndex: number;
+  timeLimit: number;         // Seconds
+  difficulty: 'easy' | 'medium' | 'hard';
+}
+      </signature>
+    </interface>
+    <interface>
+      <name>FragmentOption</name>
+      <kind>TypeScript Interface</kind>
+      <path>src/lib/exercises/pattern-recognition/types.ts</path>
+      <signature>
+interface FragmentOption {
+  id: string;
+  imageUrl: string;          // Data URL of section
+}
+      </signature>
+    </interface>
+    <interface>
+      <name>DifficultyConfig</name>
+      <kind>TypeScript Interface</kind>
+      <path>src/lib/exercises/pattern-recognition/types.ts</path>
+      <signature>
+interface DifficultyConfig {
+  fragmentSizePercent: { min: number; max: number };
+  timeLimit: number;
+  distractorCount: number;
+  contrastLevel: 'high' | 'moderate' | 'low';
+}
+      </signature>
+    </interface>
+    <interface>
+      <name>generateFragmentMatching</name>
+      <kind>Function Signature</kind>
+      <path>src/lib/exercises/pattern-recognition/generator.ts</path>
+      <signature>
+export async function generateFragmentMatching(
+  difficulty: 'easy' | 'medium' | 'hard'
+): Promise&lt;FragmentMatchingExercise&gt;
+      </signature>
+    </interface>
+    <interface>
+      <name>extractFragment</name>
+      <kind>Function Signature</kind>
+      <path>src/lib/exercises/pattern-recognition/image-utils.ts</path>
+      <signature>
+export async function extractFragment(
+  imageUrl: string,
+  sizePercent: number
+): Promise&lt;{ fragmentUrl: string; sectionUrl: string; x: number; y: number }&gt;
+      </signature>
+    </interface>
+    <interface>
+      <name>FragmentMatching (Component)</name>
+      <kind>React Component</kind>
+      <path>src/components/training/exercises/fragment-matching.tsx</path>
+      <signature>
+interface FragmentMatchingProps {
+  exercise: FragmentMatchingExercise;
+  onAnswer: (selectedIndex: number, responseTimeMs: number) =&gt; void;
+  startTime: number;
+}
+
+export function FragmentMatching(props: FragmentMatchingProps): JSX.Element
+      </signature>
+    </interface>
+    <interface>
+      <name>RoundResult (from training-store)</name>
+      <kind>TypeScript Interface</kind>
+      <path>src/lib/stores/training-store.ts</path>
+      <signature>
+interface RoundResult {
+  correct: boolean;
+  responseTimeMs: number;
+  difficulty: 'easy' | 'medium' | 'hard';
+  exerciseType?: string;  // 'fragment-matching' for this story
+}
+      </signature>
+    </interface>
+    <interface>
+      <name>Skill (from constants/skills)</name>
+      <kind>TypeScript Interface</kind>
+      <path>src/lib/constants/skills.ts</path>
+      <signature>
+interface Skill {
+  id: string;                    // "pattern-recognition"
+  name: string;                  // "Pattern Recognition"
+  skillId: string;               // Maps to 21-skill model
+  description: string;
+  icon: React.ReactNode;
+  isAvailable: boolean;          // true for MVP
+  exerciseTypes: string[];       // ["fragment-matching"] for Story 3.5
+}
+      </signature>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Following ATDD workflow from tests/README.md. Tests organized by level: unit (generators, image utils), component (Fragment Matching UI), integration (training store interaction), E2E (full session flows). Each test has specific acceptance criteria it validates. Use pure functions and fixtures pattern for predictable test data. Mock canvas operations where necessary but validate image extraction works end-to-end. Fragment Matching tests follow pattern from Story 3.3 (feedback system) and 3.4 (session completion) where available.
+    </standards>
+    <locations>
+      tests/unit/lib/exercises/pattern-recognition/generator.test.ts - Generator unit tests (easy/medium/hard configs, randomization)
+      tests/unit/lib/exercises/pattern-recognition/image-utils.test.ts - Canvas extraction utilities (fragment/section extraction)
+      tests/component/fragment-matching.test.tsx - Component rendering and interactions (options, clicks, disabled state)
+      tests/e2e/3-5-pattern-recognition-fragment-matching.spec.ts - Full training flow (module nav, session, rounds, persistence)
+      tests/support/ - Shared fixtures and factories for exercise data generation
+    </locations>
+    <ideas>
+      <idea acId="AC1">Generate exercise with visible target fragment at top, validate rendering with getByAltText("Target fragment")</idea>
+      <idea acId="AC2">Assert 4-6 option sections rendered: expect(screen.getAllByAltText(/^Option/)).toHaveLength(expectedCount)</idea>
+      <idea acId="AC3">Verify correctIndex aligns with exact fragment section, distractors are different imageUrls</idea>
+      <idea acId="AC4">Click option → onAnswer callback fires with selected index. FeedbackFlash shows for 300ms. Verify correct/incorrect state.</idea>
+      <idea acId="AC5">SessionTimer counts down from timeLimit. Timer display updates. Exercise disabled when timer reaches 0.</idea>
+      <idea acId="AC6">For each difficulty: generateFragmentMatching returns exercise with correct fragment size range. Easy larger than Medium larger than Hard.</idea>
+      <idea acId="AC7">Call generateFragmentMatching 10 times → all 10 have different fragmentUrls. Track SOURCE_IMAGES usage → no same image within last 5 calls.</idea>
+      <idea acId="AC8">Render within ExerciseContainer. countdownTimer completes → exercise renders. onAnswer fires → FeedbackFlash shows. After 300ms → proceedToNextRound().</idea>
+      <idea acId="AC9">completeRound({ correct, responseTimeMs, difficulty, exerciseType: 'fragment-matching' }) saves to trainingStore.activeSession.rounds[]. Verify Dexie persistence.</idea>
+      <idea acId="AC10">Module registered in SKILLS with id="pattern-recognition". Module browser shows it. Navigation to /train/pattern-recognition loads module page.</idea>
+    </ideas>
+  </tests>
+</story-context>

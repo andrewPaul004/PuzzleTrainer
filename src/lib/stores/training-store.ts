@@ -72,7 +72,7 @@ interface TrainingState {
   /** Start a new training session */
   startSession: (moduleId: string, difficulty: 'easy' | 'medium' | 'hard') => Promise<void>;
   /** Complete current round and increment */
-  completeRound: (roundResult: { correct: boolean; responseTimeMs: number }) => void;
+  completeRound: (roundResult: { correct: boolean; responseTimeMs: number; exerciseType?: string }) => void;
   /** Pause the active session */
   pauseSession: () => void;
   /** Resume the paused session */
@@ -157,7 +157,7 @@ export const useTrainingStore = create<TrainingState>()((set, get) => ({
     set({ activeSession: newSession, sessionId });
   },
 
-  completeRound: (roundResult: { correct: boolean; responseTimeMs: number }) => {
+  completeRound: (roundResult: { correct: boolean; responseTimeMs: number; exerciseType?: string }) => {
     const { activeSession } = get();
 
     if (!activeSession) return; // No active session, do nothing
@@ -168,6 +168,7 @@ export const useTrainingStore = create<TrainingState>()((set, get) => ({
       correct: roundResult.correct,
       responseTimeMs: roundResult.responseTimeMs,
       timestamp: new Date(),
+      exerciseType: roundResult.exerciseType,
     };
 
     // Calculate score increment (simple: +10 for correct, +0 for incorrect)
