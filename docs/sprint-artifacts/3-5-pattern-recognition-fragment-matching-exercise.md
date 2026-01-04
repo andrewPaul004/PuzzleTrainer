@@ -1,6 +1,6 @@
 # Story 3.5: Pattern Recognition - Fragment Matching Exercise
 
-Status: review
+Status: done
 
 ## Story
 
