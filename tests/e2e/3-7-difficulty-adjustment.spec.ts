@@ -6,7 +6,20 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Difficulty Adjustment System @P0 @story-3-7', () => {
-  test.beforeEach(async ({ page }) => {
+  // Use consistent guest user ID across all tests for localStorage persistence
+  const GUEST_USER_ID = 'test-guest-difficulty-3-7';
+
+  test.beforeEach(async ({ page, context }) => {
+    // Set guest user cookie to bypass auth middleware
+    await context.addCookies([
+      {
+        name: 'guestUserId',
+        value: GUEST_USER_ID,
+        domain: 'localhost',
+        path: '/',
+      },
+    ]);
+
     // Navigate directly to Pattern Recognition module for all tests
     await page.goto('/train/pattern-recognition');
   });
