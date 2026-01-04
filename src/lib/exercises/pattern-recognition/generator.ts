@@ -11,6 +11,9 @@ import type {
   DifficultyConfig,
   FragmentMatchingExercise,
   FragmentOption,
+  FindThePieceExercise,
+  FindThePieceDifficultyConfig,
+  Piece,
 } from './types';
 import { extractFragment, extractSection } from './image-utils';
 
@@ -212,4 +215,146 @@ export async function generateFragmentMatching(
  */
 export function resetImageTracking(): void {
   recentlyUsedImages = [];
+}
+
+/**
+ * Find the Piece difficulty configurations
+ * Story 3.6: Find the Piece Exercise
+ * AC7: Difficulty affects piece count, time limit, and visual similarity
+ */
+const FIND_THE_PIECE_CONFIGS: Record<Difficulty, FindThePieceDifficultyConfig> = {
+  easy: {
+    pieceCount: { min: 5, max: 8 },
+    timeLimit: 20,
+    visualSimilarity: 'low',
+  },
+  medium: {
+    pieceCount: { min: 10, max: 15 },
+    timeLimit: 12,
+    visualSimilarity: 'moderate',
+  },
+  hard: {
+    pieceCount: { min: 20, max: 30 },
+    timeLimit: 5,
+    visualSimilarity: 'high',
+  },
+};
+
+/**
+ * Generate distractor pieces for Find the Piece exercise
+ * AC6: Distractor pieces are visually similar but not identical to target
+ * AC7: Visual similarity varies by difficulty
+ */
+async function generateDistractorPieces(
+  targetImage: string,
+  targetPieceUrl: string,
+  count: number,
+  visualSimilarity: 'low' | 'moderate' | 'high'
+): Promise<Piece[]> {
+  const distractors: Piece[] = [];
+  const usedUrls = new Set<string>([targetPieceUrl]); // Track to avoid duplicates
+
+  for (let i = 0; i < count; i++) {
+    let distractorImage: string;
+    let attempts = 0;
+    let distractorUrl: string;
+
+    // Strategy based on visual similarity:
+    // Low: Extract from different images (high visual difference)
+    // Moderate: Mix of same and different images
+    // High: Prefer same image for subtle differences
+    do {
+      if (visualSimilarity === 'low') {
+        // Easy: Different images for high visual difference
+        distractorImage = selectSourceImage();
+      } else if (visualSimilarity === 'moderate') {
+        // Medium: 50/50 mix
+        distractorImage =
+          Math.random() < 0.5 ? targetImage : selectSourceImage();
+      } else {
+        // Hard: Same image for subtle differences
+        distractorImage =
+          Math.random() < 0.7 ? targetImage : selectSourceImage();
+      }
+
+      // Extract piece (10-15% size like target)
+      const sizePercent = Math.random() * 5 + 10; // 10-15%
+      distractorUrl = await extractFragment(distractorImage, sizePercent)
+        .then((result) => result.fragmentUrl);
+
+      attempts++;
+    } while (usedUrls.has(distractorUrl) && attempts < 10);
+
+    // Track URL to prevent duplicates
+    usedUrls.add(distractorUrl);
+
+    distractors.push({
+      id: crypto.randomUUID(),
+      imageUrl: distractorUrl,
+    });
+  }
+
+  return distractors;
+}
+
+/**
+ * Generate a Find the Piece exercise
+ * Story 3.6: Find the Piece Exercise
+ * AC1-AC10: Complete exercise generation with target, field, distractors, and difficulty config
+ *
+ * @param difficulty - Exercise difficulty (easy, medium, or hard)
+ * @returns FindThePieceExercise with target piece and field
+ */
+export async function generateFindThePiece(
+  difficulty: Difficulty
+): Promise<FindThePieceExercise> {
+  // Validate difficulty
+  if (!['easy', 'medium', 'hard'].includes(difficulty)) {
+    throw new Error(`Invalid difficulty: ${difficulty}`);
+  }
+
+  const config = FIND_THE_PIECE_CONFIGS[difficulty];
+
+  // Select source image for target piece
+  const sourceImage = selectSourceImage();
+
+  // Extract target piece (10-15% of image area)
+  const targetSizePercent = Math.random() * 5 + 10; // 10-15%
+  const targetResult = await extractFragment(sourceImage, targetSizePercent);
+
+  // Determine piece count within difficulty range
+  const pieceCount =
+    Math.floor(
+      Math.random() * (config.pieceCount.max - config.pieceCount.min + 1)
+    ) + config.pieceCount.min;
+
+  // Calculate distractor count (total - 1 for target)
+  const distractorCount = pieceCount - 1;
+
+  // Generate distractor pieces
+  const distractors = await generateDistractorPieces(
+    sourceImage,
+    targetResult.fragmentUrl,
+    distractorCount,
+    config.visualSimilarity
+  );
+
+  // Create target piece
+  const targetPiece: Piece = {
+    id: crypto.randomUUID(),
+    imageUrl: targetResult.fragmentUrl,
+  };
+
+  // Combine and shuffle pieces
+  const allPieces = [targetPiece, ...distractors];
+  const shuffledPieces = shuffleArray(allPieces);
+
+  return {
+    type: 'find-the-piece',
+    targetPiece: targetResult.fragmentUrl,
+    field: { pieces: shuffledPieces },
+    correctPieceId: targetPiece.id,
+    timeLimit: config.timeLimit,
+    difficulty,
+  };
 }

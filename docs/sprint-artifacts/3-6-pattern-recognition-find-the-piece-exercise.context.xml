@@ -1,0 +1,266 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>3</epicId>
+    <storyId>6</storyId>
+    <title>Pattern Recognition - Find the Piece Exercise</title>
+    <status>drafted</status>
+    <generatedAt>2026-01-03</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/3-6-pattern-recognition-find-the-piece-exercise.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user</asA>
+    <iWant>to practice finding specific pieces in cluttered visual fields</iWant>
+    <soThat>I improve my visual search efficiency for puzzle solving</soThat>
+    <tasks>
+      <task id="1">Extend Pattern Recognition Generator for Find the Piece (AC: #1-#3, #5-#7, #10)</task>
+      <task id="2">Create Find the Piece UI Component (AC: #1-#4, #8-#9)</task>
+      <task id="3">Piece Generation and Layout Strategy (AC: #2, #6, #8)</task>
+      <task id="4">Difficulty Configuration for Find the Piece (AC: #5, #7)</task>
+      <task id="5">Visual Similarity Algorithm (AC: #6, #7)</task>
+      <task id="6">Responsive Field Layout (AC: #8)</task>
+      <task id="7">Integrate Find the Piece with Training Session Flow (AC: #9, #10)</task>
+      <task id="8">Touch and Click Interaction Handling (AC: #4, #8)</task>
+      <task id="9">Performance Optimization for Large Fields (AC: #7, #8)</task>
+      <task id="10">Unit Test Find the Piece Generator (AC: #1-#3, #5-#7)</task>
+      <task id="11">Component Test Find the Piece UI (AC: #1-#4, #8)</task>
+      <task id="12">E2E Test Find the Piece Training Flow (AC: #1-#10)</task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC1">When a Find the Piece exercise loads → I see a target piece shape/image displayed prominently at the top</criterion>
+    <criterion id="AC2">Below the target → I see a cluttered field with many pieces (distractors + target)</criterion>
+    <criterion id="AC3">One piece in the field matches the target exactly → All other pieces are visually similar distractors</criterion>
+    <criterion id="AC4">When I click a piece → Immediate feedback (correct/incorrect) is shown</criterion>
+    <criterion id="AC5">Timer counts down for this round → Time limit is 5-20 seconds based on difficulty</criterion>
+    <criterion id="AC6">Distractor pieces are visually similar but not identical to target</criterion>
+    <criterion id="AC7">Difficulty affects exercise parameters: Easy: 5-8 total pieces (few distractors), high visual difference from target, 20s time limit | Medium: 10-15 total pieces (more distractors), moderate similarity to target, 12s time limit | Hard: 20-30 total pieces (many distractors), subtle differences from target, 5s time limit</criterion>
+    <criterion id="AC8">Field size adapts to screen size → Responsive layout maintains playability on mobile and desktop</criterion>
+    <criterion id="AC9">Exercise integrates with existing training session flow → Uses ExerciseContainer, countdown, feedback, session completion</criterion>
+    <criterion id="AC10">Round results saved to session → Includes correct/incorrect, response time, difficulty, exerciseType='find-the-piece'</criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/prd.md</path>
+        <title>Product Requirements Document</title>
+        <section>Pattern Recognition Module (FR23)</section>
+        <snippet>FR23: Users can practice "find the piece" exercises with cluttered visual fields</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>System Architecture</title>
+        <section>Exercise Generators Location</section>
+        <snippet>Exercise generators located in src/lib/exercises/ with pattern-recognition/ module containing types.ts, generator.ts, and scorer.ts for exercise generation and scoring</snippet>
+      </doc>
+      <doc>
+        <path>docs/ux-design-specification.md</path>
+        <title>UX Design Specification</title>
+        <section>Exercise UI Patterns</section>
+        <snippet>Training session exercises use responsive grid layouts, immediate feedback with FeedbackFlash component, and Framer Motion for smooth interactions</snippet>
+      </doc>
+      <doc>
+        <path>docs/epics.md</path>
+        <title>Epic Breakdown</title>
+        <section>Story 3.6: Pattern Recognition - Find the Piece Exercise (lines 815-848)</section>
+        <snippet>Find the Piece exercise: User clicks the matching piece from a cluttered field. Difficulty scales piece count (Easy: 5-8, Medium: 10-15, Hard: 20-30), visual similarity, and time limits (Easy: 20s, Medium: 12s, Hard: 5s)</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/3-5-pattern-recognition-fragment-matching-exercise.md</path>
+        <title>Story 3.5 - Fragment Matching Exercise (Previous Story)</title>
+        <section>Pattern Recognition Infrastructure Created</section>
+        <snippet>Story 3.5 establishes pattern recognition module with types.ts, generator.ts, image-utils.ts, and 15 SVG source images. Story 3.6 extends this infrastructure for Find the Piece exercise type</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-3.md</path>
+        <title>Technical Specification - Epic 3</title>
+        <section>AC-3.6: Pattern Recognition - Find the Piece</section>
+        <snippet>User in Pattern Recognition session sees Find the Piece exercise with target piece at top, field of 5-30 pieces based on difficulty, timer 5-20s, one matching piece and visual distractors, responsive grid layout adapts to screen size</snippet>
+      </doc>
+    </docs>
+    <code>
+      <artifact>
+        <path>src/lib/exercises/pattern-recognition/types.ts</path>
+        <kind>type-definitions</kind>
+        <symbol>Difficulty, DifficultyConfig, FragmentMatchingExercise</symbol>
+        <reason>Contains exercise type system. Story 3.6 extends this file with FindThePieceExercise interface</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/exercises/pattern-recognition/generator.ts</path>
+        <kind>module</kind>
+        <symbol>generateFragmentMatching, DIFFICULTY_CONFIGS, SOURCE_IMAGES, selectSourceImage</symbol>
+        <reason>Exercise generation logic and image pool. Story 3.6 adds generateFindThePiece() function following same pattern</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/exercises/pattern-recognition/image-utils.ts</path>
+        <kind>utility-module</kind>
+        <symbol>extractFragment, extractSection</symbol>
+        <reason>Canvas-based image extraction utilities. Story 3.6 reuses these functions for piece generation</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/training/exercises/fragment-matching.tsx</path>
+        <kind>component</kind>
+        <symbol>FragmentMatching, FragmentMatchingProps</symbol>
+        <lines>1-96</lines>
+        <reason>Reference component for Find the Piece. Demonstrates responsive grid, interaction patterns, Framer Motion animations, and accessibility practices</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/(main)/train/[moduleId]/page.tsx</path>
+        <kind>page-component</kind>
+        <symbol>TrainingModulePage</symbol>
+        <lines>1-100</lines>
+        <reason>Training session orchestration. Story 3.6 adds alternating logic between Fragment Matching and Find the Piece exercises</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/stores/training-store.ts</path>
+        <kind>store</kind>
+        <symbol>useTrainingStore, completeRound</symbol>
+        <reason>Session state management. Story 3.6 saves rounds with exerciseType='find-the-piece'</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/db/schema.ts</path>
+        <kind>database-schema</kind>
+        <symbol>RoundResult</symbol>
+        <reason>Dexie schema with exerciseType field already added. Story 3.6 saves results with exerciseType='find-the-piece'</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/training/exercise-container.tsx</path>
+        <kind>component</kind>
+        <symbol>ExerciseContainer</symbol>
+        <reason>Wraps exercises with timer, countdown, feedback system. Story 3.6 renders FindThePiece component within this container</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/training/feedback-flash.tsx</path>
+        <kind>component</kind>
+        <symbol>FeedbackFlash</symbol>
+        <reason>Displays immediate correct/incorrect feedback with color and audio. Used by Find the Piece component after user selection</reason>
+      </artifact>
+      <artifact>
+        <path>public/images/exercises/pattern-recognition/</path>
+        <kind>asset-directory</kind>
+        <symbol>15 SVG source images (landscape-01 through nature-15)</symbol>
+        <reason>Source images for piece extraction. Story 3.6 uses same image pool as Story 3.5 for consistency and variety</reason>
+      </artifact>
+    </code>
+    <dependencies>
+      <ecosystem name="npm">
+        <package name="react">^19.0.0</package>
+        <package name="next">^15.0.0</package>
+        <package name="framer-motion">^11.0.0</package>
+        <package name="@radix-ui/react-primitive">^2.0.0</package>
+        <package name="tailwindcss">^4.0.0</package>
+        <package name="zustand">^5.0.0</package>
+        <package name="dexie">^4.0.0</package>
+        <package name="sonner">^1.0.0</package>
+      </ecosystem>
+      <ecosystem name="dev">
+        <package name="typescript">^5.6.0</package>
+        <package name="vitest">^2.0.0</package>
+        <package name="@playwright/test">^1.0.0</package>
+        <package name="@testing-library/react">^16.0.0</package>
+        <package name="@testing-library/dom">^10.0.0</package>
+      </ecosystem>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint type="pattern">Component Structure: Use 'use client' directive for state/interactivity. Integrate with ExerciseContainer wrapper for timer/feedback management.</constraint>
+    <constraint type="pattern">Exercise Generation: Extend DIFFICULTY_CONFIGS pattern from fragment-matching generator. Reuse SOURCE_IMAGES array and selectSourceImage() function.</constraint>
+    <constraint type="pattern">Image Processing: Use Canvas API with SVG sources for piece extraction. Follow extractFragment() pattern from image-utils.ts.</constraint>
+    <constraint type="pattern">Responsive Layout: Grid columns scale with breakpoints (mobile 3, tablet 5-6, desktop 7-8). Minimum touch targets 44x44px.</constraint>
+    <constraint type="pattern">Type Safety: TypeScript strict mode enabled. All interfaces must match existing exercise patterns (Difficulty, timeLimit, difficulty fields).</constraint>
+    <constraint type="pattern">State Management: Use Zustand store for session tracking. Save rounds with exerciseType='find-the-piece' field.</constraint>
+    <constraint type="pattern">Accessibility: Include data-testid attributes, aria-labels, keyboard navigation support. Maintain WCAG 2.1 AA compliance.</constraint>
+    <constraint type="pattern">Testing: Follow ATDD workflow (RED → GREEN → REFACTOR). Unit tests in tests/unit/, component tests in tests/component/, E2E in tests/e2e/.</constraint>
+    <constraint type="layer">Exercise type extends existing pattern-recognition module structure (same directory location)</constraint>
+    <constraint type="layer">Component location: src/components/training/exercises/ (parallel to fragment-matching)</constraint>
+    <constraint type="layer">No new database migrations needed (exerciseType already supports any string)</constraint>
+    <constraint type="naming">Component: FindThePiece (PascalCase), File: find-the-piece.tsx (kebab-case)</constraint>
+    <constraint type="naming">Function: generateFindThePiece (camelCase), Interface: FindThePieceExercise (PascalCase)</constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>FindThePieceExercise</name>
+      <kind>TypeScript Interface</kind>
+      <signature>interface FindThePieceExercise {
+  type: 'find-the-piece';
+  targetPiece: string;           // Data URL of target piece image
+  field: { pieces: Piece[] };    // Array of pieces in the field
+  correctPieceId: string;         // ID of the correct piece
+  timeLimit: number;             // Time limit in seconds (5-20)
+  difficulty: Difficulty;        // 'easy' | 'medium' | 'hard'
+}</signature>
+      <path>src/lib/exercises/pattern-recognition/types.ts</path>
+    </interface>
+    <interface>
+      <name>Piece (internal structure)</name>
+      <kind>TypeScript Interface</kind>
+      <signature>interface Piece {
+  id: string;                    // Unique identifier (UUID)
+  imageUrl: string;              // Data URL of piece image
+}</signature>
+      <path>src/lib/exercises/pattern-recognition/types.ts</path>
+    </interface>
+    <interface>
+      <name>FindThePieceProps</name>
+      <kind>React Component Props</kind>
+      <signature>interface FindThePieceProps {
+  exercise: FindThePieceExercise;
+  onAnswer: (pieceId: string, responseTimeMs: number) => void;
+  startTime: number;              // Timestamp when round started
+}</signature>
+      <path>src/components/training/exercises/find-the-piece.tsx</path>
+    </interface>
+    <interface>
+      <name>generateFindThePiece</name>
+      <kind>Function Signature</kind>
+      <signature>export async function generateFindThePiece(
+  difficulty: Difficulty
+): Promise<FindThePieceExercise></signature>
+      <path>src/lib/exercises/pattern-recognition/generator.ts</path>
+    </interface>
+    <interface>
+      <name>ExerciseContainer Integration</name>
+      <kind>Component Integration Pattern</kind>
+      <signature>&lt;ExerciseContainer
+  roundNumber={activeSession.currentRound}
+  totalRounds={activeSession.totalRounds}
+  timeLimit={exercise.timeLimit}
+  onAnswer={(isCorrect, responseTime) => { ... }}
+  onExit={() => { ... }}
+&gt;
+  &lt;FindThePiece
+    exercise={exercise}
+    onAnswer={handleAnswer}
+    startTime={roundStartTime}
+  /&gt;
+&lt;/ExerciseContainer&gt;</signature>
+      <path>src/app/(main)/train/[moduleId]/page.tsx</path>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Pattern Recognition exercises follow ATDD workflow: Unit tests (Vitest) validate generator logic and piece construction, Component tests (React Testing Library) verify UI rendering and interactions, E2E tests (Playwright) confirm complete training flow integration. Tests must achieve 100% AC coverage and pass TypeScript strict mode. Suite includes deterministic tests with explicit waits, factory-based test data, and priority tags (@P0/@P1/@P2/@P3).
+    </standards>
+    <locations>
+      tests/unit/lib/exercises/pattern-recognition/ - Generator and utility function tests
+      tests/component/ - FindThePiece component render/interaction tests
+      tests/e2e/ - Training session workflow tests (3-6-pattern-recognition-find-the-piece.spec.ts)
+    </locations>
+    <ideas>
+      AC1-3: Unit test generateFindThePiece returns valid exercise structure with correct target, field, correctPieceId mapping
+      AC4: Component test clicking piece calls onAnswer with correct pieceId and disables further clicks
+      AC5-7: Unit test DIFFICULTY_CONFIGS: easy has fewer pieces/more time, hard has more pieces/less time, visual similarity scales correctly
+      AC6: Unit test visual similarity algorithm generates distinguishable distractors
+      AC8: Component test responsive grid adapts column count based on viewport (mobile 3, tablet 5-6, desktop 7-8)
+      AC9: E2E test alternating exercise logic: Fragment Matching → Find the Piece → Fragment Matching pattern in session
+      AC10: E2E test RoundResult persisted with exerciseType='find-the-piece', correct/incorrect status, response time, difficulty level
+    </ideas>
+  </tests>
+</story-context>

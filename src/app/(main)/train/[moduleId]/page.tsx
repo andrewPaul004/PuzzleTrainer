@@ -26,12 +26,13 @@ import { ExerciseContainer } from '@/components/training/exercise-container';
 import { FeedbackFlash } from '@/components/training/feedback-flash';
 import { SessionComplete } from '@/components/training/session-complete';
 import { FragmentMatching } from '@/components/training/exercises/fragment-matching';
+import { FindThePiece } from '@/components/training/exercises/find-the-piece';
 import { getSkillById, type Skill } from '@/lib/constants/skills';
 import { useTrainingStore, type SessionSummary } from '@/lib/stores/training-store';
 import { useSettingsStore } from '@/lib/stores/settings-store';
 import { useAudio } from '@/hooks/use-audio';
-import { generateFragmentMatching } from '@/lib/exercises/pattern-recognition/generator';
-import type { FragmentMatchingExercise } from '@/lib/exercises/pattern-recognition/types';
+import { generateFragmentMatching, generateFindThePiece } from '@/lib/exercises/pattern-recognition/generator';
+import type { FragmentMatchingExercise, FindThePieceExercise } from '@/lib/exercises/pattern-recognition/types';
 
 type SessionState = 'intro' | 'countdown' | 'exercise' | 'feedback' | 'complete';
 type Difficulty = 'easy' | 'medium' | 'hard';
@@ -49,7 +50,7 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
   const [feedbackType, setFeedbackType] = useState<'correct' | 'incorrect' | null>(null);
   const [roundStartTime, setRoundStartTime] = useState<number>(0);
   const [sessionSummary, setSessionSummary] = useState<SessionSummary | null>(null);
-  const [currentExercise, setCurrentExercise] = useState<FragmentMatchingExercise | null>(null);
+  const [currentExercise, setCurrentExercise] = useState<FragmentMatchingExercise | FindThePieceExercise | null>(null);
 
   // Zustand stores
   const { activeSession, startSession, completeRound, endSession } = useTrainingStore();
@@ -64,10 +65,20 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
   }
 
   // Generate exercise and set round start time when entering exercise state
+  // Story 3.6: Alternates between Fragment Matching (even rounds) and Find the Piece (odd rounds)
   useEffect(() => {
     if (sessionState === 'exercise' && activeSession && moduleId === 'pattern-recognition') {
-      // Generate new exercise for this round
-      generateFragmentMatching(activeSession.difficulty)
+      // Determine exercise type based on round number
+      // Even rounds (2, 4, 6, 8, 10): Fragment Matching
+      // Odd rounds (1, 3, 5, 7, 9): Find the Piece
+      const isFragmentMatching = activeSession.currentRound % 2 === 0;
+
+      // Generate appropriate exercise for this round
+      const generatePromise = isFragmentMatching
+        ? generateFragmentMatching(activeSession.difficulty)
+        : generateFindThePiece(activeSession.difficulty);
+
+      generatePromise
         .then((exercise) => {
           setCurrentExercise(exercise);
           setRoundStartTime(Date.now());
@@ -160,7 +171,7 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
 
   // Handle Fragment Matching answer
   const handleFragmentMatchingAnswer = useCallback((selectedIndex: number, responseTimeMs: number) => {
-    if (!currentExercise) return;
+    if (!currentExercise || currentExercise.type !== 'fragment-matching') return;
 
     const isCorrect = selectedIndex === currentExercise.correctIndex;
 
@@ -180,6 +191,32 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
       correct: isCorrect,
       responseTimeMs,
       exerciseType: 'fragment-matching'
+    });
+  }, [currentExercise, playCorrect, playIncorrect, completeRound]);
+
+  // Handle Find the Piece answer
+  // Story 3.6: AC10 - Save round result with exerciseType='find-the-piece'
+  const handleFindThePieceAnswer = useCallback((selectedPieceId: string, responseTimeMs: number) => {
+    if (!currentExercise || currentExercise.type !== 'find-the-piece') return;
+
+    const isCorrect = selectedPieceId === currentExercise.correctPieceId;
+
+    // Show feedback
+    setFeedbackType(isCorrect ? 'correct' : 'incorrect');
+    setSessionState('feedback');
+
+    // Play audio feedback
+    if (isCorrect) {
+      playCorrect();
+    } else {
+      playIncorrect();
+    }
+
+    // Record round result with exercise type
+    completeRound({
+      correct: isCorrect,
+      responseTimeMs,
+      exerciseType: 'find-the-piece'
     });
   }, [currentExercise, playCorrect, playIncorrect, completeRound]);
 
@@ -323,13 +360,21 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
         onExit={handleExit}
         isPaused={activeSession.paused}
       >
-        {/* Pattern Recognition: Fragment Matching Exercise */}
+        {/* Pattern Recognition: Alternate between Fragment Matching and Find the Piece */}
         {moduleId === 'pattern-recognition' && currentExercise ? (
-          <FragmentMatching
-            exercise={currentExercise}
-            onAnswer={handleFragmentMatchingAnswer}
-            startTime={roundStartTime}
-          />
+          currentExercise.type === 'fragment-matching' ? (
+            <FragmentMatching
+              exercise={currentExercise}
+              onAnswer={handleFragmentMatchingAnswer}
+              startTime={roundStartTime}
+            />
+          ) : currentExercise.type === 'find-the-piece' ? (
+            <FindThePiece
+              exercise={currentExercise}
+              onAnswer={handleFindThePieceAnswer}
+              startTime={roundStartTime}
+            />
+          ) : null
         ) : (
           /* Placeholder for other modules or loading state */
           <div className="flex flex-col items-center justify-center space-y-8">

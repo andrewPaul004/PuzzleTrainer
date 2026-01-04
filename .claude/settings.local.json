@@ -79,7 +79,10 @@
       "Bash(\"tests/e2e/05-exercise-feedback-system.spec.ts\" )",
       "Bash(\"tests/README.md\" )",
       "Bash(if not exist \"public\\\\images\\\\exercises\\\\pattern-recognition\" mkdir \"public\\\\images\\\\exercises\\\\pattern-recognition\")",
-      "Skill(bmad:bmm:workflows:implement-story-complete)"
+      "Skill(bmad:bmm:workflows:implement-story-complete)",
+      "Bash(timeout 60 tail:*)",
+      "Bash(timeout /t 15)",
+      "Bash(ping:*)"
     ],
     "deny": [],
     "ask": []

@@ -244,7 +244,18 @@ Will be added in Epic 2+ for auth, API requests, database operations.
 
 See `docs/tests/automation-summary-story-3-3.md` for Story 3.3 automation details.
 
-**Combined Total: 231 test scenarios** (up from 186)
+**Story 3.6: Pattern Recognition - Find the Piece Exercise**
+- Status: ✅ ATDD complete (RED phase verified)
+- E2E Tests: 18 tests (Find the Piece exercise, difficulty scaling, integration)
+- Unit Tests: 0 tests (reuses existing Pattern Recognition generator)
+- Component Tests: 0 tests (E2E coverage sufficient for acceptance criteria)
+- Total: 18 test scenarios
+- Acceptance Criteria Coverage: 100% (all 10 ACs covered)
+- Priority Distribution: 8 P0 tests, 7 P1 tests, 3 P2 tests, 1 P3 test
+
+See `docs/tests/atdd-checklist-3-6-pattern-recognition-find-the-piece-exercise.md` for complete ATDD details.
+
+**Combined Total: 249 test scenarios** (up from 231)
 
 ### Running Story 3.3 Tests
 
@@ -266,6 +277,28 @@ npm run test -- tests/integration/feedback-flow.test.tsx
 
 # P0 + P1 tests only
 npm run test -- --grep "@P0|@P1"
+```
+
+### Running Story 3.6 Tests
+
+```bash
+# All Story 3.6 tests (Find the Piece exercise)
+npx playwright test tests/e2e/3-6-pattern-recognition-find-the-piece.spec.ts
+
+# Run specific acceptance criterion tests
+npx playwright test 3-6-pattern-recognition-find-the-piece.spec.ts -g "AC1"
+
+# Run P0 + P1 tests only (critical path)
+npx playwright test 3-6-pattern-recognition-find-the-piece.spec.ts --grep "@P0|@P1"
+
+# Run in headed mode (see browser)
+npx playwright test 3-6-pattern-recognition-find-the-piece.spec.ts --headed
+
+# Debug specific test
+npx playwright test 3-6-pattern-recognition-find-the-piece.spec.ts --debug -g "displays target piece"
+
+# Run all Pattern Recognition tests (Stories 3.5 + 3.6)
+npx playwright test 3-5-pattern-recognition-fragment-matching.spec.ts 3-6-pattern-recognition-find-the-piece.spec.ts
 ```
 
 ## Test Reports
