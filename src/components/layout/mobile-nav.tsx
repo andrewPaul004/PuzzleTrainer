@@ -41,6 +41,7 @@ export function MobileNav() {
             <Link
               key={item.href}
               href={item.href}
+              data-testid={item.name.toLowerCase() === 'train' ? 'train-link' : undefined}
               className={cn(
                 'flex flex-col items-center justify-center gap-1 min-h-[44px] min-w-[44px] px-3 py-2 transition-colors',
                 isActive ? 'text-primary' : 'text-muted-foreground hover:text-primary'

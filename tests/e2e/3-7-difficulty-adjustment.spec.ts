@@ -7,14 +7,11 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Difficulty Adjustment System @P0 @story-3-7', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/');
+    // Navigate directly to Pattern Recognition module for all tests
+    await page.goto('/train/pattern-recognition');
   });
 
   test('[P0] AC1, AC7: Module intro shows difficulty selector defaulting to Medium', async ({ page }) => {
-    // Navigate to Pattern Recognition module
-    await page.click('[data-testid="train-link"]');
-    await page.click('[data-testid="skill-card-pattern-recognition"]');
-
     // Verify difficulty selector is visible
     const selector = page.locator('[data-testid="difficulty-selector"]');
     await expect(selector).toBeVisible();
@@ -30,10 +27,6 @@ test.describe('Difficulty Adjustment System @P0 @story-3-7', () => {
   });
 
   test('[P0] AC2, AC4, AC8: Select Hard → start session → see Hard badge → exercises use hard config', async ({ page }) => {
-    // Navigate to Pattern Recognition module
-    await page.click('[data-testid="train-link"]');
-    await page.click('[data-testid="skill-card-pattern-recognition"]');
-
     // Select "Hard" difficulty
     const hardButton = page.locator('[data-testid="difficulty-hard"]');
     await hardButton.click();
@@ -59,19 +52,14 @@ test.describe('Difficulty Adjustment System @P0 @story-3-7', () => {
   });
 
   test('[P0] AC3, AC5, AC6: Difficulty preference persists across sessions', async ({ page }) => {
-    // First visit: Select Hard
-    await page.click('[data-testid="train-link"]');
-    await page.click('[data-testid="skill-card-pattern-recognition"]');
-    
+    // Select Hard
     const hardButton = page.locator('[data-testid="difficulty-hard"]');
     await hardButton.click();
     await expect(hardButton).toHaveAttribute('data-selected', 'true');
 
-    // Navigate back to training browser
-    await page.click('[data-testid="train-link"]');
-
-    // Second visit: Return to module intro
-    await page.click('[data-testid="skill-card-pattern-recognition"]');
+    // Navigate away and back
+    await page.goto('/train');
+    await page.goto('/train/pattern-recognition');
 
     // Verify Hard is still selected
     const hardButtonAgain = page.locator('[data-testid="difficulty-hard"]');
@@ -79,10 +67,6 @@ test.describe('Difficulty Adjustment System @P0 @story-3-7', () => {
   });
 
   test('[P0] AC5: Can change difficulty between sessions', async ({ page }) => {
-    // Navigate to Pattern Recognition module
-    await page.click('[data-testid="train-link"]');
-    await page.click('[data-testid="skill-card-pattern-recognition"]');
-
     // Select Easy
     const easyButton = page.locator('[data-testid="difficulty-easy"]');
     await easyButton.click();
@@ -97,8 +81,8 @@ test.describe('Difficulty Adjustment System @P0 @story-3-7', () => {
     await page.locator('[data-testid="exit-button"]').click();
     await page.locator('[data-testid="confirm-exit"]').click();
 
-    // Return to module intro (should be redirected to /train)
-    await page.click('[data-testid="skill-card-pattern-recognition"]');
+    // Should be back at module intro
+    await page.waitForURL('**/train/pattern-recognition');
 
     // Change to Hard
     const hardButton = page.locator('[data-testid="difficulty-hard"]');
@@ -112,8 +96,6 @@ test.describe('Difficulty Adjustment System @P0 @story-3-7', () => {
 
   test('[P1] AC3: Refresh page → difficulty persists from localStorage', async ({ page }) => {
     // Set difficulty to Easy
-    await page.click('[data-testid="train-link"]');
-    await page.click('[data-testid="skill-card-pattern-recognition"]');
     const easyButton = page.locator('[data-testid="difficulty-easy"]');
     await easyButton.click();
     await expect(easyButton).toHaveAttribute('data-selected', 'true');
@@ -127,10 +109,6 @@ test.describe('Difficulty Adjustment System @P0 @story-3-7', () => {
   });
 
   test('[P1] AC2: Easy exercises have longer time limits (20s for Find the Piece)', async ({ page }) => {
-    // Navigate to Pattern Recognition module
-    await page.click('[data-testid="train-link"]');
-    await page.click('[data-testid="skill-card-pattern-recognition"]');
-
     // Select Easy
     const easyButton = page.locator('[data-testid="difficulty-easy"]');
     await easyButton.click();
@@ -150,10 +128,6 @@ test.describe('Difficulty Adjustment System @P0 @story-3-7', () => {
   });
 
   test('[P1] AC1: Difficulty selector shows descriptive text', async ({ page }) => {
-    // Navigate to Pattern Recognition module
-    await page.click('[data-testid="train-link"]');
-    await page.click('[data-testid="skill-card-pattern-recognition"]');
-
     // Verify descriptive text for each difficulty level
     await expect(page.getByText(/Relaxed pace/i)).toBeVisible();
     await expect(page.getByText(/Balanced challenge/i)).toBeVisible();
