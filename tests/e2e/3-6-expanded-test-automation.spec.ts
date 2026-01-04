@@ -16,7 +16,7 @@
  * @priority P0-P1 (Core user journeys)
  */
 
-import { test, expect } from '@playwright/test';
+import { test, expect, type Route } from '@playwright/test';
 
 test.describe('Pattern Recognition - Find the Piece [EXPANDED AUTOMATION]', () => {
   // ========================================
@@ -25,7 +25,7 @@ test.describe('Pattern Recognition - Find the Piece [EXPANDED AUTOMATION]', () =
 
   const navigateToTraining = async (page: any) => {
     // Network-first: intercept routes before navigation
-    await page.route('**/api/**', (route) => route.continue());
+    await page.route('**/api/**', (route: Route) => route.continue());
 
     // Use navigation link with explicit wait
     await page.locator('a, button').filter({ hasText: /Train|Training/i }).first().click();
@@ -140,7 +140,7 @@ test.describe('Pattern Recognition - Find the Piece [EXPANDED AUTOMATION]', () =
     // Next round should load (or session completes)
     await page.waitForTimeout(1500);
     const nextRound = page.locator('[data-testid*="target"], [data-testid*="timer"]');
-    expect(await nextRound.isVisible().catch(() => false) || await page.url().catch(() => '').includes('train')).toBeTruthy();
+    expect(await nextRound.isVisible().catch(() => false) || page.url().includes('train')).toBeTruthy();
   });
 
   test('[P0] Clicking incorrect piece shows error feedback (red)', async ({ page }) => {

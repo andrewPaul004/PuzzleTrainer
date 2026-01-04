@@ -37,7 +37,6 @@ test.describe('Find the Piece Component', () => {
         exercise={exercise}
         onAnswer={onAnswer}
         startTime={Date.now()}
-        isAnswered={false}
       />
     );
 
@@ -59,7 +58,6 @@ test.describe('Find the Piece Component', () => {
         exercise={exercise}
         onAnswer={() => {}}
         startTime={Date.now()}
-        isAnswered={false}
       />
     );
 
@@ -84,7 +82,6 @@ test.describe('Find the Piece Component', () => {
         exercise={exercise}
         onAnswer={() => {}}
         startTime={Date.now()}
-        isAnswered={false}
       />
     );
 
@@ -108,7 +105,6 @@ test.describe('Find the Piece Component', () => {
         exercise={exercise}
         onAnswer={() => {}}
         startTime={Date.now()}
-        isAnswered={false}
       />
     );
 
@@ -135,7 +131,6 @@ test.describe('Find the Piece Component', () => {
         exercise={exercise}
         onAnswer={() => {}}
         startTime={Date.now()}
-        isAnswered={false}
       />
     );
 
@@ -177,7 +172,6 @@ test.describe('Find the Piece Component', () => {
           answers.push({ pieceId, responseTime });
         }}
         startTime={Date.now()}
-        isAnswered={false}
       />
     );
 
@@ -204,7 +198,6 @@ test.describe('Find the Piece Component', () => {
           callCount++;
         }}
         startTime={Date.now()}
-        isAnswered={true}
       />
     );
 
@@ -226,7 +219,6 @@ test.describe('Find the Piece Component', () => {
         exercise={exercise}
         onAnswer={() => {}}
         startTime={Date.now()}
-        isAnswered={false}
       />
     );
 
@@ -263,7 +255,6 @@ test.describe('Find the Piece Component', () => {
         exercise={exercise}
         onAnswer={() => {}}
         startTime={Date.now()}
-        isAnswered={false}
       />
     );
 
@@ -295,7 +286,6 @@ test.describe('Find the Piece Component', () => {
         exercise={exercise}
         onAnswer={() => {}}
         startTime={Date.now()}
-        isAnswered={false}
       />
     );
 
@@ -329,7 +319,6 @@ test.describe('Find the Piece Component', () => {
         exercise={exercise}
         onAnswer={() => {}}
         startTime={Date.now()}
-        isAnswered={false}
       />
     );
 
@@ -350,7 +339,6 @@ test.describe('Find the Piece Component', () => {
         exercise={exercise}
         onAnswer={() => {}}
         startTime={Date.now()}
-        isAnswered={false}
       />
     );
 
@@ -371,7 +359,6 @@ test.describe('Find the Piece Component', () => {
         exercise={exercise}
         onAnswer={() => {}}
         startTime={Date.now()}
-        isAnswered={false}
       />
     );
 
@@ -398,7 +385,6 @@ test.describe('Find the Piece Component', () => {
         exercise={exercise}
         onAnswer={() => {}}
         startTime={Date.now()}
-        isAnswered={false}
       />
     );
 
@@ -419,7 +405,6 @@ test.describe('Find the Piece Component', () => {
         exercise={exercise}
         onAnswer={() => {}}
         startTime={Date.now()}
-        isAnswered={false}
       />
     );
 
@@ -446,7 +431,6 @@ test.describe('Find the Piece Component', () => {
           capturedResponseTime = responseTime;
         }}
         startTime={startTime}
-        isAnswered={false}
       />
     );
 
