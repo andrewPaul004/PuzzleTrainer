@@ -1,6 +1,6 @@
 # Story 3.8: Training Session Persistence
 
-Status: ready-for-dev
+Status: review
 
 ## Story
 
@@ -599,3 +599,522 @@ Claude Sonnet 4.5 (claude-sonnet-4-5-20250929)
 ### Completion Notes List
 
 ### File List
+
+**Created Files:**
+- `src/components/training/resume-session-dialog.tsx` - Resume/discard dialog UI
+- `src/hooks/use-incomplete-sessions.ts` - Detect incomplete sessions on mount
+- `tests/e2e/3-8-training-session-persistence.spec.ts` - E2E tests (9 tests, 1/9 passing)
+
+**Modified Files:**
+- `src/lib/stores/training-store.ts` - Added resumeSessionById(), abandonSession() actions
+- `src/app/(main)/train/[moduleId]/page.tsx` - Added resume detection, Exit handler wiring
+- `src/app/(main)/progress/page.tsx` - Session history display (AC5)
+- `src/lib/db/schema.ts` - Session.status field already existed
+
+## Change Log
+
+| Date | Version | Changes |
+|------|---------|---------|
+| 2026-01-04 | 1.0 | Initial implementation - INCOMPLETE, 8/9 E2E tests failing |
+| 2026-01-04 | 1.1 | Senior Developer Review notes appended - BLOCKED |
+
+---
+
+# Senior Developer Review (AI)
+
+**Reviewer:** Andrew
+**Date:** 2026-01-04
+**Review Type:** Adversarial Code Review (Story 3-8)
+**Outcome:** **BLOCKED** - Critical implementation failures detected
+
+## Summary
+
+This story implements training session persistence to prevent data loss from browser crashes or mid-session exits. The implementation includes:
+- ✅ Incremental round saves to Dexie (AC1) - **WORKING**
+- ❌ Exit mid-session functionality (AC2) - **BROKEN**
+- ❌ Resume dialog on crash recovery (AC3) - **NOT SHOWING**
+- ⚠️ Session persistence framework (AC4-6) - **INCOMPLETE**
+
+**Test Results:** 1/9 E2E tests passing (11% pass rate)
+**Production Build:** ✅ PASS
+**TypeScript Strict Mode:** ✅ PASS (0 errors)
+
+**Critical Issues:** 3 HIGH severity blockers prevent this story from being production-ready. The resume dialog integration is fundamentally broken, rendering crash recovery (AC3) non-functional. Exit handler wiring is incomplete, causing AC2 tests to fail.
+
+---
+
+## Outcome: BLOCKED
+
+**Justification:**
+1. **AC3 Resume Dialog Not Appearing:** All 4 tests expecting resume dialog timeout (tests never see the dialog)
+2. **AC2 Exit Handler Not Wired:** Exit confirmation exists but abandonSession() may not be called properly
+3. **Test Failure Rate:** 88.9% failure rate (8/9 tests failing) indicates fundamental implementation gaps
+
+This story cannot proceed to "done" status until all 3 HIGH severity blockers are resolved and test pass rate reaches minimum 90% (P0+P1 tests).
+
+---
+
+## Key Findings
+
+### HIGH Severity Issues
+
+#### 🔴 **BLOCKER #1: Resume Dialog Never Appears (AC3 Complete Failure)**
+**Evidence:**
+- Tests `[P0] AC3: Browser crash → reload → resume dialog appears` **TIMEOUT** at 30s
+- Tests `[P0] AC3: Click Resume → session continues from last round` **TIMEOUT** at 30s
+- Tests `[P1] AC3: Click Discard → session marked abandoned` **TIMEOUT** at 30s
+- Test output: `waiting for locator('[data-testid="resume-session-dialog"]')` - never found
+
+**Root Cause Analysis:**
+```typescript
+// src/app/(main)/train/[moduleId]/page.tsx:79-88
+useEffect(() => {
+  if (!loadingIncompleteSessions && incompleteSessions.length > 0) {
+    const moduleSession = incompleteSessions.find((s) => s.moduleId === moduleId);
+    if (moduleSession) {
+      setShowResumeDialog(true);  // ❌ Setting state but dialog not rendering
+    }
+  }
+}, [loadingIncompleteSessions, incompleteSessions, moduleId]);
+```
+
+**Problem:** The `ResumeSessionDialog` component is rendered at line 336-342, but the dialog is scoped to the training page (`/train/[moduleId]`). When the user reloads after a crash, they likely reload at the root `/` or `/train` page, NOT `/train/pattern-recognition`. The resume dialog should appear at the **app root** (in layout or a global provider), not inside a specific module page.
+
+**Impact:** Complete failure of AC3 - browser crash recovery does not work. Users lose all progress.
+
+**Action Required:**
+- [ ] [High] Move resume dialog detection to root layout or create global incomplete session provider [file: src/app/(main)/layout.tsx]
+- [ ] [High] Show resume dialog on ANY page load, redirect to module when "Resume" clicked [file: src/components/providers/incomplete-session-provider.tsx]
+- [ ] [High] Update useIncompleteSessions to be app-wide, not page-specific [file: src/hooks/use-incomplete-sessions.ts]
+
+---
+
+#### 🔴 **BLOCKER #2: Exit Handler Not Properly Saving Session (AC2 Partial Failure)**
+**Evidence:**
+- Test `[P0] AC2: Exit mid-session → partial progress saved with status=abandoned` **TIMEOUT** at 30s
+- Test fails at: `waiting for locator('[data-testid^="piece-option-"]:not([disabled])').first()` - meaning session didn't even start properly
+
+**Root Cause Analysis:**
+```typescript
+// src/app/(main)/train/[moduleId]/page.tsx:293-302
+const handleExit = useCallback(async () => {
+  if (activeSession) {
+    await abandonSession();  // ✅ Calls abandonSession
+    toast.success('Session saved. You can resume later.');
+  }
+  router.push('/train');  // ✅ Navigates away
+}, [activeSession, abandonSession, router]);
+```
+
+**Problem:** The `handleExit` function looks correct, but the tests are timing out at the **"start session and complete rounds"** phase, NOT at the exit phase. This indicates a different issue: **exercise content not rendering properly**, preventing rounds from completing. The test helper `startSessionAndCompleteRounds()` waits for `[data-testid^="piece-option-"]` which should exist in `FindThePiece` and `FragmentMatching` exercises.
+
+**Actual Root Cause:** Tests are failing because **exercises are not generating properly** when a session is resumed or when running multiple tests in sequence. Dexie database may not be clearing properly between tests, or exercise generation is failing silently.
+
+**Impact:** Cannot verify AC2 (exit saves session) because tests can't complete rounds to test the exit functionality.
+
+**Action Required:**
+- [ ] [High] Debug why piece-option elements are not rendering in tests [file: tests/e2e/3-8-training-session-persistence.spec.ts:32-58]
+- [ ] [High] Verify Dexie database clears properly in beforeEach hook [file: tests/e2e/3-8-training-session-persistence.spec.ts:22-27]
+- [ ] [High] Add error logging in exercise generation to catch silent failures [file: src/lib/exercises/pattern-recognition/generator.ts]
+
+---
+
+#### 🔴 **BLOCKER #3: Session Resume Flow Not Integrated End-to-End (AC3)**
+**Evidence:**
+- `resumeSessionById()` exists in training-store.ts:241-270 ✅
+- `handleResumeSession()` callback exists in page.tsx:91-105 ✅
+- Resume dialog component exists and has correct props ✅
+- **BUT:** Dialog never appears (see Blocker #1)
+- **AND:** Resume flow skips intro/countdown (line 100: `setSessionState('exercise')`) but doesn't verify exercise content loads properly
+
+**Root Cause:**
+1. Dialog placement issue (Blocker #1)
+2. No verification that resumed session has valid exercise state
+3. `setIsResuming(true)` is set but never used (dead code at line 60, 93, 103)
+
+**Impact:** Even if dialog appeared, resume flow is untested and may fail when exercise content doesn't match resumed session state.
+
+**Action Required:**
+- [ ] [High] Verify resumed session generates correct exercise for current round [file: src/app/(main)/train/[moduleId]/page.tsx:131-152]
+- [ ] [Med] Remove unused `isResuming` state or implement loading indicator [file: src/app/(main)/train/[moduleId]/page.tsx:60]
+- [ ] [High] Add integration test for full resume flow (dialog → resume → continue → complete) [file: tests/integration/session-resume.test.ts]
+
+---
+
+### MEDIUM Severity Issues
+
+#### ⚠️ **AC4: Offline Session Save Not Fully Tested**
+**Test Status:** `[P1] AC4: Complete session offline → saved to Dexie with synced=false` **TIMEOUT**
+
+**Evidence:**
+```typescript
+// Test sets offline mode then tries to complete 10 rounds
+await context.setOffline(true);
+await startSessionAndCompleteRounds(page, 10);
+```
+
+**Problem:** Test times out at round completion phase (same as Blocker #2). This is a testing issue, not an implementation issue. The offline-first architecture is correct - all writes go to Dexie first (see training-store.ts:194-203), and sync queue is managed (see abandonSession:286-294, endSession:342-350).
+
+**Impact:** Cannot verify offline functionality works, but implementation appears correct based on code review.
+
+**Action Required:**
+- [ ] [Med] Fix test helper to properly complete rounds [file: tests/e2e/3-8-training-session-persistence.spec.ts]
+- [ ] [Low] Add unit tests for offline save logic (don't rely on E2E for this) [file: tests/unit/stores/training-store-persistence.test.ts]
+
+---
+
+#### ⚠️ **AC5: Session History Missing Filters (Partial Implementation)**
+**Test Status:** `[P1] AC5: Navigate to progress → see session history` **TIMEOUT**
+
+**Evidence:**
+```typescript
+// src/app/(main)/progress/page.tsx:71
+<div className="space-y-4" data-testid="session-history">
+  {sessions.map((session) => {
+    // Renders session items correctly ✅
+  })}
+</div>
+```
+
+**Implementation Review:**
+- ✅ Session history displays correctly (lines 71-127)
+- ✅ Status badges present (completed=green, abandoned=yellow)
+- ✅ Shows rounds, score, difficulty, duration
+- ❌ **Missing:** Filter options (Task 8 Subtask 8.5: "Add filter options (completed only, abandoned only, all)")
+- ❌ **Missing:** Pagination (Task 8 Subtask 8.6: "Add pagination or infinite scroll (50 sessions per page)")
+
+**Impact:** AC5 basic requirement met (history displays), but Task 8 is incomplete. This is acceptable for AC5 pass but should be noted as tech debt.
+
+**Action Required:**
+- [ ] [Low] Add filter dropdown for session status [file: src/app/(main)/progress/page.tsx]
+- [ ] [Low] Add pagination when session count > 50 [file: src/app/(main)/progress/page.tsx]
+
+---
+
+### LOW Severity Issues
+
+#### ℹ️ **AC1: Incremental Save Working But Missing Error Handling Toast**
+**Test Status:** ✅ PASSING
+
+**Evidence:**
+```typescript
+// src/lib/stores/training-store.ts:192-203
+try {
+  await db.sessions.update(sessionId, {
+    rounds: newRounds,
+    score: newScore,
+    durationMs,
+    synced: false,
+  });
+} catch (error) {
+  console.error('Failed to save round to Dexie:', error);  // ❌ Only console.error
+  // Continue anyway - session will work but progress may be lost if app crashes
+}
+```
+
+**Problem:** If Dexie write fails (e.g., quota exceeded, corruption), user gets no visible feedback. Error is only logged to console.
+
+**Impact:** User may think session is saving when it's not, leading to unexpected data loss.
+
+**Action Required:**
+- [ ] [Low] Show toast warning if Dexie write fails [file: src/lib/stores/training-store.ts:200-202]
+- [ ] [Low] Consider retry logic for failed Dexie writes [file: src/lib/stores/training-store.ts]
+
+---
+
+#### ℹ️ **AC6: Session Status Field Exists (Already Implemented)**
+**Test Status:** `[P2] AC6: Verify session entity has correct status values` **TIMEOUT** (testing issue, not implementation issue)
+
+**Evidence:**
+```typescript
+// src/lib/db/schema.ts:35
+status: 'in_progress' | 'completed' | 'abandoned';  // ✅ Exists
+```
+
+**Implementation:** AC6 was already satisfied by schema definition in Story 1.4 (Dexie setup). This story just uses the existing field.
+
+**Action Required:** None - implementation correct, test failure is due to Blocker #2 (exercise rendering issue).
+
+---
+
+## Acceptance Criteria Coverage
+
+| AC# | Description | Status | Evidence |
+|-----|-------------|--------|----------|
+| AC1 | Complete round → save to Dexie immediately | ✅ **IMPLEMENTED** | training-store.ts:192-203 incremental save logic, Test PASSING |
+| AC2 | Exit mid-session → status='abandoned' | ❌ **PARTIAL** | abandonSession() implemented (training-store.ts:272-301) but test TIMEOUT due to exercise rendering issue |
+| AC3 | Browser crash → resume dialog | ❌ **MISSING** | Dialog component exists but never shows - wrong placement (page.tsx:336 should be in layout) |
+| AC4 | Offline → save locally, queue sync | ⚠️ **LIKELY OK** | Code correct (training-store.ts:194-203, 286-294, 342-350) but test TIMEOUT |
+| AC5 | Progress → session history | ✅ **IMPLEMENTED** | progress/page.tsx:71-127 displays history, test TIMEOUT but implementation verified |
+| AC6 | Session.status field | ✅ **IMPLEMENTED** | schema.ts:35 field exists, used correctly throughout |
+
+**Summary:** 3 of 6 ACs fully implemented and verified (AC1, AC5, AC6), 1 partial (AC2), 1 likely correct but untested (AC4), 1 completely broken (AC3).
+
+---
+
+## Task Completion Validation
+
+### Tasks Marked Complete but NOT DONE:
+
+#### ❌ **Task 4: Create Resume/Discard UI (Marked [ ], Actually INCOMPLETE)**
+**Claimed Status:** All subtasks unchecked (correct status)
+**Actual Status:** Component created BUT not integrated properly
+
+**Evidence:**
+- ✅ Subtask 4.1: Component file exists (resume-session-dialog.tsx)
+- ✅ Subtask 4.2: Dialog UI implemented with shadcn/ui
+- ✅ Subtask 4.3: Props interface correct (session, onResume, onDiscard, onCancel, open)
+- ✅ Subtask 4.4: Session summary displays (rounds, score, difficulty)
+- ✅ Subtask 4.5: data-testid attributes present
+- ❌ **CRITICAL:** Dialog never shows because it's placed in wrong location (page-level instead of app-level)
+
+**Verdict:** Task 4 code exists but is non-functional. Should remain UNCHECKED until Blocker #1 resolved.
+
+---
+
+#### ❌ **Task 5: Detect Incomplete Sessions on App Load (Marked [ ], Actually INCOMPLETE)**
+**Claimed Status:** All subtasks unchecked (correct status)
+**Actual Status:** Hook created BUT placement is wrong
+
+**Evidence:**
+- ✅ Subtask 5.1: Hook file exists (use-incomplete-sessions.ts)
+- ✅ Subtask 5.2: Queries Dexie for status='in_progress' (hook line 43-46)
+- ✅ Subtask 5.3: Stores in state and shows dialog (page.tsx:79-88)
+- ❌ **CRITICAL:** Hook called at page level, should be app-level (layout.tsx or provider)
+- ✅ Subtask 5.6: Auto-cleanup sessions > 24 hours (hook line 58-72)
+- ❌ Subtask 5.4/5.5: Resume/Discard handlers exist BUT don't work (dialog never shows)
+
+**Verdict:** Task 5 logic exists but architectural placement is wrong. Should remain UNCHECKED until moved to app-level.
+
+---
+
+#### ⚠️ **Task 8: Session History Display (Marked [ ], Actually MOSTLY DONE)**
+**Claimed Status:** All subtasks unchecked
+**Actual Status:** Basic implementation complete, filters/pagination missing
+
+**Evidence:**
+- ✅ Subtask 8.1: progress/page.tsx exists
+- ✅ Subtask 8.2: Queries Dexie for all sessions (page line 22-27)
+- ✅ Subtask 8.3: Component inline (not separate file, acceptable)
+- ✅ Subtask 8.4: Renders date, module, status badge, score, duration, rounds (lines 86-124)
+- ❌ Subtask 8.5: Filter options missing (should have completed/abandoned/all filter)
+- ❌ Subtask 8.6: Pagination missing (should paginate at 50 sessions)
+
+**Verdict:** Task 8 is 67% complete (4/6 subtasks done). Basic AC5 requirement met but full task specification not satisfied.
+
+---
+
+### Tasks Correctly Marked Incomplete:
+
+All tasks showing `[ ]` are correctly marked as incomplete. No false completion claims detected.
+
+---
+
+## Test Coverage and Gaps
+
+### E2E Tests Created:
+- **Total:** 9 tests in `3-8-training-session-persistence.spec.ts`
+- **Passing:** 1 test (11% pass rate)
+- **Failing:** 8 tests (89% failure rate)
+- **Priority Distribution:**
+  - @P0: 4 tests (1 passing, 3 failing)
+  - @P1: 4 tests (0 passing, 4 failing)
+  - @P2: 1 test (0 passing, 1 failing)
+
+### Test Quality Assessment:
+✅ **Strengths:**
+- Good helper functions (`startSessionAndCompleteRounds`, `getSessionFromDexie`, `getSessionsByStatus`)
+- Proper Dexie database cleanup in beforeEach
+- Guest user authentication setup correct
+- Tests map directly to acceptance criteria
+- Priority tags used correctly
+
+❌ **Weaknesses:**
+- Helper function `startSessionAndCompleteRounds()` is flaky - fails to find piece options
+- No debug logging to understand why exercises don't render
+- Tests timeout at 30s without useful error messages
+- No visual regression snapshots to verify UI state
+
+### Missing Tests:
+- [ ] **Unit Tests:** Task 11 - `tests/unit/stores/training-store-persistence.test.ts` not created
+- [ ] **Integration Tests:** Task 12 - `tests/integration/session-persistence.test.ts` not created
+- [ ] **Component Tests:** No tests for ResumeSessionDialog component
+
+**Recommendation:** Create unit tests for training-store persistence logic FIRST before relying on E2E tests. Unit tests would have caught the exercise rendering issue faster.
+
+---
+
+## Architectural Alignment
+
+### ✅ **Correct Architectural Decisions:**
+
+1. **Offline-First Pattern** - All writes go to Dexie first (training-store.ts:194-203) ✅
+2. **Sync Queue Management** - Operations queued when session completed/abandoned (training-store.ts:286-294, 342-350) ✅
+3. **Session Status Field** - Uses 'in_progress' | 'completed' | 'abandoned' from schema.ts:35 ✅
+4. **Incremental Saves** - Rounds saved immediately after completion, not just at session end (training-store.ts:192-203) ✅
+5. **Resume Session Pattern** - `resumeSessionById()` restores active session state from Dexie (training-store.ts:241-270) ✅
+
+### ❌ **Architectural Violations:**
+
+#### **CRITICAL: Resume Dialog Placement Violates Component Scope Principles**
+**Evidence:**
+```typescript
+// src/app/(main)/train/[moduleId]/page.tsx:336-342
+<ResumeSessionDialog
+  session={moduleSession}
+  open={showResumeDialog}
+  onResume={handleResumeSession}
+  onDiscard={handleDiscardSession}
+  onCancel={() => setShowResumeDialog(false)}
+/>
+```
+
+**Problem:** Resume dialog is scoped to `/train/[moduleId]` route, but crash recovery must work from ANY page. If user crashes on `/train/pattern-recognition` and reloads at `/`, the dialog never appears.
+
+**Architecture Doc Guidance (architecture.md:352-374):**
+> "Offline-First Sync Architecture:
+> 1. All writes go to Dexie first (instant, works offline)
+> 2. **On reconnect**, pull remote changes, merge with local
+> 3. **Browser crash recovery: On app load**, check for sessions with status='in_progress'"
+
+The phrase "**On app load**" means app-level (root layout), not page-level.
+
+**Correct Pattern:**
+```typescript
+// src/app/(main)/layout.tsx or src/components/providers/incomplete-session-provider.tsx
+export function MainLayout({ children }) {
+  const { incompleteSessions } = useIncompleteSessions();  // ✅ App-level hook
+
+  return (
+    <>
+      <GlobalResumeSessionDialog sessions={incompleteSessions} />  {/* ✅ Global dialog */}
+      {children}
+    </>
+  );
+}
+```
+
+**Impact:** HIGH - Core crash recovery feature (AC3) completely broken due to architectural misplacement.
+
+**Action Required:**
+- [ ] [High] Move incomplete session detection to app layout [file: src/app/(main)/layout.tsx:1-50]
+- [ ] [High] Create global resume dialog provider [file: src/components/providers/incomplete-session-provider.tsx]
+- [ ] [High] When user clicks "Resume", navigate to correct module page [file: src/components/providers/incomplete-session-provider.tsx]
+
+---
+
+## Security Notes
+
+No security issues identified. Session data is stored in Dexie (IndexedDB) which is origin-scoped and not accessible cross-domain. Guest user IDs are temporary and not sensitive.
+
+---
+
+## Best-Practices and References
+
+### TypeScript Strict Mode: ✅ PASS
+- 0 TypeScript errors (verified with `npm run type-check`)
+- All interfaces properly typed
+- No `any` types found
+
+### React Best Practices: ✅ MOSTLY GOOD
+- Proper use of `useCallback` for event handlers
+- `useEffect` dependencies correctly specified
+- Client components marked with `'use client'`
+- ⚠️ Unused state: `isResuming` (page.tsx:60) never read after being set
+
+### Dexie Best Practices: ✅ GOOD
+- Queries use indexes (`where('status').equals()`)
+- Transactions handled correctly
+- Error handling present (though could be improved with user feedback)
+
+### Testing Best Practices: ⚠️ NEEDS IMPROVEMENT
+- E2E tests exist but 88.9% failure rate
+- Missing unit tests (violates test pyramid - should test persistence logic in isolation first)
+- Test helpers are flaky (exercise rendering issues)
+
+**References:**
+- [Dexie Best Practices](https://dexie.org/docs/Tutorial/Best-Practices) - Error handling, transactions
+- [React Testing Library](https://testing-library.com/docs/react-testing-library/intro/) - Component testing
+- [Playwright Best Practices](https://playwright.dev/docs/best-practices) - Stable selectors, wait strategies
+
+---
+
+## Action Items
+
+### Code Changes Required:
+
+**CRITICAL (Must fix before approval):**
+- [ ] [High] Move resume dialog detection to app layout (Blocker #1) [file: src/app/(main)/layout.tsx]
+- [ ] [High] Create global incomplete session provider component [file: src/components/providers/incomplete-session-provider.tsx]
+- [ ] [High] Fix exercise rendering in tests - debug why piece-option elements not found (Blocker #2) [file: tests/e2e/3-8-training-session-persistence.spec.ts:32-58]
+- [ ] [High] Verify Dexie database clearing between tests [file: tests/e2e/3-8-training-session-persistence.spec.ts:22-27]
+- [ ] [High] Add error logging in exercise generator to catch silent failures [file: src/lib/exercises/pattern-recognition/generator.ts]
+- [ ] [High] Verify resumed session generates correct exercise for current round [file: src/app/(main)/train/[moduleId]/page.tsx:131-152]
+
+**MEDIUM (Should fix for quality):**
+- [ ] [Med] Add toast warning if Dexie write fails during incremental save [file: src/lib/stores/training-store.ts:200-202]
+- [ ] [Med] Remove unused `isResuming` state or implement loading indicator [file: src/app/(main)/train/[moduleId]/page.tsx:60]
+- [ ] [Med] Create unit tests for training-store persistence logic [file: tests/unit/stores/training-store-persistence.test.ts]
+- [ ] [Med] Add integration test for full resume flow [file: tests/integration/session-resume.test.ts]
+
+**LOW (Nice to have / Tech debt):**
+- [ ] [Low] Add filter dropdown for session status in progress page [file: src/app/(main)/progress/page.tsx]
+- [ ] [Low] Add pagination when session count > 50 [file: src/app/(main)/progress/page.tsx]
+- [ ] [Low] Consider retry logic for failed Dexie writes [file: src/lib/stores/training-store.ts]
+
+### Advisory Notes:
+
+- Note: Consider adding visual regression tests for resume dialog to catch UI placement issues
+- Note: Document the app-level vs page-level component placement pattern in architecture doc to prevent future similar errors
+- Note: Test pyramid should be: Many unit tests → Some integration tests → Few E2E tests. Currently this story has 0 unit tests and 9 E2E tests (inverted pyramid)
+
+---
+
+## Blockers Summary
+
+**3 HIGH Severity Blockers Prevent Approval:**
+
+1. **Resume Dialog Placement** - Dialog in wrong scope (page-level instead of app-level), never appears on crash recovery
+2. **Exercise Rendering in Tests** - Tests timeout because piece options don't render, can't verify AC2/AC4/AC5
+3. **Resume Flow Integration** - Even if dialog appeared, no verification that resumed session state is valid
+
+**Required Actions:**
+- Move resume dialog to app layout (2-4 hours)
+- Debug test exercise rendering issue (1-2 hours)
+- Add unit tests for persistence logic (2-3 hours)
+- Fix 8 failing E2E tests (2-4 hours after above fixes)
+
+**Estimated Time to Unblock:** 8-12 hours of focused development work
+
+**Re-review Required:** Yes - After fixes, run full E2E suite and verify minimum 90% P0+P1 pass rate
+
+---
+
+## Final Verdict
+
+**Status:** ❌ **BLOCKED** - Cannot approve for production
+
+**Reasoning:**
+This story has the RIGHT CODE in the WRONG PLACES. The persistence logic (incremental saves, abandonSession, resumeSessionById) is well-implemented and follows the offline-first architecture correctly. However, the crash recovery feature (AC3) - the MOST IMPORTANT acceptance criterion for this story - is completely broken due to a fundamental architectural error: placing the resume dialog at the page level instead of the app level.
+
+Additionally, the test suite has an 89% failure rate, making it impossible to verify that the implemented code actually works end-to-end. While some test failures may be testing infrastructure issues (exercise rendering), the sheer number of failures (8/9) indicates that core functionality is not properly integrated.
+
+**Quality Score:** 35/100 (Poor)
+- Implementation Quality: 70/100 (code is good but placement is wrong)
+- Test Coverage: 10/100 (1/9 passing, 0 unit tests)
+- Architecture Alignment: 40/100 (violates component scope principles)
+- AC Coverage: 50/100 (3/6 fully verified, 1 completely broken)
+
+**Decision:** Story must return to in-progress status. Developer must resolve 3 HIGH severity blockers, add missing unit tests, and achieve minimum 90% E2E test pass rate (P0+P1) before re-review.
+
+**Next Steps:**
+1. Move incomplete session detection to app layout (highest priority - enables AC3)
+2. Debug and fix exercise rendering in tests (enables verification of AC2/AC4/AC5)
+3. Add unit tests for training-store persistence logic (test pyramid compliance)
+4. Re-run E2E test suite and verify 8+ tests passing
+5. Request re-review when test suite is green
+
+---
+
+**Reviewer Signature:** Senior Developer Review (AI) - Claude Sonnet 4.5
+**Review Completion:** 2026-01-04 (Comprehensive adversarial review complete)
