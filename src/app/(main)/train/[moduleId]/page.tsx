@@ -27,16 +27,13 @@ import { SessionComplete } from '@/components/training/session-complete';
 import { DifficultySelector } from '@/components/training/difficulty-selector';
 import { FragmentMatching } from '@/components/training/exercises/fragment-matching';
 import { FindThePiece } from '@/components/training/exercises/find-the-piece';
-import { ResumeSessionDialog } from '@/components/training/resume-session-dialog';
 import { getSkillById, type Skill } from '@/lib/constants/skills';
 import { useTrainingStore, type SessionSummary } from '@/lib/stores/training-store';
 import { useSettingsStore } from '@/lib/stores/settings-store';
 import { useAudio } from '@/hooks/use-audio';
-import { useIncompleteSessions } from '@/hooks/use-incomplete-sessions';
 import { generateFragmentMatching, generateFindThePiece } from '@/lib/exercises/pattern-recognition/generator';
 import type { FragmentMatchingExercise, FindThePieceExercise } from '@/lib/exercises/pattern-recognition/types';
 import { toast } from 'sonner';
-import { db } from '@/lib/db';
 
 type SessionState = 'intro' | 'countdown' | 'exercise' | 'feedback' | 'complete';
 type Difficulty = 'easy' | 'medium' | 'hard';
@@ -56,15 +53,10 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
   const [roundStartTime, setRoundStartTime] = useState<number>(0);
   const [sessionSummary, setSessionSummary] = useState<SessionSummary | null>(null);
   const [currentExercise, setCurrentExercise] = useState<FragmentMatchingExercise | FindThePieceExercise | null>(null);
-  const [showResumeDialog, setShowResumeDialog] = useState(false);
-  const [isResuming, setIsResuming] = useState(false);
 
   // Zustand stores
-  const { activeSession, startSession, completeRound, endSession, abandonSession, resumeSessionById } = useTrainingStore();
+  const { activeSession, startSession, completeRound, endSession, abandonSession } = useTrainingStore();
   const { defaultDifficulty, setDefaultDifficulty } = useSettingsStore();
-
-  // Incomplete sessions detection (Story 3.8 AC3)
-  const { incompleteSessions, loading: loadingIncompleteSessions } = useIncompleteSessions();
 
   // Audio feedback
   const { playCorrect, playIncorrect } = useAudio();
@@ -76,49 +68,14 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
     }
   }, [defaultDifficulty, selectedDifficulty]);
 
-  // Story 3.8 AC3: Detect incomplete sessions on mount
+  // Story 3.8: Check if we have a resumed session and skip to exercise state
   useEffect(() => {
-    if (!loadingIncompleteSessions && incompleteSessions.length > 0) {
-      // Find session for this module
-      const moduleSession = incompleteSessions.find((s) => s.moduleId === moduleId);
-      if (moduleSession) {
-        setShowResumeDialog(true);
-      }
-    }
-  }, [loadingIncompleteSessions, incompleteSessions, moduleId]);
-
-  // Story 3.8 AC3: Handle resume session
-  const handleResumeSession = useCallback(async (sessionId: string) => {
-    setShowResumeDialog(false);
-    setIsResuming(true);
-
-    const success = await resumeSessionById(sessionId);
-
-    if (success) {
-      toast.success('Session resumed');
-      // Skip intro and countdown, go directly to exercise
+    if (activeSession && activeSession.currentRound > 0) {
+      // This is a resumed session, skip intro and countdown
       setSessionState('exercise');
-    } else {
-      toast.error('Failed to resume session');
-      setIsResuming(false);
+      setSelectedDifficulty(activeSession.difficulty);
     }
-  }, [resumeSessionById]);
-
-  // Story 3.8 AC3: Handle discard session
-  const handleDiscardSession = useCallback(async (sessionId: string) => {
-    setShowResumeDialog(false);
-
-    try {
-      await db.sessions.update(sessionId, {
-        status: 'abandoned',
-        synced: false,
-      });
-      toast.info('Session discarded');
-    } catch (error) {
-      console.error('Failed to discard session:', error);
-      toast.error('Failed to discard session');
-    }
-  }, []);
+  }, [activeSession]);
 
   // Handle difficulty change and persist to settings
   const handleDifficultyChange = useCallback((difficulty: Difficulty) => {
@@ -326,21 +283,11 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
     }, 500);
   }, [activeSession, endSession]);
 
-  // Get the module session to show in resume dialog
-  const moduleSession = incompleteSessions.find((s) => s.moduleId === moduleId) || null;
-
   // Render function
+  // BLOCKER #1 FIX: Resume dialog moved to app-level IncompleteSessionProvider
+  // Dialog now appears on ANY page reload, not just /train/[moduleId]
   return (
     <>
-      {/* Resume Session Dialog (Story 3.8 AC3) */}
-      <ResumeSessionDialog
-        session={moduleSession}
-        open={showResumeDialog}
-        onResume={handleResumeSession}
-        onDiscard={handleDiscardSession}
-        onCancel={() => setShowResumeDialog(false)}
-      />
-
       {/* Feedback Flash Overlay (AC1, AC7, AC8) */}
       <FeedbackFlash type={feedbackType} onComplete={handleFeedbackComplete} />
 

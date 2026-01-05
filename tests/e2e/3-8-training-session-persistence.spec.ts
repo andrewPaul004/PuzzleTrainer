@@ -28,6 +28,8 @@ test.describe('Training Session Persistence @P0 @story-3-8', () => {
 
   /**
    * Helper: Start a training session and complete N rounds
+   * BLOCKER #2 FIX: Search for both fragment-option and piece-option test IDs
+   * Fragment Matching uses fragment-option-*, Find the Piece uses piece-option-*
    */
   async function startSessionAndCompleteRounds(page: Page, rounds: number) {
     // Navigate to Pattern Recognition module
@@ -43,8 +45,15 @@ test.describe('Training Session Persistence @P0 @story-3-8', () => {
 
     // Complete N rounds
     for (let i = 0; i < rounds; i++) {
-      // Find an enabled piece option and click it (correct or incorrect doesn't matter)
-      const firstOption = page.locator('[data-testid^="piece-option-"]:not([disabled])').first();
+      // Find an enabled option (fragment-option or piece-option) and click it
+      // Round 1, 3, 5, 7, 9 = Find the Piece (piece-option)
+      // Round 2, 4, 6, 8, 10 = Fragment Matching (fragment-option)
+      const currentRound = i + 1;
+      const testId = currentRound % 2 === 1 ? 'piece-option-' : 'fragment-option-';
+      const firstOption = page.locator(`[data-testid^="${testId}"]:not([disabled])`).first();
+
+      // Wait for option to be available (exercise might still be generating)
+      await firstOption.waitFor({ state: 'visible', timeout: 10000 });
       await firstOption.click();
 
       // Wait for feedback flash to complete (300ms)
@@ -191,6 +200,9 @@ test.describe('Training Session Persistence @P0 @story-3-8', () => {
     const resumeButton = page.locator('[data-testid="resume-session"]');
     await resumeButton.click();
 
+    // Wait for dialog to fully close (overlay should be detached)
+    await page.waitForSelector('[data-testid="resume-session-dialog"]', { state: 'detached', timeout: 5000 });
+
     // THEN: User is navigated to training page
     await expect(page).toHaveURL(/\/train\/pattern-recognition/);
 
@@ -202,7 +214,9 @@ test.describe('Training Session Persistence @P0 @story-3-8', () => {
     await expect(exerciseContainer).toBeVisible();
 
     // Complete another round to verify state is restored
-    const firstOption = page.locator('[data-testid^="piece-option-"]:not([disabled])').first();
+    // Round 4 is EVEN, so it should be Fragment Matching (fragment-option)
+    const firstOption = page.locator('[data-testid^="fragment-option-"]:not([disabled])').first();
+    await firstOption.waitFor({ state: 'visible', timeout: 10000 });
     await firstOption.click();
     await page.waitForTimeout(400);
 
