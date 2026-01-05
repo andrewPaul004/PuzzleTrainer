@@ -22,7 +22,7 @@ test.describe('Training Session Persistence @P0 @story-3-8', () => {
     // Clear IndexedDB before each test to start fresh
     await page.goto('/');
     await page.evaluate(() => {
-      return indexedDB.deleteDatabase('PuzzleTrainerDB');
+      return indexedDB.deleteDatabase('puzzletrainer');
     });
   });
 
@@ -43,8 +43,8 @@ test.describe('Training Session Persistence @P0 @story-3-8', () => {
 
     // Complete N rounds
     for (let i = 0; i < rounds; i++) {
-      // Find the first answer option and click it (correct or incorrect doesn't matter)
-      const firstOption = page.locator('[data-testid^="answer-option-"]').first();
+      // Find an enabled piece option and click it (correct or incorrect doesn't matter)
+      const firstOption = page.locator('[data-testid^="piece-option-"]:not([disabled])').first();
       await firstOption.click();
 
       // Wait for feedback flash to complete (300ms)
@@ -63,7 +63,7 @@ test.describe('Training Session Persistence @P0 @story-3-8', () => {
   async function getSessionFromDexie(page: Page, sessionId: string) {
     return await page.evaluate(async (id) => {
       const db = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open('PuzzleTrainerDB');
+        const request = indexedDB.open('puzzletrainer');
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
       });
@@ -85,7 +85,7 @@ test.describe('Training Session Persistence @P0 @story-3-8', () => {
   async function getSessionsByStatus(page: Page, status: string) {
     return await page.evaluate(async (statusValue) => {
       const db = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open('PuzzleTrainerDB');
+        const request = indexedDB.open('puzzletrainer');
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
       });
@@ -114,7 +114,7 @@ test.describe('Training Session Persistence @P0 @story-3-8', () => {
     await page.waitForSelector('[data-testid="exercise-container"]', { timeout: 5000 });
 
     // WHEN: User completes first round
-    const firstOption = page.locator('[data-testid^="answer-option-"]').first();
+    const firstOption = page.locator('[data-testid^="piece-option-"]:not([disabled])').first();
     await firstOption.click();
     await page.waitForTimeout(400); // Wait for feedback
 
@@ -125,7 +125,7 @@ test.describe('Training Session Persistence @P0 @story-3-8', () => {
     const session = sessions[0];
     expect(session.rounds).toHaveLength(1);
     expect(session.rounds[0]).toHaveProperty('correct');
-    expect(session.rounds[0]).toHaveProperty('timeMs');
+    expect(session.rounds[0]).toHaveProperty('responseTimeMs');
     expect(session.status).toBe('in_progress');
   });
 
@@ -202,7 +202,7 @@ test.describe('Training Session Persistence @P0 @story-3-8', () => {
     await expect(exerciseContainer).toBeVisible();
 
     // Complete another round to verify state is restored
-    const firstOption = page.locator('[data-testid^="answer-option-"]').first();
+    const firstOption = page.locator('[data-testid^="piece-option-"]:not([disabled])').first();
     await firstOption.click();
     await page.waitForTimeout(400);
 
@@ -272,7 +272,7 @@ test.describe('Training Session Persistence @P0 @story-3-8', () => {
     await page.waitForTimeout(3500);
     await page.waitForSelector('[data-testid="exercise-container"]', { timeout: 5000 });
 
-    const firstOption = page.locator('[data-testid^="answer-option-"]').first();
+    const firstOption = page.locator('[data-testid^="piece-option-"]:not([disabled])').first();
     await firstOption.click();
     await page.waitForTimeout(400);
 
@@ -345,7 +345,7 @@ test.describe('Training Session Persistence @P0 @story-3-8', () => {
 
     // WHEN: User completes 5 rounds incrementally
     for (let i = 0; i < 5; i++) {
-      const firstOption = page.locator('[data-testid^="answer-option-"]').first();
+      const firstOption = page.locator('[data-testid^="piece-option-"]:not([disabled])').first();
       await firstOption.click();
       await page.waitForTimeout(400);
 
