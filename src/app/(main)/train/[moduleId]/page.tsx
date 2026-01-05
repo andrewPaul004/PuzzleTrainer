@@ -27,12 +27,16 @@ import { SessionComplete } from '@/components/training/session-complete';
 import { DifficultySelector } from '@/components/training/difficulty-selector';
 import { FragmentMatching } from '@/components/training/exercises/fragment-matching';
 import { FindThePiece } from '@/components/training/exercises/find-the-piece';
+import { GradientSort } from '@/components/training/exercises/gradient-sort';
 import { getSkillById, type Skill } from '@/lib/constants/skills';
 import { useTrainingStore, type SessionSummary } from '@/lib/stores/training-store';
 import { useSettingsStore } from '@/lib/stores/settings-store';
 import { useAudio } from '@/hooks/use-audio';
 import { generateFragmentMatching, generateFindThePiece } from '@/lib/exercises/pattern-recognition/generator';
 import type { FragmentMatchingExercise, FindThePieceExercise } from '@/lib/exercises/pattern-recognition/types';
+import { generateColorExercise } from '@/lib/exercises/color-discrimination/generator';
+import { scoreColorResponse } from '@/lib/exercises/color-discrimination/scorer';
+import type { ColorExercise } from '@/lib/exercises/color-discrimination/types';
 import { toast } from 'sonner';
 
 type SessionState = 'intro' | 'countdown' | 'exercise' | 'feedback' | 'complete';
@@ -52,7 +56,7 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
   const [feedbackType, setFeedbackType] = useState<'correct' | 'incorrect' | null>(null);
   const [roundStartTime, setRoundStartTime] = useState<number>(0);
   const [sessionSummary, setSessionSummary] = useState<SessionSummary | null>(null);
-  const [currentExercise, setCurrentExercise] = useState<FragmentMatchingExercise | FindThePieceExercise | null>(null);
+  const [currentExercise, setCurrentExercise] = useState<FragmentMatchingExercise | FindThePieceExercise | ColorExercise | null>(null);
 
   // Zustand stores
   const { activeSession, startSession, completeRound, endSession, abandonSession } = useTrainingStore();
@@ -85,26 +89,39 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
 
   // Generate exercise and set round start time when entering exercise state
   // Story 3.6: Alternates between Fragment Matching (even rounds) and Find the Piece (odd rounds)
+  // Story 4.1: Color Discrimination - Gradient Sorting (all rounds)
   useEffect(() => {
-    if (sessionState === 'exercise' && activeSession && moduleId === 'pattern-recognition') {
-      // Determine exercise type based on round number
-      // Even rounds (2, 4, 6, 8, 10): Fragment Matching
-      // Odd rounds (1, 3, 5, 7, 9): Find the Piece
-      const isFragmentMatching = activeSession.currentRound % 2 === 0;
+    if (sessionState === 'exercise' && activeSession) {
+      if (moduleId === 'pattern-recognition') {
+        // Determine exercise type based on round number
+        // Even rounds (2, 4, 6, 8, 10): Fragment Matching
+        // Odd rounds (1, 3, 5, 7, 9): Find the Piece
+        const isFragmentMatching = activeSession.currentRound % 2 === 0;
 
-      // Generate appropriate exercise for this round
-      const generatePromise = isFragmentMatching
-        ? generateFragmentMatching(activeSession.difficulty)
-        : generateFindThePiece(activeSession.difficulty);
+        // Generate appropriate exercise for this round
+        const generatePromise = isFragmentMatching
+          ? generateFragmentMatching(activeSession.difficulty)
+          : generateFindThePiece(activeSession.difficulty);
 
-      generatePromise
-        .then((exercise) => {
-          setCurrentExercise(exercise);
-          setRoundStartTime(Date.now());
-        })
-        .catch((error) => {
-          console.error('Failed to generate exercise:', error);
-        });
+        generatePromise
+          .then((exercise) => {
+            setCurrentExercise(exercise);
+            setRoundStartTime(Date.now());
+          })
+          .catch((error) => {
+            console.error('Failed to generate exercise:', error);
+          });
+      } else if (moduleId === 'color-discrimination') {
+        // Generate Color Discrimination exercise (all rounds use gradient-sort for now)
+        const colorBlindMode = useSettingsStore.getState().colorBlindMode;
+        const exercise = generateColorExercise(
+          activeSession.difficulty,
+          'gradient-sort',
+          colorBlindMode !== 'none' ? colorBlindMode : undefined
+        );
+        setCurrentExercise(exercise);
+        setRoundStartTime(Date.now());
+      }
     }
   }, [sessionState, activeSession?.currentRound, activeSession?.difficulty, moduleId]);
 
@@ -238,6 +255,36 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
       exerciseType: 'find-the-piece'
     });
   }, [currentExercise, playCorrect, playIncorrect, completeRound]);
+
+  // Handle Gradient Sort answer
+  // Story 4.1: AC-CD-1 - Score gradient sorting with partial credit
+  const handleGradientSortAnswer = useCallback((userAnswer: number[]) => {
+    if (!currentExercise || currentExercise.type !== 'gradient-sort') return;
+
+    const responseTimeMs = Date.now() - roundStartTime;
+
+    // Score the answer using the color discrimination scorer
+    const result = scoreColorResponse(currentExercise, userAnswer, responseTimeMs);
+
+    // Show feedback (correct if score >= 70, partial credit otherwise)
+    const isCorrect = result.correct;
+    setFeedbackType(isCorrect ? 'correct' : 'incorrect');
+    setSessionState('feedback');
+
+    // Play audio feedback
+    if (isCorrect) {
+      playCorrect();
+    } else {
+      playIncorrect();
+    }
+
+    // Record round result with exercise type
+    completeRound({
+      correct: isCorrect,
+      responseTimeMs,
+      exerciseType: 'gradient-sort',
+    });
+  }, [currentExercise, roundStartTime, playCorrect, playIncorrect, completeRound]);
 
   // Handle timer completion
   const handleTimerComplete = useCallback(() => {
@@ -385,6 +432,12 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
               startTime={roundStartTime}
             />
           ) : null
+        ) : moduleId === 'color-discrimination' && currentExercise && currentExercise.type === 'gradient-sort' ? (
+          /* Color Discrimination: Gradient Sorting */
+          <GradientSort
+            exercise={currentExercise}
+            onSubmit={handleGradientSortAnswer}
+          />
         ) : (
           /* Placeholder for other modules or loading state */
           <div className="flex flex-col items-center justify-center space-y-8">

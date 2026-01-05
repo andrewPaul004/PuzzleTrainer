@@ -1,0 +1,456 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>4</epicId>
+    <storyId>1</storyId>
+    <title>Color Discrimination - Gradient Sorting</title>
+    <status>ready-for-dev</status>
+    <generatedAt>2026-01-04</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/4-1-color-discrimination-gradient-sorting.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user</asA>
+    <iWant>practice sorting colors by gradient</iWant>
+    <soThat>I improve my ability to distinguish subtle color differences</soThat>
+    <tasks>
+      <task id="1">Research Spike - CIEDE2000 Color Algorithm (AC: #2) - REQUIRED BEFORE IMPLEMENTATION
+        <subtask>1.1: Install dependencies: npm install culori color-blind</subtask>
+        <subtask>1.2: Review research document at docs/epic-4-prep/color-algorithm-research.md</subtask>
+        <subtask>1.3: Create prototype color generation function using culori's CIEDE2000</subtask>
+        <subtask>1.4: Test delta-E ranges: Easy (10-20), Medium (5-10), Hard (2-5)</subtask>
+        <subtask>1.5: Validate color blindness simulation with color-blind library</subtask>
+        <subtask>1.6: Verify colors distinguishable after simulation (min delta-E ≥ 3.5)</subtask>
+        <subtask>1.7: Document implementation approach in story Dev Notes</subtask>
+      </task>
+      <task id="2">Create Color Generation Utility (AC: #2, #3)
+        <subtask>2.1: Create src/lib/utils/color-generation.ts</subtask>
+        <subtask>2.2: Implement generateColorsWithDeltaE(count, minDeltaE, maxDeltaE, baseColor?): string[]</subtask>
+        <subtask>2.3: Use culori for CIEDE2000 delta-E calculations</subtask>
+        <subtask>2.4: Generate colors in LAB color space for perceptual accuracy</subtask>
+        <subtask>2.5: Implement validateColorBlindAccessibility(colors, mode): { valid: boolean; minDeltaE: number }</subtask>
+        <subtask>2.6: Support color blind modes: deuteranopia, protanopia, tritanopia</subtask>
+        <subtask>2.7: Add fallback logic if generation fails after 1000 attempts (log warning)</subtask>
+      </task>
+      <task id="3">Create Color Discrimination Exercise Generator (AC: #1, #2, #3)
+        <subtask>3.1: Create src/lib/exercises/color-discrimination/generator.ts</subtask>
+        <subtask>3.2: Define TypeScript interfaces: ColorExercise, ColorDifficulty</subtask>
+        <subtask>3.3: Implement generateColorExercise(difficulty, type, colorBlindMode?): ColorExercise</subtask>
+        <subtask>3.4: For 'gradient-sort' type: Generate N colors, Shuffle, Set timeLimit, Store correctAnswer</subtask>
+        <subtask>3.5: If colorBlindMode enabled, validate with validateColorBlindAccessibility()</subtask>
+        <subtask>3.6: Export difficulty constants: COLOR_DIFFICULTY</subtask>
+      </task>
+      <task id="4">Create Color Discrimination Scorer (AC: #1)
+        <subtask>4.1: Create src/lib/exercises/color-discrimination/scorer.ts</subtask>
+        <subtask>4.2: Implement scoreColorResponse(exercise, userAnswer, responseTime): { score, correct, partialCredit? }</subtask>
+        <subtask>4.3: For gradient-sort: Compare order, Calculate partial credit, Weight correctness/speed</subtask>
+        <subtask>4.4: Return score (0-100), correct (boolean), partialCredit (number if applicable)</subtask>
+      </task>
+      <task id="5">Create Gradient Sort UI Component (AC: #1)
+        <subtask>5.1: Create src/components/training/exercises/gradient-sort.tsx</subtask>
+        <subtask>5.2: Accept props: exercise: ColorExercise, onSubmit: (answer) =&gt; void</subtask>
+        <subtask>5.3: Render color swatches (48px min touch target) in user's current order</subtask>
+        <subtask>5.4: Implement drag-and-drop using HTML5 drag API or Framer Motion drag</subtask>
+        <subtask>5.5: Add tap-to-swap interaction for mobile (tap swatch 1, tap swatch 2 → swap)</subtask>
+        <subtask>5.6: Show "Submit Answer" button when user has arranged swatches</subtask>
+        <subtask>5.7: Add data-testid attributes: color-swatch-{index}, submit-answer</subtask>
+        <subtask>5.8: Display instructions: "Arrange colors from light to dark"</subtask>
+      </task>
+      <task id="6">Integrate with Training Session Page (AC: #4)
+        <subtask>6.1: Update src/app/(main)/train/[moduleId]/page.tsx to support color-discrimination module</subtask>
+        <subtask>6.2: Import generateColorExercise and scoreColorResponse</subtask>
+        <subtask>6.3: Check if moduleId === 'color-discrimination' in exercise rendering logic</subtask>
+        <subtask>6.4: Render GradientSort exercise={currentExercise} onSubmit={handleAnswer}</subtask>
+        <subtask>6.5: Pass difficulty from trainingStore or settingsStore.defaultDifficulty</subtask>
+        <subtask>6.6: Pass colorBlindMode from settingsStore.colorBlindMode</subtask>
+        <subtask>6.7: Reuse existing countdown, timer, feedback, session complete components</subtask>
+      </task>
+      <task id="7">Add Color Discrimination to Module Browser (AC: #4)
+        <subtask>7.1: Open src/lib/constants/skills.ts</subtask>
+        <subtask>7.2: Add module metadata for color-discrimination with exercises list</subtask>
+        <subtask>7.3: Open src/app/(main)/train/page.tsx (module browser)</subtask>
+        <subtask>7.4: Verify new module appears in skill card grid</subtask>
+        <subtask>7.5: Clicking card navigates to /train/color-discrimination</subtask>
+      </task>
+      <task id="8">Unit Tests for Color Generation (AC: #2, #3) @P1
+        <subtask>8.1: Create tests/unit/utils/color-generation.test.ts</subtask>
+        <subtask>8.2: Test: generateColorsWithDeltaE() generates correct count</subtask>
+        <subtask>8.3: Test: Generated colors fall within delta-E range (min/max)</subtask>
+        <subtask>8.4: Test: Base color parameter affects output</subtask>
+        <subtask>8.5: Test: validateColorBlindAccessibility() rejects colors below threshold</subtask>
+        <subtask>8.6: Test: Deuteranopia simulation maintains min delta-E ≥ 3.5</subtask>
+        <subtask>8.7: Test: Protanopia simulation maintains min delta-E ≥ 3.5</subtask>
+        <subtask>8.8: Test: Tritanopia simulation maintains min delta-E ≥ 3.5</subtask>
+      </task>
+      <task id="9">Unit Tests for Exercise Generator (AC: #1, #2) @P1
+        <subtask>9.1: Create tests/unit/exercises/color-discrimination/generator.test.ts</subtask>
+        <subtask>9.2: Test: Easy difficulty generates 5 swatches, delta-E 10-20, 20s time</subtask>
+        <subtask>9.3: Test: Medium difficulty generates 6-7 swatches, delta-E 5-10, 15s time</subtask>
+        <subtask>9.4: Test: Hard difficulty generates 8 swatches, delta-E 2-5, 10s time</subtask>
+        <subtask>9.5: Test: correctAnswer contains sorted color array</subtask>
+        <subtask>9.6: Test: Exercise with colorBlindMode validates accessibility</subtask>
+      </task>
+      <task id="10">Unit Tests for Scorer (AC: #1) @P1
+        <subtask>10.1: Create tests/unit/exercises/color-discrimination/scorer.test.ts</subtask>
+        <subtask>10.2: Test: Perfect order → score=100, correct=true</subtask>
+        <subtask>10.3: Test: One swap → score reduced appropriately, correct=false</subtask>
+        <subtask>10.4: Test: Partial credit calculation accurate</subtask>
+        <subtask>10.5: Test: Response time affects score (30% weight)</subtask>
+        <subtask>10.6: Test: Completely wrong order → low score</subtask>
+      </task>
+      <task id="11">Component Tests for Gradient Sort UI (AC: #1) @P1
+        <subtask>11.1: Create tests/component/gradient-sort.test.tsx</subtask>
+        <subtask>11.2: Test: Component renders color swatches</subtask>
+        <subtask>11.3: Test: Swatches have correct background colors</subtask>
+        <subtask>11.4: Test: Drag-and-drop updates order</subtask>
+        <subtask>11.5: Test: Tap-to-swap updates order</subtask>
+        <subtask>11.6: Test: Submit button calls onSubmit with user's order</subtask>
+        <subtask>11.7: Test: data-testid attributes present</subtask>
+      </task>
+      <task id="12">E2E Tests for Color Discrimination Session (AC: #1, #2, #4) @P0
+        <subtask>12.1: Create tests/e2e/04-color-discrimination.spec.ts</subtask>
+        <subtask>12.2: Test [P0] AC1: Complete gradient sort session → 10 rounds, XP earned</subtask>
+        <subtask>12.3: Test [P0] AC4: Navigate to color-discrimination → 3-2-1 countdown → exercise renders</subtask>
+        <subtask>12.4: Test [P1] AC2: Easy difficulty → 5 swatches, 20s timer</subtask>
+        <subtask>12.5: Test [P1] AC2: Medium difficulty → 6-7 swatches, 15s timer</subtask>
+        <subtask>12.6: Test [P1] AC2: Hard difficulty → 8 swatches, 10s timer</subtask>
+        <subtask>12.7: Test [P1] AC3: Color blind mode enabled → exercises still distinguishable</subtask>
+        <subtask>12.8: Test [P1] AC1: Partial credit for close matches</subtask>
+        <subtask>12.9: Test [P1] AC4: Session saves to Dexie with correct moduleId</subtask>
+        <subtask>12.10: Map all tests to ACs with priority tags (@P0, @P1, @P2)</subtask>
+      </task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC-CD-1">Users can practice gradient sorting exercises
+      - Given I select Color Discrimination module
+      - When I start a Gradient Sorting exercise
+      - Then I see 5-8 color swatches in random order
+      - And I can drag/tap to arrange them from light to dark
+      - And the exercise is scored with partial credit for close matches
+    </criterion>
+    <criterion id="AC-CD-4">Difficulty scales via color distance (delta-E) and number of options
+      - Given I select difficulty level (easy/medium/hard)
+      - Then Easy uses delta-E 10-20 with 5 swatches, 20s time limit
+      - And Medium uses delta-E 5-10 with 6-7 swatches, 15s time limit
+      - And Hard uses delta-E 2-5 with 8 swatches, 10s time limit
+    </criterion>
+    <criterion id="AC-CD-5">Color exercises respect color blindness mode settings
+      - Given I have color blindness mode enabled in settings
+      - When exercises generate colors
+      - Then colors are validated for minimum delta-E ≥ 3.5 after simulation
+      - And exercises remain distinguishable for deuteranopia/protanopia/tritanopia users
+    </criterion>
+    <criterion id="Integration">Exercise integrates with Epic 3 training framework
+      - Given I navigate to /train/color-discrimination
+      - When I start a Gradient Sorting session
+      - Then 3-2-1 countdown plays (existing framework)
+      - And 10 rounds execute with gradient sorting exercises
+      - And feedback flash plays (green/red) after each answer
+      - And session completes with XP calculation and Dexie persistence
+    </criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/prd.md</path>
+        <title>Product Requirements Document</title>
+        <section>Color Discrimination Module (FR25-28)</section>
+        <snippet>Users can practice gradient sorting exercises, odd color out detection, and subtle hue matching. Difficulty scales via color distance (delta-E) and number of options. Color exercises respect color blindness mode settings.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-4.md</path>
+        <title>Epic 4 Technical Specification</title>
+        <section>Color Discrimination Module Overview (lines 18-27) and Acceptance Criteria (lines 409-443)</section>
+        <snippet>Epic 4 implements Color Discrimination (FR25-28) module with gradient sorting, odd color out, and hue matching exercises. Uses culori library for CIEDE2000 delta-E color generation (~24KB). Difficulty scaling via color distance and swatch count. Integrates with Epic 3 training framework.</snippet>
+      </doc>
+      <doc>
+        <path>docs/epic-4-prep/color-algorithm-research.md</path>
+        <title>Delta-E Color Distance Research - Epic 4 Preparation</title>
+        <section>Key Findings and Implementation Code</section>
+        <snippet>Recommends culori library with CIEDE2000 algorithm. Difficulty delta-E ranges: Easy 10-20, Medium 5-10, Hard 2-5. Includes implementation code for generateColorsWithDeltaE() and validateColorBlindAccessibility() with color-blind library support.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture Document</title>
+        <section>Exercise Architecture Pattern (lines 162-174) and Data Models</section>
+        <snippet>Exercise generators are pure functions taking difficulty parameter, returning Exercise object. Pattern established in Story 3.5/3.6 (Pattern Recognition). Uses Dexie for session persistence, Zustand for settings (colorBlindMode field), no API routes needed.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/3-8-training-session-persistence.md</path>
+        <title>Story 3.8: Training Session Persistence (Reference)</title>
+        <section>Services/Patterns Created and Existing Training Components</section>
+        <snippet>Training store (src/lib/stores/training-store.ts) manages session state with activeSession, startSession, completeRound, endSession. Training page (src/app/(main)/train/[moduleId]/page.tsx) handles all modules via dynamic routing. Components: exercise-container, countdown-timer, session-timer, feedback-flash, session-complete all reusable as-is.</snippet>
+      </doc>
+    </docs>
+    <code>
+      <artifact>
+        <path>src/lib/stores/training-store.ts</path>
+        <kind>service</kind>
+        <symbol>useTrainingStore</symbol>
+        <reason>REUSE EXISTING: Manages active training session state. Story 4.1 will call startSession(moduleId='color-discrimination', difficulty), completeRound() after each exercise, endSession() at completion. No changes needed.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/stores/settings-store.ts</path>
+        <kind>service</kind>
+        <symbol>useSettingsStore, colorBlindMode</symbol>
+        <reason>REUSE EXISTING: Already has colorBlindMode field ('none' | 'deuteranopia' | 'protanopia' | 'tritanopia'). Story 4.1 will read colorBlindMode in generateColorExercise() to validate colors.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/training/countdown-timer.tsx</path>
+        <kind>component</kind>
+        <symbol>CountdownTimer</symbol>
+        <reason>REUSE EXISTING: 3-2-1 countdown before exercises. No changes needed. Reused by all training modules.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/training/exercise-container.tsx</path>
+        <kind>component</kind>
+        <symbol>ExerciseContainer</symbol>
+        <reason>REUSE EXISTING: Full-screen wrapper for exercises. Story 4.1 GradientSort component rendered inside. No changes needed.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/training/feedback-flash.tsx</path>
+        <kind>component</kind>
+        <symbol>FeedbackFlash</symbol>
+        <reason>REUSE EXISTING: Green/red feedback after each answer. No changes needed.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/training/session-complete.tsx</path>
+        <kind>component</kind>
+        <symbol>SessionComplete</symbol>
+        <reason>REUSE EXISTING: Results screen with XP earned. No changes needed.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/exercises/pattern-recognition/generator.ts</path>
+        <kind>service</kind>
+        <symbol>generateFragmentMatching, generateFindThePiece</symbol>
+        <reason>REFERENCE PATTERN: Shows exercise generator pattern with pure functions, difficulty config, async generation. Story 4.1 will follow same pattern for generateColorExercise().</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/(main)/train/[moduleId]/page.tsx</path>
+        <kind>page</kind>
+        <symbol>TrainingSessionPage</symbol>
+        <reason>EXTEND: Will add color-discrimination case to exercise switch statement. Already supports dynamic moduleId routing. Story 4.1 will import generateColorExercise and scoreColorResponse.</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/(main)/train/page.tsx</path>
+        <kind>page</kind>
+        <symbol>ModuleBrowser</symbol>
+        <reason>REFERENCE: Module browser page showing skill cards. Story 4.1 adds color-discrimination metadata to src/lib/constants/skills.ts, then card auto-appears here.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/constants/skills.ts</path>
+        <kind>constants</kind>
+        <symbol>SKILL_DEFINITIONS</symbol>
+        <reason>EXTEND: Will add color-discrimination module metadata with id, name, category, description, iconName, exercises array.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/db/schema.ts</path>
+        <kind>schema</kind>
+        <symbol>Session, RoundResult</symbol>
+        <reason>REUSE EXISTING: Session entity already supports any moduleId. RoundResult tracks round data. No schema changes needed. Story 4.1 sessions save automatically via training store.</reason>
+      </artifact>
+    </code>
+    <dependencies>
+      <dependency>
+        <name>culori</name>
+        <version>^3.3.0</version>
+        <reason>CIEDE2000 delta-E calculations for perceptual color distance. Required for Task 1 research spike and Task 2 color generation utility.</reason>
+      </dependency>
+      <dependency>
+        <name>color-blind</name>
+        <version>^0.1.2</version>
+        <reason>Color vision deficiency simulation for accessibility validation. Required for Task 1 research spike and Task 2 validateColorBlindAccessibility() function.</reason>
+      </dependency>
+      <dependency>
+        <name>React</name>
+        <version>^19.2.3</version>
+        <reason>For GradientSort component (Task 5). Already installed in project.</reason>
+      </dependency>
+      <dependency>
+        <name>Framer Motion</name>
+        <version>^12.23.26</version>
+        <reason>For drag-and-drop interaction in GradientSort component (Task 5). Already installed in project.</reason>
+      </dependency>
+      <dependency>
+        <name>Zustand</name>
+        <version>^5.0.9</version>
+        <reason>For useSettingsStore and useTrainingStore integration. Already installed in project.</reason>
+      </dependency>
+      <dependency>
+        <name>Dexie</name>
+        <version>^4.2.1</version>
+        <reason>For session persistence via training store. Already installed in project.</reason>
+      </dependency>
+      <dependency>
+        <name>Tailwind CSS</name>
+        <version>^4.1.18</version>
+        <reason>For GradientSort component styling. Already installed in project.</reason>
+      </dependency>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>
+      <category>Algorithm</category>
+      <description>CIEDE2000 Delta-E must be used for color distance calculations (per tech-spec lines 22-24 and research findings). LAB color space required for perceptual accuracy.</description>
+      <source>Tech Spec Epic 4, Color Algorithm Research</source>
+    </constraint>
+    <constraint>
+      <category>Accessibility</category>
+      <description>Color blindness validation required: colors must maintain minimum delta-E ≥ 3.5 after deuteranopia/protanopia/tritanopia simulation (AC-CD-5). Support all three CVD modes in settings.</description>
+      <source>AC-CD-5, Tech Spec line 441</source>
+    </constraint>
+    <constraint>
+      <category>UX/Interaction</category>
+      <description>Touch targets must be minimum 48px (Story 3.2 standard). GradientSort component must support drag-and-drop AND tap-to-swap for mobile accessibility (Tasks 5.4-5.5).</description>
+      <source>Story 3.8 design standards, NFR8</source>
+    </constraint>
+    <constraint>
+      <category>Data Model</category>
+      <description>ColorExercise interface must define: id, type ('gradient-sort' | 'odd-one-out' | 'hue-match'), difficulty, colors (hex array), correctAnswer (index array), timeLimit (ms), deltaERange (min/max). Follow pattern-recognition types.ts structure.</description>
+      <source>Tech Spec lines 80-89, Story 3.5 pattern</source>
+    </constraint>
+    <constraint>
+      <category>Testing</category>
+      <description>All E2E tests must have priority tags (@P0/@P1/@P2). P0 tests (critical) MUST pass before approval (Task 12.2, 12.3). Follow ATDD workflow: RED → GREEN → REFACTOR.</description>
+      <source>CLAUDE.md test strategy, Story 3.8 review standards</source>
+    </constraint>
+    <constraint>
+      <category>TypeScript</category>
+      <description>Strict mode required (zero errors before commit via pre-commit hook). All types must be exported from files. No any types without explicit justification.</description>
+      <source>CLAUDE.md essential commands, Story 3.8 review findings</source>
+    </constraint>
+    <constraint>
+      <category>Performance</category>
+      <description>Color generation must complete &lt;50ms per exercise (Task 1.4 validation). Bundle size increase &lt;30KB total for culori (~24KB) + color-blind (~5KB).</description>
+      <source>Tech Spec NFR2, Epic 4 Prep assumptions</source>
+    </constraint>
+    <constraint>
+      <category>Code Organization</category>
+      <description>Follow naming conventions: PascalCase components (GradientSort.tsx), kebab-case files (gradient-sort.tsx), camelCase functions, SCREAMING_SNAKE_CASE constants (COLOR_DIFFICULTY). Use @/ path aliases.</description>
+      <source>CLAUDE.md architecture conventions, Architecture.md lines 394-408</source>
+    </constraint>
+    <constraint>
+      <category>Reusability</category>
+      <description>Do NOT modify existing Epic 3 training components (countdown-timer, exercise-container, feedback-flash, session-complete). Reuse training store as-is. Only extend train/[moduleId]/page.tsx and skills.ts, no other file modifications in existing code.</description>
+      <source>Story 3.8 learnings, Story 4.1 Dev Notes</source>
+    </constraint>
+    <constraint>
+      <category>Integration</category>
+      <description>ColorExercise scorer must return { score: 0-100, correct: boolean, partialCredit?: number } matching pattern-recognition scorer pattern. Session complete shows XP calculation via calculateXP() utility. No new API routes needed (offline-first).</description>
+      <source>Tech Spec lines 164-173, Architecture offline-first pattern</source>
+    </constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>generateColorsWithDeltaE</name>
+      <kind>function signature</kind>
+      <signature>export function generateColorsWithDeltaE(
+  count: number,
+  minDeltaE: number,
+  maxDeltaE: number,
+  baseColor?: string
+): string[]</signature>
+      <path>src/lib/utils/color-generation.ts</path>
+      <description>Generates array of hex colors with controlled perceptual distance (delta-E) using CIEDE2000. Colors generated in LAB space. baseColor defaults to primary theme color.</description>
+    </interface>
+    <interface>
+      <name>validateColorBlindAccessibility</name>
+      <kind>function signature</kind>
+      <signature>export function validateColorBlindAccessibility(
+  colors: string[],
+  mode: 'deuteranopia' | 'protanopia' | 'tritanopia'
+): { valid: boolean; minDeltaE: number }</signature>
+      <path>src/lib/utils/color-generation.ts</path>
+      <description>Validates color array remains distinguishable after color blindness simulation. Returns validity status and minimum delta-E after simulation. Threshold: min delta-E ≥ 3.5.</description>
+    </interface>
+    <interface>
+      <name>generateColorExercise</name>
+      <kind>function signature</kind>
+      <signature>export function generateColorExercise(
+  difficulty: 'easy' | 'medium' | 'hard',
+  type: 'gradient-sort',
+  colorBlindMode?: 'deuteranopia' | 'protanopia' | 'tritanopia'
+): ColorExercise</signature>
+      <path>src/lib/exercises/color-discrimination/generator.ts</path>
+      <description>Generates gradient-sort exercise with colors, difficulty-based time limit, and shuffled layout. If colorBlindMode provided, validates accessibility. Returns ColorExercise with correctAnswer as sorted index array.</description>
+    </interface>
+    <interface>
+      <name>scoreColorResponse</name>
+      <kind>function signature</kind>
+      <signature>export function scoreColorResponse(
+  exercise: ColorExercise,
+  userAnswer: number[],
+  responseTime: number
+): { score: number; correct: boolean; partialCredit?: number }</signature>
+      <path>src/lib/exercises/color-discrimination/scorer.ts</path>
+      <description>Scores gradient-sort response by comparing user order to correct order. Applies 70% weight to correctness (partial credit for close matches via swap distance), 30% weight to speed. Returns score 0-100, correct flag, and optional partialCredit value.</description>
+    </interface>
+    <interface>
+      <name>ColorExercise</name>
+      <kind>TypeScript interface</kind>
+      <signature>interface ColorExercise {
+  id: string;
+  type: 'gradient-sort' | 'odd-one-out' | 'hue-match';
+  difficulty: 'easy' | 'medium' | 'hard';
+  colors: string[];
+  correctAnswer: number[] | number;
+  timeLimit: number;
+  deltaERange: { min: number; max: number };
+}</signature>
+      <path>src/lib/exercises/types.ts</path>
+      <description>Data model for color discrimination exercises. colors array contains hex strings. correctAnswer for gradient-sort is index array in correct order. timeLimit in milliseconds matches difficulty config.</description>
+    </interface>
+    <interface>
+      <name>GradientSort component props</name>
+      <kind>React component interface</kind>
+      <signature>interface GradientSortProps {
+  exercise: ColorExercise;
+  onSubmit: (userAnswer: number[]) => void;
+}</signature>
+      <path>src/components/training/exercises/gradient-sort.tsx</path>
+      <description>GradientSort UI component accepts exercise data and submission callback. userAnswer is array of swatch indices in user's arranged order (light to dark).</description>
+    </interface>
+    <interface>
+      <name>COLOR_DIFFICULTY config</name>
+      <kind>constants object</kind>
+      <signature>const COLOR_DIFFICULTY = {
+  easy: { deltaE: { min: 10, max: 20 }, count: 5, timeLimit: 20000 },
+  medium: { deltaE: { min: 5, max: 10 }, count: 6-7, timeLimit: 15000 },
+  hard: { deltaE: { min: 2, max: 5 }, count: 8, timeLimit: 10000 }
+};</signature>
+      <path>src/lib/exercises/color-discrimination/generator.ts</path>
+      <description>Difficulty configuration mapping. Defines delta-E ranges, swatch counts, and time limits per difficulty level. Used by generateColorExercise() to parameterize generation.</description>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      <description>Story 4.1 follows ATDD workflow: RED (write failing tests) → GREEN (implement to pass) → REFACTOR. Uses Vitest for unit/component tests, Playwright for E2E. All generators are pure functions tested in isolation. Scorers tested with edge cases (perfect order, one swap, completely wrong). E2E tests map to acceptance criteria with priority tags (@P0 critical, @P1 high, @P2 medium). P0 tests (AC1 gradient-sort session, AC4 integration) MUST pass before approval per Story 3.8 standards.</description>
+    </standards>
+    <locations>
+      <location>tests/unit/utils/color-generation.test.ts - Color generation utility tests</location>
+      <location>tests/unit/exercises/color-discrimination/generator.test.ts - Exercise generator tests</location>
+      <location>tests/unit/exercises/color-discrimination/scorer.test.ts - Scoring logic tests</location>
+      <location>tests/component/gradient-sort.test.tsx - GradientSort component interaction tests</location>
+      <location>tests/e2e/04-color-discrimination.spec.ts - End-to-end user journey tests</location>
+    </locations>
+    <ideas>
+      <idea ac="AC-CD-1" priority="P0">Complete gradient sort session: Navigate to /train/color-discrimination, select difficulty, start training, complete 10 rounds of gradient sorting, verify XP earned and Dexie persistence</idea>
+      <idea ac="AC-CD-1" priority="P1">Partial credit for close matches: Verify scoring penalizes swap distance appropriately (1 swap deducts less than 2 swaps, etc.)</idea>
+      <idea ac="AC-CD-4" priority="P0">Difficulty integration: Verify each difficulty shows correct swatch count and time limit (Easy: 5 swatches 20s, Medium: 6-7 swatches 15s, Hard: 8 swatches 10s)</idea>
+      <idea ac="AC-CD-4" priority="P1">Delta-E ranges validated: Unit tests confirm generateColorsWithDeltaE respects difficulty ranges (Easy 10-20, Medium 5-10, Hard 2-5)</idea>
+      <idea ac="AC-CD-5" priority="P1">Color blindness accessibility: Enable color-blind modes in settings, verify exercises remain distinguishable (delta-E ≥ 3.5 after simulation)</idea>
+      <idea ac="Integration" priority="P0">Training flow integration: 3-2-1 countdown plays, feedback flash responds to correct/incorrect, session complete shows XP and score, resume dialog available mid-session</idea>
+      <idea ac="Drag/Drop" priority="P1">Drag-and-drop interaction: Verify dragging swatch updates order, visual feedback during drag, works on touch devices with tap-to-swap fallback</idea>
+      <idea ac="Data Model" priority="P1">ColorExercise structure: Verify exercise object has all required fields (id, type, colors, correctAnswer, timeLimit, deltaERange)</idea>
+      <idea ac="Bundle Size" priority="P2">Performance: Verify culori bundle &lt;25KB and color generation &lt;50ms per exercise via console.time in dev mode</idea>
+      <idea ac="TypeScript" priority="P0">Strict mode compliance: npm run type-check passes with 0 errors, all types exported, no implicit any</idea>
+    </ideas>
+  </tests>
+</story-context>
