@@ -1,0 +1,15 @@
+# Run TypeScript type-check before allowing commit
+echo "Running TypeScript type-check..."
+npm run type-check
+
+# If type-check fails, prevent commit
+if [ $? -ne 0 ]; then
+  echo ""
+  echo "❌ TypeScript type-check failed!"
+  echo "   Fix type errors before committing."
+  echo "   Run: npm run type-check"
+  echo ""
+  exit 1
+fi
+
+echo "✅ TypeScript type-check passed!"

@@ -923,6 +923,23 @@ As a **user**,
 I want **to practice sorting colors by gradient**,
 So that **I improve my ability to distinguish subtle color differences**.
 
+**⚠️ RESEARCH SPIKE REQUIRED (1-2 hours):**
+Before implementation, complete the following research tasks:
+1. **Install Dependencies:**
+   - `npm install culori color-blind`
+   - culori: ~24KB bundle, provides CIEDE2000 delta-E calculations
+2. **Review Research Document:**
+   - See `docs/epic-4-prep/color-algorithm-research.md` for full implementation guide
+   - Understand CIEDE2000 algorithm and difficulty thresholds
+3. **Prototype Color Generation:**
+   - Test `generateColorsWithDeltaE()` function from research doc
+   - Validate delta-E ranges: Easy (10-20), Medium (5-10), Hard (2-5)
+   - Test color blindness validation with `color-blind` library
+4. **Acceptance Criteria:**
+   - Can generate 5-8 colors with controlled delta-E distance
+   - Colors work in deuteranopia, protanopia, tritanopia modes (min delta-E ≥ 3.5 after simulation)
+   - Implementation path documented in story markdown
+
 **Acceptance Criteria:**
 
 **Given** I select the Color Discrimination module
@@ -944,8 +961,10 @@ So that **I improve my ability to distinguish subtle color differences**.
 **Technical Notes:**
 - Create `src/lib/exercises/color-discrimination/generator.ts`
 - Create `src/lib/exercises/color-discrimination/scorer.ts`
-- Generate colors programmatically with controlled delta-E
+- Use `culori` library for CIEDE2000 delta-E calculations (see research doc)
+- Generate colors in LAB space with controlled perceptual distance
 - Use drag-and-drop or tap-to-select-then-place interaction
+- Validate color blindness accessibility with `color-blind` simulation
 - Consider color blindness modes (settingsStore.colorBlindMode)
 
 ---
@@ -1019,6 +1038,29 @@ As a **user**,
 I want **to practice identifying if two rotated shapes are the same**,
 So that **I improve my mental rotation speed**.
 
+**⚠️ RESEARCH SPIKE REQUIRED (1-2 hours):**
+Before implementation, complete the following research tasks:
+1. **Acquire Shape Assets:**
+   - Download 10-15 puzzle piece SVGs from [FreeSVG.org puzzle templates](https://freesvg.org/puzzle-template)
+   - Public domain, no attribution required
+   - Organize into `public/shapes/easy/`, `public/shapes/medium/`, `public/shapes/hard/`
+2. **Review Research Document:**
+   - See `docs/epic-4-prep/mental-rotation-research.md` for full implementation guide
+   - Understand SVG vs Canvas decision (SVG chosen)
+   - Review rotation angle patterns by difficulty
+3. **Categorize Shapes by Complexity:**
+   - Easy: 5-8 vertices, simple outline
+   - Medium: 8-12 vertices, moderate complexity
+   - Hard: 12-20 vertices, intricate puzzle pieces
+4. **Prototype SVG Rotation:**
+   - Test CSS transforms: `transform: rotate(${angle}deg) scaleX(-1)`
+   - Validate mirroring produces visually distinct shapes
+   - Test rendering at multiple screen sizes
+5. **Acceptance Criteria:**
+   - 10+ puzzle piece SVGs categorized by difficulty
+   - SVG rotation demo working
+   - Pre-computed answer approach documented (not runtime shape matching)
+
 **Acceptance Criteria:**
 
 **Given** I select the Mental Rotation module
@@ -1041,9 +1083,12 @@ So that **I improve my mental rotation speed**.
 **Technical Notes:**
 - Create `src/lib/exercises/mental-rotation/generator.ts`
 - Create `src/lib/exercises/mental-rotation/scorer.ts`
-- Generate or use library of shape assets
-- Apply CSS/canvas transforms for rotation
+- Use SVG shapes from `public/shapes/` with CSS transforms (see research doc)
+- Pre-compute correct answers at generation time (not runtime matching)
+- Apply rotation: `style={{ transform: 'rotate(${angle}deg)' }}`
+- Apply mirroring: `style={{ transform: 'scaleX(-1)' }}`
 - Ensure 50/50 same vs different distribution
+- Rotation angles: Easy (0-90°), Medium (90-180°), Hard (0-360° in 15° steps)
 
 ---
 
@@ -1083,6 +1128,27 @@ As a **user**,
 I want **to practice finding targets in cluttered visual fields**,
 So that **I improve my visual search speed and accuracy**.
 
+**⚠️ RESEARCH SPIKE REQUIRED (1-2 hours):**
+Before implementation, complete the following research tasks:
+1. **Field Generation Algorithm:**
+   - Research approaches for generating cluttered visual fields
+   - Determine: random scatter vs grid-based vs clustered placement
+   - Consider: minimum spacing between items, overlap prevention, viewport constraints
+2. **Target vs Distractor Similarity:**
+   - Define how to create "similar but not identical" distractors
+   - Research perceptual similarity metrics (shape, color, size)
+   - Plan difficulty scaling: Easy (high dissimilarity), Medium (moderate), Hard (subtle differences)
+3. **Performance Considerations:**
+   - Prototype field with 50-100 items (hard difficulty)
+   - Test rendering performance on mobile devices
+   - Determine: SVG vs Canvas vs HTML elements for items
+   - Consider virtual scrolling for large fields
+4. **Acceptance Criteria:**
+   - Can generate field with 10-100 items based on difficulty
+   - Distractors are visually similar to targets but distinguishable
+   - Field renders smoothly on mobile and desktop
+   - Implementation approach documented in story markdown
+
 **Acceptance Criteria:**
 
 **Given** I select the Visual Search module
@@ -1096,9 +1162,9 @@ So that **I improve my visual search speed and accuracy**.
 - Success = finding all targets
 
 **And** difficulty affects:
-- Easy: Few distractors, obvious targets, 1 target
-- Medium: More distractors, similar items, 2 targets
-- Hard: Many distractors, subtle differences, 3 targets
+- Easy: Few distractors (10-20 items), obvious targets, 1 target
+- Medium: More distractors (30-50 items), similar items, 2 targets
+- Hard: Many distractors (60-100 items), subtle differences, 3 targets
 **And** field scrolls if larger than viewport
 
 **Prerequisites:** Story 3.2, Story 3.3
@@ -1106,9 +1172,11 @@ So that **I improve my visual search speed and accuracy**.
 **Technical Notes:**
 - Create `src/lib/exercises/visual-search/generator.ts`
 - Create `src/lib/exercises/visual-search/scorer.ts`
-- Generate field with controlled density
-- Track which targets found, which missed
+- Generate field with controlled density (items per viewport area)
+- Track which targets found, which missed, false positives
 - Partial credit for finding some targets
+- Minimum touch target size: 44x44px
+- Consider virtual scrolling for performance (hard difficulty)
 
 ---
 

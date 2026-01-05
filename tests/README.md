@@ -352,6 +352,199 @@ npx playwright show-report
 npm run test -- --coverage
 ```
 
+## E2E Testing Patterns (Epic 3+ Learnings)
+
+### Data-TestId Naming Convention
+
+**Pattern:** `{component}-{element}-{variant?}`
+
+Always add `data-testid` attributes **during implementation**, not after E2E tests fail.
+
+**Examples:**
+```typescript
+// ✅ GOOD - Descriptive, specific, kebab-case
+<button data-testid="start-session-button">Start Training</button>
+<div data-testid="session-timer-display">{time}</div>
+<div data-testid="feedback-flash-correct" className="bg-success">Correct!</div>
+<select data-testid="difficulty-selector">...</select>
+```
+
+**Naming Rules:**
+1. Use kebab-case (lowercase with hyphens)
+2. Be specific but not verbose
+3. No dynamic values (user IDs, timestamps, random numbers)
+4. Format: `{component}-{element}-{variant?}`
+
+**Component-Specific Patterns:**
+- Buttons: `{action}-button` or `{component}-{action}-button`
+- Inputs/Selects: `{field}-input` or `{field}-selector`
+- Display Text: `{data}-display`
+- Containers: `{feature}-container`
+- Dialogs/Modals: `{purpose}-dialog`
+
+**Why This Matters:**
+- E2E tests timeout if selectors don't exist
+- Adding test-ids after tests fail is slow and reactive
+- CSS selectors are brittle (change when styling changes)
+- Test-ids are semantic and stable
+
+**Discovered In:** Epic 3 retrospective - missing test-ids caused failures in 4 stories (3.2, 3.6, 3.7, 3.8)
+
+### Avoid Hard Waits (Use Network-First Pattern)
+
+**❌ ANTI-PATTERN - Hard Waits:**
+```typescript
+await page.click('[data-testid="submit-button"]');
+await page.waitForTimeout(2000); // BAD! Flaky and slow
+expect(page.locator('[data-testid="success-message"]')).toBeVisible();
+```
+
+**✅ CORRECT - Network-First Waits:**
+```typescript
+// Wait for specific network request to complete
+await Promise.all([
+  page.waitForResponse(response =>
+    response.url().includes('/api/sessions') && response.status() === 200
+  ),
+  page.click('[data-testid="submit-button"]')
+]);
+
+// Then verify UI updated
+await expect(page.getByTestId('success-message')).toBeVisible();
+```
+
+**✅ CORRECT - Element State Waits:**
+```typescript
+// Wait for element to be visible
+await page.getByTestId('session-timer-display').waitFor({ state: 'visible' });
+
+// Wait for text content to update
+await expect(page.getByTestId('score-display')).toHaveText('100%');
+```
+
+**Why This Matters:**
+- Hard waits are flaky (race conditions)
+- Waste time (always wait full duration)
+- Don't verify actual async operation completed
+
+**Discovered In:** Epic 3 retrospective - Story 3.6 test quality review identified 28+ hard waits
+
+### Canvas API Testing Strategy
+
+**Problem:** jsdom doesn't fully implement Canvas API. Tests using Canvas operations timeout or fail.
+
+**Solution:** Accept E2E-primary testing for visual exercises.
+
+**Testing Strategy by Exercise Type:**
+
+| Exercise Type | Unit Tests | E2E Tests | Rationale |
+|--------------|------------|-----------|-----------|
+| **Visual (Canvas/Image)** | Skip or minimal | **Required** | jsdom Canvas limitations |
+| **Logic (Scoring, State)** | **Required** | Optional | Pure functions work in Node |
+| **Interaction (Timers)** | Optional | **Required** | Real browser timing needed |
+
+**Example:**
+```typescript
+// ❌ This will timeout in jsdom
+test('renders fragment to canvas', () => {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d'); // May return null in jsdom
+  // Canvas operations fail
+});
+
+// ✅ Test logic separately, validate rendering in E2E
+test('calculates fragment bounds correctly', () => {
+  const result = calculateFragmentBounds(800, 600, 'medium');
+  expect(result.width).toBe(200);
+  expect(result.height).toBe(150);
+});
+
+// ✅ E2E test validates actual rendering in real browser
+test('fragment exercise renders correctly @P1', async ({ page }) => {
+  await page.goto('/train/pattern-recognition');
+  await page.getByTestId('start-session').click();
+  await expect(page.getByTestId('fragment-canvas')).toBeVisible();
+});
+```
+
+**When to Use:**
+- Color Discrimination module (color manipulation, delta-E calculations)
+- Mental Rotation module (shape rendering, rotation transforms)
+- Pattern Recognition module (image fragments, Canvas operations)
+
+**Acceptable Trade-offs:**
+- Lower unit test coverage for visual components
+- Higher E2E test coverage (slower, but validates real behavior)
+
+**Discovered In:** Stories 3.5, 3.6 (Pattern Recognition exercises)
+
+### Playwright Best Practices
+
+**Use `getByTestId()` Instead of CSS Selectors:**
+```typescript
+// ✅ GOOD - Stable, semantic
+await page.getByTestId('start-session-button').click();
+
+// ❌ BAD - Brittle, breaks when styling changes
+await page.locator('button.bg-primary.text-white').click();
+```
+
+**Use `expect()` Assertions with Auto-Retry:**
+```typescript
+// ✅ GOOD - Auto-retries until timeout
+await expect(page.getByTestId('timer-display')).toBeVisible();
+await expect(page.getByTestId('score')).toHaveText('85%');
+
+// ❌ BAD - No retry, flaky
+const isVisible = await page.getByTestId('timer-display').isVisible();
+expect(isVisible).toBe(true);
+```
+
+**Handle Async State Updates:**
+```typescript
+// ✅ GOOD - Wait for React state update
+await page.getByTestId('submit-button').click();
+await page.waitForResponse(response => response.url().includes('/api/save'));
+await expect(page.getByTestId('success-toast')).toBeVisible();
+
+// ❌ BAD - Race condition
+await page.getByTestId('submit-button').click();
+expect(page.getByTestId('success-toast')).toBeVisible(); // May not be visible yet
+```
+
+### Test Priority Tagging
+
+Tag all E2E tests with priority in test name:
+
+```typescript
+test('should load training module @P0', async ({ page }) => {
+  // Critical - must pass before deploy
+});
+
+test('should display difficulty selector @P1', async ({ page }) => {
+  // High priority - core functionality
+});
+
+test('should show personal best indicator @P2', async ({ page }) => {
+  // Medium priority - secondary feature
+});
+
+test('should handle edge case: 0% score @P3', async ({ page }) => {
+  // Low priority - edge case
+});
+```
+
+**Run Priority-Filtered Tests:**
+```bash
+# Run only critical + high priority tests
+npx playwright test --grep "@P0|@P1"
+
+# Run all tests
+npx playwright test
+```
+
 ---
 
 **Generated by BMad TEA Agent** - Following test-levels-framework, test-priorities-matrix, test-quality, and fixture-architecture best practices.
+
+**Last Updated:** 2026-01-04 (Epic 3 Retrospective - E2E patterns documented)
