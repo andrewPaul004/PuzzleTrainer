@@ -37,7 +37,7 @@ export class PuzzleTrainerDB extends Dexie {
     // Compound indexes use [field1+field2] syntax
     this.version(1).stores({
       users: '++id, email',
-      sessions: '++id, userId, moduleId, startedAt, synced, [userId+moduleId]',
+      sessions: '++id, userId, moduleId, startedAt, status, synced, [userId+moduleId]',
       assessments: '++id, userId, completedAt, synced',
       progress: '++id, userId, skillId, recordedAt, [userId+skillId]',
       achievements: '++id, userId, earnedAt',
@@ -53,6 +53,7 @@ export const db = new PuzzleTrainerDB();
 export type {
   User,
   Session,
+  SessionStatus,
   RoundResult,
   Assessment,
   SkillProgress,

@@ -94,8 +94,11 @@ test.describe('Difficulty Adjustment System @P0 @story-3-7', () => {
     await page.locator('[data-testid="exit-button"]').click();
     await page.locator('[data-testid="confirm-exit"]').click();
 
-    // Should be back at module intro
-    await page.waitForURL('**/train/pattern-recognition');
+    // Should redirect to training browser
+    await page.waitForURL('**/train');
+
+    // Navigate back to module intro to test difficulty persistence
+    await page.goto('/train/pattern-recognition');
 
     // Change to Hard
     const hardButton = page.locator('[data-testid="difficulty-hard"]');

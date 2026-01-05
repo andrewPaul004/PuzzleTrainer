@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>3</epicId>
+    <storyId>8</storyId>
+    <title>Training Session Persistence</title>
+    <status>drafted</status>
+    <generatedAt>2026-01-04T00:00:00Z</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/3-8-training-session-persistence.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user</asA>
+    <iWant>my training sessions saved reliably</iWant>
+    <soThat>I never lose progress due to technical issues</soThat>
+    <tasks>
+      <task number="1" title="Update Session Entity Schema with Status Field (AC: #6)">
+        <subtask>1.1: Open src/lib/db/schema.ts (Dexie database schema)</subtask>
+        <subtask>1.2: Verify Session interface includes status: 'in_progress' | 'completed' | 'abandoned' field</subtask>
+        <subtask>1.3: If missing, add status field to Session interface (should already exist per tech spec)</subtask>
+        <subtask>1.4: Ensure Dexie schema version handles status field (no migration needed if field exists)</subtask>
+        <subtask>1.5: Export SessionStatus type for use across codebase</subtask>
+      </task>
+      <task number="2" title="Implement Incremental Round Save (AC: #1)">
+        <subtask>2.1: Open src/lib/stores/training-store.ts (Zustand training store)</subtask>
+        <subtask>2.2: Locate completeRound(result: RoundResult) action</subtask>
+        <subtask>2.3: After adding round to rounds array, immediately save to Dexie</subtask>
+        <subtask>2.4: Handle Dexie write errors gracefully (log error, show toast if critical)</subtask>
+        <subtask>2.5: Ensure rounds are appended, not replaced (incremental update)</subtask>
+        <subtask>2.6: Update session's durationMs field with elapsed time so far</subtask>
+      </task>
+      <task number="3" title="Save Partial Session on Exit (AC: #2)">
+        <subtask>3.1: Open src/app/(main)/train/[moduleId]/page.tsx (training session page)</subtask>
+        <subtask>3.2: Locate "Exit" button handler (currently triggers confirmation dialog)</subtask>
+        <subtask>3.3: On user confirms exit: Call trainingStore pauseSession() or abandonSession() action</subtask>
+        <subtask>3.4: Navigate user away from training page (back to module browser or dashboard)</subtask>
+        <subtask>3.5: Show toast confirmation: "Session saved. You can resume later."</subtask>
+      </task>
+      <task number="4" title="Create Resume/Discard UI on App Load (AC: #3)">
+        <subtask>4.1: Create src/components/training/resume-session-dialog.tsx component</subtask>
+        <subtask>4.2: Implement dialog UI with shadcn/ui Dialog component</subtask>
+        <subtask>4.3: Accept props: session data, onResume callback, onDiscard callback, onCancel callback</subtask>
+        <subtask>4.4: Display session summary (module, rounds completed, score so far)</subtask>
+        <subtask>4.5: Add data-testid attributes for testing</subtask>
+      </task>
+      <task number="5" title="Detect Incomplete Sessions on App Load (AC: #3)">
+        <subtask>5.1: Open src/app/(main)/layout.tsx or create src/hooks/use-incomplete-sessions.ts</subtask>
+        <subtask>5.2: On app mount, query Dexie for sessions with status='in_progress'</subtask>
+        <subtask>5.3: If incomplete sessions found: Store in state, Show ResumeSessionDialog modal</subtask>
+        <subtask>5.4: Handle "Resume" action: Load session into trainingStore, navigate to training</subtask>
+        <subtask>5.5: Handle "Discard" action: Update session status to 'abandoned', clear from incomplete list</subtask>
+        <subtask>5.6: Only show dialog for sessions &lt; 24 hours old (auto-cleanup old ones)</subtask>
+      </task>
+      <task number="6" title="Resume Session Functionality (AC: #3)">
+        <subtask>6.1: Open src/lib/stores/training-store.ts</subtask>
+        <subtask>6.2: Create resumeSession(sessionId: string) action</subtask>
+        <subtask>6.3: Open src/app/(main)/train/[moduleId]/page.tsx</subtask>
+        <subtask>6.4: Check for sessionId query param or resumed session flag</subtask>
+        <subtask>6.5: If resuming: Skip module intro and countdown, start directly at currentRound + 1</subtask>
+        <subtask>6.6: Continue normal exercise flow from resumed round</subtask>
+      </task>
+      <task number="7" title="Offline Session Save and Sync Queue (AC: #4)">
+        <subtask>7.1: Open src/lib/db/sync.ts (or create if missing)</subtask>
+        <subtask>7.2: Implement queueSessionForSync(sessionId: string) function</subtask>
+        <subtask>7.3: Call queueSessionForSync whenever session is completed or abandoned</subtask>
+        <subtask>7.4: Verify sessions save correctly when offline (no Supabase calls)</subtask>
+        <subtask>7.5: Verify sync queue processes when app goes online (check existing sync logic)</subtask>
+        <subtask>7.6: Handle sync conflicts (last-write-wins strategy per architecture doc)</subtask>
+      </task>
+      <task number="8" title="Session History Display in Progress Section (AC: #5)">
+        <subtask>8.1: Open src/app/(main)/progress/page.tsx (or create if missing from previous epics)</subtask>
+        <subtask>8.2: Query Dexie for all sessions (include both 'completed' and 'abandoned')</subtask>
+        <subtask>8.3: Create src/components/progress/session-history.tsx component</subtask>
+        <subtask>8.4: Render list of sessions with date/time, module name, status badge, score, duration</subtask>
+        <subtask>8.5: Add filter options (completed only, abandoned only, all)</subtask>
+        <subtask>8.6: Add pagination or infinite scroll (50 sessions per page)</subtask>
+      </task>
+      <task number="9" title="Update Session Complete Flow to Save with Status (AC: #6)">
+        <subtask>9.1: Open src/components/training/session-complete.tsx</subtask>
+        <subtask>9.2: Locate session save logic (currently in trainingStore.endSession())</subtask>
+        <subtask>9.3: Ensure endSession() sets status='completed' when all rounds done</subtask>
+        <subtask>9.4: Update Dexie with status and completedAt</subtask>
+        <subtask>9.5: Queue session for sync to Supabase</subtask>
+        <subtask>9.6: Update SkillProgress after session completes (existing logic, verify)</subtask>
+      </task>
+      <task number="10" title="Handle Browser Crash Scenario Testing (AC: #3)">
+        <subtask>10.1: Create manual test procedure (start, complete 3 rounds, force close)</subtask>
+        <subtask>10.2: Verify Dexie writes are atomic (no partial writes)</subtask>
+        <subtask>10.3: Test rapid successive round completions (ensure no race conditions)</subtask>
+        <subtask>10.4: Document edge cases and handling</subtask>
+      </task>
+      <task number="11" title="Unit Tests for Incremental Save Logic (AC: #1)">
+        <subtask>11.1: Create tests/unit/stores/training-store-persistence.test.ts</subtask>
+        <subtask>11.2: Test: completeRound() saves to Dexie immediately</subtask>
+        <subtask>11.3: Test: Round results are appended to rounds array</subtask>
+        <subtask>11.4: Test: Session durationMs updates on each round</subtask>
+        <subtask>11.5: Test: Dexie write errors are handled gracefully</subtask>
+        <subtask>11.6: Mock Dexie database for unit tests</subtask>
+      </task>
+      <task number="12" title="Integration Tests for Session Lifecycle (AC: #2, #3, #6)">
+        <subtask>12.1: Create tests/integration/session-persistence.test.ts</subtask>
+        <subtask>12.2: Test: Start session → complete rounds → session saved with status='in_progress'</subtask>
+        <subtask>12.3: Test: Exit mid-session → status updated to 'abandoned'</subtask>
+        <subtask>12.4: Test: Complete all rounds → status updated to 'completed'</subtask>
+        <subtask>12.5: Test: Load incomplete session → resume functionality works</subtask>
+        <subtask>12.6: Test: Discard incomplete session → status updated to 'abandoned'</subtask>
+        <subtask>12.7: Use real Dexie instance (in-memory for tests)</subtask>
+      </task>
+      <task number="13" title="E2E Tests for Session Persistence Flow (AC: #1-#6) @P0">
+        <subtask>13.1: Create tests/e2e/3-8-training-session-persistence.spec.ts</subtask>
+        <subtask>13.2: Test [P0] AC1: Complete round → verify Dexie has round result</subtask>
+        <subtask>13.3: Test [P0] AC2: Exit mid-session → verify status='abandoned'</subtask>
+        <subtask>13.4: Test [P0] AC3: Refresh page mid-session → resume dialog appears</subtask>
+        <subtask>13.5: Test [P0] AC3: Click "Resume" → session continues from last round</subtask>
+        <subtask>13.6: Test [P1] AC3: Click "Discard" → session marked abandoned</subtask>
+        <subtask>13.7: Test [P1] AC4: Complete session offline → verify saved to Dexie, synced=false</subtask>
+        <subtask>13.8: Test [P1] AC5: Navigate to progress → see session history with status badges</subtask>
+        <subtask>13.9: Test [P2] AC6: Verify session entity has correct status values</subtask>
+        <subtask>13.10: Map all tests to ACs with priority tags (@P0, @P1, @P2)</subtask>
+      </task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC1">When I complete a round during an active training session → The round result is saved to Dexie immediately (incremental save, not just at session end)</criterion>
+    <criterion id="AC2">When I exit mid-session (click "Exit" button) → Partial progress is saved with session status='abandoned'</criterion>
+    <criterion id="AC3">When the browser crashes or I close the tab during an active session → On app reload, I can see the incomplete session and choose to resume or discard it</criterion>
+    <criterion id="AC4">When I am offline during a training session → Sessions are saved to Dexie locally and queued for sync when back online</criterion>
+    <criterion id="AC5">When I navigate to progress section → Session history is available showing all completed and abandoned sessions</criterion>
+    <criterion id="AC6">When a session is saved → Session entity includes status field with values: 'in_progress' | 'completed' | 'abandoned'</criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/prd.md</path>
+        <title>Product Requirements Document</title>
+        <section>User Account &amp; Data (FR6), Training Modules - General (FR21)</section>
+        <snippet>FR6: All user progress and training data persists across sessions. FR21: System tracks performance metrics for each training session</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>System Architecture</title>
+        <section>Dexie.js (IndexedDB) - Offline-First Pattern, Integration Points, Sync Strategy</section>
+        <snippet>Offline-first: All writes to Dexie first, operations queued in syncQueue table, background sync when online, last-write-wins conflict resolution. Session entity includes status field.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-3.md</path>
+        <title>Epic Technical Specification: Training Framework &amp; First Module</title>
+        <section>Session Entity (lines 91-107), Offline-First Sync Architecture (lines 352-374), Session Persistence Requirements (lines 14-29)</section>
+        <snippet>Session persistence ensures users never lose progress. Incremental saves to Dexie, resume incomplete sessions, sync queue management. Session entity includes status: 'in_progress' | 'completed' | 'abandoned'</snippet>
+      </doc>
+      <doc>
+        <path>docs/epics.md</path>
+        <title>Epics and Story Planning</title>
+        <section>Story 3.8: Training Session Persistence (lines 882-907)</section>
+        <snippet>Save round results incrementally (not just at session end). Add status field to Session. On app load, check for incomplete sessions and offer to resume or discard. Ensure Dexie writes are atomic.</snippet>
+      </doc>
+    </docs>
+    <code>
+      <artifact>
+        <path>src/lib/db/schema.ts</path>
+        <kind>database-schema</kind>
+        <symbol>Session</symbol>
+        <lines>27-41</lines>
+        <reason>Core Session entity with status field already defined. Contains id, userId, moduleId, difficulty, startedAt, completedAt, status, durationMs, score, rounds, xpEarned, synced fields. This is the primary data model this story implements persistence for.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/stores/training-store.ts</path>
+        <kind>zustand-store</kind>
+        <symbol>useTrainingStore</symbol>
+        <lines>107-312</lines>
+        <reason>Active session state management. Contains startSession(), completeRound(), pauseSession(), resumeSession(), endSession() actions. Story 3.8 extends completeRound() to save incrementally to Dexie and adds abandonment logic.</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/(main)/train/[moduleId]/page.tsx</path>
+        <kind>page-component</kind>
+        <symbol>TrainingSessionPage</symbol>
+        <reason>Training session container. Needs Exit button extension to save partial session with status='abandoned'. Also needs resume session detection and UI.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/db/index.ts</path>
+        <kind>database-instance</kind>
+        <symbol>db</symbol>
+        <reason>Dexie database instance exported from schema. Used throughout codebase for database operations including sessions table updates.</reason>
+      </artifact>
+      <artifact>
+        <path>tests/e2e/3-7-difficulty-adjustment.spec.ts</path>
+        <kind>test-example</kind>
+        <symbol>E2E test pattern</symbol>
+        <lines>1-50</lines>
+        <reason>Reference implementation for E2E test structure using Playwright. Shows data-testid pattern, beforeEach setup, test organization with priority tags. Story 3.8 will follow same patterns for session persistence tests.</reason>
+      </artifact>
+    </code>
+    <dependencies>
+      <nodejs>
+        <package name="zustand">^4.4.0</package>
+        <package name="dexie">^4.0.0</package>
+        <package name="date-fns">^2.30.0</package>
+        <package name="sonner">^1.4.0</package>
+      </nodejs>
+      <devdependencies>
+        <package name="@playwright/test">^1.40.0</package>
+        <package name="vitest">^1.6.0</package>
+        <package name="typescript">^5.3.0</package>
+      </devdependencies>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint id="C1">**TypeScript Strict Mode:** All code must pass strict mode compilation with zero errors. Use proper typing for Session, RoundResult, and status field.</constraint>
+    <constraint id="C2">**Incremental Save Pattern:** Do not wait for session completion to save. After each completeRound(), call db.sessions.update() immediately with accumulated rounds array.</constraint>
+    <constraint id="C3">**Offline-First Architecture:** All writes go to Dexie first. Only queue for Supabase sync, do not attempt direct cloud writes. Mark synced=false when saving incomplete sessions.</constraint>
+    <constraint id="C4">**Component Pattern:** Use React Server Components by default. Add 'use client' only for interactive Resume/Discard dialog and incomplete session detection hook.</constraint>
+    <constraint id="C5">**Naming Conventions:** Components in kebab-case files (resume-session-dialog.tsx), store actions in camelCase (resumeSession, abandonSession), types in PascalCase (Session, SessionStatus, ResumeSessionDialogProps).</constraint>
+    <constraint id="C6">**Error Handling:** Wrap Dexie operations in try/catch. Log errors to console. Show toast for critical failures. Continue operation even if persistence fails to prevent app crashes.</constraint>
+    <constraint id="C7">**Testing Standards:** Match test structure from Story 3-7 tests (data-testid attributes, priority tags @P0/@P1/@P2, Playwright test.describe pattern). Cover AC1-AC6 with unit/integration/E2E tests.</constraint>
+    <constraint id="C8">**UI/UX Pattern:** Use shadcn/ui Dialog component for resume dialog (consistent with design system). Follow Focus Mode design during training (dark mode, full-screen, distraction-free). Responsive design for mobile and desktop.</constraint>
+    <constraint id="C9">**Atomic Writes:** Ensure Dexie session updates are atomic. Use db.sessions.update() with single operation per round completion. Avoid race conditions from rapid successive updates.</constraint>
+    <constraint id="C10">**Data Consistency:** Session status must be one of: 'in_progress' (initial), 'completed' (all rounds done), 'abandoned' (user exit or timeout). No other status values allowed.</constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>Session Entity Update</name>
+      <kind>Dexie update operation</kind>
+      <signature>db.sessions.update(sessionId: string, { rounds: RoundResult[], score: number, durationMs: number, status: 'in_progress' | 'completed' | 'abandoned', synced: boolean })</signature>
+      <path>src/lib/db/schema.ts (lines 27-41)</path>
+    </interface>
+    <interface>
+      <name>Training Store completeRound()</name>
+      <kind>Zustand action</kind>
+      <signature>completeRound: (roundResult: { correct: boolean; responseTimeMs: number; exerciseType?: string }) => Promise&lt;void&gt;</signature>
+      <path>src/lib/stores/training-store.ts (lines 160-191)</path>
+    </interface>
+    <interface>
+      <name>Resume Session Dialog Component</name>
+      <kind>React client component</kind>
+      <signature>ResumeSessionDialog({ session: Session | null, onResume: (sessionId: string) => void, onDiscard: (sessionId: string) => void, onCancel: () => void, open: boolean })</signature>
+      <path>src/components/training/resume-session-dialog.tsx (NEW)</path>
+    </interface>
+    <interface>
+      <name>Training Store resumeSession()</name>
+      <kind>Zustand action</kind>
+      <signature>resumeSession: (sessionId: string) => Promise&lt;void&gt;</signature>
+      <path>src/lib/stores/training-store.ts (EXTEND)</path>
+    </interface>
+    <interface>
+      <name>Dexie Query - Incomplete Sessions</name>
+      <kind>Dexie query</kind>
+      <signature>db.sessions.where('status').equals('in_progress').toArray()</signature>
+      <path>src/hooks/use-incomplete-sessions.ts (NEW)</path>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Story 3.8 follows PuzzleTrainer test architecture from tests/README.md and previous story patterns (Story 3-7). Unit tests use Vitest with Dexie mocks. Integration tests use real in-memory Dexie. E2E tests use Playwright with data-testid attributes and priority tags (@P0 critical, @P1 high, @P2 medium, @P3 low). All tests are organized by acceptance criteria, ensuring full coverage of persistent session lifecycle (incremental saves, crash recovery, resume, discard, offline queue, history display).
+    </standards>
+    <locations>
+      <location>tests/unit/stores/training-store-persistence.test.ts - Unit tests for incremental save logic</location>
+      <location>tests/integration/session-persistence.test.ts - Integration tests for session lifecycle (full Dexie)</location>
+      <location>tests/e2e/3-8-training-session-persistence.spec.ts - E2E tests covering all ACs with Playwright</location>
+      <location>tests/unit/stores/training-store.test.ts - Existing store tests (extend with persistence scenarios)</location>
+    </locations>
+    <ideas>
+      <idea ac="AC1">Unit test: completeRound() → verify db.sessions.update() called immediately with appended round. Mock Dexie to track calls.</idea>
+      <idea ac="AC1">Unit test: Multiple completeRound() calls → verify rounds array grows incrementally without overwriting previous rounds.</idea>
+      <idea ac="AC1">Unit test: Dexie write error on completeRound() → verify error logged, operation continues, UI doesn't break.</idea>
+      <idea ac="AC2">Integration test: Create session → complete 3 rounds → call pauseSession() → verify status='abandoned' in Dexie with 3 rounds saved.</idea>
+      <idea ac="AC2">E2E test: Start training → complete 1 round → click Exit → confirm exit → verify toast "Session saved. You can resume later." → back to module browser.</idea>
+      <idea ac="AC3">E2E test: Start training → complete 5 rounds → refresh page with F5 → resume dialog appears → session shows "5/10 rounds" → click Resume → continues from round 6.</idea>
+      <idea ac="AC3">E2E test: Start training → complete 5 rounds → refresh page → resume dialog → click Discard → session marked abandoned → resume dialog closes → redirected to module browser.</idea>
+      <idea ac="AC3">E2E test: Simulate browser crash by killing all Playwright tabs mid-session → reopen app → verify resume dialog with incomplete session data.</idea>
+      <idea ac="AC4">Integration test: Create session offline (network blocked) → complete rounds → verify synced=false in Dexie → go online → verify sync queue processes.</idea>
+      <idea ac="AC5">E2E test: Complete full session → navigate to /progress → session history visible → status badge shows "Completed" → score, duration, rounds count displayed.</idea>
+      <idea ac="AC5">E2E test: Abandon session → navigate to /progress → session history visible → status badge shows "Abandoned" (yellow) → can filter by status.</idea>
+      <idea ac="AC6">Unit test: Session entity has status field with correct TypeScript type 'in_progress' | 'completed' | 'abandoned'. Invalid status values rejected by TypeScript.</idea>
+    </ideas>
+  </tests>
+</story-context>

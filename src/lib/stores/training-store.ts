@@ -71,12 +71,16 @@ interface TrainingState {
   // Actions
   /** Start a new training session */
   startSession: (moduleId: string, difficulty: 'easy' | 'medium' | 'hard') => Promise<void>;
-  /** Complete current round and increment */
-  completeRound: (roundResult: { correct: boolean; responseTimeMs: number; exerciseType?: string }) => void;
+  /** Complete current round and increment (saves to Dexie incrementally - Story 3.8 AC1) */
+  completeRound: (roundResult: { correct: boolean; responseTimeMs: number; exerciseType?: string }) => Promise<void>;
   /** Pause the active session */
   pauseSession: () => void;
   /** Resume the paused session */
   resumeSession: () => void;
+  /** Resume an existing session from Dexie by ID (Story 3.8 AC3) */
+  resumeSessionById: (sessionId: string) => Promise<boolean>;
+  /** Abandon current session (Story 3.8 AC2) */
+  abandonSession: () => Promise<void>;
   /** End the session and save to Dexie */
   endSession: () => Promise<SessionSummary | null>;
   /** Reset session state (clear active session) */
@@ -157,10 +161,10 @@ export const useTrainingStore = create<TrainingState>()((set, get) => ({
     set({ activeSession: newSession, sessionId });
   },
 
-  completeRound: (roundResult: { correct: boolean; responseTimeMs: number; exerciseType?: string }) => {
-    const { activeSession } = get();
+  completeRound: async (roundResult: { correct: boolean; responseTimeMs: number; exerciseType?: string }) => {
+    const { activeSession, sessionId } = get();
 
-    if (!activeSession) return; // No active session, do nothing
+    if (!activeSession || !sessionId) return; // No active session, do nothing
 
     // Create round result
     const round: RoundResult = {
@@ -173,18 +177,38 @@ export const useTrainingStore = create<TrainingState>()((set, get) => ({
 
     // Calculate score increment (simple: +10 for correct, +0 for incorrect)
     const scoreIncrement = roundResult.correct ? 10 : 0;
+    const newScore = Math.min(100, activeSession.score + scoreIncrement);
 
     // Reset timer to difficulty-based time limit for next round (AC10)
     const timeLimits = { easy: 15, medium: 10, hard: 5 };
     const timerSeconds = timeLimits[activeSession.difficulty];
+
+    // Calculate elapsed time so far
+    const durationMs = Date.now() - activeSession.startedAt.getTime();
+
+    // New rounds array with appended round
+    const newRounds = [...activeSession.rounds, round];
+
+    // Story 3.8 AC1: Incremental save to Dexie immediately
+    try {
+      await db.sessions.update(sessionId, {
+        rounds: newRounds,
+        score: newScore,
+        durationMs,
+        synced: false, // Mark as unsynced
+      });
+    } catch (error) {
+      console.error('Failed to save round to Dexie:', error);
+      // Continue anyway - session will work but progress may be lost if app crashes
+    }
 
     // Update session state
     set({
       activeSession: {
         ...activeSession,
         currentRound: activeSession.currentRound + 1,
-        score: Math.min(100, activeSession.score + scoreIncrement), // Cap at 100
-        rounds: [...activeSession.rounds, round],
+        score: newScore,
+        rounds: newRounds,
         timer: timerSeconds, // Reset timer for next round
       },
     });
@@ -212,6 +236,68 @@ export const useTrainingStore = create<TrainingState>()((set, get) => ({
         paused: false,
       },
     });
+  },
+
+  resumeSessionById: async (sessionId: string) => {
+    try {
+      // Load session from Dexie
+      const session = await db.sessions.get(sessionId);
+
+      if (!session || session.status !== 'in_progress') {
+        console.error('Session not found or not in progress:', sessionId);
+        return false;
+      }
+
+      // Restore active session state
+      const activeSession: ActiveSession = {
+        moduleId: session.moduleId,
+        difficulty: session.difficulty,
+        timer: 0, // Will be reset when resuming
+        score: session.score,
+        currentRound: session.rounds.length + 1, // Continue from next round
+        totalRounds: 10, // Default
+        paused: false,
+        startedAt: new Date(session.startedAt), // Convert to Date if needed
+        rounds: session.rounds,
+      };
+
+      set({ activeSession, sessionId });
+      return true;
+    } catch (error) {
+      console.error('Failed to resume session:', error);
+      return false;
+    }
+  },
+
+  abandonSession: async () => {
+    const { activeSession, sessionId } = get();
+
+    if (!activeSession || !sessionId) return;
+
+    try {
+      // Update session status to 'abandoned' in Dexie
+      await db.sessions.update(sessionId, {
+        status: 'abandoned',
+        durationMs: Date.now() - activeSession.startedAt.getTime(),
+        synced: false,
+      });
+
+      // Add to sync queue
+      await db.syncQueue.add({
+        id: generateId(),
+        operation: 'update',
+        table: 'sessions',
+        recordId: sessionId,
+        payload: null,
+        createdAt: new Date(),
+        attempts: 0,
+      });
+    } catch (error) {
+      console.error('Failed to abandon session in Dexie:', error);
+    }
+
+    // Clear active session
+    set({ activeSession: null, sessionId: null });
   },
 
   endSession: async () => {

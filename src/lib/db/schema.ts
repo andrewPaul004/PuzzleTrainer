@@ -41,6 +41,13 @@ export interface Session {
 }
 
 /**
+ * SessionStatus
+ * Type for session status field
+ * Story 3.8: Training Session Persistence
+ */
+export type SessionStatus = 'in_progress' | 'completed' | 'abandoned';
+
+/**
  * RoundResult
  * Single round/attempt within a training session
  * Nested in Session.rounds array
