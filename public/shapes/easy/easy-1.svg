@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <!-- Simple puzzle piece: 6 vertices (easy complexity: 5-8 vertices) -->
+  <path d="M 20,20 L 80,20 L 80,50 Q 70,55 80,60 L 80,80 L 20,80 L 20,60 Q 30,55 20,50 Z"
+        fill="currentColor"
+        stroke="currentColor"
+        stroke-width="2"/>
+</svg>

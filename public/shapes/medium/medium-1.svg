@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <!-- Medium puzzle piece: 10 vertices (tabs on two sides) -->
+  <path d="M 20,20 L 40,20 Q 45,10 50,20 Q 55,10 60,20 L 80,20 L 80,40 Q 90,45 80,50 Q 90,55 80,60 L 80,80 L 20,80 Z"
+        fill="currentColor"
+        stroke="currentColor"
+        stroke-width="2"/>
+</svg>

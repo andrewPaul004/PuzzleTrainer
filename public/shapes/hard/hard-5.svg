@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+  <!-- Hard puzzle piece: 17 vertices (corner piece with complex tabs) -->
+  <path d="M 20,20 L 35,20 Q 40,10 45,20 Q 50,10 55,20 L 70,20 Q 75,10 80,20 L 80,35 Q 90,40 80,45 Q 90,50 80,55 Q 90,60 80,65 L 80,80 L 65,80 Q 60,90 55,80 Q 50,90 45,80 L 20,80 Z"
+        fill="currentColor"
+        stroke="currentColor"
+        stroke-width="2"/>
+</svg>

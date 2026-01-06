@@ -1,0 +1,387 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id="puzzletrainer/4-4-mental-rotation-same-or-different" v="1.0">
+  <metadata>
+    <epicId>4</epicId>
+    <storyId>4</storyId>
+    <title>Mental Rotation - Same or Different</title>
+    <status>ready-for-dev</status>
+    <generatedAt>2026-01-06</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/4-4-mental-rotation-same-or-different.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user</asA>
+    <iWant>to practice identifying if two rotated shapes are the same</iWant>
+    <soThat>I improve my mental rotation speed</soThat>
+    <tasks>
+      <task n="1" name="RESEARCH SPIKE - Acquire and Organize Shape Assets">
+        <subtask>1.1: Visit FreeSVG.org puzzle templates and download 10-15 puzzle piece SVGs</subtask>
+        <subtask>1.2: Create directories: public/shapes/easy/, public/shapes/medium/, public/shapes/hard/</subtask>
+        <subtask>1.3: Categorize shapes by complexity (Easy: 5-8 vertices, Medium: 8-12 vertices, Hard: 12-20 vertices)</subtask>
+        <subtask>1.4: Rename files: easy-1.svg, easy-2.svg, etc.</subtask>
+        <subtask>1.5: Test SVG rotation prototype with CSS transforms and mirroring</subtask>
+        <subtask>1.6: Document shape asset organization in Dev Notes</subtask>
+      </task>
+      <task n="2" name="Create Mental Rotation Types and Constants">
+        <subtask>2.1: Create src/lib/exercises/mental-rotation/types.ts</subtask>
+        <subtask>2.2: Define RotationExercise and ShapeData interfaces</subtask>
+        <subtask>2.3: Define ROTATION_DIFFICULTY_SAME_DIFFERENT constants with angle/complexity/timeLimit per difficulty</subtask>
+        <subtask>2.4: Export all types and constants</subtask>
+      </task>
+      <task n="3" name="Create Shape Library Utilities">
+        <subtask>3.1: Create src/lib/exercises/mental-rotation/shapes.ts</subtask>
+        <subtask>3.2: Implement getRandomShape() function for difficulty-based selection</subtask>
+        <subtask>3.3: Implement loadShapeSVG() helper to read SVG paths</subtask>
+        <subtask>3.4: Implement shape complexity counting and validation</subtask>
+        <subtask>3.5: Export shape utilities</subtask>
+      </task>
+      <task n="4" name="Create Same/Different Generator">
+        <subtask>4.1: Create src/lib/exercises/mental-rotation/generator.ts</subtask>
+        <subtask>4.2: Implement generateRotationExercise() main function</subtask>
+        <subtask>4.3: Implement generateSameDifferentExercise() helper with 50/50 same vs different distribution</subtask>
+        <subtask>4.4: Apply rotation angles and mirroring logic based on correctAnswer</subtask>
+        <subtask>4.5: Generate unique ID using crypto.randomUUID()</subtask>
+      </task>
+      <task n="5" name="Create Mental Rotation Scorer">
+        <subtask>5.1: Create src/lib/exercises/mental-rotation/scorer.ts</subtask>
+        <subtask>5.2: Import scoreExactMatch() and calculateSpeedBonus() from color-discrimination/scorer.ts</subtask>
+        <subtask>5.3: Implement scoreRotationResponse() function (binary scoring: 70% correctness + 30% speed)</subtask>
+      </task>
+      <task n="6" name="Create Same/Different UI Component">
+        <subtask>6.1: Create src/components/training/exercises/same-or-different.tsx</subtask>
+        <subtask>6.2: Render two shapes side-by-side with correct rotation/mirror transforms</subtask>
+        <subtask>6.3: Render Same and Different buttons with data-testid attributes</subtask>
+        <subtask>6.4: Add responsive layout (column on mobile, row on desktop)</subtask>
+        <subtask>6.5: Add hover/focus states and min 44x44px touch targets</subtask>
+      </task>
+      <task n="7" name="Integrate Same/Different into Training Session">
+        <subtask>7.1: Open src/app/(main)/train/[moduleId]/page.tsx</subtask>
+        <subtask>7.2: Import SameOrDifferent component</subtask>
+        <subtask>7.3: Add mental-rotation module rendering case with 'same-different' type check</subtask>
+        <subtask>7.4: Implement handleSameOrDifferentAnswer() handler with scorer call</subtask>
+        <subtask>7.5: Add exerciseType query parameter validation</subtask>
+      </task>
+      <task n="8" name="Add Mental Rotation to Module Metadata">
+        <subtask>8.1: Open src/lib/constants/skills.ts</subtask>
+        <subtask>8.2: Add mental-rotation module metadata with exercises list</subtask>
+        <subtask>8.3: Verify module appears in training module browser</subtask>
+      </task>
+      <task n="9" name="Unit Tests for Shape Utilities (@P2)">
+        <subtask>9.1: Create tests/unit/exercises/mental-rotation/shapes.test.ts</subtask>
+        <subtask>9.2-9.7: Test shape selection, complexity validation, randomness, SVG paths</subtask>
+      </task>
+      <task n="10" name="Unit Tests for Same/Different Generator (@P1)">
+        <subtask>10.1: Create tests/unit/exercises/mental-rotation/generator.test.ts</subtask>
+        <subtask>10.2-10.11: Test difficulty scaling, answer distribution, mirroring logic, uniqueness</subtask>
+      </task>
+      <task n="11" name="Unit Tests for Mental Rotation Scorer (@P1)">
+        <subtask>11.1: Create tests/unit/exercises/mental-rotation/scorer.test.ts</subtask>
+        <subtask>11.2-11.7: Test correct/incorrect answers, speed bonus application, binary scoring</subtask>
+      </task>
+      <task n="12" name="Component Tests for Same/Different UI (@P1)">
+        <subtask>12.1: Create tests/component/same-or-different.test.tsx</subtask>
+        <subtask>12.2-12.12: Test rendering, rotation/mirror transforms, button interactions, accessibility</subtask>
+      </task>
+      <task n="13" name="E2E Tests for Same/Different Session (@P0/@P1/@P2)">
+        <subtask>13.1: Create tests/e2e/05-mental-rotation.spec.ts</subtask>
+        <subtask>13.2-13.14: Test navigation, session flow, difficulty scaling, feedback, Dexie persistence</subtask>
+      </task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC-MR-1">
+      <title>Users can practice same/different exercises with rotated shapes</title>
+      <given>I select the Mental Rotation module</given>
+      <when>a Same/Different exercise loads</when>
+      <then>
+        <assertion>I see two puzzle piece shapes side-by-side</assertion>
+        <assertion>One shape is rotated relative to the other</assertion>
+        <assertion>Shapes are either identical (rotated) or different (mirrored)</assertion>
+        <assertion>I can select "Same" or "Different"</assertion>
+        <assertion>The timer counts down based on difficulty (15s/10s/7s)</assertion>
+        <assertion>I receive binary scoring (correct/incorrect)</assertion>
+      </then>
+    </criterion>
+    <criterion id="AC-MR-3">
+      <title>Difficulty scales via rotation angles and shape complexity</title>
+      <given>I select difficulty level (easy/medium/hard)</given>
+      <then>
+        <assertion>Easy uses 0-90° rotations, simple shapes (5-8 vertices), 15s time limit</assertion>
+        <assertion>Medium uses 90-180° rotations, moderate complexity (8-12 vertices), 10s time limit</assertion>
+        <assertion>Hard uses 0-360° rotations, intricate shapes (12-20 vertices), 7s time limit</assertion>
+        <assertion>Rotation angles are randomized within difficulty range</assertion>
+      </then>
+    </criterion>
+    <criterion id="AC-Integration">
+      <title>Exercise integrates with Epic 3 training framework</title>
+      <given>I navigate to /train/mental-rotation</given>
+      <when>I start a Same/Different session</when>
+      <then>
+        <assertion>3-2-1 countdown plays (existing framework)</assertion>
+        <assertion>10 rounds execute with same/different exercises</assertion>
+        <assertion>Feedback flash plays (green/red) after each answer</assertion>
+        <assertion>Session completes with XP calculation and Dexie persistence</assertion>
+      </then>
+    </criterion>
+    <criterion id="AC-ResearchSpike">
+      <title>Shape assets and algorithm validated</title>
+      <given>The research spike has been completed</given>
+      <then>
+        <assertion>10+ puzzle piece SVGs are categorized by difficulty</assertion>
+        <assertion>SVG rotation with CSS transforms is working</assertion>
+        <assertion>Pre-computed answer approach is documented</assertion>
+      </then>
+    </criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-4.md</path>
+        <title>Epic 4 Technical Specification</title>
+        <section>Mental Rotation Module Overview (lines 18-34)</section>
+        <snippet>Epic 4 implements three additional cognitive training modules including Mental Rotation (FR29-31) with 2 exercise types: same/different and angle matching. SVG-based shape rotation with CSS transforms, difficulty scaling via rotation angles and shape complexity, integration with Epic 3 framework, and pre-computed answers.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-4.md</path>
+        <title>Mental Rotation Data Models</title>
+        <section>Data Models (lines 92-108)</section>
+        <snippet>RotationExercise interface with shapeA, shapeB, correctAnswer ('same'|'different'|number), rotationAngle, and timeLimit. ShapeData with svgPath, rotation degrees, and isMirrored flag. ROTATION_DIFFICULTY constants defining angles, complexity, and timeLimits per difficulty level.</snippet>
+      </doc>
+      <doc>
+        <path>docs/epic-4-prep/mental-rotation-research.md</path>
+        <title>Mental Rotation Algorithm Research</title>
+        <section>SVG vs Canvas Decision (lines 18-34)</section>
+        <snippet>SVG chosen over Canvas for resolution independence, CSS transforms, accessibility. Implementation uses rotate() and scaleX(-1) CSS transforms. Shape assets from FreeSVG.org public domain puzzle pieces. Pre-computed correct answers at generation time, not runtime shape matching.</snippet>
+      </doc>
+      <doc>
+        <path>docs/epic-4-prep/mental-rotation-research.md</path>
+        <title>Difficulty Scaling Configuration</title>
+        <section>Difficulty Scaling (lines 81-100)</section>
+        <snippet>EASY: [0, 30, 60, 90] angles, low-complexity shapes (5-8 vertices), 15s. MEDIUM: [90, 120, 150, 180] angles, medium-complexity (8-12 vertices), 10s. HARD: 0-360° in 15° steps, high-complexity (12-20 vertices), 7s.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Exercise Architecture and Patterns</title>
+        <section>Project Structure - Exercise Organization (lines 162-174)</section>
+        <snippet>Exercise modules organized as src/lib/exercises/{module-name}/ with generator.ts and scorer.ts per module. Mental Rotation at src/lib/exercises/mental-rotation/ with generator, scorer, and shapes utilities. Training page at src/app/(main)/train/[moduleId]/page.tsx handles multiple modules via dynamic routing.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Training Framework Integration</title>
+        <section>System Architecture Alignment (lines 39-44)</section>
+        <snippet>Mental Rotation reuses Epic 3 training framework: session container, countdown timer, feedback system, session complete screen. All components work as-is without modifications. Exercise generators follow deterministic pattern, scorers use consistent signature, UI components receive exercise and onSubmit props.</snippet>
+      </doc>
+    </docs>
+    <code>
+      <artifact>
+        <path>src/lib/exercises/color-discrimination/scorer.ts</path>
+        <kind>scorer-reference</kind>
+        <symbol>scoreExactMatch, calculateSpeedBonus</symbol>
+        <lines>82-115</lines>
+        <reason>Pattern to reuse for mental-rotation scoring: binary correct/incorrect (70% correctness + 30% speed bonus). Same architecture used for hue-match and odd-color-out exercises in Stories 4.2-4.3.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/exercises/color-discrimination/generator.ts</path>
+        <kind>generator-reference</kind>
+        <symbol>generateColorExercise</symbol>
+        <reason>Pattern to follow for mental-rotation generator: switch statement on exercise type, configuration objects per difficulty level, crypto.randomUUID() for IDs, pure function design.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/training/exercises/hue-matching.tsx</path>
+        <kind>component-reference</kind>
+        <symbol>HueMatching</symbol>
+        <lines>1-80</lines>
+        <reason>Pattern to follow for SameOrDifferent component: 'use client' directive, props interface with exercise and onSubmit, data-testid attributes, responsive grid layout, motion animations, accessibility features (aria-labels, touch targets).</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/(main)/train/[moduleId]/page.tsx</path>
+        <kind>training-page</kind>
+        <symbol>TrainingModulePage</symbol>
+        <lines>120-139</lines>
+        <reason>Integration point for mental-rotation: add module case for 'mental-rotation' moduleId, check exerciseType query parameter for 'same-different', generate RotationExercise, render SameOrDifferent component, handle scoring with scoreRotationResponse().</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/constants/skills.ts</path>
+        <kind>skills-metadata</kind>
+        <symbol>SKILLS array</symbol>
+        <reason>Add mental-rotation module metadata: id='mental-rotation', isAvailable=true, moduleId='mental-rotation', category=SpatialReasoning, exercises=['same-different', 'angle-match'].</reason>
+      </artifact>
+    </code>
+    <dependencies>
+      <ecosystem name="node">
+        <package name="framer-motion" version="^11.x">Already installed (used for animations in color-discrimination exercises)</package>
+        <package name="sonner" version="^latest">Already installed (used for toast notifications)</package>
+        <package name="next" version="^15.x">Already installed (App Router)</package>
+        <package name="react" version="^18.x">Already installed (Client/Server Components)</package>
+        <package name="typescript" version="^5.x">Already installed (Type safety)</package>
+      </ecosystem>
+      <notes>No new dependencies required. Mental Rotation uses SVG with CSS transforms (zero-dependency approach per research spike). Scoring reuses calculateSpeedBonus() from color-discrimination scorer.</notes>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint priority="critical">
+      <rule>TypeScript strict mode: Zero errors allowed before approval (enforced by .husky/pre-commit hook from Epic 4 prep)</rule>
+      <reason>Pre-commit hook prevents breaking type safety at build time. All Stories 4.1-4.3 passed with 0 TypeScript errors.</reason>
+    </constraint>
+    <constraint priority="critical">
+      <rule>Exercise generator must use pure functions with deterministic output based on difficulty parameter</rule>
+      <reason>Enables testing, allows seeded generation for reproducible exercises, supports client/server rendering. Pattern established in Stories 4.1-4.3.</reason>
+    </constraint>
+    <constraint priority="critical">
+      <rule>Scorer must return binary result for same/different (0% or 100% correctness, no partial credit)</rule>
+      <reason>Mental rotation is binary decision task. Scoring follows same pattern as hue-match and odd-color-out from Stories 4.2-4.3. Speed bonus (30% weight) applies only to time component.</reason>
+    </constraint>
+    <constraint priority="critical">
+      <rule>All interactive UI elements must have data-testid attributes for E2E test selectors</rule>
+      <reason>E2E tests use stable data-testid for resilience. Pattern established in Stories 3.5-3.8 and 4.1-4.3.</reason>
+    </constraint>
+    <constraint priority="critical">
+      <rule>Training page integration: Add 'mental-rotation' case to module routing, support 'same-different' exerciseType query parameter</rule>
+      <reason>E2E tests control exercise type via query parameter. Pattern established in Story 4.2 with exerciseType parameter for color exercises.</reason>
+    </constraint>
+    <constraint priority="high">
+      <rule>Component must be responsive: column layout on mobile (&lt;640px), row layout on tablet/desktop</rule>
+      <reason>Mobile-first design per UX specification. Pattern established in color-discrimination exercises.</reason>
+    </constraint>
+    <constraint priority="high">
+      <rule>Touch targets minimum 44x44px, hover/focus states visible, ARIA labels for accessibility</rule>
+      <reason>WCAG 2.1 compliance, mobile usability. Pattern established across all training components in Epic 3.</reason>
+    </constraint>
+    <constraint priority="high">
+      <rule>Shape library must support three complexity tiers: easy (5-8 vertices), medium (8-12 vertices), hard (12-20 vertices)</rule>
+      <reason>AC-MR-3 requires difficulty scaling via shape complexity. Research spike (docs/epic-4-prep/mental-rotation-research.md) validated categorization approach.</reason>
+    </constraint>
+    <constraint priority="high">
+      <rule>Same vs different distribution must be 50/50 randomized (verified via test: run 100 times, expect 45-55% ratio)</rule>
+      <reason>Ensures balanced training difficulty. Test specified in Story tasks, Task 10, Subtask 10.10.</reason>
+    </constraint>
+    <constraint priority="high">
+      <rule>SVG rotation applied via CSS transform: style={{ transform: 'rotate(${angle}deg)' }} or 'rotate(...) scaleX(-1)'</rule>
+      <reason>Research spike validates CSS transforms for performance and simplicity. Zero dependencies required. Pattern specified in research document (lines 28-34).</reason>
+    </constraint>
+    <constraint priority="medium">
+      <rule>Pre-computed correct answers at generator time (not runtime shape matching)</rule>
+      <reason>Simpler implementation, zero dependencies, faster performance. Answer ('same'|'different') determined during generation, stored in exercise object.</reason>
+    </constraint>
+    <constraint priority="medium">
+      <rule>Score calculation: 70% weight for correctness (binary) + 30% weight for speed bonus</rule>
+      <reason>Same formula as hue-match (Story 4.3) and odd-color-out (Story 4.2). Enforces consistency across color and mental rotation modules.</reason>
+    </constraint>
+    <constraint priority="medium">
+      <rule>E2E test infrastructure issues (flaky tests) acceptable if unit/component tests pass 100%</rule>
+      <reason>Established pattern from Story 4.3 review: P0 tests (4/4 passing), infrastructure issues non-blocking, quality score 95/100 approved. E2E tests may have race conditions unrelated to code defects.</reason>
+    </constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>RotationExercise</name>
+      <kind>TypeScript interface</kind>
+      <signature>
+{
+  id: string;
+  type: 'same-different' | 'angle-match';
+  difficulty: 'easy' | 'medium' | 'hard';
+  shapeA: ShapeData;
+  shapeB: ShapeData;
+  options?: ShapeData[];
+  correctAnswer: 'same' | 'different' | number;
+  rotationAngle: number;
+  timeLimit: number;
+}
+      </signature>
+      <path>src/lib/exercises/mental-rotation/types.ts</path>
+    </interface>
+    <interface>
+      <name>ShapeData</name>
+      <kind>TypeScript interface</kind>
+      <signature>
+{
+  svgPath: string;
+  rotation: number;
+  isMirrored: boolean;
+}
+      </signature>
+      <path>src/lib/exercises/mental-rotation/types.ts</path>
+    </interface>
+    <interface>
+      <name>generateRotationExercise</name>
+      <kind>TypeScript function</kind>
+      <signature>
+function generateRotationExercise(
+  difficulty: 'easy' | 'medium' | 'hard',
+  type: 'same-different' | 'angle-match'
+): RotationExercise
+      </signature>
+      <path>src/lib/exercises/mental-rotation/generator.ts</path>
+    </interface>
+    <interface>
+      <name>scoreRotationResponse</name>
+      <kind>TypeScript function</kind>
+      <signature>
+function scoreRotationResponse(
+  exercise: RotationExercise,
+  userAnswer: 'same' | 'different' | number,
+  responseTime: number
+): { score: number; correct: boolean }
+      </signature>
+      <path>src/lib/exercises/mental-rotation/scorer.ts</path>
+    </interface>
+    <interface>
+      <name>SameOrDifferent</name>
+      <kind>React component</kind>
+      <signature>
+function SameOrDifferent({
+  exercise: RotationExercise,
+  onSubmit: (answer: 'same' | 'different') => void
+}): JSX.Element
+      </signature>
+      <path>src/components/training/exercises/same-or-different.tsx</path>
+    </interface>
+    <interface>
+      <name>Training Module Integration</name>
+      <kind>Training page routing</kind>
+      <signature>
+// In src/app/(main)/train/[moduleId]/page.tsx
+if (moduleId === 'mental-rotation') {
+  const exerciseType = searchParams.get('exerciseType') || 'same-different';
+  const exercise = generateRotationExercise(difficulty, exerciseType);
+  setCurrentExercise(exercise);
+  // Render: &lt;SameOrDifferent exercise={exercise} onSubmit={handleAnswer} /&gt;
+}
+      </signature>
+      <path>src/app/(main)/train/[moduleId]/page.tsx</path>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Unit and component tests use Vitest with @testing-library/react. E2E tests use Playwright. Tests follow ATDD workflow: RED phase writes tests first, GREEN phase implements to pass, REFACTOR optimizes while keeping tests green. P0 tests (critical: session flow, navigation) must pass before approval. P1 tests (high: feature functionality) expected to pass 100%. P2 tests (medium: utilities) may have 1-2 failures if test infrastructure issues. Test files include unit, component, and E2E with proper selectors (data-testid), wait conditions, and adversarial tests (prevent game logic exploitation).
+    </standards>
+    <locations>
+      <location>tests/unit/exercises/mental-rotation/*.test.ts - Shape utilities, generator, scorer unit tests</location>
+      <location>tests/component/same-or-different.test.tsx - Component rendering and interaction tests</location>
+      <location>tests/e2e/05-mental-rotation.spec.ts - E2E session flow tests (P0/P1/P2 priority tags)</location>
+    </locations>
+    <ideas>
+      <test acId="AC-MR-1" priority="P0">Navigate to /train/mental-rotation and start session → Same/Different exercise renders with two shapes, Same and Different buttons visible</test>
+      <test acId="AC-MR-1" priority="P0">Complete 10-round same-different session → XP earned, session saved to Dexie with moduleId='mental-rotation' and exerciseType='same-different'</test>
+      <test acId="AC-MR-1" priority="P1">Correct answer → feedback flash green, incorrect answer → feedback flash red</test>
+      <test acId="AC-MR-1" priority="P1">Clicking "Same" button calls onSubmit('same'), Clicking "Different" button calls onSubmit('different')</test>
+      <test acId="AC-MR-3" priority="P1">Easy difficulty → exercises use 0-90° rotations, 15s timer, simple shapes (5-8 vertices)</test>
+      <test acId="AC-MR-3" priority="P1">Medium difficulty → exercises use 90-180° rotations, 10s timer, moderate shapes (8-12 vertices)</test>
+      <test acId="AC-MR-3" priority="P1">Hard difficulty → exercises use 0-360° rotations, 7s timer, intricate shapes (12-20 vertices)</test>
+      <test acId="AC-Integration" priority="P0">3-2-1 countdown plays before exercise starts (reuses existing component)</test>
+      <test acId="AC-ResearchSpike" priority="P2">Generator distribution: run 100 exercises, verify 45-55% ratio of same vs different</test>
+      <test acId="AC-ResearchSpike" priority="P2">Shape rotation applied via CSS transform with correct angle value</test>
+      <test acId="AC-ResearchSpike" priority="P2">Mirrored shapes apply both rotation and scaleX(-1) CSS transform</test>
+      <test acId="Security" priority="P1">Adversarial test: correctAnswer not revealed through shape position or display order</test>
+      <test acId="Accessibility" priority="P1">Touch targets minimum 44x44px, hover/focus states visible on buttons</test>
+      <test acId="Accessibility" priority="P1">data-testid attributes present: same-different-container, shape-a, shape-b, answer-same, answer-different</test>
+    </ideas>
+  </tests>
+</story-context>

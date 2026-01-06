@@ -30,6 +30,7 @@ import { FindThePiece } from '@/components/training/exercises/find-the-piece';
 import { GradientSort } from '@/components/training/exercises/gradient-sort';
 import { OddColorOut } from '@/components/training/exercises/odd-color-out';
 import { HueMatching } from '@/components/training/exercises/hue-matching';
+import { SameOrDifferent } from '@/components/training/exercises/same-or-different';
 import { getSkillById, type Skill } from '@/lib/constants/skills';
 import { useTrainingStore, type SessionSummary } from '@/lib/stores/training-store';
 import { useSettingsStore } from '@/lib/stores/settings-store';
@@ -39,6 +40,9 @@ import type { FragmentMatchingExercise, FindThePieceExercise } from '@/lib/exerc
 import { generateColorExercise } from '@/lib/exercises/color-discrimination/generator';
 import { scoreColorResponse } from '@/lib/exercises/color-discrimination/scorer';
 import type { ColorExercise } from '@/lib/exercises/color-discrimination/types';
+import { generateRotationExercise } from '@/lib/exercises/mental-rotation/generator';
+import { scoreRotationResponse } from '@/lib/exercises/mental-rotation/scorer';
+import type { RotationExercise } from '@/lib/exercises/mental-rotation/types';
 import { toast } from 'sonner';
 
 type SessionState = 'intro' | 'countdown' | 'exercise' | 'feedback' | 'complete';
@@ -58,7 +62,7 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
   const [feedbackType, setFeedbackType] = useState<'correct' | 'incorrect' | null>(null);
   const [roundStartTime, setRoundStartTime] = useState<number>(0);
   const [sessionSummary, setSessionSummary] = useState<SessionSummary | null>(null);
-  const [currentExercise, setCurrentExercise] = useState<FragmentMatchingExercise | FindThePieceExercise | ColorExercise | null>(null);
+  const [currentExercise, setCurrentExercise] = useState<FragmentMatchingExercise | FindThePieceExercise | ColorExercise | RotationExercise | null>(null);
 
   // Zustand stores
   const { activeSession, startSession, completeRound, endSession, abandonSession } = useTrainingStore();
@@ -131,6 +135,20 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
           activeSession.difficulty,
           exerciseType as 'gradient-sort' | 'odd-one-out' | 'hue-match',
           colorBlindMode !== 'none' ? colorBlindMode : undefined
+        );
+        setCurrentExercise(exercise);
+        setRoundStartTime(Date.now());
+      } else if (moduleId === 'mental-rotation') {
+        // Story 4.4: Mental Rotation - Same or Different
+        // Override with query param if present (for E2E testing)
+        const exerciseTypeParam = searchParams.get('exerciseType');
+        const exerciseType = (exerciseTypeParam === 'same-different' || exerciseTypeParam === 'angle-match')
+          ? exerciseTypeParam
+          : 'same-different';
+
+        const exercise = generateRotationExercise(
+          activeSession.difficulty,
+          exerciseType as 'same-different' | 'angle-match'
         );
         setCurrentExercise(exercise);
         setRoundStartTime(Date.now());
@@ -358,6 +376,35 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
     });
   }, [currentExercise, roundStartTime, playCorrect, playIncorrect, completeRound]);
 
+  // Handle same/different answer (Story 4.4)
+  const handleSameOrDifferentAnswer = useCallback((userAnswer: 'same' | 'different') => {
+    if (!currentExercise || currentExercise.type !== 'same-different') return;
+
+    const responseTimeMs = Date.now() - roundStartTime;
+
+    // Score the answer using the mental rotation scorer
+    const result = scoreRotationResponse(currentExercise, userAnswer, responseTimeMs);
+
+    // Show feedback (correct/incorrect)
+    const isCorrect = result.correct;
+    setFeedbackType(isCorrect ? 'correct' : 'incorrect');
+    setSessionState('feedback');
+
+    // Play audio feedback
+    if (isCorrect) {
+      playCorrect();
+    } else {
+      playIncorrect();
+    }
+
+    // Record round result with exercise type
+    completeRound({
+      correct: isCorrect,
+      responseTimeMs,
+      exerciseType: 'same-different',
+    });
+  }, [currentExercise, roundStartTime, playCorrect, playIncorrect, completeRound]);
+
   // Handle timer completion
   const handleTimerComplete = useCallback(() => {
     // In a real implementation, this would auto-submit the current exercise
@@ -525,6 +572,14 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
             <HueMatching
               exercise={currentExercise}
               onSubmit={handleHueMatchingAnswer}
+            />
+          ) : null
+        ) : moduleId === 'mental-rotation' && currentExercise ? (
+          /* Mental Rotation: Same or Different */
+          currentExercise.type === 'same-different' ? (
+            <SameOrDifferent
+              exercise={currentExercise}
+              onSubmit={handleSameOrDifferentAnswer}
             />
           ) : null
         ) : (

@@ -118,7 +118,7 @@ export const SKILLS: Skill[] = [
   {
     id: 'mental-rotation',
     name: 'Mental Rotation',
-    description: 'Visualize pieces rotated at different angles',
+    description: 'Improve your ability to mentally rotate objects and recognize pieces at various angles',
     category: SkillCategory.SpatialReasoning,
     iconName: 'rotate',
     isAvailable: true,
