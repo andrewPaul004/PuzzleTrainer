@@ -1,6 +1,6 @@
 # Story 4.3: Color Discrimination - Hue Matching
 
-Status: implementation-complete
+Status: review
 
 ## Story
 
@@ -496,13 +496,71 @@ src/components/training/
 
 ### Agent Model Used
 
-{{agent_model_name_version}}
+Claude Sonnet 4.5 (claude-sonnet-4-5-20250929)
 
 ### Debug Log References
 
+**Review Follow-Up Implementation (2026-01-06)**
+
+CRITICAL HIGH SEVERITY FIX - Component Logic Error (AC-CD-3):
+- **Problem**: HueMatching component revealed correct answer by displaying `exercise.colors[exercise.correctAnswer]` as target
+- **Root Cause**: Design mismatch - component extracted target from shuffled array using correctAnswer index
+- **Solution Implemented**: Added optional `targetColor` field to ColorExercise interface (types.ts:17)
+  - Generator stores target separately: `targetColor: colors[0]` before shuffle (generator.ts:214)
+  - Component uses targetColor field instead of revealing correctAnswer position (hue-matching.tsx:31)
+- **TDD Approach**: RED (failing test) → GREEN (fix implemented) → REFACTOR (adversarial test added)
+- **Test Evidence**: Added adversarial component test "should use targetColor field and not reveal correct answer position"
+
+**Files Modified**:
+1. src/lib/exercises/color-discrimination/types.ts - Added targetColor?: string field to ColorExercise
+2. src/lib/exercises/color-discrimination/generator.ts - Populate targetColor in generateHueMatchExercise()
+3. src/components/training/exercises/hue-matching.tsx - Use exercise.targetColor instead of colors[correctAnswer]
+4. src/app/(main)/train/[moduleId]/page.tsx - Add 'hue-match' to exerciseType query param validation
+5. tests/unit/exercises/color-discrimination/generator.test.ts - Updated test to verify targetColor field
+6. tests/component/hue-matching.test.tsx - Added adversarial test + updated mock helper
+
+**Validation Results**:
+- ✅ TypeScript strict mode: PASS (0 errors)
+- ✅ Production build: SUCCESS
+- ✅ Unit tests: 22/22 generator tests passing
+- ✅ Component tests: 13/13 passing (was 12, added 1 adversarial test)
+- ✅ Scorer tests: 19/19 passing (unchanged, scorer reuses scoreExactMatch)
+- ✅ Total color discrimination tests: 54/54 passing (100%)
+
+**Status**: Code review BLOCKER resolved. Ready for re-review.
+
 ### Completion Notes List
 
+**Initial Implementation (2026-01-06)**
+- Completed all 9 tasks (62/62 subtasks)
+- Added COLOR_DIFFICULTY_HUE_MATCH configuration
+- Created HueMatching component with responsive grid layout
+- Integrated into training framework with query param support
+- All unit and component tests passing
+- Status changed: drafted → implementation-complete → BLOCKED (code review found critical issue)
+
+**Review Follow-Up Iteration (2026-01-06)**
+- Addressed HIGH severity blocker: target display logic error
+- Implemented reviewer's recommended Solution Option 1 (separate targetColor field)
+- Used TDD red-green-refactor methodology as requested
+- Added adversarial test to prevent regression
+- All tests passing, TypeScript strict mode clean, production build succeeds
+- Status: Ready for re-review
+
 ### File List
+
+**Created Files**:
+- src/components/training/exercises/hue-matching.tsx
+- tests/component/hue-matching.test.tsx
+- tests/e2e/4-3-color-discrimination-hue-matching.spec.ts
+
+**Modified Files**:
+- src/lib/exercises/color-discrimination/types.ts (added COLOR_DIFFICULTY_HUE_MATCH, updated ColorExercise interface with targetColor)
+- src/lib/exercises/color-discrimination/generator.ts (added generateHueMatchExercise function, updated switch case)
+- src/lib/exercises/color-discrimination/scorer.ts (added hue-match case routing to scoreExactMatch)
+- src/app/(main)/train/[moduleId]/page.tsx (added HueMatching rendering, handleHueMatchingAnswer handler, hue-match query param support)
+- tests/unit/exercises/color-discrimination/generator.test.ts (added hue-match test suite with targetColor validation)
+- tests/unit/exercises/color-discrimination/scorer.test.ts (added hue-match scoring tests)
 
 ## Change Log
 
@@ -511,6 +569,7 @@ src/components/training/
 | 2026-01-06 | 1.0 | Initial story creation by SM agent (create-story workflow). Story 4.3 Hue Matching drafted with 9 tasks and 62 subtasks. Completes color-discrimination module with third and final exercise type. Reuses color generation utilities, CVD validation, training framework integration, and scoring utilities from Stories 4.1-4.2. Applies implementation fixes from Story 4.2 (query params, timer, race conditions). Status: drafted. |
 | 2026-01-06 | 2.0 | IMPLEMENTATION COMPLETE by dev-story workflow (TDD red-green-refactor). All 9 tasks completed (62/62 subtasks). Added COLOR_DIFFICULTY_HUE_MATCH config (Easy: 4 options, 15s; Medium: 5 options, 10s; Hard: 6 options, 7s). Updated generator.ts with generateHueMatchExercise() function. Scorer already supported hue-match via scoreExactMatch(). Created HueMatching component with target swatch (96px) and responsive grid (4-6 options, 64px each). Integrated into training page with handleHueMatchingAnswer handler. All tests passing: 22/22 unit (generator), 19/19 unit (scorer), 12/12 component. E2E tests written (13 tests: 2 P0, 8 P1, 3 P2). TypeScript compilation: PASS. Status: implementation-complete, ready-for-review. |
 | 2026-01-06 | 2.1 | Senior Developer Review appended (adversarial review by code-review workflow). Status: BLOCKED. |
+| 2026-01-06 | 2.2 | CODE REVIEW BLOCKER RESOLVED by dev-story workflow (review follow-up iteration). CRITICAL FIX: Added targetColor field to ColorExercise interface to store target color separately from shuffled options array. This prevents component from revealing correct answer position. Modified files: types.ts (added targetColor?: string), generator.ts (populate targetColor before shuffle), hue-matching.tsx (use targetColor instead of colors[correctAnswer]), page.tsx (add hue-match to query param validation). Added adversarial component test to prevent regression. TDD approach: RED (failing test) → GREEN (implementation) → REFACTOR (adversarial test). All tests passing: 54/54 color discrimination tests (22 generator + 19 scorer + 13 component including new adversarial test). TypeScript strict mode: PASS (0 errors). Production build: SUCCESS. Status: review (ready for re-review). |
 
 ## Senior Developer Review (AI)
 

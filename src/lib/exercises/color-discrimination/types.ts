@@ -14,6 +14,7 @@ export interface ColorExercise {
   difficulty: ColorDifficulty;
   colors: string[]; // Hex color array
   correctAnswer: number[] | number; // Index(es) of correct color(s)
+  targetColor?: string; // Optional: For hue-match, stores reference color separate from shuffled options
   timeLimit: number; // Milliseconds
   deltaERange: { min: number; max: number };
 }

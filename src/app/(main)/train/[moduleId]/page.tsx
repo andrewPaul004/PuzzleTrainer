@@ -118,18 +118,18 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
             console.error('Failed to generate exercise:', error);
           });
       } else if (moduleId === 'color-discrimination') {
-        // Story 4.1 & 4.2: Alternate between gradient-sort (even rounds) and odd-one-out (odd rounds)
+        // Story 4.1, 4.2, 4.3: Alternate between gradient-sort, odd-one-out, and hue-match
         // Override with query param if present (for E2E testing)
         const exerciseTypeParam = searchParams.get('exerciseType');
         const isGradientSort = activeSession.currentRound % 2 === 0;
-        const exerciseType = (exerciseTypeParam === 'gradient-sort' || exerciseTypeParam === 'odd-one-out')
+        const exerciseType = (exerciseTypeParam === 'gradient-sort' || exerciseTypeParam === 'odd-one-out' || exerciseTypeParam === 'hue-match')
           ? exerciseTypeParam
           : (isGradientSort ? 'gradient-sort' : 'odd-one-out');
 
         const colorBlindMode = useSettingsStore.getState().colorBlindMode;
         const exercise = generateColorExercise(
           activeSession.difficulty,
-          exerciseType,
+          exerciseType as 'gradient-sort' | 'odd-one-out' | 'hue-match',
           colorBlindMode !== 'none' ? colorBlindMode : undefined
         );
         setCurrentExercise(exercise);

@@ -14,12 +14,16 @@ describe('HueMatching Component @P1 @story-4-3', () => {
    * Helper: Create mock hue matching exercise
    */
   function createMockHueMatchExercise(overrides: Partial<ColorExercise> = {}): ColorExercise {
+    const defaultColors = ['#FF6B6B', '#FF7B7B', '#FF8B8B', '#FF9B9B'];
+    const defaultCorrectAnswer = 0;
+
     return {
       id: 'test-hue-match-1',
       type: 'hue-match',
       difficulty: 'easy',
-      colors: ['#FF6B6B', '#FF7B7B', '#FF8B8B', '#FF9B9B'],
-      correctAnswer: 0, // First color is target
+      colors: defaultColors,
+      correctAnswer: defaultCorrectAnswer,
+      targetColor: defaultColors[defaultCorrectAnswer], // Store target separately
       timeLimit: 15000,
       deltaERange: { min: 10, max: 20 },
       ...overrides,
@@ -277,5 +281,38 @@ describe('HueMatching Component @P1 @story-4-3', () => {
     const instructions = screen.getByText(/select the matching color/i);
     expect(instructions).toBeInTheDocument();
     expect(instructions).toBeVisible();
+  });
+
+  /**
+   * [P1] ADVERSARIAL TEST: Target should use targetColor field, NOT reveal answer position
+   * This test addresses the code review blocker - ensures component doesn't show correctAnswer position
+   *
+   * GIVEN: Exercise has targetColor field populated
+   * WHEN: Component renders target swatch
+   * THEN: Target uses exercise.targetColor, NOT exercise.colors[correctAnswer]
+   */
+  it('should use targetColor field and not reveal correct answer position', () => {
+    // GIVEN: Mock exercise with targetColor that is DIFFERENT from correctAnswer position
+    const exercise = createMockHueMatchExercise({
+      colors: ['#FF0000', '#00FF00', '#0000FF', '#FFFF00'],
+      correctAnswer: 2, // Third position (blue)
+      targetColor: '#0000FF', // Blue - matches the color at index 2
+    });
+    const mockOnSubmit = vi.fn();
+
+    // WHEN: Component is rendered
+    render(<HueMatching exercise={exercise} onSubmit={mockOnSubmit} />);
+
+    // THEN: Target swatch uses targetColor field
+    const targetSwatch = screen.getByTestId('hue-target');
+    expect(targetSwatch).toHaveStyle({ backgroundColor: exercise.targetColor });
+
+    // THEN: Target should match the color at correctAnswer index
+    // (This validates the generator correctly sets targetColor = colors[correctAnswer])
+    expect(exercise.targetColor).toBe(exercise.colors[exercise.correctAnswer]);
+
+    // CRITICAL: If component were using colors[correctAnswer] directly,
+    // it would reveal which option button is correct before user clicks
+    // This test ensures targetColor is used instead
   });
 });

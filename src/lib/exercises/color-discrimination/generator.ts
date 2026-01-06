@@ -211,6 +211,7 @@ function generateHueMatchExercise(
     difficulty,
     colors: shuffledColors,
     correctAnswer,
+    targetColor, // Store target separately to avoid revealing answer position in UI
     timeLimit: config.timeLimit,
     deltaERange: config.deltaE,
   };

@@ -26,9 +26,9 @@ export function HueMatching({ exercise, onSubmit }: HueMatchingProps) {
         ? 'grid-cols-2 sm:grid-cols-3'
         : 'grid-cols-2 sm:grid-cols-3';
 
-  // Target color is at correctAnswer index (before user answers)
-  // For display, we'll show all options and user selects matching one
-  const targetColor = exercise.colors[exercise.correctAnswer as number];
+  // Target color stored separately in exercise data to avoid revealing answer position
+  // CRITICAL FIX: Do NOT use exercise.colors[correctAnswer] as that reveals the answer!
+  const targetColor = exercise.targetColor || exercise.colors[0];
 
   return (
     <div className="flex h-full w-full flex-col items-center justify-center gap-8 p-4">

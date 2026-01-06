@@ -229,15 +229,19 @@ describe('generateColorExercise', () => {
     });
 
     /**
-     * @P1 AC-CD-3: Target color should be included in options array at correctAnswer index
+     * @P1 AC-CD-3: Target color should be stored separately and NOT reveal answer position
+     * CRITICAL FIX: This test addresses code review blocker - target must be independent of shuffled array
      */
-    it('[P1] AC1: should include target color in options array at correctAnswer index', () => {
+    it('[P1] AC1: should have targetColor field that stores reference color separately', () => {
       const exercise = generateColorExercise('medium', 'hue-match');
-      const correctIndex = exercise.correctAnswer as number;
 
-      // Target color should exist at correct index
-      expect(exercise.colors[correctIndex]).toBeDefined();
-      expect(exercise.colors[correctIndex]).toMatch(/^#[0-9A-Fa-f]{6}$/);
+      // Exercise must have targetColor field (separate from colors array)
+      expect(exercise.targetColor).toBeDefined();
+      expect(exercise.targetColor).toMatch(/^#[0-9A-Fa-f]{6}$/);
+
+      // Target color should match the option at correctAnswer index
+      const correctIndex = exercise.correctAnswer as number;
+      expect(exercise.colors[correctIndex]).toBe(exercise.targetColor);
     });
 
     /**
