@@ -34,7 +34,99 @@ describe('scoreColorResponse', () => {
     });
   });
 
-  describe('exact match scoring', () => {
+  describe('odd-one-out scoring @P1 @story-4-2', () => {
+    const baseExercise: ColorExercise = {
+      id: 'test-odd-1',
+      type: 'odd-one-out',
+      difficulty: 'easy',
+      colors: [
+        '#ff0000', '#ff0000', '#ff0000',
+        '#ff0000', '#ff0000', '#ff0000',
+        '#ff0000', '#ff0000', '#ee1111',
+      ],
+      correctAnswer: 8,
+      timeLimit: 10000,
+      deltaERange: { min: 10, max: 20 },
+    };
+
+    /**
+     * @P1 AC-CD-2: Correct selection → score=100, correct=true
+     */
+    it('[P1] AC1: should score correct selection as 100 with instant response', () => {
+      const result = scoreColorResponse(baseExercise, 8, 100);
+
+      expect(result.correct).toBe(true);
+      expect(result.score).toBeGreaterThanOrEqual(98); // Near 100 with fast response
+      expect(result.score).toBeLessThanOrEqual(100);
+    });
+
+    /**
+     * @P1 AC-CD-2: Incorrect selection → low score, correct=false
+     */
+    it('[P1] AC1: should score incorrect selection as 0 correctness, low overall score', () => {
+      const result = scoreColorResponse(baseExercise, 3, 5000); // Wrong tile
+
+      expect(result.correct).toBe(false);
+      expect(result.score).toBeLessThan(50); // Only speed bonus component
+    });
+
+    /**
+     * @P1 AC-CD-2: Speed bonus applied correctly (30% weight)
+     */
+    it('[P1] AC1: should apply speed bonus with 30% weight', () => {
+      // Correct answer with slow response
+      const slowResult = scoreColorResponse(baseExercise, 8, 9500); // Near timeout
+
+      // Correct answer with fast response
+      const fastResult = scoreColorResponse(baseExercise, 8, 500); // Very fast
+
+      expect(fastResult.score).toBeGreaterThan(slowResult.score);
+
+      // Fast should be near 100 (70% correctness + 30% speed)
+      expect(fastResult.score).toBeGreaterThanOrEqual(95);
+
+      // Slow should be lower (70% correctness + low speed bonus)
+      expect(slowResult.score).toBeLessThan(95);
+      expect(slowResult.score).toBeGreaterThan(70); // At least correctness score
+    });
+
+    /**
+     * @P1 AC-CD-2: No partial credit for wrong answer
+     */
+    it('[P1] AC1: should not give partial credit for incorrect answer', () => {
+      const result = scoreColorResponse(baseExercise, 2, 1000); // Wrong tile, fast response
+
+      expect(result.correct).toBe(false);
+      expect(result.partialCredit).toBeUndefined(); // No partial credit for odd-one-out
+
+      // Score should only reflect speed component (30% of 100)
+      expect(result.score).toBeLessThan(40);
+      expect(result.score).toBeGreaterThan(0); // Some speed bonus
+    });
+
+    /**
+     * @P2 Edge case: Score at exactly timeout should still process
+     */
+    it('[P2] should score answer submitted at timeout boundary', () => {
+      const result = scoreColorResponse(baseExercise, 8, 10000); // Exactly at timeout
+
+      expect(result.correct).toBe(true);
+      expect(result.score).toBeGreaterThanOrEqual(70); // Correctness score (70%) with zero speed bonus
+    });
+
+    /**
+     * @P2 Edge case: Very fast incorrect answer still scores low
+     */
+    it('[P2] should score incorrect answer low even with fast response', () => {
+      const result = scoreColorResponse(baseExercise, 0, 100); // Wrong tile, instant response
+
+      expect(result.correct).toBe(false);
+      // Even with perfect speed, correctness is 0, so max score is 30% (speed component)
+      expect(result.score).toBeLessThanOrEqual(30);
+    });
+  });
+
+  describe('exact match scoring (legacy)', () => {
     const exercise: ColorExercise = {
       id: 'test-2',
       type: 'odd-one-out',

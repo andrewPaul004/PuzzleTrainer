@@ -11,7 +11,7 @@ import type {
   ColorExerciseType,
   ColorBlindMode,
 } from './types';
-import { COLOR_DIFFICULTY } from './types';
+import { COLOR_DIFFICULTY, COLOR_DIFFICULTY_ODD_OUT } from './types';
 
 /**
  * Generate a color discrimination exercise
@@ -53,7 +53,7 @@ export function generateColorExercise(
     case 'gradient-sort':
       return generateGradientSortExercise(colors, difficulty, config);
     case 'odd-one-out':
-      return generateOddOneOutExercise(colors, difficulty, config);
+      return generateOddOneOutExercise(difficulty, colorBlindMode);
     case 'hue-match':
       return generateHueMatchExercise(colors, difficulty, config);
     default:
@@ -100,34 +100,64 @@ function generateGradientSortExercise(
 /**
  * Generate odd-one-out exercise
  * User must find the color that's different from the rest
+ * AC-CD-2, AC-CD-4: Generate N tiles (9/12/16 based on difficulty), one odd color with controlled delta-E
  */
 function generateOddOneOutExercise(
-  colors: string[],
   difficulty: ColorDifficulty,
-  config: typeof COLOR_DIFFICULTY[ColorDifficulty]
+  colorBlindMode?: Exclude<ColorBlindMode, 'none'>
 ): ColorExercise {
-  // Use first color as the "odd one", rest are similar
-  const oddColor = colors[0];
-  const baseColor = colors[1];
+  const config = COLOR_DIFFICULTY_ODD_OUT[difficulty];
+  const tileCount = config.count as number;
 
-  // Generate more instances of the base color with very small delta-E
-  const similarColors = [baseColor];
-  for (let i = 0; i < 8; i++) {
-    similarColors.push(...generateColorsWithDeltaE(1, 0.5, 1.5, baseColor));
+  // Generate base color (use primary theme color directly)
+  const baseColor = '#8b5cf6';
+
+  // Generate odd color with controlled delta-E from base (generate 2 colors, take the second one)
+  const colorPair = generateColorsWithDeltaE(
+    2,
+    config.deltaE.min,
+    config.deltaE.max,
+    baseColor
+  );
+  const oddColor = colorPair[1]; // Second color is the variant
+
+  // Create N-1 tiles of base color
+  const tiles: string[] = Array(tileCount - 1).fill(baseColor);
+
+  // Insert odd color at random position
+  const oddPosition = Math.floor(Math.random() * tileCount);
+  tiles.splice(oddPosition, 0, oddColor);
+
+  // Validate color blindness accessibility if mode specified
+  if (colorBlindMode) {
+    const validation = validateColorBlindAccessibility(tiles, colorBlindMode);
+    if (!validation.valid) {
+      console.warn(`Color blindness validation failed (minDeltaE: ${validation.minDeltaE}). Generating with increased lightness variation...`);
+      // Retry with grayscale for better accessibility
+      const grayBase = '#808080';
+      const grayPair = generateColorsWithDeltaE(2, config.deltaE.min, config.deltaE.max, grayBase);
+      const grayOdd = grayPair[1];
+      const grayTiles = Array(tileCount - 1).fill(grayBase);
+      grayTiles.splice(oddPosition, 0, grayOdd);
+
+      return {
+        id: crypto.randomUUID(),
+        type: 'odd-one-out',
+        difficulty,
+        colors: grayTiles,
+        correctAnswer: oddPosition,
+        timeLimit: config.timeLimit,
+        deltaERange: config.deltaE,
+      };
+    }
   }
-
-  // Combine and shuffle
-  const allColors = [oddColor, ...similarColors].slice(0, 12);
-  const shuffled = allColors.sort(() => Math.random() - 0.5);
-
-  const correctAnswer = shuffled.indexOf(oddColor);
 
   return {
     id: crypto.randomUUID(),
     type: 'odd-one-out',
     difficulty,
-    colors: shuffled,
-    correctAnswer,
+    colors: tiles,
+    correctAnswer: oddPosition,
     timeLimit: config.timeLimit,
     deltaERange: config.deltaE,
   };

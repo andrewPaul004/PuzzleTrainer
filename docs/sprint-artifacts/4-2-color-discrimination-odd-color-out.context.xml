@@ -1,0 +1,453 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id="4-2-color-discrimination-odd-color-out" v="1.0">
+  <metadata>
+    <epicId>4</epicId>
+    <storyId>2</storyId>
+    <title>Color Discrimination - Odd Color Out</title>
+    <status>drafted</status>
+    <generatedAt>2026-01-05</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/4-2-color-discrimination-odd-color-out.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user</asA>
+    <iWant>to practice finding the odd color in a group</iWant>
+    <soThat>I improve my ability to spot color differences quickly</soThat>
+    <tasks>
+      <task id="1" title="Create Odd Color Out Generator">
+        <description>Implement odd color out logic in color-discrimination/generator.ts</description>
+        <subtasks>
+          <subtask id="1.1">Open src/lib/exercises/color-discrimination/generator.ts (created in Story 4.1)</subtask>
+          <subtask id="1.2">Add 'odd-one-out' case to generateColorExercise() switch statement</subtask>
+          <subtask id="1.3">Implement odd color out logic: generate base color, create N-1 tiles of base color, generate 1 odd color with controlled delta-E, randomize position, set time limit</subtask>
+          <subtask id="1.4">Use difficulty config for tile count: Easy 9, Medium 12, Hard 16</subtask>
+          <subtask id="1.5">If colorBlindMode enabled, validate with existing validateColorBlindAccessibility()</subtask>
+          <subtask id="1.6">Return ColorExercise with type='odd-one-out', correctAnswer as single number (odd tile index)</subtask>
+        </subtasks>
+      </task>
+      <task id="2" title="Update Color Discrimination Scorer">
+        <description>Implement odd-one-out scoring in color-discrimination/scorer.ts</description>
+        <subtasks>
+          <subtask id="2.1">Open src/lib/exercises/color-discrimination/scorer.ts (created in Story 4.1)</subtask>
+          <subtask id="2.2">Add 'odd-one-out' case to scoreColorResponse() switch statement</subtask>
+          <subtask id="2.3">Implement: compare user selection to correctAnswer, 100% if correct, 0% if wrong, apply 70% correctness + 30% speed bonus</subtask>
+          <subtask id="2.4">Ensure speed bonus reuses existing calculateSpeedBonus() helper</subtask>
+        </subtasks>
+      </task>
+      <task id="3" title="Create Odd Color Out UI Component">
+        <description>Build responsive tile grid component for odd color out exercises</description>
+        <subtasks>
+          <subtask id="3.1">Create src/components/training/exercises/odd-color-out.tsx</subtask>
+          <subtask id="3.2">Accept props: exercise: ColorExercise, onSubmit: (answer: number) => void</subtask>
+          <subtask id="3.3">Render grid of N tiles (9, 12, or 16 based on exercise.colors.length)</subtask>
+          <subtask id="3.4">Calculate responsive grid: 3x3 (9 tiles), 3x4 or 4x3 (12 tiles), 4x4 (16 tiles)</subtask>
+          <subtask id="3.5">Each tile minimum 48px for touch targets, responsive sizing for mobile</subtask>
+          <subtask id="3.6">On tile tap/click: call onSubmit(index) immediately (no submit button needed)</subtask>
+          <subtask id="3.7">Add data-testid attributes: odd-tile-{index}, odd-grid</subtask>
+          <subtask id="3.8">Display instructions: "Find the odd color out"</subtask>
+          <subtask id="3.9">Add visual hover/focus states for accessibility</subtask>
+        </subtasks>
+      </task>
+      <task id="4" title="Integrate Odd Color Out into Training Session">
+        <description>Integrate new component into training framework from Epic 3</description>
+        <subtasks>
+          <subtask id="4.1">Open src/app/(main)/train/[moduleId]/page.tsx</subtask>
+          <subtask id="4.2">Update exercise rendering logic: if exercise.type === 'odd-one-out', render OddColorOut component</subtask>
+          <subtask id="4.3">Verify exercise type rotation or selection (generate 'odd-one-out' explicitly)</subtask>
+          <subtask id="4.4">Confirm countdown, timer, feedback, session complete components work as-is</subtask>
+        </subtasks>
+      </task>
+      <task id="5" title="Add Odd Color Out to Module Metadata">
+        <description>Verify module metadata includes odd-one-out exercise type</description>
+        <subtasks>
+          <subtask id="5.1">Open src/lib/constants/skills.ts</subtask>
+          <subtask id="5.2">Verify color-discrimination module metadata includes exercises: ['gradient-sort', 'odd-one-out', 'hue-match']</subtask>
+          <subtask id="5.3">No changes if already present from Story 4.1, otherwise add 'odd-one-out'</subtask>
+        </subtasks>
+      </task>
+      <task id="6" title="Unit Tests for Odd Color Out Generator" priority="P1">
+        <description>Test color generation logic for all difficulty levels</description>
+        <subtasks>
+          <subtask id="6.1">Open tests/unit/exercises/color-discrimination/generator.test.ts</subtask>
+          <subtask id="6.2">Add tests: Easy generates 9 tiles delta-E 10-20 10s; Medium 12 tiles delta-E 5-10 7s; Hard 16 tiles delta-E 2-5 5s</subtask>
+          <subtask id="6.3">Test correctAnswer is single number in range 0 to N-1</subtask>
+          <subtask id="6.4">Test all tiles except odd have same color</subtask>
+          <subtask id="6.5">Test odd tile has controlled delta-E from base</subtask>
+          <subtask id="6.6">Test exercise with colorBlindMode validates accessibility</subtask>
+        </subtasks>
+      </task>
+      <task id="7" title="Unit Tests for Odd Color Out Scorer" priority="P1">
+        <description>Test scoring logic for odd-one-out exercises</description>
+        <subtasks>
+          <subtask id="7.1">Open tests/unit/exercises/color-discrimination/scorer.test.ts</subtask>
+          <subtask id="7.2">Test: Correct selection → score=100, correct=true</subtask>
+          <subtask id="7.3">Test: Incorrect selection → low score, correct=false</subtask>
+          <subtask id="7.4">Test: Speed bonus applied correctly (30% weight)</subtask>
+          <subtask id="7.5">Test: No partial credit for wrong answer</subtask>
+        </subtasks>
+      </task>
+      <task id="8" title="Component Tests for Odd Color Out UI" priority="P1">
+        <description>Test component rendering and interaction</description>
+        <subtasks>
+          <subtask id="8.1">Create tests/component/odd-color-out.test.tsx</subtask>
+          <subtask id="8.2">Test: Component renders correct tile count (9, 12, or 16)</subtask>
+          <subtask id="8.3">Test: Tiles have correct background colors</subtask>
+          <subtask id="8.4">Test: Grid layout responsive (3x3, 3x4/4x3, 4x4)</subtask>
+          <subtask id="8.5">Test: Clicking tile calls onSubmit with correct index</subtask>
+          <subtask id="8.6">Test: Touch targets minimum 48px</subtask>
+          <subtask id="8.7">Test: data-testid attributes present</subtask>
+          <subtask id="8.8">Test: Hover/focus states visible</subtask>
+        </subtasks>
+      </task>
+      <task id="9" title="E2E Tests for Odd Color Out Session" priority="P0">
+        <description>Test complete training session with odd color out exercises</description>
+        <subtasks>
+          <subtask id="9.1">Open or create tests/e2e/04-color-discrimination.spec.ts</subtask>
+          <subtask id="9.2">Test [P0] AC1: Complete odd color out session → 10 rounds, XP earned</subtask>
+          <subtask id="9.3">Test [P0] AC4: Navigate to color-discrimination → odd-one-out renders</subtask>
+          <subtask id="9.4">Test [P1] AC2: Easy difficulty → 9 tiles, 10s timer</subtask>
+          <subtask id="9.5">Test [P1] AC2: Medium difficulty → 12 tiles, 7s timer</subtask>
+          <subtask id="9.6">Test [P1] AC2: Hard difficulty → 16 tiles, 5s timer</subtask>
+          <subtask id="9.7">Test [P1] AC3: Color blind mode enabled → exercises distinguishable</subtask>
+          <subtask id="9.8">Test [P1] AC1: Clicking correct odd tile → green feedback flash</subtask>
+          <subtask id="9.9">Test [P1] AC1: Clicking incorrect tile → red feedback flash</subtask>
+          <subtask id="9.10">Test [P1] AC4: Session saves to Dexie with correct moduleId and type</subtask>
+          <subtask id="9.11">Map all tests to ACs with priority tags (@P0, @P1, @P2)</subtask>
+        </subtasks>
+      </task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC-CD-2" title="Users can practice odd color out exercises">
+      <description>Grid of 9-16 color tiles, one slightly different color, tap to submit, scored with immediate feedback</description>
+      <givenWhen>Given I am in a Color Discrimination training session. When an Odd Color Out exercise loads</givenWhen>
+      <then>Then I see a grid of 9-16 color tiles. And one tile is slightly different color. And I tap the odd one out. And the exercise is scored with immediate feedback</then>
+    </criterion>
+    <criterion id="AC-CD-4" title="Difficulty scales via tile count and delta-E">
+      <description>Easy: 9 tiles, delta-E 10-20, 10s. Medium: 12 tiles, delta-E 5-10, 7s. Hard: 16 tiles, delta-E 2-5, 5s. Grid responsive to screen size</description>
+      <givenWhen>Given I select difficulty level (easy/medium/hard)</givenWhen>
+      <then>Then Easy uses 9 tiles, delta-E 10-20, 10s time limit. And Medium uses 12 tiles, delta-E 5-10, 7s time limit. And Hard uses 16 tiles, delta-E 2-5, 5s time limit. And grid layout adapts responsively</then>
+    </criterion>
+    <criterion id="AC-CD-5" title="Color exercises respect color blindness mode settings">
+      <description>Colors validated for minimum delta-E ≥ 3.5 after CVD simulation. Remain distinguishable for deuteranopia/protanopia/tritanopia</description>
+      <givenWhen>Given I have color blindness mode enabled in settings. When odd color out exercises generate colors</givenWhen>
+      <then>Then colors are validated for minimum delta-E ≥ 3.5 after simulation. And exercises remain distinguishable for deuteranopia/protanopia/tritanopia users</then>
+    </criterion>
+    <criterion id="AC-Integration" title="Integration with Epic 3 training framework">
+      <description>Navigate to module, select difficulty, 3-2-1 countdown, 10 rounds with feedback, XP calculation, Dexie persistence</description>
+      <givenWhen>Given I navigate to /train/color-discrimination. When I start an Odd Color Out session</givenWhen>
+      <then>Then 3-2-1 countdown plays (existing framework). And 10 rounds execute with odd color out exercises. And feedback flash plays (green/red) after each answer. And session completes with XP calculation and Dexie persistence</then>
+    </criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-4.md</path>
+        <title>Epic 4 Technical Specification</title>
+        <section>Color Discrimination Module Overview (lines 18-27)</section>
+        <snippet>Epic 4 implements three additional cognitive training modules: Color Discrimination (FR25-28), Mental Rotation (FR29-31), and Visual Search (FR32-34). Story 4.2 adds the second Color Discrimination exercise type: odd color out detection with CIEDE2000 delta-E color generation using culori library and color blindness accessibility validation.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-4.md</path>
+        <title>Epic 4 Technical Specification</title>
+        <section>Data Models (lines 79-149)</section>
+        <snippet>ColorExercise interface defines type, difficulty, colors array, correctAnswer (single number for odd-one-out), timeLimit, and deltaERange. Difficulty configs specify: Easy (9 tiles, delta-E 10-20, 10s), Medium (12 tiles, delta-E 5-10, 7s), Hard (16 tiles, delta-E 2-5, 5s).</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-4.md</path>
+        <title>Epic 4 Technical Specification</title>
+        <section>Workflows - Odd Color Out Flow (lines 262-269)</section>
+        <snippet>Generate base color. Create N-1 tiles of base color. Generate 1 odd tile with controlled delta-E. Randomize odd tile position. Display as grid of tiles. User taps odd tile. Score: 100% if correct, 0% if wrong (no partial credit). Fast-paced: short time limits encourage quick perception.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-4.md</path>
+        <title>Epic 4 Technical Specification</title>
+        <section>Dependencies (lines 366-373)</section>
+        <snippet>culori (~24KB) for CIEDE2000 delta-E calculations. color-blind (~5KB) for color vision deficiency simulation. Total bundle increase: ~29KB (acceptable per Architecture NFR4). No new API routes - all generation client-side for offline support.</snippet>
+      </doc>
+      <doc>
+        <path>docs/prd.md</path>
+        <title>Product Requirements Document</title>
+        <section>Color Discrimination Training (FR25-28)</section>
+        <snippet>Three exercise types train users to distinguish subtle color differences: gradient sorting (FR25), odd color out detection (FR26), and hue matching (FR27). Difficulty scales by delta-E distance (FR28). Supports color blindness modes (FR53).</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>System Architecture</title>
+        <section>Project Structure - Training Components (lines 124-130)</section>
+        <snippet>src/components/training/ contains exercise-container, countdown-timer, session-timer, feedback-flash, and session-complete components reused across all modules. New components: src/components/training/exercises/ for module-specific exercise renderers like odd-color-out.tsx.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>System Architecture</title>
+        <section>Exercise Generator Pattern (lines 162-174)</section>
+        <snippet>All exercise generators follow consistent pure function pattern: generateExercise(difficulty, type?, seed?) returns Exercise object. Deterministic from seed for offline support. Integrated with Zustand trainingStore and Dexie persistence. No new API routes needed.</snippet>
+      </doc>
+    </docs>
+
+    <code>
+      <artifact>
+        <path>src/lib/exercises/color-discrimination/generator.ts</path>
+        <kind>service</kind>
+        <symbol>generateColorExercise</symbol>
+        <lines>23-62</lines>
+        <reason>Main entry point for color exercise generation. Already implements 'odd-one-out' case (lines 55-56) calling generateOddOneOutExercise function (lines 104-134). Will extend with refined logic for proper tile count and delta-E ranges per AC-CD-4.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/exercises/color-discrimination/generator.ts</path>
+        <kind>service</kind>
+        <symbol>generateOddOneOutExercise</symbol>
+        <lines>104-134</lines>
+        <reason>Existing odd-one-out implementation needs refinement: currently creates 12 total tiles (1 odd + 11 base), but AC-CD-4 requires difficulty-dependent counts (9, 12, 16). Need to adjust tile count logic and ensure correctAnswer is single number index.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/exercises/color-discrimination/scorer.ts</path>
+        <kind>service</kind>
+        <symbol>scoreColorResponse</symbol>
+        <lines>15-29</lines>
+        <reason>Scorer already routes 'odd-one-out' to scoreExactMatch (line 24), which correctly implements 70% correctness + 30% speed bonus. No changes needed - verify logic during implementation.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/exercises/color-discrimination/types.ts</path>
+        <kind>types</kind>
+        <symbol>ColorExercise, COLOR_DIFFICULTY</symbol>
+        <reason>TypeScript interfaces and constants for color exercises. Verify COLOR_DIFFICULTY includes odd-one-out specific configs with correct tile counts and time limits per AC-CD-4.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/training/exercises/gradient-sort.tsx</path>
+        <kind>component</kind>
+        <symbol>GradientSort</symbol>
+        <lines>1-50</lines>
+        <reason>Reference pattern for new OddColorOut component. Shows TypeScript interface pattern (GradientSortProps), use client directive, state management, data-testid naming conventions, and accessibility considerations. Odd-color-out will be simpler (no dragging, just tap-to-select).</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/utils/color-generation.ts</path>
+        <kind>utility</kind>
+        <symbol>generateColorsWithDeltaE, validateColorBlindAccessibility</symbol>
+        <reason>Utility functions created in Story 4.1. Will be REUSED as-is for odd-one-out exercise generation. These handle CIEDE2000 delta-E calculations and CVD validation required by AC-CD-5.</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/(main)/train/[moduleId]/page.tsx</path>
+        <kind>page</kind>
+        <symbol>Training session page</symbol>
+        <reason>Main page that renders exercises. Will need minor update to render OddColorOut component when exercise.type === 'odd-one-out'. Already has logic for handling different exercise types from Story 4.1.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/constants/skills.ts</path>
+        <kind>constants</kind>
+        <symbol>Module metadata</symbol>
+        <reason>Defines training modules and their exercises. Verify color-discrimination includes 'odd-one-out' in exercises array. May already be defined from Story 4.1 planning.</reason>
+      </artifact>
+    </code>
+
+    <dependencies>
+      <dependency name="culori" version="^3.3.0" kind="npm">
+        <purpose>CIEDE2000 delta-E calculations for color discrimination. Installed in Story 4.1. Used for generateColorsWithDeltaE() utility.</purpose>
+        <bundleSize>~24KB</bundleSize>
+      </dependency>
+      <dependency name="color-blind" version="^0.1.2" kind="npm">
+        <purpose>Color vision deficiency simulation for accessibility validation. Installed in Story 4.1. Used for validateColorBlindAccessibility().</purpose>
+        <bundleSize>~5KB</bundleSize>
+      </dependency>
+      <dependency name="framer-motion" version="^12.23.26" kind="npm">
+        <purpose>Feedback flash animation (green/red). Reused from Epic 3 training framework.</purpose>
+      </dependency>
+      <dependency name="react" version="^19.2.3" kind="npm">
+        <purpose>React component framework. Used for OddColorOut component.</purpose>
+      </dependency>
+      <dependency name="next" version="^16.0.10" kind="npm">
+        <purpose>Next.js framework. Dynamic routing for /train/[moduleId].</purpose>
+      </dependency>
+      <dependency name="zustand" version="^5.0.9" kind="npm">
+        <purpose>State management for training session. trainingStore already created in Epic 3.</purpose>
+      </dependency>
+      <dependency name="dexie" version="^4.2.1" kind="npm">
+        <purpose>IndexedDB local persistence. Session storage already created in Epic 3.</purpose>
+      </dependency>
+      <dependency name="tailwind-css" version="^4.1.18" kind="npm">
+        <purpose>Styling for OddColorOut component and tile grid.</purpose>
+      </dependency>
+      <dependency name="shadcn/ui" version="latest" kind="npm">
+        <purpose>UI components (Button, Card). Reused from existing setup.</purpose>
+      </dependency>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>
+      <category>TypeScript</category>
+      <rule>Strict mode enabled. No type errors allowed. All functions fully typed. Use ColorExercise type from types.ts.</rule>
+      <source>CLAUDE.md (TypeScript Strict Mode)</source>
+    </constraint>
+    <constraint>
+      <category>Component Structure</category>
+      <rule>Default to React Server Components. Add 'use client' only when needed (state, effects, browser APIs). OddColorOut must be client component (interaction, state management).</rule>
+      <source>Architecture patterns (lines 162-174)</source>
+    </constraint>
+    <constraint>
+      <category>Testing</category>
+      <rule>ATDD workflow: Write failing tests first (RED phase), implement to pass (GREEN), refactor (REFACTOR). Unit tests @P1, E2E tests @P0/@P1. All ACs covered by tests.</rule>
+      <source>tests/README.md, Tech Spec (lines 552-666)</source>
+    </constraint>
+    <constraint>
+      <category>Data Attributes</category>
+      <rule>Add data-testid for all interactive elements: odd-tile-{index}, odd-grid. Follow {component}-{element} convention from Epic 3.</rule>
+      <source>Tech Spec (line 651)</source>
+    </constraint>
+    <constraint>
+      <category>Accessibility</category>
+      <rule>Minimum touch target 48px. Keyboard navigation support. WCAG AA contrast. Color blindness validation via validateColorBlindAccessibility() for AC-CD-5.</rule>
+      <source>Story 4.1 review findings, AC-CD-5</source>
+    </constraint>
+    <constraint>
+      <category>Exercise Generation</category>
+      <rule>Pure function, deterministic logic. No side effects. Use existing generateColorsWithDeltaE() and validateColorBlindAccessibility() utilities. Tile count per difficulty: Easy 9, Medium 12, Hard 16 (AC-CD-4).</rule>
+      <source>Tech Spec (lines 156-197), AC-CD-4</source>
+    </constraint>
+    <constraint>
+      <category>Scoring</category>
+      <rule>Binary correctness (no partial credit): 100% if user selection matches correctAnswer index, 0% otherwise. Apply 70% correctness + 30% speed bonus formula (reuse calculateSpeedBonus helper).</rule>
+      <source>Tech Spec (lines 279-297), AC-CD-2</source>
+    </constraint>
+    <constraint>
+      <category>Integration</category>
+      <rule>Reuse Epic 3 training framework as-is: exercise-container, countdown-timer, session-timer, feedback-flash, session-complete. No changes to training session page needed except adding OddColorOut component rendering.</rule>
+      <source>Tech Spec (lines 39-44), Story 4.1 patterns</source>
+    </constraint>
+    <constraint>
+      <category>File Organization</category>
+      <rule>No new directories. New component at src/components/training/exercises/odd-color-out.tsx. Extend existing generator/scorer files. New tests at tests/component/odd-color-out.test.tsx and E2E at tests/e2e/04-color-discrimination.spec.ts.</rule>
+      <source>Story 4.1 structure, Architecture (lines 124-130)</source>
+    </constraint>
+    <constraint>
+      <category>Build/Deployment</category>
+      <rule>Production build must succeed (npm run build). TypeScript strict mode must pass (npm run type-check). All tests must pass before approval (npm run test, npm run test:e2e).</rule>
+      <source>CLAUDE.md (Essential Commands)</source>
+    </constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>OddColorOutProps</name>
+      <kind>React Component Props</kind>
+      <signature>export interface OddColorOutProps { exercise: ColorExercise; onSubmit: (userAnswer: number) => void; }</signature>
+      <path>src/components/training/exercises/odd-color-out.tsx (to be created)</path>
+      <reason>Component receives exercise object and callback for user tile selection. Follows pattern from GradientSort component in Story 4.1.</reason>
+    </interface>
+    <interface>
+      <name>ColorExercise</name>
+      <kind>TypeScript Interface</kind>
+      <signature>interface ColorExercise { id: string; type: 'odd-one-out'; difficulty: 'easy' | 'medium' | 'hard'; colors: string[]; correctAnswer: number; timeLimit: number; deltaERange: { min: number; max: number }; }</signature>
+      <path>src/lib/exercises/color-discrimination/types.ts</path>
+      <reason>Exercise data structure. correctAnswer is single number (odd tile index) for odd-one-out type. Colors array length determined by difficulty (9, 12, or 16).</reason>
+    </interface>
+    <interface>
+      <name>generateColorExercise</name>
+      <kind>Function</kind>
+      <signature>export function generateColorExercise(difficulty: 'easy' | 'medium' | 'hard', type: 'odd-one-out', colorBlindMode?: 'deuteranopia' | 'protanopia' | 'tritanopia'): ColorExercise;</signature>
+      <path>src/lib/exercises/color-discrimination/generator.ts</path>
+      <reason>Main generator function. Takes difficulty and type, returns ColorExercise. Optional colorBlindMode triggers validation via validateColorBlindAccessibility().</reason>
+    </interface>
+    <interface>
+      <name>scoreColorResponse</name>
+      <kind>Function</kind>
+      <signature>export function scoreColorResponse(exercise: ColorExercise, userAnswer: number, responseTime: number): { score: number; correct: boolean; }</signature>
+      <path>src/lib/exercises/color-discrimination/scorer.ts</path>
+      <reason>Scoring function. Takes exercise, user's selected tile index, and response time. Returns score (0-100) and boolean correct flag. Uses 70% correctness + 30% speed bonus formula.</reason>
+    </interface>
+    <interface>
+      <name>validateColorBlindAccessibility</name>
+      <kind>Utility Function</kind>
+      <signature>export function validateColorBlindAccessibility(colors: string[], mode: 'deuteranopia' | 'protanopia' | 'tritanopia'): { valid: boolean; minDeltaE: number };</signature>
+      <path>src/lib/utils/color-generation.ts</path>
+      <reason>REUSE from Story 4.1. Validates colors meet minimum delta-E (3.5) after CVD simulation. Required for AC-CD-5 color blindness support.</reason>
+    </interface>
+    <interface>
+      <name>generateColorsWithDeltaE</name>
+      <kind>Utility Function</kind>
+      <signature>export function generateColorsWithDeltaE(count: number, minDeltaE: number, maxDeltaE: number, baseColor?: string): string[];</signature>
+      <path>src/lib/utils/color-generation.ts</path>
+      <reason>REUSE from Story 4.1. Generates array of hex colors with controlled perceptual distance (delta-E) using CIEDE2000. Used by generator for odd tile creation.</reason>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Test strategy follows ATDD workflow from Epic 3: RED phase (failing tests first), GREEN phase (implement to pass), REFACTOR phase (optimize). Unit tests use Vitest with @testing-library/react, organized by file in tests/unit/exercises/color-discrimination/. Component tests in tests/component/. E2E tests use Playwright in tests/e2e/. All tests include priority tags (@P0 critical, @P1 high, @P2 medium, @P3 low). Data-testid attributes required for test selectors. TypeScript strict mode for all test files.
+    </standards>
+    <locations>
+      <location>tests/unit/exercises/color-discrimination/generator.test.ts - Vitest unit tests for generateColorExercise and generateOddOneOutExercise functions</location>
+      <location>tests/unit/exercises/color-discrimination/scorer.test.ts - Vitest unit tests for scoreColorResponse and calculateSpeedBonus functions</location>
+      <location>tests/component/odd-color-out.test.tsx - Component tests for OddColorOut UI rendering and interaction (new file)</location>
+      <location>tests/e2e/04-color-discrimination.spec.ts - Playwright E2E tests for complete odd-one-out session flows (may be new or extend existing from Story 4.1)</location>
+      <location>tests/support/ - Shared test helpers, fixtures, and factories</location>
+    </locations>
+    <ideas>
+      <!-- AC-CD-2: Users can practice odd color out exercises -->
+      <idea acId="AC-CD-2" priority="P1">
+        <test>Unit: generateOddOneOutExercise generates exercise with type='odd-one-out' and single numeric correctAnswer</test>
+        <test>Unit: Grid of tiles rendered with correct count matching exercise.colors.length</test>
+        <test>Component: All tiles render with correct background colors from exercise.colors array</test>
+        <test>Component: Clicking any tile calls onSubmit(index) with correct index</test>
+        <test>E2E: Complete odd-one-out session - 10 rounds, each round generates new exercise, user selects tiles, feedback shown, XP earned</test>
+      </idea>
+
+      <!-- AC-CD-4: Difficulty scales via tile count and delta-E -->
+      <idea acId="AC-CD-4" priority="P1">
+        <test>Unit: Easy difficulty generates 9 tiles with deltaERange {min: 10, max: 20} and timeLimit 10000ms</test>
+        <test>Unit: Medium difficulty generates 12 tiles with deltaERange {min: 5, max: 10} and timeLimit 7000ms</test>
+        <test>Unit: Hard difficulty generates 16 tiles with deltaERange {min: 2, max: 5} and timeLimit 5000ms</test>
+        <test>Component: Grid layout 3x3 for 9 tiles, 3x4 or 4x3 for 12 tiles, 4x4 for 16 tiles</test>
+        <test>Component: Responsive - tiles scale appropriately on mobile (minimum 48px touch target)</test>
+        <test>E2E: Select each difficulty - verify tile count, timer starts with correct limit, time ticks down correctly</test>
+      </idea>
+
+      <!-- AC-CD-5: Color exercises respect color blindness mode settings -->
+      <idea acId="AC-CD-5" priority="P1">
+        <test>Unit: validateColorBlindAccessibility returns {valid: true} when colors have minDeltaE >= 3.5 after CVD simulation</test>
+        <test>Unit: generateColorExercise with colorBlindMode triggers validation and falls back to grayscale if needed</test>
+        <test>Integration: Settings store provides colorBlindMode, generator respects setting</test>
+        <test>E2E: Enable color blindness mode in settings, complete odd-one-out session, verify exercises remain distinguishable (no validation errors)</test>
+      </idea>
+
+      <!-- AC-Integration: Exercise integrates with Epic 3 training framework -->
+      <idea acId="AC-Integration" priority="P0">
+        <test>E2E: Navigate to /train/color-discrimination, select difficulty, click "Start Training"</test>
+        <test>E2E: 3-2-1 countdown animation plays (reused component from Epic 3)</test>
+        <test>E2E: First odd-one-out exercise renders in exercise-container (reused component)</test>
+        <test>E2E: Timer starts and counts down (session-timer reused component)</test>
+        <test>E2E: User clicks correct tile → green feedback flash plays (feedback-flash reused component)</test>
+        <test>E2E: User clicks wrong tile → red feedback flash plays</test>
+        <test>E2E: After 10 rounds, session-complete screen shows, XP earned, Dexie persistence verified</test>
+      </idea>
+
+      <!-- Additional coverage for completeness -->
+      <idea acId="Generator-Edge-Cases" priority="P2">
+        <test>Unit: Odd tile position is truly random across multiple calls (no bias toward start/end)</test>
+        <test>Unit: All non-odd tiles have identical colors within 1.5 delta-E of base color</test>
+        <test>Unit: Exercise ID is unique across multiple calls (crypto.randomUUID)</test>
+        <test>Unit: Generator works with all difficulty levels and validates accessibility</test>
+      </idea>
+
+      <idea acId="Scorer-Edge-Cases" priority="P2">
+        <test>Unit: Correct answer (matching correctAnswer) scores 100</test>
+        <test>Unit: Incorrect answer (different from correctAnswer) scores between 0-70 depending on speed</test>
+        <test>Unit: Speed bonus 0 when responseTime >= timeLimit</test>
+        <test>Unit: Speed bonus 1.0 when responseTime is near 0</test>
+        <test>Unit: Speed bonus scales linearly between 0 and timeLimit</test>
+      </idea>
+
+      <idea acId="Component-Accessibility" priority="P1">
+        <test>Component: All tiles have data-testid="odd-tile-{index}" for test selectors</test>
+        <test>Component: Grid container has data-testid="odd-grid"</test>
+        <test>Component: Instructions text "Find the odd color out" displayed</test>
+        <test>Component: Hover state visible on tiles (cursor pointer, opacity change or border highlight)</test>
+        <test>Component: Focus state visible for keyboard navigation (outline or ring on focused tile)</test>
+        <test>Component: Minimum 48px touch targets verified with computed width/height</test>
+      </idea>
+    </ideas>
+  </tests>
+</story-context>

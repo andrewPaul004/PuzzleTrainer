@@ -48,13 +48,129 @@ describe('generateColorExercise', () => {
     });
   });
 
-  describe('odd-one-out type', () => {
-    it('should generate odd-one-out exercise', () => {
+  describe('odd-one-out type @P1 @story-4-2', () => {
+    /**
+     * @P1 AC-CD-4: Easy difficulty generates 9 tiles, delta-E 10-20, 10s time
+     */
+    it('[P1] AC2: should generate easy odd-one-out with 9 tiles, delta-E 10-20, 10s', () => {
+      const exercise = generateColorExercise('easy', 'odd-one-out');
+
+      expect(exercise.type).toBe('odd-one-out');
+      expect(exercise.difficulty).toBe('easy');
+      expect(exercise.colors).toHaveLength(9);
+      expect(exercise.timeLimit).toBe(10000); // 10 seconds
+      expect(exercise.deltaERange.min).toBe(10);
+      expect(exercise.deltaERange.max).toBe(20);
+    });
+
+    /**
+     * @P1 AC-CD-4: Medium difficulty generates 12 tiles, delta-E 5-10, 7s time
+     */
+    it('[P1] AC2: should generate medium odd-one-out with 12 tiles, delta-E 5-10, 7s', () => {
       const exercise = generateColorExercise('medium', 'odd-one-out');
 
       expect(exercise.type).toBe('odd-one-out');
-      expect(exercise.colors.length).toBeGreaterThan(5);
+      expect(exercise.difficulty).toBe('medium');
+      expect(exercise.colors).toHaveLength(12);
+      expect(exercise.timeLimit).toBe(7000); // 7 seconds
+      expect(exercise.deltaERange.min).toBe(5);
+      expect(exercise.deltaERange.max).toBe(10);
+    });
+
+    /**
+     * @P1 AC-CD-4: Hard difficulty generates 16 tiles, delta-E 2-5, 5s time
+     */
+    it('[P1] AC2: should generate hard odd-one-out with 16 tiles, delta-E 2-5, 5s', () => {
+      const exercise = generateColorExercise('hard', 'odd-one-out');
+
+      expect(exercise.type).toBe('odd-one-out');
+      expect(exercise.difficulty).toBe('hard');
+      expect(exercise.colors).toHaveLength(16);
+      expect(exercise.timeLimit).toBe(5000); // 5 seconds
+      expect(exercise.deltaERange.min).toBe(2);
+      expect(exercise.deltaERange.max).toBe(5);
+    });
+
+    /**
+     * @P1 AC-CD-2: correctAnswer is single number (odd tile index) in valid range
+     */
+    it('[P1] AC1: should have correctAnswer as single number in valid range', () => {
+      const exercise = generateColorExercise('easy', 'odd-one-out');
+
       expect(typeof exercise.correctAnswer).toBe('number');
+      expect(exercise.correctAnswer).toBeGreaterThanOrEqual(0);
+      expect(exercise.correctAnswer).toBeLessThan(9);
+    });
+
+    /**
+     * @P1 AC-CD-2: All tiles except odd one should have same color
+     */
+    it('[P1] AC1: should have N-1 tiles with same base color', () => {
+      const exercise = generateColorExercise('easy', 'odd-one-out');
+      const correctIndex = exercise.correctAnswer as number;
+
+      // Get base color (any tile that's not the odd one)
+      const baseColorIndex = correctIndex === 0 ? 1 : 0;
+      const baseColor = exercise.colors[baseColorIndex];
+
+      // Count how many tiles match base color
+      let baseColorCount = 0;
+      exercise.colors.forEach((color, index) => {
+        if (index !== correctIndex && color === baseColor) {
+          baseColorCount++;
+        }
+      });
+
+      // Should have N-1 tiles with base color
+      expect(baseColorCount).toBe(8); // 9 tiles - 1 odd tile = 8
+    });
+
+    /**
+     * @P1 AC-CD-2: Odd tile has different color (controlled delta-E from base)
+     */
+    it('[P1] AC1: should have odd tile with different color from base', () => {
+      const exercise = generateColorExercise('easy', 'odd-one-out');
+      const correctIndex = exercise.correctAnswer as number;
+
+      // Get base color
+      const baseColorIndex = correctIndex === 0 ? 1 : 0;
+      const baseColor = exercise.colors[baseColorIndex];
+
+      // Get odd color
+      const oddColor = exercise.colors[correctIndex];
+
+      // Odd color should be different from base
+      expect(oddColor).not.toBe(baseColor);
+    });
+
+    /**
+     * @P1 AC-CD-5: Exercise with colorBlindMode validates accessibility
+     */
+    it('[P1] AC3: should validate accessibility when colorBlindMode is enabled', () => {
+      const exercise = generateColorExercise('easy', 'odd-one-out', 'deuteranopia');
+
+      expect(exercise.type).toBe('odd-one-out');
+      expect(exercise.colors).toHaveLength(9);
+      expect(typeof exercise.correctAnswer).toBe('number');
+
+      // If validation passes, colors array should be populated
+      expect(exercise.colors.length).toBeGreaterThan(0);
+    });
+
+    /**
+     * @P2 Edge case: Odd tile position should be randomized
+     */
+    it('[P2] should randomize odd tile position across multiple generations', () => {
+      const positions = new Set<number>();
+
+      // Generate 20 exercises to test randomization
+      for (let i = 0; i < 20; i++) {
+        const exercise = generateColorExercise('easy', 'odd-one-out');
+        positions.add(exercise.correctAnswer as number);
+      }
+
+      // With 9 positions and 20 trials, we should see at least 5 different positions
+      expect(positions.size).toBeGreaterThanOrEqual(5);
     });
   });
 

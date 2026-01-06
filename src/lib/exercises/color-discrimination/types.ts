@@ -42,6 +42,25 @@ export const COLOR_DIFFICULTY: Record<ColorDifficulty, ColorDifficultyConfig> = 
   },
 };
 
+// Odd-one-out specific difficulty configuration (AC-CD-4)
+export const COLOR_DIFFICULTY_ODD_OUT: Record<ColorDifficulty, ColorDifficultyConfig> = {
+  easy: {
+    deltaE: { min: 10, max: 20 },
+    count: 9,
+    timeLimit: 10000, // 10 seconds
+  },
+  medium: {
+    deltaE: { min: 5, max: 10 },
+    count: 12,
+    timeLimit: 7000, // 7 seconds
+  },
+  hard: {
+    deltaE: { min: 2, max: 5 },
+    count: 16,
+    timeLimit: 5000, // 5 seconds
+  },
+};
+
 export interface ColorResponse {
   score: number; // 0-100
   correct: boolean;

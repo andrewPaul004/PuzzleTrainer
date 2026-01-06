@@ -28,6 +28,7 @@ import { DifficultySelector } from '@/components/training/difficulty-selector';
 import { FragmentMatching } from '@/components/training/exercises/fragment-matching';
 import { FindThePiece } from '@/components/training/exercises/find-the-piece';
 import { GradientSort } from '@/components/training/exercises/gradient-sort';
+import { OddColorOut } from '@/components/training/exercises/odd-color-out';
 import { getSkillById, type Skill } from '@/lib/constants/skills';
 import { useTrainingStore, type SessionSummary } from '@/lib/stores/training-store';
 import { useSettingsStore } from '@/lib/stores/settings-store';
@@ -112,11 +113,14 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
             console.error('Failed to generate exercise:', error);
           });
       } else if (moduleId === 'color-discrimination') {
-        // Generate Color Discrimination exercise (all rounds use gradient-sort for now)
+        // Story 4.1 & 4.2: Alternate between gradient-sort (even rounds) and odd-one-out (odd rounds)
+        const isGradientSort = activeSession.currentRound % 2 === 0;
+        const exerciseType = isGradientSort ? 'gradient-sort' : 'odd-one-out';
+
         const colorBlindMode = useSettingsStore.getState().colorBlindMode;
         const exercise = generateColorExercise(
           activeSession.difficulty,
-          'gradient-sort',
+          exerciseType,
           colorBlindMode !== 'none' ? colorBlindMode : undefined
         );
         setCurrentExercise(exercise);
@@ -286,6 +290,36 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
     });
   }, [currentExercise, roundStartTime, playCorrect, playIncorrect, completeRound]);
 
+  // Handle Odd Color Out answer
+  // Story 4.2: AC-CD-2 - Score odd-one-out (binary correctness)
+  const handleOddColorOutAnswer = useCallback((userAnswer: number) => {
+    if (!currentExercise || currentExercise.type !== 'odd-one-out') return;
+
+    const responseTimeMs = Date.now() - roundStartTime;
+
+    // Score the answer using the color discrimination scorer
+    const result = scoreColorResponse(currentExercise, userAnswer, responseTimeMs);
+
+    // Show feedback (correct/incorrect)
+    const isCorrect = result.correct;
+    setFeedbackType(isCorrect ? 'correct' : 'incorrect');
+    setSessionState('feedback');
+
+    // Play audio feedback
+    if (isCorrect) {
+      playCorrect();
+    } else {
+      playIncorrect();
+    }
+
+    // Record round result with exercise type
+    completeRound({
+      correct: isCorrect,
+      responseTimeMs,
+      exerciseType: 'odd-one-out',
+    });
+  }, [currentExercise, roundStartTime, playCorrect, playIncorrect, completeRound]);
+
   // Handle timer completion
   const handleTimerComplete = useCallback(() => {
     // In a real implementation, this would auto-submit the current exercise
@@ -432,12 +466,19 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
               startTime={roundStartTime}
             />
           ) : null
-        ) : moduleId === 'color-discrimination' && currentExercise && currentExercise.type === 'gradient-sort' ? (
-          /* Color Discrimination: Gradient Sorting */
-          <GradientSort
-            exercise={currentExercise}
-            onSubmit={handleGradientSortAnswer}
-          />
+        ) : moduleId === 'color-discrimination' && currentExercise ? (
+          /* Color Discrimination: Gradient Sort and Odd Color Out */
+          currentExercise.type === 'gradient-sort' ? (
+            <GradientSort
+              exercise={currentExercise}
+              onSubmit={handleGradientSortAnswer}
+            />
+          ) : currentExercise.type === 'odd-one-out' ? (
+            <OddColorOut
+              exercise={currentExercise}
+              onSubmit={handleOddColorOutAnswer}
+            />
+          ) : null
         ) : (
           /* Placeholder for other modules or loading state */
           <div className="flex flex-col items-center justify-center space-y-8">
