@@ -66,12 +66,16 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
   // Audio feedback
   const { playCorrect, playIncorrect } = useAudio();
 
-  // Initialize difficulty from settings after store hydration
+  // Initialize difficulty from query param or settings after store hydration
   useEffect(() => {
-    if (defaultDifficulty && selectedDifficulty !== defaultDifficulty) {
+    // First check if difficulty is in query params (for E2E tests)
+    const difficultyParam = searchParams.get('difficulty');
+    if (difficultyParam && ['easy', 'medium', 'hard'].includes(difficultyParam)) {
+      setSelectedDifficulty(difficultyParam as Difficulty);
+    } else if (defaultDifficulty && selectedDifficulty !== defaultDifficulty) {
       setSelectedDifficulty(defaultDifficulty);
     }
-  }, [defaultDifficulty, selectedDifficulty]);
+  }, [defaultDifficulty, selectedDifficulty, searchParams]);
 
   // Story 3.8: Check if we have a resumed session and skip to exercise state
   useEffect(() => {
@@ -114,8 +118,12 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
           });
       } else if (moduleId === 'color-discrimination') {
         // Story 4.1 & 4.2: Alternate between gradient-sort (even rounds) and odd-one-out (odd rounds)
+        // Override with query param if present (for E2E testing)
+        const exerciseTypeParam = searchParams.get('exerciseType');
         const isGradientSort = activeSession.currentRound % 2 === 0;
-        const exerciseType = isGradientSort ? 'gradient-sort' : 'odd-one-out';
+        const exerciseType = (exerciseTypeParam === 'gradient-sort' || exerciseTypeParam === 'odd-one-out')
+          ? exerciseTypeParam
+          : (isGradientSort ? 'gradient-sort' : 'odd-one-out');
 
         const colorBlindMode = useSettingsStore.getState().colorBlindMode;
         const exercise = generateColorExercise(
@@ -127,7 +135,7 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
         setRoundStartTime(Date.now());
       }
     }
-  }, [sessionState, activeSession?.currentRound, activeSession?.difficulty, moduleId]);
+  }, [sessionState, activeSession?.currentRound, activeSession?.difficulty, moduleId, searchParams]);
 
   // Handle invalid moduleId
   if (!skill) {
@@ -440,13 +448,18 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
 
     // Exercise Screen (AC6: feedback does not interrupt timer)
     if ((sessionState === 'exercise' || sessionState === 'feedback') && activeSession) {
+      // Wait for exercise to be generated before rendering (prevents timer race condition)
+      if (!currentExercise) {
+        return null;
+      }
+
       return (
       <ExerciseContainer
         moduleId={moduleId}
         difficulty={activeSession.difficulty}
         currentRound={activeSession.currentRound}
         totalRounds={activeSession.totalRounds}
-        timerSeconds={activeSession.timer}
+        timerSeconds={currentExercise.timeLimit ? Math.ceil(currentExercise.timeLimit / 1000) : activeSession.timer}
         onTimerComplete={handleTimerComplete}
         onExit={handleExit}
         isPaused={activeSession.paused}

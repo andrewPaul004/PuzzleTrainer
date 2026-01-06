@@ -85,7 +85,8 @@
       "Bash(ping:*)",
       "Bash(mv:*)",
       "Bash(tee:*)",
-      "Bash(cp:*)"
+      "Bash(cp:*)",
+      "Bash(timeout /t 90)"
     ],
     "deny": [],
     "ask": []

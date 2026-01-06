@@ -202,19 +202,9 @@ test.describe('Color Discrimination - Odd Color Out @P0 @story-4-2', () => {
    * THEN Easy uses 9 tiles, delta-E 10-20, 10s time limit
    */
   test('[P1] AC2: Easy difficulty → 9 tiles, 10s timer', async ({ page }) => {
-    // GIVEN: Set difficulty to easy in settings
-    await page.goto('/');
-    await page.evaluate(() => {
-      localStorage.setItem('settings', JSON.stringify({
-        difficulty: 'easy',
-        colorBlindMode: null,
-      }));
-    });
-    // HEALED: Added explicit wait for settings to propagate (race condition pattern)
-    await page.waitForLoadState('networkidle');
-
-    // WHEN: Navigate to odd color out exercise
-    await page.goto('/train/color-discrimination?exerciseType=odd-one-out');
+    // GIVEN: Set difficulty via query parameter (more reliable than localStorage)
+    // WHEN: Navigate to odd color out exercise with easy difficulty
+    await page.goto('/train/color-discrimination?exerciseType=odd-one-out&difficulty=easy');
     await dismissResumeDialogIfPresent(page);
 
     const startButton = page.locator('[data-testid="start-training-button"]');
@@ -245,19 +235,9 @@ test.describe('Color Discrimination - Odd Color Out @P0 @story-4-2', () => {
    * THEN Medium uses 12 tiles, delta-E 5-10, 7s time limit
    */
   test('[P1] AC2: Medium difficulty → 12 tiles, 7s timer', async ({ page }) => {
-    // GIVEN: Set difficulty to medium in settings
-    await page.goto('/');
-    await page.evaluate(() => {
-      localStorage.setItem('settings', JSON.stringify({
-        difficulty: 'medium',
-        colorBlindMode: null,
-      }));
-    });
-    // HEALED: Added explicit wait for settings to propagate (race condition pattern)
-    await page.waitForLoadState('networkidle');
-
-    // WHEN: Navigate to odd color out exercise
-    await page.goto('/train/color-discrimination?exerciseType=odd-one-out');
+    // GIVEN: Set difficulty via query parameter (more reliable than localStorage)
+    // WHEN: Navigate to odd color out exercise with medium difficulty
+    await page.goto('/train/color-discrimination?exerciseType=odd-one-out&difficulty=medium');
     await dismissResumeDialogIfPresent(page);
 
     const startButton = page.locator('[data-testid="start-training-button"]');
@@ -287,19 +267,9 @@ test.describe('Color Discrimination - Odd Color Out @P0 @story-4-2', () => {
    * THEN Hard uses 16 tiles, delta-E 2-5, 5s time limit
    */
   test('[P1] AC2: Hard difficulty → 16 tiles, 5s timer', async ({ page }) => {
-    // GIVEN: Set difficulty to hard in settings
-    await page.goto('/');
-    await page.evaluate(() => {
-      localStorage.setItem('settings', JSON.stringify({
-        difficulty: 'hard',
-        colorBlindMode: null,
-      }));
-    });
-    // HEALED: Added explicit wait for settings to propagate (race condition pattern)
-    await page.waitForLoadState('networkidle');
-
-    // WHEN: Navigate to odd color out exercise
-    await page.goto('/train/color-discrimination?exerciseType=odd-one-out');
+    // GIVEN: Set difficulty via query parameter (more reliable than localStorage)
+    // WHEN: Navigate to odd color out exercise with hard difficulty
+    await page.goto('/train/color-discrimination?exerciseType=odd-one-out&difficulty=hard');
     await dismissResumeDialogIfPresent(page);
 
     const startButton = page.locator('[data-testid="start-training-button"]');
@@ -484,16 +454,8 @@ test.describe('Color Discrimination - Odd Color Out @P0 @story-4-2', () => {
     // GIVEN: Set viewport to mobile size
     await page.setViewportSize({ width: 375, height: 667 });
 
-    // WHEN: Navigate to odd color out exercise (easy = 9 tiles)
-    await page.goto('/');
-    await page.evaluate(() => {
-      localStorage.setItem('settings', JSON.stringify({
-        difficulty: 'easy',
-        colorBlindMode: null,
-      }));
-    });
-
-    await page.goto('/train/color-discrimination?exerciseType=odd-one-out');
+    // WHEN: Navigate to odd color out exercise (easy = 9 tiles) via query parameter
+    await page.goto('/train/color-discrimination?exerciseType=odd-one-out&difficulty=easy');
     await dismissResumeDialogIfPresent(page);
 
     const startButton = page.locator('[data-testid="start-training-button"]');
