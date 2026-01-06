@@ -61,6 +61,25 @@ export const COLOR_DIFFICULTY_ODD_OUT: Record<ColorDifficulty, ColorDifficultyCo
   },
 };
 
+// Hue-match specific difficulty configuration (AC-CD-4, Story 4.3)
+export const COLOR_DIFFICULTY_HUE_MATCH: Record<ColorDifficulty, ColorDifficultyConfig> = {
+  easy: {
+    deltaE: { min: 10, max: 20 },
+    count: 4,
+    timeLimit: 15000, // 15 seconds
+  },
+  medium: {
+    deltaE: { min: 5, max: 10 },
+    count: 5,
+    timeLimit: 10000, // 10 seconds
+  },
+  hard: {
+    deltaE: { min: 2, max: 5 },
+    count: 6,
+    timeLimit: 7000, // 7 seconds
+  },
+};
+
 export interface ColorResponse {
   score: number; // 0-100
   correct: boolean;

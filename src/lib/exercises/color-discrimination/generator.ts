@@ -11,7 +11,7 @@ import type {
   ColorExerciseType,
   ColorBlindMode,
 } from './types';
-import { COLOR_DIFFICULTY, COLOR_DIFFICULTY_ODD_OUT } from './types';
+import { COLOR_DIFFICULTY, COLOR_DIFFICULTY_ODD_OUT, COLOR_DIFFICULTY_HUE_MATCH } from './types';
 
 /**
  * Generate a color discrimination exercise
@@ -55,7 +55,7 @@ export function generateColorExercise(
     case 'odd-one-out':
       return generateOddOneOutExercise(difficulty, colorBlindMode);
     case 'hue-match':
-      return generateHueMatchExercise(colors, difficulty, config);
+      return generateHueMatchExercise(difficulty, colorBlindMode);
     default:
       throw new Error(`Unknown exercise type: ${type}`);
   }
@@ -166,24 +166,50 @@ function generateOddOneOutExercise(
 /**
  * Generate hue matching exercise
  * User must select the color that matches the target
+ * AC-CD-3, AC-CD-4: Generate target + N-1 distractors (4/5/6 based on difficulty)
  */
 function generateHueMatchExercise(
-  colors: string[],
   difficulty: ColorDifficulty,
-  config: typeof COLOR_DIFFICULTY[ColorDifficulty]
+  colorBlindMode?: Exclude<ColorBlindMode, 'none'>
 ): ColorExercise {
-  // Target is first color, options include target + distractors
-  const targetColor = colors[0];
-  const options = [targetColor, ...colors.slice(1, 6)];
-  const shuffled = options.sort(() => Math.random() - 0.5);
+  const config = COLOR_DIFFICULTY_HUE_MATCH[difficulty];
+  const optionCount = config.count as number;
 
-  const correctAnswer = shuffled.indexOf(targetColor);
+  // Generate target color (use primary theme color as base)
+  const baseColor = '#8b5cf6';
+
+  // Generate target + distractor colors with controlled delta-E
+  let colors = generateColorsWithDeltaE(
+    optionCount,
+    config.deltaE.min,
+    config.deltaE.max,
+    baseColor
+  );
+
+  // Validate color blindness accessibility if mode specified
+  if (colorBlindMode) {
+    const validation = validateColorBlindAccessibility(colors, colorBlindMode);
+    if (!validation.valid) {
+      console.warn(`Color blindness validation failed (minDeltaE: ${validation.minDeltaE}). Generating with increased lightness variation...`);
+      // Retry with grayscale for better accessibility
+      colors = generateColorsWithDeltaE(optionCount, config.deltaE.min, config.deltaE.max, '#808080');
+    }
+  }
+
+  // Target is the first generated color
+  const targetColor = colors[0];
+
+  // Shuffle all colors (target + distractors)
+  const shuffledColors = [...colors].sort(() => Math.random() - 0.5);
+
+  // Find where target ended up after shuffle
+  const correctAnswer = shuffledColors.indexOf(targetColor);
 
   return {
     id: crypto.randomUUID(),
     type: 'hue-match',
     difficulty,
-    colors: shuffled,
+    colors: shuffledColors,
     correctAnswer,
     timeLimit: config.timeLimit,
     deltaERange: config.deltaE,

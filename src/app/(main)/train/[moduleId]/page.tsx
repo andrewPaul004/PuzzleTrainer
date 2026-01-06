@@ -29,6 +29,7 @@ import { FragmentMatching } from '@/components/training/exercises/fragment-match
 import { FindThePiece } from '@/components/training/exercises/find-the-piece';
 import { GradientSort } from '@/components/training/exercises/gradient-sort';
 import { OddColorOut } from '@/components/training/exercises/odd-color-out';
+import { HueMatching } from '@/components/training/exercises/hue-matching';
 import { getSkillById, type Skill } from '@/lib/constants/skills';
 import { useTrainingStore, type SessionSummary } from '@/lib/stores/training-store';
 import { useSettingsStore } from '@/lib/stores/settings-store';
@@ -328,6 +329,35 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
     });
   }, [currentExercise, roundStartTime, playCorrect, playIncorrect, completeRound]);
 
+  // Handle hue matching answer (Story 4.3)
+  const handleHueMatchingAnswer = useCallback((userAnswer: number) => {
+    if (!currentExercise || currentExercise.type !== 'hue-match') return;
+
+    const responseTimeMs = Date.now() - roundStartTime;
+
+    // Score the answer using the color discrimination scorer
+    const result = scoreColorResponse(currentExercise, userAnswer, responseTimeMs);
+
+    // Show feedback (correct/incorrect)
+    const isCorrect = result.correct;
+    setFeedbackType(isCorrect ? 'correct' : 'incorrect');
+    setSessionState('feedback');
+
+    // Play audio feedback
+    if (isCorrect) {
+      playCorrect();
+    } else {
+      playIncorrect();
+    }
+
+    // Record round result with exercise type
+    completeRound({
+      correct: isCorrect,
+      responseTimeMs,
+      exerciseType: 'hue-match',
+    });
+  }, [currentExercise, roundStartTime, playCorrect, playIncorrect, completeRound]);
+
   // Handle timer completion
   const handleTimerComplete = useCallback(() => {
     // In a real implementation, this would auto-submit the current exercise
@@ -480,7 +510,7 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
             />
           ) : null
         ) : moduleId === 'color-discrimination' && currentExercise ? (
-          /* Color Discrimination: Gradient Sort and Odd Color Out */
+          /* Color Discrimination: Gradient Sort, Odd Color Out, and Hue Matching */
           currentExercise.type === 'gradient-sort' ? (
             <GradientSort
               exercise={currentExercise}
@@ -490,6 +520,11 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
             <OddColorOut
               exercise={currentExercise}
               onSubmit={handleOddColorOutAnswer}
+            />
+          ) : currentExercise.type === 'hue-match' ? (
+            <HueMatching
+              exercise={currentExercise}
+              onSubmit={handleHueMatchingAnswer}
             />
           ) : null
         ) : (

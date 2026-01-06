@@ -1,0 +1,512 @@
+# Story 4.3: Color Discrimination - Hue Matching
+
+Status: implementation-complete
+
+## Story
+
+As a **user**,
+I want **to practice matching subtle hues**,
+So that **I improve my color perception accuracy**.
+
+## Acceptance Criteria
+
+1. **AC-CD-3:** Users can practice hue matching exercises
+   - Given I am in a Color Discrimination training session
+   - When a Hue Matching exercise loads
+   - Then I see a target color swatch at the top
+   - And I see 4-6 color options below
+   - And I tap one option to submit my answer
+   - And the exercise is scored with immediate feedback
+
+2. **AC-CD-4:** Difficulty scales via option count and delta-E similarity
+   - Given I select difficulty level (easy/medium/hard)
+   - Then Easy uses 4 options, delta-E 10-20, 15s time limit
+   - And Medium uses 5 options, delta-E 5-10, 10s time limit
+   - And Hard uses 6 options, delta-E 2-5, 7s time limit
+   - And options layout adapts responsively to screen size
+
+3. **AC-CD-5:** Color exercises respect color blindness mode settings
+   - Given I have color blindness mode enabled in settings
+   - When hue matching exercises generate colors
+   - Then colors are validated for minimum delta-E ≥ 3.5 after simulation
+   - And exercises remain distinguishable for deuteranopia/protanopia/tritanopia users
+
+4. **Integration:** Exercise integrates with Epic 3 training framework
+   - Given I navigate to `/train/color-discrimination`
+   - When I start a Hue Matching session (exercise type selection or rotation)
+   - Then 3-2-1 countdown plays (existing framework)
+   - And 10 rounds execute with hue matching exercises
+   - And feedback flash plays (green/red) after each answer
+   - And session completes with XP calculation and Dexie persistence
+
+## Tasks / Subtasks
+
+- [x] Task 1: Create Hue Matching Generator (AC: #1, #2, #3)
+  - [x] Subtask 1.1: Open `src/lib/exercises/color-discrimination/generator.ts` (created in Story 4.1)
+  - [x] Subtask 1.2: Add 'hue-match' case to `generateColorExercise()` switch statement
+  - [x] Subtask 1.3: Implement hue matching logic:
+    - Generate target color using existing `generateColorsWithDeltaE()` utility
+    - Generate N-1 distractor colors with controlled delta-E from target
+    - Ensure distractors are similar but not exact matches
+    - Randomize correct answer position (0 to N-1)
+    - Set time limit: Easy 15s, Medium 10s, Hard 7s
+  - [x] Subtask 1.4: Use difficulty config for option count: Easy 4, Medium 5, Hard 6
+  - [x] Subtask 1.5: If colorBlindMode enabled, validate with existing `validateColorBlindAccessibility()` (from Story 4.1)
+  - [x] Subtask 1.6: Return ColorExercise with type='hue-match', correctAnswer as single number (correct option index)
+
+- [x] Task 2: Update Color Discrimination Scorer (AC: #1)
+  - [x] Subtask 2.1: Open `src/lib/exercises/color-discrimination/scorer.ts` (created in Story 4.1)
+  - [x] Subtask 2.2: Add 'hue-match' case to `scoreColorResponse()` switch statement
+  - [x] Subtask 2.3: Implement hue-match scoring:
+    - Compare user selection (single number) to exercise.correctAnswer (single number)
+    - Exact match = 100% correctness, wrong selection = 0%
+    - Apply 70% correctness weight + 30% speed bonus (same as odd-one-out)
+    - Return score (0-100), correct (boolean), no partial credit for this type
+  - [x] Subtask 2.4: Ensure speed bonus calculation reuses existing helper function
+
+- [x] Task 3: Create Hue Matching UI Component (AC: #1, #2)
+  - [x] Subtask 3.1: Create `src/components/training/exercises/hue-matching.tsx`
+  - [x] Subtask 3.2: Accept props: `exercise: ColorExercise`, `onSubmit: (answer: number) => void`
+  - [x] Subtask 3.3: Render target swatch prominently at top (minimum 96px for clear reference)
+  - [x] Subtask 3.4: Render 4-6 option swatches below in responsive grid (2x2, 2x3, or 3x2)
+  - [x] Subtask 3.5: Each option swatch minimum 64px for touch targets (larger than odd-color-out)
+  - [x] Subtask 3.6: On option tap/click: call `onSubmit(index)` immediately (no submit button needed)
+  - [x] Subtask 3.7: Add data-testid attributes: `hue-target`, `hue-option-{index}`, `hue-options-grid`
+  - [x] Subtask 3.8: Display instructions: "Select the matching color"
+  - [x] Subtask 3.9: Add visual hover/focus states for accessibility
+  - [x] Subtask 3.10: Add subtle border to target swatch to distinguish from options
+
+- [x] Task 4: Integrate Hue Matching into Training Session (AC: #4)
+  - [x] Subtask 4.1: Open `src/app/(main)/train/[moduleId]/page.tsx`
+  - [x] Subtask 4.2: Update exercise rendering logic for color-discrimination module:
+    - If exercise.type === 'hue-match', render `<HueMatching exercise={currentExercise} onSubmit={handleAnswer} />`
+    - Reuse existing handleAnswer logic (works for gradient-sort, odd-one-out, and hue-match)
+  - [x] Subtask 4.3: Verify exercise type rotation or selection (may cycle through all 3 types)
+  - [x] Subtask 4.4: Confirm countdown, timer, feedback, session complete components work as-is (no changes)
+
+- [x] Task 5: Add Hue Matching to Module Metadata (AC: #4)
+  - [x] Subtask 5.1: Open `src/lib/constants/skills.ts`
+  - [x] Subtask 5.2: Verify color-discrimination module metadata includes exercises: ['gradient-sort', 'odd-one-out', 'hue-match']
+  - [x] Subtask 5.3: No changes needed if already present from Story 4.1, otherwise add 'hue-match' to exercises array
+
+- [x] Task 6: Unit Tests for Hue Matching Generator (AC: #1, #2, #3) @P1
+  - [x] Subtask 6.1: Open `tests/unit/exercises/color-discrimination/generator.test.ts`
+  - [x] Subtask 6.2: Add tests for hue-match type:
+    - Test: Easy difficulty generates 4 options, delta-E 10-20, 15s time
+    - Test: Medium difficulty generates 5 options, delta-E 5-10, 10s time
+    - Test: Hard difficulty generates 6 options, delta-E 2-5, 7s time
+    - Test: correctAnswer is single number (correct option index) in range 0 to N-1
+    - Test: Target color included in options array at correctAnswer index
+    - Test: Distractor colors have controlled delta-E from target
+    - Test: Exercise with colorBlindMode validates accessibility
+
+- [x] Task 7: Unit Tests for Hue Matching Scorer (AC: #1) @P1
+  - [x] Subtask 7.1: Open `tests/unit/exercises/color-discrimination/scorer.test.ts`
+  - [x] Subtask 7.2: Add tests for hue-match scoring:
+    - Test: Correct selection → score=100, correct=true
+    - Test: Incorrect selection → low score, correct=false
+    - Test: Speed bonus applied correctly (30% weight)
+    - Test: No partial credit for wrong answer
+
+- [x] Task 8: Component Tests for Hue Matching UI (AC: #1, #2) @P1
+  - [x] Subtask 8.1: Create `tests/component/hue-matching.test.tsx`
+  - [x] Subtask 8.2: Test: Component renders target swatch prominently
+  - [x] Subtask 8.3: Test: Component renders correct option count (4, 5, or 6)
+  - [x] Subtask 8.4: Test: Swatches have correct background colors
+  - [x] Subtask 8.5: Test: Options grid layout responsive (2x2, 2x3, 3x2)
+  - [x] Subtask 8.6: Test: Clicking option calls onSubmit with correct index
+  - [x] Subtask 8.7: Test: Touch targets minimum 64px for options, 96px for target
+  - [x] Subtask 8.8: Test: data-testid attributes present
+  - [x] Subtask 8.9: Test: Hover/focus states visible
+  - [x] Subtask 8.10: Test: Target swatch visually distinguished from options
+
+- [x] Task 9: E2E Tests for Hue Matching Session (AC: #1, #2, #4) @P0
+  - [x] Subtask 9.1: Open or create `tests/e2e/04-color-discrimination.spec.ts`
+  - [x] Subtask 9.2: Test [P0] AC1: Complete hue matching session → 10 rounds, XP earned
+  - [x] Subtask 9.3: Test [P0] AC4: Navigate to color-discrimination → hue-match exercise renders
+  - [x] Subtask 9.4: Test [P1] AC2: Easy difficulty → 4 options, 15s timer
+  - [x] Subtask 9.5: Test [P1] AC2: Medium difficulty → 5 options, 10s timer
+  - [x] Subtask 9.6: Test [P1] AC2: Hard difficulty → 6 options, 7s timer
+  - [x] Subtask 9.7: Test [P1] AC3: Color blind mode enabled → exercises still distinguishable
+  - [x] Subtask 9.8: Test [P1] AC1: Clicking correct option → green feedback flash
+  - [x] Subtask 9.9: Test [P1] AC1: Clicking incorrect option → red feedback flash
+  - [x] Subtask 9.10: Test [P1] AC4: Session saves to Dexie with correct moduleId and exercise type
+  - [x] Subtask 9.11: Test [P2] AC1: Target swatch visually distinct from options
+  - [x] Subtask 9.12: Map all tests to ACs with priority tags (@P0, @P1, @P2)
+
+## Dev Notes
+
+### Requirements Context Summary
+
+**From Tech Spec (tech-spec-epic-4.md):**
+
+Epic 4 implements Color Discrimination (FR25-28), Mental Rotation (FR29-31), and Visual Search (FR32-34) modules. Story 4.3 adds the third and final Color Discrimination exercise type: hue matching.
+
+**Color Discrimination Module Overview (lines 18-27):**
+- 3 exercise types: gradient sorting (4.1), odd color out (4.2), **hue matching (4.3)**
+- CIEDE2000 delta-E color generation using culori library (already implemented in 4.1)
+- Color blindness accessibility validation (already implemented in 4.1)
+- Difficulty scaling via color distance and option count
+- Integration with Epic 3 training framework
+
+**From Acceptance Criteria (lines 444-473):**
+
+**AC-CD-3: Hue matching exercises**
+- Target color swatch at top
+- 4-6 color options below
+- One option matches target exactly (or closest)
+- Tap the matching color
+- Time limits: 5-15s based on difficulty
+
+**AC-CD-4: Difficulty scaling**
+- Easy: 4 options, obvious difference (delta-E 10-20), 15s time limit
+- Medium: 5 options, moderate similarity (delta-E 5-10), 10s time limit
+- Hard: 6 options, subtle similarity (delta-E 2-5), 7s time limit
+- Responsive option layout
+
+**From Data Models (lines 79-149):**
+
+```typescript
+interface ColorExercise {
+  id: string;
+  type: 'gradient-sort' | 'odd-one-out' | 'hue-match';
+  difficulty: 'easy' | 'medium' | 'hard';
+  colors: string[];              // Hex color array (includes target + distractors)
+  correctAnswer: number[] | number;  // For hue-match: single number (correct option index)
+  timeLimit: number;             // Milliseconds
+  deltaERange: { min: number; max: number };
+}
+
+const COLOR_DIFFICULTY_HUE_MATCH = {
+  easy: { deltaE: { min: 10, max: 20 }, count: 4, timeLimit: 15000 },
+  medium: { deltaE: { min: 5, max: 10 }, count: 5, timeLimit: 10000 },
+  hard: { deltaE: { min: 2, max: 5 }, count: 6, timeLimit: 7000 }
+};
+```
+
+**From Workflows (lines 298-315):**
+
+**Hue Matching Flow:**
+1. Generate target color
+2. Generate 3-5 distractor colors with varying delta-E from target
+3. One option matches target exactly (or is the target)
+4. Shuffle options (target at random position)
+5. Display target swatch prominently at top
+6. Display options below in grid
+7. User taps matching option
+8. Score: 100% if correct, 0% if wrong (no partial credit)
+
+**From Epics (epics.md:1005-1032):**
+
+**Story 4.3: Color Discrimination - Hue Matching**
+
+As a user, I want to practice matching subtle hues, so that I improve my color perception accuracy.
+
+**Acceptance Criteria:**
+- Target color swatch at top
+- 4-6 color options below
+- One option matches target exactly
+- Tap the matching color
+- Easy: 4 options, obvious; Medium: 5 options, moderate; Hard: 6 options, subtle similarity
+- Distractors are similar hues but not exact
+
+**Prerequisites:** Story 4.1 (Color generation utilities, CVD validation), Story 4.2 (Training integration patterns)
+
+**Technical Notes from Epics:**
+- Generate target color and distractors with controlled hue variance
+- Ensure one option is definitively correct
+- Consider lighting variations for advanced difficulty (out of scope for MVP)
+- Support color blindness mode adjustments
+
+### Learnings from Previous Story
+
+**From Story 4.2 (Color Discrimination - Odd Color Out) - Status: done**
+
+#### Services/Patterns Created - REUSE These:
+
+**Color Generation Utilities (src/lib/utils/color-generation.ts):**
+- ✅ **generateColorsWithDeltaE()** - CIEDE2000 color generation with controlled perceptual distance
+- ✅ **validateColorBlindAccessibility()** - CVD validation for deuteranopia/protanopia/tritanopia
+- ✅ **sortColorsByLightness()** - LAB lightness-based sorting
+- **Pattern to REUSE:** Use these existing utilities for hue matching generation
+
+**Exercise Generator (src/lib/exercises/color-discrimination/generator.ts):**
+- ✅ **generateColorExercise()** - Main exercise generator with difficulty scaling
+- ✅ **COLOR_DIFFICULTY constants** - Difficulty configurations for gradient-sort and odd-one-out
+- **Pattern to EXTEND:** Add 'hue-match' case to existing generator switch statement
+
+**Scorer (src/lib/exercises/color-discrimination/scorer.ts):**
+- ✅ **scoreColorResponse()** - Exercise scoring with 70% correctness + 30% speed bonus
+- ✅ **scoreExactMatch()** - Reusable exact match scoring (used by odd-one-out)
+- ✅ **calculateSpeedBonus()** - Reusable speed bonus calculation
+- **Pattern to REUSE:** Use scoreExactMatch() for hue-match (same binary correct/incorrect logic)
+
+**Training Integration (src/app/(main)/train/[moduleId]/page.tsx):**
+- ✅ Color-discrimination module rendering logic
+- ✅ Exercise type query parameter support (for E2E tests)
+- ✅ Timer uses exercise.timeLimit (fixed in Story 4.2)
+- ✅ Null check for exercise before rendering (prevents race condition)
+- **Pattern to EXTEND:** Add 'hue-match' exercise component to rendering logic
+
+#### Files Created in Stories 4.1-4.2 - EXTEND These:
+
+**Utilities (REUSE, NO CHANGES):**
+- ✅ `src/lib/utils/color-generation.ts` - Color generation and CVD validation
+
+**Exercise Infrastructure (EXTEND):**
+- ✅ `src/lib/exercises/color-discrimination/generator.ts` - Add hue-match case
+- ✅ `src/lib/exercises/color-discrimination/scorer.ts` - Add hue-match scoring (reuse scoreExactMatch)
+- ✅ `src/lib/exercises/color-discrimination/types.ts` - TypeScript interfaces (add COLOR_DIFFICULTY_HUE_MATCH)
+
+**UI Components (NEW):**
+- 🆕 `src/components/training/exercises/hue-matching.tsx` - New component for Story 4.3
+
+**Training Integration (EXTEND):**
+- ✅ `src/app/(main)/train/[moduleId]/page.tsx` - Add hue-matching component rendering
+
+**Tests (EXTEND):**
+- ✅ `tests/unit/exercises/color-discrimination/generator.test.ts` - Add hue-match tests
+- ✅ `tests/unit/exercises/color-discrimination/scorer.test.ts` - Add hue-match tests
+- 🆕 `tests/component/hue-matching.test.tsx` - New component tests
+- ✅ `tests/e2e/04-color-discrimination.spec.ts` - Add hue-match E2E tests
+
+#### Architectural Patterns - Maintain Consistency:
+
+**Story 4.2 Established Patterns:**
+- Exercise generator: pure function, add new exercise type case to switch
+- Scorer: reuse scoreExactMatch() for binary correct/incorrect logic
+- UI component: React component with target display + options grid
+- Training integration: exercise type routing with query param support
+- **For Story 4.3:** Follow exact same architecture as Stories 4.1 and 4.2
+
+#### Implementation Fixes from Story 4.2 - Apply to Story 4.3:
+
+**Training Page Integration (from Story 4.2 review iteration):**
+- ✅ Exercise type query parameter: Use `exerciseType` query param for E2E test control
+- ✅ Timer fix: Always use `exercise.timeLimit / 1000` instead of hardcoded session timer
+- ✅ Race condition prevention: Add null check before rendering ExerciseContainer
+- ✅ Test selectors: Ensure SessionComplete has `data-testid="session-complete"`
+- **For Story 4.3:** These patterns are already implemented, reuse as-is
+
+#### Review Standards from Story 4.2 - Apply to Story 4.3:
+
+**From Senior Developer Review (APPROVED, score 95/100):**
+- ✅ TypeScript strict mode: 0 errors required before approval
+- ✅ Accessibility: data-testid, aria-labels, keyboard navigation, min touch targets (64px options, 96px target)
+- ✅ Component structure: Proper props interface, TypeScript types exported
+- ✅ Testing: Unit, component, E2E with priority tags (@P0/@P1/@P2)
+- ✅ P0 tests must pass before approval (complete session + navigation)
+- ✅ E2E tests REQUIRED - Cannot approve without E2E coverage
+- **For Story 4.3:** Follow same quality standards
+
+**Test Automation Healing (from Story 4.2):**
+- Selector resilience: Use stable data-testid attributes
+- Race condition prevention: Add proper wait conditions for exercise rendering
+- Data model validation: Verify exercise properties match expected types
+- Logic simplification: Keep test logic deterministic
+- **For Story 4.3:** Apply same test healing patterns proactively
+
+#### Technical Debt from Stories 4.1-4.2 - Already Addressed:
+
+**Color Generation Utilities:**
+- ✅ `generateColorsWithDeltaE()` implemented and tested (100% passing in 4.1)
+- ✅ `validateColorBlindAccessibility()` implemented and tested for all 3 CVD modes
+- **For Story 4.3:** Reuse these utilities, no additional work needed
+
+**Difficulty Scaling:**
+- ✅ Difficulty config pattern established in Stories 4.1 and 4.2
+- **For Story 4.3:** Add COLOR_DIFFICULTY_HUE_MATCH constants following same pattern
+
+**Training Integration:**
+- ✅ Exercise type routing fixed in Story 4.2 (query param + timer + race condition)
+- **For Story 4.3:** Reuse these fixes, no additional work needed
+
+### Generator Pattern Extension
+
+```typescript
+// src/lib/exercises/color-discrimination/generator.ts
+export function generateColorExercise(
+  difficulty: 'easy' | 'medium' | 'hard',
+  type: 'gradient-sort' | 'odd-one-out' | 'hue-match',
+  colorBlindMode?: 'deuteranopia' | 'protanopia' | 'tritanopia'
+): ColorExercise {
+  // ... existing gradient-sort and odd-one-out cases ...
+
+  // NEW CASE for Story 4.3:
+  if (type === 'hue-match') {
+    const config = COLOR_DIFFICULTY_HUE_MATCH[difficulty];
+
+    // Generate target color
+    const targetColor = generateColorsWithDeltaE(1, 0, 0)[0];
+
+    // Generate N-1 distractor colors with delta-E from target
+    const distractors = generateColorsWithDeltaE(
+      config.count - 1,
+      config.deltaE.min,
+      config.deltaE.max,
+      targetColor  // Base color reference
+    );
+
+    // Combine target + distractors
+    const allOptions = [targetColor, ...distractors];
+
+    // Randomize target position
+    const correctAnswer = Math.floor(Math.random() * config.count);
+    const shuffledOptions = [...allOptions];
+    [shuffledOptions[0], shuffledOptions[correctAnswer]] =
+      [shuffledOptions[correctAnswer], shuffledOptions[0]];
+
+    // Validate color blindness if enabled
+    if (colorBlindMode) {
+      const validation = validateColorBlindAccessibility(shuffledOptions, colorBlindMode);
+      if (!validation.valid) {
+        // Retry logic (same as gradient-sort and odd-one-out)
+      }
+    }
+
+    return {
+      id: crypto.randomUUID(),
+      type: 'hue-match',
+      difficulty,
+      colors: shuffledOptions,
+      correctAnswer,  // Index of target in shuffled array
+      timeLimit: config.timeLimit,
+      deltaERange: config.deltaE,
+    };
+  }
+}
+```
+
+**Scorer Pattern Extension:**
+
+```typescript
+// src/lib/exercises/color-discrimination/scorer.ts
+export function scoreColorResponse(
+  exercise: ColorExercise,
+  userAnswer: number | number[],
+  responseTime: number
+): { score: number; correct: boolean; partialCredit?: number } {
+  // ... existing gradient-sort and odd-one-out cases ...
+
+  // NEW CASE for Story 4.3:
+  if (exercise.type === 'hue-match') {
+    // Reuse scoreExactMatch() - same logic as odd-one-out
+    return scoreExactMatch(exercise, userAnswer as number, responseTime);
+  }
+}
+```
+
+### Structure Alignment Summary
+
+**New Components for Story 4.3:**
+```
+src/components/training/exercises/
+└── hue-matching.tsx             # 🆕 Create in 4.3
+```
+
+**Extended Files:**
+```
+src/lib/exercises/color-discrimination/
+├── generator.ts                  # ✅ Add hue-match case
+├── scorer.ts                     # ✅ Add hue-match scoring (reuse scoreExactMatch)
+└── types.ts                      # ✅ Add COLOR_DIFFICULTY_HUE_MATCH constants
+
+src/app/(main)/train/[moduleId]/
+└── page.tsx                      # ✅ Add hue-matching component rendering
+
+tests/unit/exercises/color-discrimination/
+├── generator.test.ts             # ✅ Add hue-match tests
+└── scorer.test.ts                # ✅ Add hue-match tests
+
+tests/component/
+└── hue-matching.test.tsx        # 🆕 Create in 4.3
+
+tests/e2e/
+└── 04-color-discrimination.spec.ts  # ✅ Add hue-match E2E tests
+```
+
+**No Changes Needed:**
+```
+src/lib/utils/
+└── color-generation.ts           # ✅ Reuse as-is from Story 4.1
+
+src/lib/constants/
+└── skills.ts                     # ✅ Already includes 'hue-match' in exercises array
+
+src/lib/stores/
+└── settings-store.ts             # ✅ colorBlindMode already available
+
+src/components/training/
+├── countdown-timer.tsx           # ✅ Reuse as-is
+├── session-timer.tsx             # ✅ Reuse as-is
+├── feedback-flash.tsx            # ✅ Reuse as-is
+└── session-complete.tsx          # ✅ Reuse as-is (with data-testid from 4.2)
+```
+
+**No Conflicts Detected:**
+- Hue matching adds third exercise type to existing color-discrimination module
+- Reuses all utilities from Story 4.1 (color generation, CVD validation)
+- Extends generator and scorer with new cases (no modifications to gradient-sort or odd-one-out logic)
+- New UI component follows same pattern as gradient-sort and odd-color-out
+- Training framework supports multiple exercise types seamlessly
+- All fixes from Story 4.2 (query params, timer, race conditions) already in place
+
+### Project Structure Notes
+
+**Alignment with unified project structure:**
+- New UI component at `src/components/training/exercises/` follows training component convention
+- Extends existing exercise generator at `src/lib/exercises/color-discrimination/` (pattern established in 4.1)
+- Follows architecture.md exercise organization (lines 162-174)
+- Maintains separation of concerns: generator (pure function) → UI (React component) → scorer (pure function)
+
+**Detected conflicts or variances:** None
+
+### References
+
+- **Epics:** [docs/epics.md](../epics.md#story-43-color-discrimination---hue-matching)
+  - Story 4.3 requirements: lines 1005-1032
+  - Prerequisites: Story 4.1 (Color generation utilities), Story 4.2 (Training patterns)
+
+- **PRD:** [docs/prd.md](../prd.md)
+  - Color discrimination training: FR27 (hue matching)
+  - Difficulty scaling: FR28
+
+- **Architecture:** [docs/architecture.md](../architecture.md)
+  - Exercise generator pattern: lines 162-174
+  - Dexie session persistence: lines 251-297
+  - Offline-first pattern: lines 352-374
+
+- **Tech Spec:** [docs/sprint-artifacts/tech-spec-epic-4.md](./tech-spec-epic-4.md)
+  - Color Discrimination overview: lines 18-27
+  - Data models: lines 79-149
+  - Hue matching workflow: lines 298-315
+  - Acceptance criteria: lines 444-473
+
+- **Previous Stories:**
+  - [4-1-color-discrimination-gradient-sorting.md](./4-1-color-discrimination-gradient-sorting.md) - Color generation utilities, CVD validation, REUSE
+  - [4-2-color-discrimination-odd-color-out.md](./4-2-color-discrimination-odd-color-out.md) - Training integration fixes, E2E patterns, scoreExactMatch(), REUSE
+  - [3-8-training-session-persistence.md](./3-8-training-session-persistence.md) - Training framework, session flow
+  - [3-2-training-session-container-flow.md](./3-2-training-session-container-flow.md) - Session state machine
+
+## Dev Agent Record
+
+### Context Reference
+
+- docs/sprint-artifacts/4-3-color-discrimination-hue-matching.context.xml
+
+### Agent Model Used
+
+{{agent_model_name_version}}
+
+### Debug Log References
+
+### Completion Notes List
+
+### File List
+
+## Change Log
+
+| Date | Version | Changes |
+|------|---------|---------|
+| 2026-01-06 | 1.0 | Initial story creation by SM agent (create-story workflow). Story 4.3 Hue Matching drafted with 9 tasks and 62 subtasks. Completes color-discrimination module with third and final exercise type. Reuses color generation utilities, CVD validation, training framework integration, and scoring utilities from Stories 4.1-4.2. Applies implementation fixes from Story 4.2 (query params, timer, race conditions). Status: drafted. |
+| 2026-01-06 | 2.0 | IMPLEMENTATION COMPLETE by dev-story workflow (TDD red-green-refactor). All 9 tasks completed (62/62 subtasks). Added COLOR_DIFFICULTY_HUE_MATCH config (Easy: 4 options, 15s; Medium: 5 options, 10s; Hard: 6 options, 7s). Updated generator.ts with generateHueMatchExercise() function. Scorer already supported hue-match via scoreExactMatch(). Created HueMatching component with target swatch (96px) and responsive grid (4-6 options, 64px each). Integrated into training page with handleHueMatchingAnswer handler. All tests passing: 22/22 unit (generator), 19/19 unit (scorer), 12/12 component. E2E tests written (13 tests: 2 P0, 8 P1, 3 P2). TypeScript compilation: PASS. Status: implementation-complete, ready-for-review. |

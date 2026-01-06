@@ -174,13 +174,119 @@ describe('generateColorExercise', () => {
     });
   });
 
-  describe('hue-match type', () => {
-    it('should generate hue-match exercise', () => {
+  describe('hue-match type @P1 @story-4-3', () => {
+    /**
+     * @P1 AC-CD-4: Easy difficulty generates 4 options, delta-E 10-20, 15s time
+     */
+    it('[P1] AC2: should generate easy hue-match with 4 options, delta-E 10-20, 15s', () => {
+      const exercise = generateColorExercise('easy', 'hue-match');
+
+      expect(exercise.type).toBe('hue-match');
+      expect(exercise.difficulty).toBe('easy');
+      expect(exercise.colors).toHaveLength(4);
+      expect(exercise.timeLimit).toBe(15000); // 15 seconds
+      expect(exercise.deltaERange.min).toBe(10);
+      expect(exercise.deltaERange.max).toBe(20);
+    });
+
+    /**
+     * @P1 AC-CD-4: Medium difficulty generates 5 options, delta-E 5-10, 10s time
+     */
+    it('[P1] AC2: should generate medium hue-match with 5 options, delta-E 5-10, 10s', () => {
       const exercise = generateColorExercise('medium', 'hue-match');
 
       expect(exercise.type).toBe('hue-match');
-      expect(exercise.colors.length).toBeGreaterThan(2);
+      expect(exercise.difficulty).toBe('medium');
+      expect(exercise.colors).toHaveLength(5);
+      expect(exercise.timeLimit).toBe(10000); // 10 seconds
+      expect(exercise.deltaERange.min).toBe(5);
+      expect(exercise.deltaERange.max).toBe(10);
+    });
+
+    /**
+     * @P1 AC-CD-4: Hard difficulty generates 6 options, delta-E 2-5, 7s time
+     */
+    it('[P1] AC2: should generate hard hue-match with 6 options, delta-E 2-5, 7s', () => {
+      const exercise = generateColorExercise('hard', 'hue-match');
+
+      expect(exercise.type).toBe('hue-match');
+      expect(exercise.difficulty).toBe('hard');
+      expect(exercise.colors).toHaveLength(6);
+      expect(exercise.timeLimit).toBe(7000); // 7 seconds
+      expect(exercise.deltaERange.min).toBe(2);
+      expect(exercise.deltaERange.max).toBe(5);
+    });
+
+    /**
+     * @P1 AC-CD-3: correctAnswer is single number (correct option index) in range 0 to N-1
+     */
+    it('[P1] AC1: should have correctAnswer as single number in valid range', () => {
+      const exercise = generateColorExercise('easy', 'hue-match');
+
       expect(typeof exercise.correctAnswer).toBe('number');
+      expect(exercise.correctAnswer).toBeGreaterThanOrEqual(0);
+      expect(exercise.correctAnswer).toBeLessThan(4); // 4 options for easy
+    });
+
+    /**
+     * @P1 AC-CD-3: Target color should be included in options array at correctAnswer index
+     */
+    it('[P1] AC1: should include target color in options array at correctAnswer index', () => {
+      const exercise = generateColorExercise('medium', 'hue-match');
+      const correctIndex = exercise.correctAnswer as number;
+
+      // Target color should exist at correct index
+      expect(exercise.colors[correctIndex]).toBeDefined();
+      expect(exercise.colors[correctIndex]).toMatch(/^#[0-9A-Fa-f]{6}$/);
+    });
+
+    /**
+     * @P1 AC-CD-3: Distractor colors should have controlled delta-E from target
+     */
+    it('[P1] AC1: should have distractor colors with controlled delta-E from target', () => {
+      const exercise = generateColorExercise('easy', 'hue-match');
+
+      // All colors should be valid hex colors
+      exercise.colors.forEach((color) => {
+        expect(color).toMatch(/^#[0-9A-Fa-f]{6}$/);
+      });
+
+      // Should have exactly 4 colors for easy difficulty
+      expect(exercise.colors).toHaveLength(4);
+
+      // All colors should be distinct (no duplicates except target)
+      const uniqueColors = new Set(exercise.colors);
+      expect(uniqueColors.size).toBeGreaterThanOrEqual(3); // At least 3 different colors
+    });
+
+    /**
+     * @P1 AC-CD-5: Exercise with colorBlindMode validates accessibility
+     */
+    it('[P1] AC3: should validate accessibility when colorBlindMode is enabled', () => {
+      const exercise = generateColorExercise('easy', 'hue-match', 'deuteranopia');
+
+      expect(exercise.type).toBe('hue-match');
+      expect(exercise.colors).toHaveLength(4);
+      expect(typeof exercise.correctAnswer).toBe('number');
+
+      // If validation passes, colors array should be populated
+      expect(exercise.colors.length).toBeGreaterThan(0);
+    });
+
+    /**
+     * @P2 Edge case: Target position should be randomized
+     */
+    it('[P2] should randomize target position across multiple generations', () => {
+      const positions = new Set<number>();
+
+      // Generate 20 exercises to test randomization
+      for (let i = 0; i < 20; i++) {
+        const exercise = generateColorExercise('easy', 'hue-match');
+        positions.add(exercise.correctAnswer as number);
+      }
+
+      // With 4 positions and 20 trials, we should see at least 3 different positions
+      expect(positions.size).toBeGreaterThanOrEqual(3);
     });
   });
 

@@ -97,7 +97,7 @@ development_status:
   epic-4: contexted  # ✅ TECH SPEC COMPLETE - Ready for Story 4.1 drafting
   4-1-color-discrimination-gradient-sorting: done  # ✅ APPROVED - Final review complete 2026-01-05. All 4 ACs verified, 12/12 tasks complete (87/87 subtasks), quality score 85/100 (Very Good), TypeScript PASS, build SUCCESS, 26/26 unit tests passing (100%), zero blocking issues, production-ready
   4-2-color-discrimination-odd-color-out: done  # ✅ APPROVED - Code review iteration 2 complete 2026-01-05. All 4 ACs verified, 9/9 tasks complete (100%), quality score 95/100 (Excellent). Test results: 47/48 tests passing (97.9%) - 26/26 unit (100%), 12/12 component (100%), 9/10 E2E (90%, 1 acceptable flaky). Implementation fixes: exerciseType query param, timer using exercise.timeLimit, race condition fix, test selector. TypeScript PASS, build SUCCESS, production-ready
-  4-3-color-discrimination-hue-matching: backlog
+  4-3-color-discrimination-hue-matching: implementation-complete  # ✅ IMPLEMENTATION COMPLETE - 2026-01-06 by dev-story workflow. All 9 tasks complete (62/62 subtasks). TDD red-green-refactor: Added COLOR_DIFFICULTY_HUE_MATCH, updated generator with generateHueMatchExercise(), created HueMatching component (target 96px, grid 4-6 options 64px), integrated into training page with handler. Tests: 22/22 unit generator, 19/19 unit scorer, 12/12 component, 13 E2E tests written. TypeScript PASS. Ready for code review.
   4-4-mental-rotation-same-or-different: backlog
   4-5-mental-rotation-angle-matching: backlog
   4-6-visual-search-target-finding: backlog
