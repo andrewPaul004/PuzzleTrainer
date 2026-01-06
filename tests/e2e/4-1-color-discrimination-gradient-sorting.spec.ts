@@ -24,7 +24,26 @@ test.describe('Color Discrimination - Gradient Sorting @P0 @story-4-1', () => {
     await page.evaluate(() => {
       return indexedDB.deleteDatabase('puzzletrainer');
     });
+
+    // Wait for IndexedDB to be fully cleared and page to reload
+    await page.reload();
+    await page.waitForLoadState('networkidle');
   });
+
+  /**
+   * Helper: Dismiss resume dialog if present
+   */
+  async function dismissResumeDialogIfPresent(page: Page) {
+    // Check if resume dialog is present
+    const dialogDiscard = page.locator('[data-testid="discard-session"]');
+
+    // Try to discard the session if dialog exists
+    const isDialogVisible = await dialogDiscard.isVisible({ timeout: 2000 }).catch(() => false);
+    if (isDialogVisible) {
+      await dialogDiscard.click();
+      await page.waitForTimeout(500); // Wait for dialog to close
+    }
+  }
 
   /**
    * Helper: Start color discrimination session and complete N rounds
@@ -32,6 +51,9 @@ test.describe('Color Discrimination - Gradient Sorting @P0 @story-4-1', () => {
   async function startColorSessionAndCompleteRounds(page: Page, rounds: number) {
     // Navigate to Color Discrimination module
     await page.goto('/train/color-discrimination');
+
+    // Dismiss resume dialog if present
+    await dismissResumeDialogIfPresent(page);
 
     // Start training
     const startButton = page.locator('[data-testid="start-training-button"]');
@@ -96,6 +118,9 @@ test.describe('Color Discrimination - Gradient Sorting @P0 @story-4-1', () => {
   test('[P0] AC1: Complete gradient sort session with 10 rounds and XP earned', async ({ page }) => {
     // GIVEN: Navigate to color discrimination module
     await page.goto('/train/color-discrimination');
+
+    // Dismiss resume dialog if present
+    await dismissResumeDialogIfPresent(page);
 
     // WHEN: Start training
     const startButton = page.locator('[data-testid="start-training-button"]');
@@ -165,6 +190,9 @@ test.describe('Color Discrimination - Gradient Sorting @P0 @story-4-1', () => {
     // GIVEN: Navigate to color discrimination
     await page.goto('/train/color-discrimination');
 
+    // Dismiss resume dialog if present
+    await dismissResumeDialogIfPresent(page);
+
     // THEN: Module page loads
     await expect(page.locator('[data-testid="module-header"]')).toContainText('Color Discrimination');
 
@@ -203,9 +231,12 @@ test.describe('Color Discrimination - Gradient Sorting @P0 @story-4-1', () => {
     // GIVEN: Navigate to color discrimination
     await page.goto('/train/color-discrimination');
 
+    // Dismiss resume dialog if present
+    await dismissResumeDialogIfPresent(page);
+
     // AND: Select Easy difficulty
-    const difficultySelector = page.locator('[data-testid="difficulty-selector"]');
-    await difficultySelector.selectOption('easy');
+    const easyButton = page.locator('[data-testid="difficulty-easy"]');
+    await easyButton.click();
 
     // WHEN: Start training
     const startButton = page.locator('[data-testid="start-training-button"]');
@@ -235,9 +266,12 @@ test.describe('Color Discrimination - Gradient Sorting @P0 @story-4-1', () => {
     // GIVEN: Navigate to color discrimination
     await page.goto('/train/color-discrimination');
 
+    // Dismiss resume dialog if present
+    await dismissResumeDialogIfPresent(page);
+
     // AND: Select Medium difficulty (default, but explicit)
-    const difficultySelector = page.locator('[data-testid="difficulty-selector"]');
-    await difficultySelector.selectOption('medium');
+    const mediumButton = page.locator('[data-testid="difficulty-medium"]');
+    await mediumButton.click();
 
     // WHEN: Start training
     const startButton = page.locator('[data-testid="start-training-button"]');
@@ -269,9 +303,12 @@ test.describe('Color Discrimination - Gradient Sorting @P0 @story-4-1', () => {
     // GIVEN: Navigate to color discrimination
     await page.goto('/train/color-discrimination');
 
+    // Dismiss resume dialog if present
+    await dismissResumeDialogIfPresent(page);
+
     // AND: Select Hard difficulty
-    const difficultySelector = page.locator('[data-testid="difficulty-selector"]');
-    await difficultySelector.selectOption('hard');
+    const hardButton = page.locator('[data-testid="difficulty-hard"]');
+    await hardButton.click();
 
     // WHEN: Start training
     const startButton = page.locator('[data-testid="start-training-button"]');
@@ -302,6 +339,10 @@ test.describe('Color Discrimination - Gradient Sorting @P0 @story-4-1', () => {
   test('[P1] AC3: Color blind mode ensures distinguishable colors', async ({ page }) => {
     // GIVEN: Enable color blindness mode in settings
     await page.goto('/settings');
+
+    // Dismiss resume dialog if present
+    await dismissResumeDialogIfPresent(page);
+
     const colorBlindModeSelect = page.locator('[data-testid="color-blind-mode-select"]');
     await colorBlindModeSelect.selectOption('deuteranopia');
 
@@ -311,6 +352,9 @@ test.describe('Color Discrimination - Gradient Sorting @P0 @story-4-1', () => {
 
     // WHEN: Navigate to color discrimination
     await page.goto('/train/color-discrimination');
+
+    // Dismiss resume dialog if present
+    await dismissResumeDialogIfPresent(page);
 
     // AND: Start training
     const startButton = page.locator('[data-testid="start-training-button"]');
@@ -352,6 +396,9 @@ test.describe('Color Discrimination - Gradient Sorting @P0 @story-4-1', () => {
     // GIVEN: Navigate to color discrimination
     await page.goto('/train/color-discrimination');
 
+    // Dismiss resume dialog if present
+    await dismissResumeDialogIfPresent(page);
+
     // WHEN: Start training
     const startButton = page.locator('[data-testid="start-training-button"]');
     await startButton.click();
@@ -386,6 +433,60 @@ test.describe('Color Discrimination - Gradient Sorting @P0 @story-4-1', () => {
   });
 
   /**
+   * @P1 AC-CD-1: Tap-to-swap interaction (mobile)
+   * GIVEN I am on a gradient sort exercise
+   * WHEN I tap one swatch and then tap another
+   * THEN the two swatches swap positions
+   */
+  test('[P1] AC1: Tap-to-swap interaction swaps swatch positions', async ({ page }) => {
+    // GIVEN: Navigate to color discrimination and start session
+    await page.goto('/train/color-discrimination');
+
+    // Dismiss resume dialog if present
+    await dismissResumeDialogIfPresent(page);
+
+    const startButton = page.locator('[data-testid="start-training-button"]');
+    await startButton.click();
+
+    // Wait for countdown
+    await page.waitForTimeout(3500);
+
+    // AND: Exercise is visible
+    await expect(page.locator('[data-testid="exercise-container"]')).toBeVisible();
+
+    // WHEN: Tap first swatch to select it
+    const firstSwatch = page.locator('[data-testid="color-swatch-0"]');
+    await firstSwatch.click();
+
+    // THEN: Swatch should be selected (visual indicator)
+    await expect(firstSwatch).toHaveClass(/border-primary/);
+
+    // WHEN: Tap second swatch to swap
+    const secondSwatch = page.locator('[data-testid="color-swatch-1"]');
+    const firstColor = await firstSwatch.evaluate((el) => {
+      return window.getComputedStyle(el).backgroundColor;
+    });
+    const secondColor = await secondSwatch.evaluate((el) => {
+      return window.getComputedStyle(el).backgroundColor;
+    });
+
+    await secondSwatch.click();
+
+    // THEN: Colors should have swapped positions
+    await page.waitForTimeout(100); // Allow state to update
+
+    const newFirstColor = await firstSwatch.evaluate((el) => {
+      return window.getComputedStyle(el).backgroundColor;
+    });
+    const newSecondColor = await secondSwatch.evaluate((el) => {
+      return window.getComputedStyle(el).backgroundColor;
+    });
+
+    expect(newFirstColor).toBe(secondColor);
+    expect(newSecondColor).toBe(firstColor);
+  });
+
+  /**
    * @P1 AC-CD-4: Session saves to Dexie with correct moduleId
    * GIVEN I complete a color discrimination session
    * WHEN session finishes
@@ -394,6 +495,10 @@ test.describe('Color Discrimination - Gradient Sorting @P0 @story-4-1', () => {
   test('[P1] AC4: Session saves to Dexie with color-discrimination moduleId', async ({ page }) => {
     // GIVEN: Start and complete a session
     await page.goto('/train/color-discrimination');
+
+    // Dismiss resume dialog if present
+    await dismissResumeDialogIfPresent(page);
+
     const startButton = page.locator('[data-testid="start-training-button"]');
     await startButton.click();
     await page.waitForTimeout(3500);

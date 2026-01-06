@@ -354,7 +354,7 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
         <div className="min-h-screen flex items-center justify-center p-4">
         <Card className="max-w-2xl w-full">
           <CardHeader>
-            <CardTitle className="text-3xl">{skill.name}</CardTitle>
+            <CardTitle className="text-3xl" data-testid="module-header">{skill.name}</CardTitle>
             <CardDescription className="text-lg">
               {skill.description}
             </CardDescription>

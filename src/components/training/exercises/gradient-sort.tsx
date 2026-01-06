@@ -34,6 +34,9 @@ export function GradientSort({ exercise, onSubmit }: GradientSortProps) {
   // Drag-and-drop state
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
 
+  // Track focused swatch for keyboard navigation
+  const [focusedIndex, setFocusedIndex] = useState<number>(0);
+
   /**
    * Handle tap-to-swap interaction (mobile)
    * First tap selects, second tap swaps
@@ -93,6 +96,32 @@ export function GradientSort({ exercise, onSubmit }: GradientSortProps) {
     onSubmit(order);
   };
 
+  /**
+   * Handle keyboard navigation
+   * Arrow keys: Navigate between swatches
+   * Space/Enter: Select swatch (same as tap)
+   * Tab: Move to submit button
+   */
+  const handleKeyboardNavigation = (e: React.KeyboardEvent, index: number) => {
+    const swatchCount = order.length;
+
+    switch (e.key) {
+      case 'ArrowRight':
+        e.preventDefault();
+        setFocusedIndex((index + 1) % swatchCount);
+        break;
+      case 'ArrowLeft':
+        e.preventDefault();
+        setFocusedIndex((index - 1 + swatchCount) % swatchCount);
+        break;
+      case 'Enter':
+      case ' ':
+        e.preventDefault();
+        handleTap(index);
+        break;
+    }
+  };
+
   return (
     <div className="flex flex-col items-center gap-8 p-6">
       {/* Instructions */}
@@ -132,16 +161,13 @@ export function GradientSort({ exercise, onSubmit }: GradientSortProps) {
               backgroundColor: exercise.colors[colorIndex],
             }}
             role="button"
-            tabIndex={0}
-            aria-label={`Color swatch ${positionIndex + 1}${
-              selectedIndex === positionIndex ? ' (selected)' : ''
-            }`}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                handleTap(positionIndex);
-              }
-            }}
+            tabIndex={focusedIndex === positionIndex ? 0 : -1}
+            aria-label={`Color swatch ${positionIndex + 1} of ${order.length}${
+              selectedIndex === positionIndex ? ', selected for swapping' : ''
+            }${focusedIndex === positionIndex ? ', focused' : ''}`}
+            aria-pressed={selectedIndex === positionIndex}
+            onKeyDown={(e) => handleKeyboardNavigation(e, positionIndex)}
+            onFocus={() => setFocusedIndex(positionIndex)}
           />
         ))}
       </div>

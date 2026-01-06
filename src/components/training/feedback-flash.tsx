@@ -42,6 +42,8 @@ export function FeedbackFlash({ type, onComplete }: FeedbackFlashProps) {
     // Static color change for reduced motion (AC8)
     return (
       <div
+        data-testid="feedback-flash"
+        data-feedback-type={type}
         className="fixed inset-0 pointer-events-none z-50"
         style={{ backgroundColor: color, opacity: 0.3 }}
       />
@@ -53,6 +55,8 @@ export function FeedbackFlash({ type, onComplete }: FeedbackFlashProps) {
     <AnimatePresence>
       <motion.div
         key={type}
+        data-testid="feedback-flash"
+        data-feedback-type={type}
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 0.4, scale: 1 }}
         exit={{ opacity: 0, scale: 1.05 }}
