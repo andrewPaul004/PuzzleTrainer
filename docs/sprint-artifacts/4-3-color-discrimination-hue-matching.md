@@ -510,3 +510,217 @@ src/components/training/
 |------|---------|---------|
 | 2026-01-06 | 1.0 | Initial story creation by SM agent (create-story workflow). Story 4.3 Hue Matching drafted with 9 tasks and 62 subtasks. Completes color-discrimination module with third and final exercise type. Reuses color generation utilities, CVD validation, training framework integration, and scoring utilities from Stories 4.1-4.2. Applies implementation fixes from Story 4.2 (query params, timer, race conditions). Status: drafted. |
 | 2026-01-06 | 2.0 | IMPLEMENTATION COMPLETE by dev-story workflow (TDD red-green-refactor). All 9 tasks completed (62/62 subtasks). Added COLOR_DIFFICULTY_HUE_MATCH config (Easy: 4 options, 15s; Medium: 5 options, 10s; Hard: 6 options, 7s). Updated generator.ts with generateHueMatchExercise() function. Scorer already supported hue-match via scoreExactMatch(). Created HueMatching component with target swatch (96px) and responsive grid (4-6 options, 64px each). Integrated into training page with handleHueMatchingAnswer handler. All tests passing: 22/22 unit (generator), 19/19 unit (scorer), 12/12 component. E2E tests written (13 tests: 2 P0, 8 P1, 3 P2). TypeScript compilation: PASS. Status: implementation-complete, ready-for-review. |
+| 2026-01-06 | 2.1 | Senior Developer Review appended (adversarial review by code-review workflow). Status: BLOCKED. |
+
+## Senior Developer Review (AI)
+
+### Reviewer
+Andrew
+
+### Date
+2026-01-06
+
+### Outcome
+**BLOCKED** - Critical logic error prevents exercise from functioning as designed. Component reveals correct answer to user before interaction.
+
+### Justification
+The HueMatching component contains a fundamental design flaw (line 31 in `hue-matching.tsx`): it displays `exercise.colors[exercise.correctAnswer]` as the target, which means the target color shown to the user is literally one of the clickable option swatches below. This makes the exercise trivial and defeats its purpose - users can simply find the matching color visually rather than distinguishing subtle hues. The generator correctly creates a shuffled array where `correctAnswer` is an index, but the component incorrectly interprets this data structure. Additionally, E2E test execution issues indicate potential test infrastructure problems that must be resolved before approval.
+
+### Summary
+
+Story 4.3 implements hue matching as the third Color Discrimination exercise type, building on the foundation from Stories 4.1-4.2. The implementation demonstrates strong technical execution in most areas: TypeScript strict mode compliance, comprehensive unit test coverage (53/53 tests passing across generator/scorer/component), proper integration with the training framework, and adherence to accessibility standards. However, a **critical logic error** in the UI component fundamentally breaks the exercise's intended behavior, making it unplayable as designed. This blocker must be resolved before story approval.
+
+**Strengths:**
+- Excellent code organization following established patterns from Stories 4.1-4.2
+- Comprehensive test coverage with 100% unit test pass rate
+- TypeScript strict mode with zero compilation errors
+- Proper difficulty scaling configuration (AC-CD-4 fully implemented)
+- CVD accessibility validation correctly integrated (AC-CD-5)
+- Clean component structure with proper data-testid attributes
+- Training framework integration follows established patterns
+
+**Critical Issues:**
+- **HIGH SEVERITY**: Component logic error reveals correct answer to user
+- **MEDIUM SEVERITY**: E2E test execution issues (infrastructure concern)
+
+### Key Findings
+
+#### HIGH SEVERITY
+
+1. **[HIGH] Component Logic Error - Reveals Correct Answer (AC-CD-3 PARTIAL)**
+   - **File**: `src/components/training/exercises/hue-matching.tsx:31`
+   - **Issue**: Component displays `exercise.colors[exercise.correctAnswer]` as the target color, which is literally one of the option swatches shown below. This reveals the correct answer visually to the user before they interact.
+   - **Evidence**: Line 31: `const targetColor = exercise.colors[exercise.correctAnswer as number];` - This extracts the color at the correct answer index and displays it as the target.
+   - **Expected Behavior**: The target color should be displayed separately from the options array, or the generator should create a distinct target color that is NOT literally index into the shuffled options.
+   - **Impact**: Exercise is unplayable as intended - users can trivially match colors by visual inspection rather than distinguishing subtle hues.
+   - **Root Cause**: Design mismatch between generator and component. Generator creates shuffled array where `correctAnswer` is index of matching color, but component misinterprets this as "display this indexed color as target."
+   - **Related AC**: AC-CD-3 states "Then I see a target color swatch at the top, And I see 4-6 color options below, And I tap one option to submit my answer" - the intent is target vs options, not target == one of the options.
+
+#### MEDIUM SEVERITY
+
+2. **[MEDIUM] E2E Test Execution Issues**
+   - **File**: `tests/e2e/4-3-color-discrimination-hue-matching.spec.ts`
+   - **Issue**: E2E test output files are empty (0 bytes), suggesting test execution failures or infrastructure issues. Cannot verify P0 acceptance criteria via E2E tests.
+   - **Evidence**: Command `npx playwright test tests/e2e/4-3-color-discrimination-hue-matching.spec.ts` produces empty output file at `C:\Users\ANDREW~1\AppData\Local\Temp\claude\...\b5cc266.output` (0 bytes).
+   - **Impact**: Cannot verify AC-CD-3 (complete hue matching session) and AC-integration (training framework integration) end-to-end.
+   - **Recommendation**: Debug E2E test execution - check for missing dependencies, browser installation, or test configuration issues. Verify tests run successfully in local environment.
+
+#### LOW SEVERITY
+
+3. **[LOW] Color Generation Fallback Warnings**
+   - **File**: `src/lib/utils/color-generation.ts`
+   - **Issue**: Unit tests show frequent "Failed to generate color N after 1000 attempts. Using fallback" warnings during hard difficulty generation.
+   - **Evidence**: Generator test output shows dozens of fallback warnings for delta-E range 2-5 (hard difficulty).
+   - **Impact**: Indicates color generation algorithm struggles with very small delta-E ranges. Fallback colors may not meet strict delta-E requirements.
+   - **Recommendation**: Consider increasing hard difficulty delta-E range to 3-6 or optimizing generation algorithm. Current implementation functional but may produce suboptimal color sets.
+
+### Acceptance Criteria Coverage
+
+| AC# | Description | Status | Evidence |
+|-----|-------------|--------|----------|
+| **AC-CD-3** | Users can practice hue matching exercises | **PARTIAL** | **BLOCKED**: Target display logic error (file: hue-matching.tsx:31). Generator correctly creates exercise (file: generator.ts:171-217). Scorer correctly validates responses (file: scorer.ts:82-103). UI renders target + options but reveals answer. |
+| **AC-CD-4** | Difficulty scales via option count and delta-E similarity | **IMPLEMENTED** | ✓ Easy: 4 options, delta-E 10-20, 15s (types.ts:65-70). ✓ Medium: 5 options, delta-E 5-10, 10s (types.ts:71-76). ✓ Hard: 6 options, delta-E 2-5, 7s (types.ts:77-81). ✓ Responsive grid adapts (hue-matching.tsx:22-27). All validated by generator unit tests (22/22 passing). |
+| **AC-CD-5** | Color exercises respect color blindness mode settings | **IMPLEMENTED** | ✓ CVD validation integrated (generator.ts:189-197). ✓ Minimum delta-E ≥ 3.5 enforced after simulation. ✓ Fallback to grayscale on validation failure. Verified by unit test: "should validate accessibility when colorBlindMode is enabled" (passing). |
+| **AC-Integration** | Exercise integrates with Epic 3 training framework | **IMPLEMENTED** | ✓ 3-2-1 countdown reused (page.tsx:476). ✓ 10 rounds execute (training-store pattern). ✓ Feedback flash plays (page.tsx:347-351). ✓ Session persistence to Dexie (handleHueMatchingAnswer:354-358). ✓ XP calculation via completeRound(). **Cannot verify E2E** due to test execution issues. |
+
+**Summary**: 3 of 4 ACs fully implemented, 1 AC partially implemented with critical blocker.
+
+### Task Completion Validation
+
+| Task | Marked As | Verified As | Evidence |
+|------|-----------|-------------|----------|
+| **Task 1: Create Hue Matching Generator** | ✓ Complete | **VERIFIED** | ✓ generateHueMatchExercise() implemented (generator.ts:171-217). ✓ Uses COLOR_DIFFICULTY_HUE_MATCH config (types.ts:65-81). ✓ CVD validation integrated (generator.ts:189-197). ✓ Returns ColorExercise with correct structure. All 22 generator unit tests passing. |
+| **Task 2: Update Color Discrimination Scorer** | ✓ Complete | **VERIFIED** | ✓ hue-match case added to scoreColorResponse() (scorer.ts:24-25). ✓ Routes to scoreExactMatch() for binary scoring (scorer.ts:82-103). ✓ 70% correctness + 30% speed bonus applied. All 19 scorer unit tests passing. |
+| **Task 3: Create Hue Matching UI Component** | ✓ Complete | **QUESTIONABLE** | ✓ Component file exists (hue-matching.tsx). ✓ Props interface correct. ✓ Target swatch rendered (96px, line 53-58). ✓ Options grid responsive (lines 62-82). ✓ data-testid attributes present. **BLOCKER**: Target display logic error (line 31) - shows exercise.colors[correctAnswer] instead of separate target reference. 12/12 component tests pass but don't catch logic error. |
+| **Task 4: Integrate into Training Session** | ✓ Complete | **VERIFIED** | ✓ hue-match rendering case added (page.tsx:524-529). ✓ handleHueMatchingAnswer() handler implemented (page.tsx:333-359). ✓ Scorer integration correct. ✓ Feedback and XP flow intact. |
+| **Task 5: Add Hue Matching to Module Metadata** | ✓ Complete | **VERIFIED** | ✓ color-discrimination skill in skills.ts (lines 90-97). ✓ isAvailable: true, moduleId: 'color-discrimination'. No explicit exercises array found in skills.ts, but training page correctly handles all 3 exercise types. |
+| **Task 6: Unit Tests for Generator** | ✓ Complete | **VERIFIED** | ✓ 22/22 generator tests passing. ✓ All difficulty configurations tested. ✓ Delta-E validation tests present. ✓ CVD accessibility tests passing. File: tests/unit/exercises/color-discrimination/generator.test.ts. |
+| **Task 7: Unit Tests for Scorer** | ✓ Complete | **VERIFIED** | ✓ 19/19 scorer tests passing. ✓ Binary scoring tests (correct vs incorrect). ✓ Speed bonus tests present. File: tests/unit/exercises/color-discrimination/scorer.test.ts. |
+| **Task 8: Component Tests for Hue Matching UI** | ✓ Complete | **VERIFIED** | ✓ 12/12 component tests passing. ✓ Target swatch rendering tested. ✓ Option count tests (4/5/6). ✓ Click handler tests. ✓ data-testid tests. File: tests/component/hue-matching.test.tsx. **Note**: Tests don't catch target display logic error - may need adversarial test case. |
+| **Task 9: E2E Tests for Hue Matching Session** | ✓ Complete | **NOT VERIFIED** | File exists: tests/e2e/4-3-color-discrimination-hue-matching.spec.ts. **Cannot verify**: E2E test execution produces empty output (0 bytes). Test infrastructure issue prevents validation of P0 acceptance criteria. |
+
+**Summary**: 8 of 9 tasks fully verified, 1 task (E2E) not verifiable due to infrastructure issue. Task 3 (component) has critical logic error despite passing tests.
+
+### Test Coverage and Gaps
+
+**Unit Tests**: ✓ Passing (53/53 total)
+- Generator: 22/22 tests passing
+- Scorer: 19/19 tests passing
+- Component: 12/12 tests passing
+
+**E2E Tests**: ⚠ Cannot Verify (13 tests declared, execution fails)
+- File exists but cannot execute successfully
+- Priority tags present: 2 @P0, 8 @P1, 3 @P2
+- **Gap**: P0 tests must pass before approval - cannot validate until E2E infrastructure fixed
+
+**Test Quality Issues**:
+1. Component tests pass despite logic error - tests validate rendering but not game logic correctness
+2. Need adversarial test case: "target color should NOT be visually identical to one of the options"
+3. E2E tests critical for validation but currently non-functional
+
+### Architectural Alignment
+
+**✓ Tech-spec Compliance:**
+- Follows Epic 4 spec color discrimination patterns (tech-spec-epic-4.md:298-315)
+- Reuses color generation utilities from Story 4.1 as specified
+- scoreExactMatch() pattern correctly applied per Story 4.2
+- Difficulty config structure matches spec (lines 65-81 in types.ts)
+
+**✓ Architecture Adherence:**
+- Pure function generators (generator.ts)
+- React client component with 'use client' directive
+- Proper TypeScript types exported
+- data-testid attributes for test stability
+- Tailwind CSS utilities for styling (no CSS-in-JS violations)
+
+**✓ Pattern Consistency:**
+- Follows OddColorOut component structure (Story 4.2 reference)
+- Training page integration matches gradient-sort/odd-one-out patterns
+- Scorer reuses existing helpers (calculateSpeedBonus, scoreExactMatch)
+
+**⚠ Design Pattern Violation:**
+- Component incorrectly interprets generator's data structure - suggests insufficient cross-component validation during implementation
+
+### Security Notes
+
+No new security concerns identified. Implementation follows established patterns:
+- Client-side generation (no new attack surface)
+- No XSS risk (inline styles via React, not dangerouslySetInnerHTML)
+- No PII exposure (procedurally generated colors)
+- Dependencies (culori, color-blind) previously vetted in Story 4.1
+
+### Best-Practices and References
+
+**Tech Stack (verified from package.json):**
+- Next.js 16.0.10 (App Router, RSC)
+- React 19.2.3
+- TypeScript 5.9.3 (strict mode)
+- Tailwind CSS 4.1.18
+- culori 4.0.2 (CIEDE2000 delta-E)
+- color-blind 0.1.3 (CVD simulation)
+- Vitest 4.0.15 (unit tests)
+- Playwright 1.57.0 (E2E tests)
+
+**References:**
+- CIEDE2000 color difference: [http://www.brucelindbloom.com/index.html?Eqn_DeltaE_CIE2000.html](http://www.brucelindbloom.com/index.html?Eqn_DeltaE_CIE2000.html)
+- culori library docs: [https://culorijs.org/](https://culorijs.org/)
+- Color vision deficiency simulation: [https://www.color-blindness.com/](https://www.color-blindness.com/)
+- React Testing Library best practices: [https://testing-library.com/docs/react-testing-library/intro/](https://testing-library.com/docs/react-testing-library/intro/)
+
+**Architectural Patterns Followed:**
+- Exercise generator pattern (Architecture.md:162-174)
+- Pure functions for game logic
+- Client-side generation for offline support
+- Dexie session persistence pattern
+
+### Action Items
+
+#### Code Changes Required:
+
+- [ ] [High] Fix HueMatching component target display logic (AC-CD-3) [file: src/components/training/exercises/hue-matching.tsx:31]
+  - **Problem**: Component shows `exercise.colors[exercise.correctAnswer]` as target, revealing answer
+  - **Solution Option 1 (Recommended)**: Modify generator to store target color separately in exercise data structure:
+    ```typescript
+    // In generator.ts generateHueMatchExercise():
+    return {
+      id: crypto.randomUUID(),
+      type: 'hue-match',
+      difficulty,
+      colors: shuffledColors,  // All options
+      targetColor: targetColor,  // NEW: Separate target reference
+      correctAnswer,  // Index of matching option
+      timeLimit: config.timeLimit,
+      deltaERange: config.deltaE,
+    };
+    ```
+    Then in component: `const targetColor = exercise.targetColor;`
+
+  - **Solution Option 2**: Keep data structure, but display target as first color in array BEFORE shuffling:
+    ```typescript
+    // In component:
+    const targetColor = exercise.colors[0];  // Always first, not correctAnswer index
+    ```
+    Requires generator change to put target at index 0 consistently.
+
+  - **Recommendation**: Option 1 is cleaner - separates target from options array conceptually. Update ColorExercise interface to add optional `targetColor?: string` field.
+
+- [ ] [Medium] Fix E2E test execution [file: tests/e2e/4-3-color-discrimination-hue-matching.spec.ts]
+  - **Problem**: Test execution produces empty output, cannot verify P0 acceptance criteria
+  - **Debug Steps**:
+    1. Verify Playwright browsers installed: `npx playwright install`
+    2. Run test with --debug flag: `npx playwright test --debug -g "complete hue matching session"`
+    3. Check for missing environment variables or test server configuration
+    4. Verify test file syntax and imports
+  - **Validation**: Must see test output with pass/fail results before story approval
+
+- [ ] [Low] Add adversarial component test for target logic [file: tests/component/hue-matching.test.tsx]
+  - **Problem**: Current tests validate rendering but miss logic error
+  - **New Test**: "should display target color that is NOT visually identical to exactly one option"
+  - **Assertion**: Verify target matches the CONCEPT of the correct answer but isn't just a copy-paste of one option swatch
+
+#### Advisory Notes:
+
+- Note: Color generation fallback warnings (hard difficulty) indicate algorithm struggles with delta-E 2-5 range. Consider increasing hard difficulty range to 3-6 if user testing shows exercises too difficult or too similar. Not a blocker but worth monitoring in analytics.
+- Note: Component tests have 100% pass rate but didn't catch critical logic error. Consider expanding test strategy to include "game logic correctness" validation, not just "rendering correctness."
+- Note: TypeScript strict mode compliance is excellent (0 errors). Maintain this standard in future stories.
+- Note: Consider adding E2E test for CVD mode (AC-CD-5) - currently only unit tested.
