@@ -32,6 +32,7 @@ import { OddColorOut } from '@/components/training/exercises/odd-color-out';
 import { HueMatching } from '@/components/training/exercises/hue-matching';
 import { SameOrDifferent } from '@/components/training/exercises/same-or-different';
 import { AngleMatching } from '@/components/training/exercises/angle-matching';
+import { TargetFinding } from '@/components/training/exercises/target-finding';
 import { getSkillById, type Skill } from '@/lib/constants/skills';
 import { useTrainingStore, type SessionSummary } from '@/lib/stores/training-store';
 import { useSettingsStore } from '@/lib/stores/settings-store';
@@ -44,6 +45,9 @@ import type { ColorExercise } from '@/lib/exercises/color-discrimination/types';
 import { generateRotationExercise } from '@/lib/exercises/mental-rotation/generator';
 import { scoreRotationResponse } from '@/lib/exercises/mental-rotation/scorer';
 import type { RotationExercise } from '@/lib/exercises/mental-rotation/types';
+import { generateVisualSearchExercise } from '@/lib/exercises/visual-search/generator';
+import { scoreVisualSearchResponse } from '@/lib/exercises/visual-search/scorer';
+import type { VisualSearchExercise } from '@/lib/exercises/visual-search/types';
 import { toast } from 'sonner';
 
 type SessionState = 'intro' | 'countdown' | 'exercise' | 'feedback' | 'complete';
@@ -63,7 +67,7 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
   const [feedbackType, setFeedbackType] = useState<'correct' | 'incorrect' | null>(null);
   const [roundStartTime, setRoundStartTime] = useState<number>(0);
   const [sessionSummary, setSessionSummary] = useState<SessionSummary | null>(null);
-  const [currentExercise, setCurrentExercise] = useState<FragmentMatchingExercise | FindThePieceExercise | ColorExercise | RotationExercise | null>(null);
+  const [currentExercise, setCurrentExercise] = useState<FragmentMatchingExercise | FindThePieceExercise | ColorExercise | RotationExercise | VisualSearchExercise | null>(null);
 
   // Zustand stores
   const { activeSession, startSession, completeRound, endSession, abandonSession } = useTrainingStore();
@@ -150,6 +154,20 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
         const exercise = generateRotationExercise(
           activeSession.difficulty,
           exerciseType as 'same-different' | 'angle-match'
+        );
+        setCurrentExercise(exercise);
+        setRoundStartTime(Date.now());
+      } else if (moduleId === 'visual-search') {
+        // Story 4.6: Visual Search - Target Finding
+        // Override with query param if present (for E2E testing)
+        const exerciseTypeParam = searchParams.get('exerciseType');
+        const exerciseType = (exerciseTypeParam === 'target-finding' || exerciseTypeParam === 'color-hunt')
+          ? exerciseTypeParam
+          : 'target-finding';
+
+        const exercise = generateVisualSearchExercise(
+          activeSession.difficulty,
+          exerciseType as 'target-finding' | 'color-hunt'
         );
         setCurrentExercise(exercise);
         setRoundStartTime(Date.now());
@@ -435,6 +453,35 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
     });
   }, [currentExercise, roundStartTime, playCorrect, playIncorrect, completeRound]);
 
+  // Handle target-finding answer (Story 4.6)
+  const handleTargetFindingAnswer = useCallback((selectedIndices: number[]) => {
+    if (!currentExercise || currentExercise.type !== 'target-finding') return;
+
+    const responseTimeMs = Date.now() - roundStartTime;
+
+    // Score the answer using the visual search scorer
+    const result = scoreVisualSearchResponse(currentExercise, selectedIndices, responseTimeMs);
+
+    // Show feedback (correct/incorrect based on partial credit)
+    const isCorrect = result.correct;
+    setFeedbackType(isCorrect ? 'correct' : 'incorrect');
+    setSessionState('feedback');
+
+    // Play audio feedback
+    if (isCorrect) {
+      playCorrect();
+    } else {
+      playIncorrect();
+    }
+
+    // Record round result with exercise type
+    completeRound({
+      correct: isCorrect,
+      responseTimeMs,
+      exerciseType: 'target-finding',
+    });
+  }, [currentExercise, roundStartTime, playCorrect, playIncorrect, completeRound]);
+
   // Handle timer completion
   const handleTimerComplete = useCallback(() => {
     // In a real implementation, this would auto-submit the current exercise
@@ -615,6 +662,14 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
             <AngleMatching
               exercise={currentExercise}
               onSubmit={handleAngleMatchAnswer}
+            />
+          ) : null
+        ) : moduleId === 'visual-search' && currentExercise ? (
+          /* Visual Search: Target Finding */
+          currentExercise.type === 'target-finding' ? (
+            <TargetFinding
+              exercise={currentExercise}
+              onSubmit={handleTargetFindingAnswer}
             />
           ) : null
         ) : (
