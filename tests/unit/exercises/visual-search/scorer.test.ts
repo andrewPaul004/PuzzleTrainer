@@ -193,4 +193,84 @@ describe('Visual Search Scorer', () => {
       expect(halfComplete.score).toBeLessThanOrEqual(75);
     });
   });
+
+  describe('Color-hunt specific scenarios', () => {
+    // Helper to create a color-hunt exercise
+    const createColorHuntExercise = (targetCount: number): VisualSearchExercise => ({
+      id: 'test-color-hunt',
+      type: 'color-hunt',
+      difficulty: 'medium',
+      targets: Array.from({ length: targetCount }, (_, i) => ({
+        id: `target-${i}`,
+        x: Math.random() * 100,
+        y: Math.random() * 100,
+        color: '#ff0000', // All targets same color
+        shape: ['circle', 'square', 'triangle', 'diamond'][i % 4] as any, // Different shapes
+        size: 40
+      })),
+      distractors: Array.from({ length: 5 }, (_, i) => ({
+        id: `distractor-${i}`,
+        x: Math.random() * 100,
+        y: Math.random() * 100,
+        color: '#0000ff', // Different color from targets
+        shape: 'circle' as const,
+        size: 40
+      })),
+      fieldSize: { width: 800, height: 600 },
+      correctAnswers: Array.from({ length: targetCount }, (_, i) => i),
+      timeLimit: 25000,
+      targetDescription: 'Find all red items'
+    });
+
+    it('should score color-hunt with all color targets found → score=100, correct=true', () => {
+      const exercise = createColorHuntExercise(3);
+      const result = scoreVisualSearchResponse(exercise, [0, 1, 2], 5000);
+
+      expect(result.score).toBe(100);
+      expect(result.correct).toBe(true);
+      expect(result.targetsFound).toBe(3);
+      expect(result.falsePositives).toBe(0);
+    });
+
+    it('should score color-hunt with partial color targets found → partial score', () => {
+      const exercise = createColorHuntExercise(5);
+      const result = scoreVisualSearchResponse(exercise, [0, 1, 2], 10000);
+
+      expect(result.correct).toBe(false);
+      expect(result.targetsFound).toBe(3);
+      expect(result.falsePositives).toBe(0);
+
+      // Completeness: (3/5) * 100 = 60, Weight: 60 * 0.7 = 42
+      // Accuracy: (3/3) * 100 = 100, Weight: 100 * 0.3 = 30
+      // Base: 42 + 30 = 72
+      expect(result.score).toBeGreaterThanOrEqual(70);
+      expect(result.score).toBeLessThanOrEqual(82);
+    });
+
+    it('should score color-hunt with false positives (wrong color) → accuracy penalty', () => {
+      const exercise = createColorHuntExercise(3);
+      // Indices 0,1,2 are targets (red), indices 3+ are distractors (blue)
+      const result = scoreVisualSearchResponse(exercise, [0, 1, 2, 3, 4], 8000);
+
+      expect(result.targetsFound).toBe(3);
+      expect(result.falsePositives).toBe(2);
+      expect(result.correct).toBe(false);
+
+      // Completeness: (3/3) * 100 = 100, Weight: 100 * 0.7 = 70
+      // Accuracy: (3/5) * 100 = 60, Weight: 60 * 0.3 = 18
+      // Base: 70 + 18 = 88
+      expect(result.score).toBeGreaterThanOrEqual(85);
+      expect(result.score).toBeLessThanOrEqual(98);
+    });
+
+    it('should score color-hunt with no targets found → score=0', () => {
+      const exercise = createColorHuntExercise(4);
+      const result = scoreVisualSearchResponse(exercise, [], 10000);
+
+      expect(result.score).toBe(0);
+      expect(result.correct).toBe(false);
+      expect(result.targetsFound).toBe(0);
+      expect(result.falsePositives).toBe(0);
+    });
+  });
 });

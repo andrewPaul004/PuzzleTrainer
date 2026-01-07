@@ -33,6 +33,7 @@ import { HueMatching } from '@/components/training/exercises/hue-matching';
 import { SameOrDifferent } from '@/components/training/exercises/same-or-different';
 import { AngleMatching } from '@/components/training/exercises/angle-matching';
 import { TargetFinding } from '@/components/training/exercises/target-finding';
+import { ColorHunt } from '@/components/training/exercises/color-hunt';
 import { getSkillById, type Skill } from '@/lib/constants/skills';
 import { useTrainingStore, type SessionSummary } from '@/lib/stores/training-store';
 import { useSettingsStore } from '@/lib/stores/settings-store';
@@ -482,6 +483,35 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
     });
   }, [currentExercise, roundStartTime, playCorrect, playIncorrect, completeRound]);
 
+  // Handle color-hunt answer (Story 4.7)
+  const handleColorHuntAnswer = useCallback((selectedIndices: number[]) => {
+    if (!currentExercise || currentExercise.type !== 'color-hunt') return;
+
+    const responseTimeMs = Date.now() - roundStartTime;
+
+    // Score the answer using the visual search scorer
+    const result = scoreVisualSearchResponse(currentExercise, selectedIndices, responseTimeMs);
+
+    // Show feedback (correct/incorrect based on partial credit)
+    const isCorrect = result.correct;
+    setFeedbackType(isCorrect ? 'correct' : 'incorrect');
+    setSessionState('feedback');
+
+    // Play audio feedback
+    if (isCorrect) {
+      playCorrect();
+    } else {
+      playIncorrect();
+    }
+
+    // Record round result with exercise type
+    completeRound({
+      correct: isCorrect,
+      responseTimeMs,
+      exerciseType: 'color-hunt',
+    });
+  }, [currentExercise, roundStartTime, playCorrect, playIncorrect, completeRound]);
+
   // Handle timer completion
   const handleTimerComplete = useCallback(() => {
     // In a real implementation, this would auto-submit the current exercise
@@ -665,11 +695,16 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
             />
           ) : null
         ) : moduleId === 'visual-search' && currentExercise ? (
-          /* Visual Search: Target Finding */
+          /* Visual Search: Target Finding and Color Hunt */
           currentExercise.type === 'target-finding' ? (
             <TargetFinding
               exercise={currentExercise}
               onSubmit={handleTargetFindingAnswer}
+            />
+          ) : currentExercise.type === 'color-hunt' ? (
+            <ColorHunt
+              exercise={currentExercise}
+              onSubmit={handleColorHuntAnswer}
             />
           ) : null
         ) : (

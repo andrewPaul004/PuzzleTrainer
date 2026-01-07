@@ -173,6 +173,117 @@ export function generateTargetFindingExercise(
 }
 
 /**
+ * Get target count for color hunt exercises based on difficulty
+ * AC-VS-3: Easy: 1-2 targets, Medium: 3-5 targets, Hard: 6-10 targets
+ */
+function getColorHuntTargetCount(difficulty: 'easy' | 'medium' | 'hard'): number {
+  switch (difficulty) {
+    case 'easy':
+      return randomInt(1, 2);
+    case 'medium':
+      return randomInt(3, 5);
+    case 'hard':
+      return randomInt(6, 10);
+  }
+}
+
+/**
+ * Map hex color to readable color name for instructions
+ */
+function getColorName(hexColor: string): string {
+  const colorMap: Record<string, string> = {
+    '#ef4444': 'red',
+    '#3b82f6': 'blue',
+    '#10b981': 'green',
+    '#f59e0b': 'yellow',  // amber -> yellow for user-friendly naming
+    '#8b5cf6': 'purple',
+    '#ec4899': 'pink',
+    '#14b8a6': 'cyan',
+    '#f97316': 'orange',
+  };
+
+  return colorMap[hexColor.toLowerCase()] || 'colored';
+}
+
+/**
+ * Generate a color-hunt exercise
+ *
+ * Creates a cluttered field with target items (same color, any shape) hidden among
+ * distractors (different colors, any shape).
+ *
+ * AC-VS-2: Color target hunts with "Find all [color] items" instruction
+ * AC-VS-3: Difficulty scales via target count (1-2, 3-5, 6-10) and field size
+ */
+export function generateColorHuntExercise(
+  difficulty: 'easy' | 'medium' | 'hard'
+): VisualSearchExercise {
+  const config = SEARCH_DIFFICULTY[difficulty];
+
+  // 1. Select target color
+  const targetColor = randomColor();
+
+  // 2. Generate target items (N based on difficulty)
+  const targetCount = getColorHuntTargetCount(difficulty);
+  const targets: SearchItem[] = [];
+  const allItems: SearchItem[] = []; // Track all items for overlap detection
+
+  for (let i = 0; i < targetCount; i++) {
+    const position = generateNonOverlappingPosition(allItems);
+    const target: SearchItem = {
+      id: crypto.randomUUID(),
+      x: position.x,
+      y: position.y,
+      color: targetColor,
+      shape: randomShape(), // Any shape (color-only matching)
+      size: 32 + Math.random() * 16, // 32-48px
+    };
+    targets.push(target);
+    allItems.push(target);
+  }
+
+  // 3. Generate distractor items with DIFFERENT colors
+  const itemCount = randomInt(config.itemCount.min, config.itemCount.max);
+  const distractorCount = itemCount - targets.length;
+  const distractors: SearchItem[] = [];
+
+  for (let i = 0; i < distractorCount; i++) {
+    // Generate color that's different from target
+    let color = randomColor();
+    while (color === targetColor) {
+      color = randomColor();
+    }
+
+    const position = generateNonOverlappingPosition(allItems);
+    const distractor: SearchItem = {
+      id: crypto.randomUUID(),
+      x: position.x,
+      y: position.y,
+      color,
+      shape: randomShape(), // Any shape
+      size: 32 + Math.random() * 16,
+    };
+    distractors.push(distractor);
+    allItems.push(distractor);
+  }
+
+  // 4. Combine and create exercise
+  // Targets first, then distractors, so correctAnswers = [0, 1, 2, ...]
+  const correctAnswers = targets.map((_, idx) => idx);
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'color-hunt',
+    difficulty,
+    targets,
+    distractors,
+    fieldSize: config.fieldSize,
+    correctAnswers,
+    timeLimit: config.timeLimit,
+    targetDescription: `Find all ${getColorName(targetColor)} items`,
+  };
+}
+
+/**
  * Main generator function with type switch
  */
 export function generateVisualSearchExercise(
@@ -185,8 +296,7 @@ export function generateVisualSearchExercise(
     case 'target-finding':
       return generateTargetFindingExercise(difficulty);
     case 'color-hunt':
-      // TODO: Implement in Story 4.7
-      throw new Error('Color hunt not yet implemented');
+      return generateColorHuntExercise(difficulty);
     default:
       return generateTargetFindingExercise(difficulty);
   }

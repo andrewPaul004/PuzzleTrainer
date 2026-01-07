@@ -1,0 +1,422 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id="story-4-7-visual-search-color-hunt" v="1.0">
+  <metadata>
+    <epicId>4</epicId>
+    <storyId>7</storyId>
+    <title>Visual Search - Color Hunt</title>
+    <status>ready-for-dev</status>
+    <generatedAt>2026-01-07</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/4-7-visual-search-color-hunt.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user</asA>
+    <iWant>to practice finding specific colored items quickly</iWant>
+    <soThat>I improve my ability to spot puzzle pieces by color</soThat>
+    <tasks>
+      <task id="1" title="Extend Visual Search Generator for Color Hunt (AC: #1, #2)">
+        <description>Add generateColorHuntExercise() function to src/lib/exercises/visual-search/generator.ts</description>
+        <subtasks>
+          <subtask>Open src/lib/exercises/visual-search/generator.ts</subtask>
+          <subtask>Implement generateColorHuntExercise(difficulty) function</subtask>
+          <subtask>Implement helper: getColorHuntTargetCount(difficulty) - returns 1-2 (easy), 3-5 (medium), 6-10 (hard)</subtask>
+          <subtask>Implement helper: getColorName(hexColor) - maps hex to readable name (e.g., #ff0000 → "red")</subtask>
+          <subtask>Update generateVisualSearchExercise() switch to handle 'color-hunt' type</subtask>
+          <subtask>Ensure color distractors have minimum delta-E difference (use culori if needed)</subtask>
+          <subtask>Verify target count matches difficulty spec</subtask>
+          <subtask>Reuse overlap prevention logic from target-finding</subtask>
+        </subtasks>
+      </task>
+      <task id="2" title="Create Color Hunt UI Component (AC: #1, #2)">
+        <description>Create src/components/training/exercises/color-hunt.tsx component</description>
+        <subtasks>
+          <subtask>Create src/components/training/exercises/color-hunt.tsx</subtask>
+          <subtask>Add 'use client' directive</subtask>
+          <subtask>Define ColorHuntProps interface with exercise and onSubmit</subtask>
+          <subtask>Render target description at top (e.g., "Find all red items")</subtask>
+          <subtask>Render visual search field container with scroll</subtask>
+          <subtask>Combine targets + distractors into allItems array</subtask>
+          <subtask>Map each item to rendered SVG shape</subtask>
+          <subtask>Position items using absolute positioning (x%, y%)</subtask>
+          <subtask>Make each item clickable: onClick toggles selection</subtask>
+          <subtask>Track selected indices in state: useState&lt;number[]&gt;([])</subtask>
+          <subtask>Add visual indication for selected items (checkmark or highlight)</subtask>
+          <subtask>Add Submit button that calls onSubmit(selectedIndices)</subtask>
+          <subtask>Ensure touch targets minimum 44x44px</subtask>
+          <subtask>Add data-testid attributes: color-hunt-container, target-description, search-field, item-*, submit-button</subtask>
+          <subtask>Style field: Use exercise.fieldSize for dimensions</subtask>
+          <subtask>Handle field overflow: Add scroll if larger than viewport</subtask>
+          <subtask>Render shapes: Reuse SVG rendering from target-finding</subtask>
+          <subtask>Apply item colors and sizes dynamically</subtask>
+        </subtasks>
+      </task>
+      <task id="3" title="Integrate Color Hunt into Training Session (AC: #4)">
+        <description>Add color-hunt rendering to src/app/(main)/train/[moduleId]/page.tsx</description>
+        <subtasks>
+          <subtask>Open src/app/(main)/train/[moduleId]/page.tsx</subtask>
+          <subtask>Import ColorHunt component</subtask>
+          <subtask>Add color-hunt rendering logic: Check if moduleId === 'visual-search' &amp;&amp; exercise?.type === 'color-hunt'</subtask>
+          <subtask>Implement handleColorHuntAnswer() handler: Accept answer (number[]), call scorer, trigger feedback flash, save round, auto-advance</subtask>
+          <subtask>Verify 'color-hunt' included in exerciseType query parameter validation</subtask>
+          <subtask>Test with query param: /train/visual-search?exerciseType=color-hunt</subtask>
+        </subtasks>
+      </task>
+      <task id="4" title="Unit Tests for Color Hunt Generator (AC: #1, #2) @P1">
+        <description>Add color-hunt tests to tests/unit/exercises/visual-search/generator.test.ts</description>
+        <subtasks>
+          <subtask>Open tests/unit/exercises/visual-search/generator.test.ts</subtask>
+          <subtask>Test: Easy difficulty generates 10-20 items, 1-2 targets, 20s time limit</subtask>
+          <subtask>Test: Medium difficulty generates 30-50 items, 3-5 targets, 25s time limit</subtask>
+          <subtask>Test: Hard difficulty generates 60-100 items, 6-10 targets, 30s time limit</subtask>
+          <subtask>Test: All target items have same color</subtask>
+          <subtask>Test: All target items can have different shapes</subtask>
+          <subtask>Test: Distractor items have different colors from target</subtask>
+          <subtask>Test: correctAnswers array contains indices of targets</subtask>
+          <subtask>Test: targetDescription accurately describes target color</subtask>
+          <subtask>Test: All items have unique IDs</subtask>
+        </subtasks>
+      </task>
+      <task id="5" title="Unit Tests for Color Hunt Scorer (AC: #3) @P1">
+        <description>Add color-hunt tests to tests/unit/exercises/visual-search/scorer.test.ts</description>
+        <subtasks>
+          <subtask>Verify existing scorer tests work for color-hunt type</subtask>
+          <subtask>Test: All color targets found → score=100, correct=true</subtask>
+          <subtask>Test: Partial color targets found → partial score</subtask>
+          <subtask>Test: False positives (wrong color) → accuracy penalty</subtask>
+          <subtask>Test: No targets found → score=0</subtask>
+        </subtasks>
+      </task>
+      <task id="6" title="Component Tests for Color Hunt UI (AC: #1, #2) @P1">
+        <description>Create tests/component/color-hunt.test.tsx</description>
+        <subtasks>
+          <subtask>Create tests/component/color-hunt.test.tsx</subtask>
+          <subtask>Test: Component renders target description with color name</subtask>
+          <subtask>Test: Search field renders with correct item count</subtask>
+          <subtask>Test: All target items have same color</subtask>
+          <subtask>Test: Clicking item toggles selection state</subtask>
+          <subtask>Test: Submit button calls onSubmit with selected indices</subtask>
+          <subtask>Test: Selected items show visual indication</subtask>
+          <subtask>Test: data-testid attributes present</subtask>
+          <subtask>Test: Touch targets minimum 44x44px</subtask>
+        </subtasks>
+      </task>
+      <task id="7" title="E2E Tests for Color Hunt Session (AC: #1, #2, #3, #4) @P0">
+        <description>Create tests/e2e/4-7-visual-search-color-hunt.spec.ts</description>
+        <subtasks>
+          <subtask>Create tests/e2e/4-7-visual-search-color-hunt.spec.ts</subtask>
+          <subtask>Test [P0] AC4: Navigate to /train/visual-search?exerciseType=color-hunt → color-hunt renders</subtask>
+          <subtask>Test [P0] AC1: Complete 10-round color-hunt session → XP earned, session saved to Dexie</subtask>
+          <subtask>Test [P1] AC2: Easy difficulty → 10-20 items, 1-2 targets, 20s timer</subtask>
+          <subtask>Test [P1] AC2: Medium difficulty → 30-50 items, 3-5 targets, 25s timer</subtask>
+          <subtask>Test [P1] AC2: Hard difficulty → 60-100 items, 6-10 targets, 30s timer</subtask>
+          <subtask>Test [P1] AC1: Selecting all color targets → green flash</subtask>
+          <subtask>Test [P1] AC3: Partial targets found → partial score</subtask>
+          <subtask>Test [P1] AC3: False positive (wrong color) → accuracy penalty</subtask>
+          <subtask>Test [P2] AC1: Target description shows color name</subtask>
+          <subtask>Test [P2] AC2: Field scrolls if larger than viewport</subtask>
+          <subtask>Map all tests to ACs with priority tags (@P0, @P1, @P2)</subtask>
+        </subtasks>
+      </task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC-VS-2" priority="P1">
+      <title>Users can practice color target hunts</title>
+      <scenario>
+        Given I select the Visual Search module
+        When a Color Hunt exercise loads
+        Then I see a field of colored shapes (10-100 based on difficulty)
+        And instruction shows "Find all [color name] items" (e.g., "Find all red items")
+        And target items are all one specific color (any shape)
+        And I can tap/click each target I find
+        And the timer counts down (10-30s based on difficulty)
+        And success = finding all targets without false positives
+      </scenario>
+    </criterion>
+    <criterion id="AC-VS-3" priority="P1">
+      <title>Difficulty scales via target count, distractor density, and field size</title>
+      <scenario>
+        Given I select difficulty level (easy/medium/hard)
+        Then Easy has 10-20 items, 1-2 targets of target color, 20s time limit
+        And Medium has 30-50 items, 3-5 targets of target color, 25s time limit
+        And Hard has 60-100 items, 6-10 targets of target color, 30s time limit
+        And field scrolls if larger than viewport
+      </scenario>
+    </criterion>
+    <criterion id="AC-VS-4" priority="P1">
+      <title>Visual search scoring includes partial credit</title>
+      <scenario>
+        Given I complete a color hunt exercise
+        When I found some but not all targets
+        Then I receive partial credit: (targets found / total targets) * 100
+        And false positives apply accuracy penalty
+      </scenario>
+    </criterion>
+    <criterion id="AC-Integration" priority="P0">
+      <title>Exercise integrates with training framework</title>
+      <scenario>
+        Given I navigate to /train/visual-search?exerciseType=color-hunt
+        When I start a Color Hunt session
+        Then 3-2-1 countdown plays (existing framework)
+        And 10 rounds execute with color-hunt exercises
+        And feedback flash plays (green/red) after each answer
+        And session completes with XP calculation and Dexie persistence
+      </scenario>
+    </criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/prd.md</path>
+        <title>Product Requirements Document</title>
+        <section>FR33: Visual Search - Color Hunt exercises</section>
+        <snippet>Users practice finding specific colored items quickly to improve ability to spot puzzle pieces by color. Difficulty scales via target count and field size.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-4.md</path>
+        <title>Technical Specification - Epic 4</title>
+        <section>Visual Search Module (FR32-34), lines 467-513</section>
+        <snippet>AC-VS-2: Users can practice color target hunts. AC-VS-3: Difficulty scales via target count (1-2 easy, 3-5 medium, 6-10 hard), field size (10-100 items). AC-VS-4: Partial credit scoring. Traceability: AC-VS-2 maps to FR33, generateSearchExercise('color-hunt').</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>System Architecture</title>
+        <section>Exercise generator pattern (lines 162-174), Dexie session persistence (lines 251-297), Offline-first pattern (lines 352-374)</section>
+        <snippet>Exercise generators are pure functions with deterministic output. Scorers implement partial credit logic. All session writes go to IndexedDB first for offline-first pattern. Visual search module uses SearchItem type with x, y, color, shape, size properties.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/4-6-visual-search-target-finding.md</path>
+        <title>Story 4.6: Visual Search - Target Finding (Prerequisite)</title>
+        <section>Infrastructure reuse (lines 254-281), Implementation strategy (lines 285-399)</section>
+        <snippet>Story 4.6 established visual-search module infrastructure: types.ts, generator.ts, scorer.ts, target-finding.tsx component. Story 4.7 extends generator and adds color-hunt.tsx. Both use same training page integration pattern. Scoring formula: Completeness (70%) + Accuracy (30%) + Speed bonus (up to +10).</snippet>
+      </doc>
+      <doc>
+        <path>docs/ux-design-specification.md</path>
+        <title>UX Design Specification</title>
+        <section>Training drill interface (lines 92-110), Feedback patterns (lines 322-330), Responsive design (lines 373-396)</section>
+        <snippet>Visual search exercises show target instruction at top, render field with items in absolute positioning, provide selection visual feedback (checkmark/highlight), minimum touch targets 44x44px. Feedback flash: green 300ms for correct, red 300ms for incorrect. Field scrolls if larger than viewport.</snippet>
+      </doc>
+    </docs>
+
+    <code>
+      <artifact>
+        <path>src/lib/exercises/visual-search/types.ts</path>
+        <kind>type definitions</kind>
+        <description>Defines SearchItem interface and VisualSearchExercise type for color-hunt. Constants SEARCH_DIFFICULTY specify item counts, target counts, time limits per difficulty.</description>
+        <relevance>Define types for color-hunt exercise generation. SearchItem type supports color property. VisualSearchExercise type field='color-hunt' recognized. SEARCH_DIFFICULTY constants: easy (1 target, 10-20 items, 20s), medium (2 targets, 30-50 items, 25s), hard (3 targets, 60-100 items, 30s). NOTE: AC specifies 1-2, 3-5, 6-10 targets for color-hunt - these override the default difficulty constants.</relevance>
+      </artifact>
+      <artifact>
+        <path>src/lib/exercises/visual-search/generator.ts</path>
+        <kind>service/generator</kind>
+        <symbol>generateVisualSearchExercise, randomColor, randomShape, generateNonOverlappingPosition</symbol>
+        <description>Pure function exercise generator. Contains helper functions for random selection, overlap detection. Pattern demonstrates how to generate exercises deterministically. Will be extended with generateColorHuntExercise() function.</description>
+        <relevance>Existing generator functions provide pattern to replicate for color-hunt. randomColor(), randomShape() helpers reusable. generateNonOverlappingPosition() logic prevents item overlaps. Target: Extend generator.ts with generateColorHuntExercise(difficulty) that generates exercise with color-based targets instead of shape+color targets.</relevance>
+      </artifact>
+      <artifact>
+        <path>src/lib/exercises/visual-search/scorer.ts</path>
+        <kind>service/scorer</kind>
+        <symbol>scoreVisualSearchResponse, calculateSpeedBonus</symbol>
+        <description>Implements partial credit scoring for visual search. Formula: Base = Completeness (70%) + Accuracy (30%) + Speed bonus (0-10 max). Works for both target-finding and color-hunt types.</description>
+        <relevance>NO CHANGES NEEDED. Existing scorer already supports color-hunt. Completeness formula (targetsFound / totalTargets) * 100 applies. Accuracy formula (targetsFound / totalClicks) * 100 applies. Speed bonus applies when all targets found. Reuse as-is for story 4.7.</relevance>
+      </artifact>
+      <artifact>
+        <path>src/components/training/exercises/target-finding.tsx</path>
+        <kind>component</kind>
+        <symbol>TargetFinding, TargetFindingProps</symbol>
+        <description>React component for target-finding exercise. Renders field with items, handles selection state, shows visual feedback. Pattern to replicate for color-hunt component.</description>
+        <relevance>Reference implementation. Demonstrates: 'use client' directive, exercise + onSubmit props, absolute positioning (x%, y%), selection state with useState&lt;number[]&gt;, data-testid attributes, shape rendering, touch targets 44x44px. Color-hunt.tsx will follow same pattern but simpler (no shape matching needed, only color).</relevance>
+      </artifact>
+      <artifact>
+        <path>src/app/(main)/train/[moduleId]/page.tsx</path>
+        <kind>page component</kind>
+        <symbol>TrainPage, handleModuleAnswer</symbol>
+        <description>Training session page. Routes modules, manages session state, integrates exercise components. Already includes visual-search module routing and target-finding component rendering.</description>
+        <relevance>Will be extended with color-hunt case: Add conditional rendering if exerciseType === 'color-hunt' (similar to existing target-finding case). No schema changes, session state, countdown, or timer logic changes needed. Add &lt;ColorHunt exercise={currentExercise} onSubmit={handleColorHuntAnswer} /&gt; rendering.</relevance>
+      </artifact>
+      <artifact>
+        <path>tests/unit/exercises/visual-search/generator.test.ts</path>
+        <kind>test</kind>
+        <description>Unit tests for visual search generator. Tests generator output (item counts, target counts, time limits) per difficulty level.</description>
+        <relevance>Extend with color-hunt tests. Pattern: Create test for generateColorHuntExercise() with each difficulty. Verify: item counts, target counts (1-2 easy, 3-5 medium, 6-10 hard), time limits, all targets same color, distractors different color, correctAnswers indices, targetDescription format.</relevance>
+      </artifact>
+      <artifact>
+        <path>tests/unit/exercises/visual-search/scorer.test.ts</path>
+        <kind>test</kind>
+        <description>Unit tests for visual search scorer. Tests partial credit scoring, speed bonus, false positive penalties.</description>
+        <relevance>Extend with color-hunt tests. Verify scorer works for color-hunt: All targets found (score=100), partial targets (score based on completeness/accuracy formula), false positives (accuracy penalty), no targets (score=0).</relevance>
+      </artifact>
+      <artifact>
+        <path>tests/component/target-finding.test.tsx</path>
+        <kind>test</kind>
+        <description>Component tests for target-finding UI. Tests rendering, user interaction, data attributes.</description>
+        <relevance>Reference for color-hunt component tests. Pattern: Test description rendering, field rendering with items, selection state toggle, onSubmit callback, visual indication of selection. Same patterns apply to color-hunt component tests.</relevance>
+      </artifact>
+      <artifact>
+        <path>tests/e2e/4-6-visual-search-target-finding.spec.ts</path>
+        <kind>test</kind>
+        <description>E2E tests for target-finding session. Tests navigation, exercise rendering, difficulty levels, scoring, session persistence.</description>
+        <relevance>Reference for color-hunt E2E tests. Pattern: Navigate /train/visual-search?exerciseType=color-hunt, verify component renders, test each difficulty level, verify item counts, target counts, timer limits, scoring (partial/false positives), session save to Dexie. Priority tags: @P0 (critical), @P1 (ATDD), @P2 (secondary).</relevance>
+      </artifact>
+      <artifact>
+        <path>src/lib/constants/skills.ts</path>
+        <kind>constants</kind>
+        <description>Training module metadata. Visual-search module already defined with exercises list.</description>
+        <relevance>Check that 'color-hunt' is listed in visual-search exercises array. Likely already included from Story 4.6 infrastructure setup. No changes expected.</relevance>
+      </artifact>
+    </code>
+
+    <dependencies>
+      <ecosystem name="npm">
+        <package name="culori" version="^4.0.2">
+          <reason>Color distance (delta-E) calculations for distractor color generation. Ensures distractors are sufficiently different from target color.</reason>
+        </package>
+        <package name="framer-motion" version="^12.23.26">
+          <reason>Feedback flash animation (green/red) after each answer. Reused from exercise-feedback-system (Story 3.3).</reason>
+        </package>
+        <package name="react" version="^19.2.3">
+          <reason>UI component library. Required for color-hunt.tsx component.</reason>
+        </package>
+        <package name="next" version="^16.0.10">
+          <reason>Framework. App Router routing for /train/visual-search?exerciseType=color-hunt.</reason>
+        </package>
+        <package name="dexie" version="^4.2.1">
+          <reason>IndexedDB persistence. Session results saved via existing session persistence pattern (Story 3.8).</reason>
+        </package>
+        <package name="zustand" version="^5.0.9">
+          <reason>State management. Training session state managed via trainingStore (existing from Epic 3).</reason>
+        </package>
+        <package name="vitest" version="^4.0.15">
+          <reason>Unit testing framework. Tests for generator, scorer, component.</reason>
+        </package>
+        <package name="@testing-library/react" version="^16.3.0">
+          <reason>Component testing utilities. Used for color-hunt component tests.</reason>
+        </package>
+        <package name="@playwright/test" version="^1.57.0">
+          <reason>E2E testing framework. Tests for color-hunt session flow.</reason>
+        </package>
+        <package name="color-blind" version="^0.1.3">
+          <reason>Color blindness simulation (optional). Not required for Story 4.7, used in color discrimination exercises (Stories 4.1-4.3).</reason>
+        </package>
+      </ecosystem>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>
+      <category>TypeScript</category>
+      <rule>Strict mode enabled. All code must pass type-check with zero errors.</rule>
+    </constraint>
+    <constraint>
+      <category>Exercise Generator</category>
+      <rule>Pure functions with deterministic output. No side effects. Seeding for reproducible tests.</rule>
+    </constraint>
+    <constraint>
+      <category>Color Hunt Targeting</category>
+      <rule>Targets defined by COLOR ONLY (not shape+color like target-finding). All targets have same color, can have different shapes. Description: "Find all [color] items".</rule>
+    </constraint>
+    <constraint>
+      <category>Difficulty Levels</category>
+      <rule>Easy: 1-2 targets, 10-20 total items, 20s limit. Medium: 3-5 targets, 30-50 total items, 25s limit. Hard: 6-10 targets, 60-100 total items, 30s limit. Override SEARCH_DIFFICULTY constants if needed.</rule>
+    </constraint>
+    <constraint>
+      <category>Distractor Generation</category>
+      <rule>Distractor colors must be different from target color. Use culori delta-E calculation to ensure minimum color distance (e.g., delta-E &gt; 5) for color-blind accessibility.</rule>
+    </constraint>
+    <constraint>
+      <category>Component Interface</category>
+      <rule>Props: exercise (VisualSearchExercise), onSubmit (callback with number[]). Must match existing TargetFinding component pattern.</rule>
+    </constraint>
+    <constraint>
+      <category>Selection UI</category>
+      <rule>Track selected indices in state. Visual indication: checkmark or highlight. Minimum touch target size: 44x44px (WCAG AA).</rule>
+    </constraint>
+    <constraint>
+      <category>Accessibility</category>
+      <rule>Add data-testid attributes for all interactive elements. ARIA labels for shapes. Support keyboard navigation (Tab, Enter/Space to toggle, Submit to confirm).</rule>
+    </constraint>
+    <constraint>
+      <category>Testing</category>
+      <rule>ATDD workflow: RED (write tests first) → GREEN (implement) → REFACTOR. Unit tests @P1. Component tests @P1. E2E tests @P0/@P1/@P2 with priority tags. 100% of new functions tested.</rule>
+    </constraint>
+    <constraint>
+      <category>Session Integration</category>
+      <rule>Use existing training framework (3-2-1 countdown, timer, feedback flash, Dexie persistence). No changes to session state machine or scoring architecture. Exercise type 'color-hunt' routed via exerciseType query param.</rule>
+    </constraint>
+    <constraint>
+      <category>Build & Quality</category>
+      <rule>Production build must succeed. TypeScript strict mode zero errors. All P0+P1 tests passing before merge. Quality score target: 95+ (from Story 4.6 example).</rule>
+    </constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>generateColorHuntExercise</name>
+      <kind>function</kind>
+      <signature>function generateColorHuntExercise(difficulty: 'easy' | 'medium' | 'hard'): VisualSearchExercise</signature>
+      <path>src/lib/exercises/visual-search/generator.ts</path>
+      <description>Generate a color hunt exercise with targets defined by single color, distractors with different colors. Returns VisualSearchExercise with type='color-hunt'.</description>
+    </interface>
+    <interface>
+      <name>ColorHunt</name>
+      <kind>React component</kind>
+      <signature>function ColorHunt(props: { exercise: VisualSearchExercise; onSubmit: (selectedIndices: number[]) => void }): ReactNode</signature>
+      <path>src/components/training/exercises/color-hunt.tsx</path>
+      <description>Render color hunt exercise UI. Accepts exercise definition and submit callback. Manages selection state internally. Returns selected item indices on submit.</description>
+    </interface>
+    <interface>
+      <name>scoreVisualSearchResponse</name>
+      <kind>function</kind>
+      <signature>function scoreVisualSearchResponse(exercise: VisualSearchExercise, userSelections: number[], responseTime: number): { score: number; correct: boolean; targetsFound: number; falsePositives: number }</signature>
+      <path>src/lib/exercises/visual-search/scorer.ts</path>
+      <description>Score color hunt response. Existing implementation works for color-hunt type. No changes needed. Returns score (0-100), correct boolean, and metadata.</description>
+    </interface>
+    <interface>
+      <name>VisualSearchExercise</name>
+      <kind>TypeScript interface</kind>
+      <signature>interface VisualSearchExercise { id: string; type: 'target-finding' | 'color-hunt'; difficulty: 'easy' | 'medium' | 'hard'; targets: SearchItem[]; distractors: SearchItem[]; fieldSize: { width: number; height: number }; correctAnswers: number[]; timeLimit: number; targetDescription: string }</signature>
+      <path>src/lib/exercises/visual-search/types.ts</path>
+      <description>Exercise definition type. 'color-hunt' type recognized. All color hunt exercises conform to this interface. No changes needed to type definition.</description>
+    </interface>
+    <interface>
+      <name>Training Session Route</name>
+      <kind>API endpoint</kind>
+      <signature>GET /train/[moduleId]?exerciseType=color-hunt</signature>
+      <path>src/app/(main)/train/[moduleId]/page.tsx</path>
+      <description>Route for training sessions. Supports moduleId='visual-search' with exerciseType='color-hunt' query param. Renders color-hunt component when matched.</description>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Unit tests (Vitest) verify pure function behavior: generator produces correct item/target counts per difficulty, scorer calculates partial credit correctly. Component tests verify UI rendering and user interaction. E2E tests verify end-to-end session flow from route to Dexie persistence. All tests follow ATDD pattern: write failing tests first, implement to pass, refactor while keeping tests green. Test priorities: @P0 (critical, production build), @P1 (ATDD acceptance criteria), @P2 (edge cases, secondary). Reuse test patterns from Story 4.6 (target-finding) which achieved 100/100 quality score. Minimum 44px touch targets verified in component tests. Story 4.6 reference patterns: faker for test data generation, predictable state assertions, visual rendering verification.
+    </standards>
+    <locations>
+      <location type="unit">tests/unit/exercises/visual-search/generator.test.ts</location>
+      <location type="unit">tests/unit/exercises/visual-search/scorer.test.ts</location>
+      <location type="component">tests/component/color-hunt.test.tsx</location>
+      <location type="e2e">tests/e2e/4-7-visual-search-color-hunt.spec.ts</location>
+    </locations>
+    <ideas>
+      <test acId="AC-VS-2" priority="P1">Generator produces exercise with correct color-based targets: all targets same color, any shape, included in correctAnswers indices</test>
+      <test acId="AC-VS-2" priority="P1">Color Hunt component renders target description "Find all [color] items" at top</test>
+      <test acId="AC-VS-2" priority="P0">E2E: Navigate /train/visual-search?exerciseType=color-hunt renders color-hunt component successfully</test>
+      <test acId="AC-VS-2" priority="P1">Component: Clicking target item toggles selection state, visual indication appears (checkmark/highlight)</test>
+      <test acId="AC-VS-3" priority="P1">Generator: Easy difficulty produces 10-20 items, 1-2 targets, 20s timeLimit</test>
+      <test acId="AC-VS-3" priority="P1">Generator: Medium difficulty produces 30-50 items, 3-5 targets, 25s timeLimit</test>
+      <test acId="AC-VS-3" priority="P1">Generator: Hard difficulty produces 60-100 items, 6-10 targets, 30s timeLimit</test>
+      <test acId="AC-VS-3" priority="P0">E2E: Easy difficulty exercise renders 10-20 items in field, timer shows 20s</test>
+      <test acId="AC-VS-3" priority="P1">Component: Field scrolls when larger than viewport (hard difficulty 100 items)</test>
+      <test acId="AC-VS-4" priority="P1">Scorer: All targets found → score=100, correct=true</test>
+      <test acId="AC-VS-4" priority="P1">Scorer: Half targets found → partial score (50-60 range), correct=false</test>
+      <test acId="AC-VS-4" priority="P1">Scorer: False positives penalize accuracy (e.g., select 5 items, 2 correct = 40% accuracy)</test>
+      <test acId="AC-VS-4" priority="P0">E2E: Complete 10-round session, find all targets in 8 rounds → session saved to Dexie with scores</test>
+      <test acId="Integration" priority="P0">E2E: Full color-hunt session: 3-2-1 countdown, exercise renders, feedback flash on answer, session completes with XP</test>
+      <test acId="AC-VS-2" priority="P1">Component: All distractor items have different color from target (visually distinct)</test>
+      <test acId="AC-VS-2" priority="P1">Component: Touch targets minimum 44x44px verified via getBoundingClientRect()</test>
+      <test acId="AC-VS-2" priority="P1">Generator: correctAnswers indices match targets in combined [targets, distractors] array</test>
+    </ideas>
+  </tests>
+</story-context>

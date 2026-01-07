@@ -89,7 +89,8 @@
       "Bash(timeout /t 90)",
       "Bash(timeout 30 cat:*)",
       "Bash(tasklist:*)",
-      "Bash(python:*)"
+      "Bash(python:*)",
+      "Bash(timeout 90 tail:*)"
     ],
     "deny": [],
     "ask": []
