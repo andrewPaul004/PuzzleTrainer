@@ -1,12 +1,13 @@
 /**
  * Mental Rotation Generator Unit Tests
  * Story 4.4: Mental Rotation - Same or Different
+ * Story 4.5: Mental Rotation - Angle Matching
  * Priority: @P1 (ATDD acceptance tests)
  */
 
 import { describe, it, expect } from 'vitest';
 import { generateRotationExercise } from '@/lib/exercises/mental-rotation/generator';
-import { ROTATION_DIFFICULTY_SAME_DIFFERENT } from '@/lib/exercises/mental-rotation/types';
+import { ROTATION_DIFFICULTY_SAME_DIFFERENT, ROTATION_DIFFICULTY_ANGLE_MATCH } from '@/lib/exercises/mental-rotation/types';
 
 describe('Mental Rotation Generator (@P1)', () => {
   describe('generateRotationExercise - same-different type', () => {
@@ -158,13 +159,156 @@ describe('Mental Rotation Generator (@P1)', () => {
   });
 
   describe('generateRotationExercise - unsupported type', () => {
-    it('should throw error for angle-match type (not implemented in Story 4.4)', () => {
-      expect(() => generateRotationExercise('easy', 'angle-match')).toThrow('Unsupported exercise type: angle-match');
-    });
-
     it('should throw error for invalid type', () => {
       // @ts-expect-error - Testing invalid input
       expect(() => generateRotationExercise('easy', 'invalid')).toThrow();
+    });
+  });
+
+  describe('generateRotationExercise - angle-match type (Story 4.5)', () => {
+    it('should generate easy difficulty angle-match exercise (AC-MR-2, AC-MR-3)', () => {
+      const exercise = generateRotationExercise('easy', 'angle-match');
+
+      expect(exercise.type).toBe('angle-match');
+      expect(exercise.difficulty).toBe('easy');
+      expect(exercise.id).toBeDefined();
+      expect(exercise.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/); // UUID format
+
+      // Easy: 4 options, simple shapes, 15s time limit, no mirrors
+      expect(exercise.options).toBeDefined();
+      expect(exercise.options?.length).toBe(4);
+      expect(exercise.timeLimit).toBe(15000); // 15 seconds
+      expect(exercise.shapeA.svgPath).toMatch(/^\/shapes\/easy\//);
+    });
+
+    it('should generate medium difficulty angle-match exercise (AC-MR-2, AC-MR-3)', () => {
+      const exercise = generateRotationExercise('medium', 'angle-match');
+
+      expect(exercise.type).toBe('angle-match');
+      expect(exercise.difficulty).toBe('medium');
+
+      // Medium: 5 options, moderate complexity, 12s time limit, includes mirrors
+      expect(exercise.options).toBeDefined();
+      expect(exercise.options?.length).toBe(5);
+      expect(exercise.timeLimit).toBe(12000); // 12 seconds
+      expect(exercise.shapeA.svgPath).toMatch(/^\/shapes\/medium\//);
+    });
+
+    it('should generate hard difficulty angle-match exercise (AC-MR-2, AC-MR-3)', () => {
+      const exercise = generateRotationExercise('hard', 'angle-match');
+
+      expect(exercise.type).toBe('angle-match');
+      expect(exercise.difficulty).toBe('hard');
+
+      // Hard: 6 options, intricate shapes, 10s time limit, includes mirrors
+      expect(exercise.options).toBeDefined();
+      expect(exercise.options?.length).toBe(6);
+      expect(exercise.timeLimit).toBe(10000); // 10 seconds
+      expect(exercise.shapeA.svgPath).toMatch(/^\/shapes\/hard\//);
+    });
+
+    it('should have correctAnswer as number (index) within option count (AC-MR-2)', () => {
+      const exercise = generateRotationExercise('easy', 'angle-match');
+
+      expect(exercise.correctAnswer).toBeTypeOf('number');
+      expect(exercise.correctAnswer).toBeGreaterThanOrEqual(0);
+      expect(exercise.correctAnswer).toBeLessThan(exercise.options?.length || 0);
+    });
+
+    it('should have options array matching difficulty config (4/5/6)', () => {
+      const easyExercise = generateRotationExercise('easy', 'angle-match');
+      expect(easyExercise.options?.length).toBe(ROTATION_DIFFICULTY_ANGLE_MATCH.easy.optionCount);
+
+      const mediumExercise = generateRotationExercise('medium', 'angle-match');
+      expect(mediumExercise.options?.length).toBe(ROTATION_DIFFICULTY_ANGLE_MATCH.medium.optionCount);
+
+      const hardExercise = generateRotationExercise('hard', 'angle-match');
+      expect(hardExercise.options?.length).toBe(ROTATION_DIFFICULTY_ANGLE_MATCH.hard.optionCount);
+    });
+
+    it('should have correct option matching target shape (AC-MR-2)', () => {
+      const exercise = generateRotationExercise('easy', 'angle-match');
+      const correctIndex = exercise.correctAnswer as number;
+      const correctOption = exercise.options?.[correctIndex];
+
+      expect(correctOption).toBeDefined();
+      expect(correctOption?.svgPath).toBe(exercise.shapeA.svgPath);
+      expect(correctOption?.isMirrored).toBe(false);
+    });
+
+    it('should have distractor options that are NOT the correct option (AC-MR-2)', () => {
+      const exercise = generateRotationExercise('medium', 'angle-match');
+      const correctIndex = exercise.correctAnswer as number;
+      const correctOption = exercise.options?.[correctIndex];
+
+      exercise.options?.forEach((option, index) => {
+        if (index !== correctIndex) {
+          // Distractor must NOT be exactly the same as correct option
+          // (same shape + same angle + not mirrored = correct answer)
+          const isExactMatch =
+            option.svgPath === correctOption?.svgPath &&
+            option.rotation === correctOption?.rotation &&
+            option.isMirrored === correctOption?.isMirrored;
+
+          expect(isExactMatch).toBe(false);
+        }
+      });
+    });
+
+    it('should use target angle from difficulty range (AC-MR-3)', () => {
+      const easyExercise = generateRotationExercise('easy', 'angle-match');
+      expect(ROTATION_DIFFICULTY_ANGLE_MATCH.easy.angles).toContain(easyExercise.rotationAngle);
+
+      const mediumExercise = generateRotationExercise('medium', 'angle-match');
+      expect(ROTATION_DIFFICULTY_ANGLE_MATCH.medium.angles).toContain(mediumExercise.rotationAngle);
+
+      const hardExercise = generateRotationExercise('hard', 'angle-match');
+      expect(ROTATION_DIFFICULTY_ANGLE_MATCH.hard.angles).toContain(hardExercise.rotationAngle);
+    });
+
+    it('should include mirror-image distractors in medium/hard (AC-MR-3)', () => {
+      // Generate multiple exercises to verify mirrors are included
+      let mediumHasMirrors = false;
+      let hardHasMirrors = false;
+
+      for (let i = 0; i < 20; i++) {
+        const mediumEx = generateRotationExercise('medium', 'angle-match');
+        const hardEx = generateRotationExercise('hard', 'angle-match');
+
+        if (mediumEx.options?.some(opt => opt.isMirrored)) {
+          mediumHasMirrors = true;
+        }
+        if (hardEx.options?.some(opt => opt.isMirrored)) {
+          hardHasMirrors = true;
+        }
+
+        if (mediumHasMirrors && hardHasMirrors) break;
+      }
+
+      expect(mediumHasMirrors).toBe(true);
+      expect(hardHasMirrors).toBe(true);
+    });
+
+    it('should NOT include mirrors in easy difficulty (AC-MR-3)', () => {
+      // Generate multiple exercises to verify no mirrors
+      for (let i = 0; i < 10; i++) {
+        const exercise = generateRotationExercise('easy', 'angle-match');
+
+        exercise.options?.forEach(option => {
+          expect(option.isMirrored).toBe(false);
+        });
+      }
+    });
+
+    it('should generate unique exercise IDs (crypto.randomUUID())', () => {
+      const ids = new Set<string>();
+
+      for (let i = 0; i < 10; i++) {
+        const exercise = generateRotationExercise('easy', 'angle-match');
+        ids.add(exercise.id);
+      }
+
+      expect(ids.size).toBe(10); // All IDs should be unique
     });
   });
 
@@ -191,6 +335,24 @@ describe('Mental Rotation Generator (@P1)', () => {
 
       // This ensures the answer is pre-computed and stored in exercise data,
       // not revealed through shape ordering or other metadata
+    });
+
+    it('should not reveal angle-match correctAnswer through option ordering (Story 4.5)', () => {
+      // Generate many exercises and verify correctAnswer index is randomized
+      const correctIndexes: number[] = [];
+
+      for (let i = 0; i < 50; i++) {
+        const exercise = generateRotationExercise('easy', 'angle-match');
+        correctIndexes.push(exercise.correctAnswer as number);
+      }
+
+      // Verify all possible indexes appear (0, 1, 2, 3 for easy with 4 options)
+      expect(correctIndexes).toContain(0);
+      expect(correctIndexes).toContain(1);
+      expect(correctIndexes).toContain(2);
+      expect(correctIndexes).toContain(3);
+
+      // This ensures correct option is not always at same position
     });
   });
 });

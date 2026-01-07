@@ -6,7 +6,7 @@
  */
 
 import type { RotationExercise, ShapeData } from './types';
-import { ROTATION_DIFFICULTY_SAME_DIFFERENT } from './types';
+import { ROTATION_DIFFICULTY_SAME_DIFFERENT, ROTATION_DIFFICULTY_ANGLE_MATCH } from './types';
 import { getRandomShape } from './shapes';
 
 /**
@@ -24,7 +24,10 @@ export function generateRotationExercise(
     return generateSameDifferentExercise(difficulty);
   }
 
-  // angle-match will be implemented in Story 4.5
+  if (type === 'angle-match') {
+    return generateAngleMatchExercise(difficulty);
+  }
+
   throw new Error(`Unsupported exercise type: ${type}`);
 }
 
@@ -77,6 +80,96 @@ function generateSameDifferentExercise(difficulty: 'easy' | 'medium' | 'hard'): 
     shapeB,
     correctAnswer: isSame ? 'same' : 'different',
     rotationAngle,
+    timeLimit: config.timeLimit,
+  };
+}
+
+/**
+ * Generate an angle-match exercise (Story 4.5)
+ *
+ * Workflow (from story 4-5):
+ * 1. Select random puzzle piece SVG (complexity based on difficulty)
+ * 2. Select target angle from difficulty range
+ * 3. Generate N options (4/5/6 based on difficulty)
+ * 4. One option matches target (same shape, target angle)
+ * 5. Others are distractors (different shapes OR mirror images)
+ * 6. Medium/Hard: Include mirror-image distractors (40% chance per distractor)
+ * 7. User selects one of the options
+ * 8. Score: correct index with partial credit for same shape/wrong angle
+ *
+ * @param difficulty - Exercise difficulty level
+ * @returns Generated angle-match exercise
+ */
+function generateAngleMatchExercise(difficulty: 'easy' | 'medium' | 'hard'): RotationExercise {
+  // Get difficulty configuration
+  const config = ROTATION_DIFFICULTY_ANGLE_MATCH[difficulty];
+
+  // Select random shape from difficulty tier
+  const shape = getRandomShape(config.shapeComplexity);
+
+  // Select random target angle from difficulty range
+  const targetAngle = config.angles[Math.floor(Math.random() * config.angles.length)];
+
+  // Generate options: 1 correct + (optionCount-1) distractors
+  const options: ShapeData[] = [];
+  const correctIndex = Math.floor(Math.random() * config.optionCount);
+
+  for (let i = 0; i < config.optionCount; i++) {
+    if (i === correctIndex) {
+      // Correct option: same shape at target angle
+      options.push({
+        svgPath: shape.svgPath,
+        rotation: targetAngle,
+        isMirrored: false,
+      });
+    } else {
+      // Distractor: different shape OR mirror
+      const useMirror = config.includeMirrors && Math.random() < 0.4;
+
+      if (useMirror) {
+        // Mirror distractor: same shape, mirrored
+        const distractorAngle = config.angles[Math.floor(Math.random() * config.angles.length)];
+        options.push({
+          svgPath: shape.svgPath,
+          rotation: distractorAngle,
+          isMirrored: true,
+        });
+      } else {
+        // Shape distractor: different shape, any angle
+        const distractorShape = getRandomShape(config.shapeComplexity);
+        const distractorAngle = config.angles[Math.floor(Math.random() * config.angles.length)];
+        options.push({
+          svgPath: distractorShape.svgPath,
+          rotation: distractorAngle,
+          isMirrored: false,
+        });
+      }
+    }
+  }
+
+  // Shape A: target shape at target angle
+  const shapeA: ShapeData = {
+    svgPath: shape.svgPath,
+    rotation: targetAngle,
+    isMirrored: false,
+  };
+
+  // Shape B: not used for angle-match
+  const shapeB: ShapeData = {
+    svgPath: '',
+    rotation: 0,
+    isMirrored: false,
+  };
+
+  return {
+    id: crypto.randomUUID(),
+    type: 'angle-match',
+    difficulty,
+    shapeA,
+    shapeB,
+    options,
+    correctAnswer: correctIndex,
+    rotationAngle: targetAngle,
     timeLimit: config.timeLimit,
   };
 }

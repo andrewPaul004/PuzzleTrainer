@@ -31,6 +31,7 @@ import { GradientSort } from '@/components/training/exercises/gradient-sort';
 import { OddColorOut } from '@/components/training/exercises/odd-color-out';
 import { HueMatching } from '@/components/training/exercises/hue-matching';
 import { SameOrDifferent } from '@/components/training/exercises/same-or-different';
+import { AngleMatching } from '@/components/training/exercises/angle-matching';
 import { getSkillById, type Skill } from '@/lib/constants/skills';
 import { useTrainingStore, type SessionSummary } from '@/lib/stores/training-store';
 import { useSettingsStore } from '@/lib/stores/settings-store';
@@ -405,6 +406,35 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
     });
   }, [currentExercise, roundStartTime, playCorrect, playIncorrect, completeRound]);
 
+  // Handle angle-match answer (Story 4.5)
+  const handleAngleMatchAnswer = useCallback((answerIndex: number) => {
+    if (!currentExercise || currentExercise.type !== 'angle-match') return;
+
+    const responseTimeMs = Date.now() - roundStartTime;
+
+    // Score the answer using the mental rotation scorer
+    const result = scoreRotationResponse(currentExercise, answerIndex, responseTimeMs);
+
+    // Show feedback (correct/incorrect)
+    const isCorrect = result.correct;
+    setFeedbackType(isCorrect ? 'correct' : 'incorrect');
+    setSessionState('feedback');
+
+    // Play audio feedback
+    if (isCorrect) {
+      playCorrect();
+    } else {
+      playIncorrect();
+    }
+
+    // Record round result with exercise type
+    completeRound({
+      correct: isCorrect,
+      responseTimeMs,
+      exerciseType: 'angle-match',
+    });
+  }, [currentExercise, roundStartTime, playCorrect, playIncorrect, completeRound]);
+
   // Handle timer completion
   const handleTimerComplete = useCallback(() => {
     // In a real implementation, this would auto-submit the current exercise
@@ -575,11 +605,16 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
             />
           ) : null
         ) : moduleId === 'mental-rotation' && currentExercise ? (
-          /* Mental Rotation: Same or Different */
+          /* Mental Rotation: Same or Different and Angle Matching */
           currentExercise.type === 'same-different' ? (
             <SameOrDifferent
               exercise={currentExercise}
               onSubmit={handleSameOrDifferentAnswer}
+            />
+          ) : currentExercise.type === 'angle-match' ? (
+            <AngleMatching
+              exercise={currentExercise}
+              onSubmit={handleAngleMatchAnswer}
             />
           ) : null
         ) : (

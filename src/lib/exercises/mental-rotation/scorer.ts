@@ -40,7 +40,10 @@ export function scoreRotationResponse(
     return scoreSameDifferent(exercise, userAnswer as 'same' | 'different', responseTime);
   }
 
-  // angle-match will be implemented in Story 4.5
+  if (exercise.type === 'angle-match') {
+    return scoreAngleMatch(exercise, userAnswer as number, responseTime);
+  }
+
   throw new Error(`Unsupported exercise type: ${exercise.type}`);
 }
 
@@ -63,6 +66,62 @@ function scoreSameDifferent(
   // Binary correctness check
   const correct = userAnswer === exercise.correctAnswer;
   const correctnessScore = correct ? 1.0 : 0.0;
+
+  // Calculate speed bonus (30% weight)
+  const speedScore = calculateSpeedBonus(responseTime, exercise.timeLimit);
+
+  // Weighted total: 70% correctness + 30% speed
+  const totalScore = (correctnessScore * 0.7) + (speedScore * 0.3);
+
+  return {
+    score: Math.round(totalScore * 100),
+    correct,
+    responseTime,
+  };
+}
+
+/**
+ * Score an angle-match response (Story 4.5)
+ *
+ * Scoring with partial credit:
+ * - Correct option: 100% correctness
+ * - Correct shape but wrong angle (not mirrored): 30% partial credit
+ * - Wrong shape OR mirrored: 0% correctness
+ * - Speed bonus applies (30% weight)
+ *
+ * @param exercise - The rotation exercise
+ * @param userIndex - Index of user's selected option
+ * @param responseTime - Time taken to respond in milliseconds
+ * @returns Scoring result
+ */
+function scoreAngleMatch(
+  exercise: RotationExercise,
+  userIndex: number,
+  responseTime: number
+): RotationResponse {
+  const correctIndex = exercise.correctAnswer as number;
+  const correct = userIndex === correctIndex;
+
+  // Determine correctness score with partial credit
+  let correctnessScore = 0.0;
+
+  if (correct) {
+    // Fully correct answer
+    correctnessScore = 1.0;
+  } else if (exercise.options) {
+    // Check for partial credit
+    const userOption = exercise.options[userIndex];
+    const correctOption = exercise.options[correctIndex];
+
+    // Partial credit: same shape, not mirrored, but wrong angle
+    if (
+      userOption.svgPath === correctOption.svgPath &&
+      !userOption.isMirrored &&
+      !correctOption.isMirrored
+    ) {
+      correctnessScore = 0.3; // 30% partial credit
+    }
+  }
 
   // Calculate speed bonus (30% weight)
   const speedScore = calculateSpeedBonus(responseTime, exercise.timeLimit);

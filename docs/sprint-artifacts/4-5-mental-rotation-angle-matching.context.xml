@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id="bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>4</epicId>
+    <storyId>5</storyId>
+    <title>Mental Rotation - Angle Matching</title>
+    <status>drafted</status>
+    <generatedAt>2026-01-07</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/4-5-mental-rotation-angle-matching.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user</asA>
+    <iWant>to practice matching pieces at various rotation angles</iWant>
+    <soThat>I can quickly identify pieces regardless of orientation</soThat>
+    <tasks>
+      <task id="1">Extend Mental Rotation Types with Angle Match Config</task>
+      <task id="2">Extend Generator with Angle Match Exercise</task>
+      <task id="3">Extend Scorer with Angle Match Scoring</task>
+      <task id="4">Create Angle Matching UI Component</task>
+      <task id="5">Integrate Angle Matching into Training Session</task>
+      <task id="6">Unit Tests for Angle Match Generator (AC: #1, #2) @P1</task>
+      <task id="7">Unit Tests for Angle Match Scorer (AC: #1) @P1</task>
+      <task id="8">Component Tests for Angle Matching UI (AC: #1, #2) @P1</task>
+      <task id="9">E2E Tests for Angle Match Session (AC: #1, #2, #3) @P0</task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC-MR-2" priority="critical">
+      Users can practice angle matching exercises
+      Given: I select the Mental Rotation module
+      When: an Angle Matching exercise loads
+      Then: I see a target shape at a specific angle, 4-6 option shapes at different angles, one option matches the target (same shape, any angle), I can select one option, timer counts down based on difficulty, scoring based on match accuracy
+    </criterion>
+    <criterion id="AC-MR-3" priority="critical">
+      Difficulty scales via option count and shape complexity
+      Given: I select difficulty level (easy/medium/hard)
+      Then: Easy presents 4 options, simple shapes (5-8 vertices), 15s time limit; Medium presents 5 options, moderate complexity (8-12 vertices), 12s time limit; Hard presents 6 options, intricate shapes (12-20 vertices), 10s time limit; some options include mirror-image distractors
+    </criterion>
+    <criterion id="Integration" priority="critical">
+      Exercise integrates with Mental Rotation module
+      Given: I navigate to /train/mental-rotation?exerciseType=angle-match
+      When: I start an Angle Match session
+      Then: 3-2-1 countdown plays, 10 rounds execute with angle-match exercises, feedback flash plays after each answer, session completes with XP calculation and Dexie persistence
+    </criterion>
+    <criterion id="Extension" priority="high">
+      Reuses Mental Rotation infrastructure from Story 4.4
+      Given: Story 4.4 is complete
+      Then: shape assets from public/shapes/ are reused, generator extends with angle-match case, scorer extends with angle-match scoring, training page extends with angle-match rendering
+    </criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/epics.md</path>
+        <title>Epics and Story Planning</title>
+        <section>Story 4.5: Mental Rotation - Angle Matching (lines 1095-1122)</section>
+        <snippet>Requirements for angle matching: target shape shown at specific angle, 4-6 option shapes at different angles, one option matches target (same shape, any angle), some options may be mirror images. Difficulty affects: Easy (4 options, simple shapes), Medium (5 options, moderate complexity), Hard (6 options, intricate shapes, mirror distractors). Prerequisites: Story 4.4.</snippet>
+      </doc>
+      <doc>
+        <path>docs/prd.md</path>
+        <title>Product Requirements Document</title>
+        <section>Mental Rotation Training - FR30-FR31</section>
+        <snippet>FR30 covers angle matching exercises for mental rotation training. FR31 defines difficulty scaling for cognitive exercises. These functional requirements drive the acceptance criteria for Story 4.5.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>System Architecture and Technical Decisions</title>
+        <section>Exercise Generator Pattern (lines 162-174), Dexie Session Persistence (lines 251-297), Offline-First Pattern (lines 352-374)</section>
+        <snippet>Exercise generators follow pure function pattern with difficulty scaling. Dexie sessions save with moduleId='mental-rotation'. All writes go to IndexedDB first via offline-first pattern. These patterns must be extended for angle-match exercise type.</snippet>
+      </doc>
+      <doc>
+        <path>docs/ux-design-specification.md</path>
+        <title>Design System and UX Patterns</title>
+        <section>Training Drill Interface (lines 92-110), Feedback Patterns (lines 322-330), Responsive Design (lines 373-396)</section>
+        <snippet>Training exercises use full-screen distraction-free layout. Feedback: immediate 300ms color flash (green #10b981 or red #f43f5e). Timer shows top-right with high visibility. Touch targets minimum 44x44px. Responsive: 2-column mobile, 3-column tablet for options grid.</snippet>
+      </doc>
+    </docs>
+
+    <code>
+      <artifact>
+        <path>src/lib/exercises/mental-rotation/types.ts</path>
+        <kind>types</kind>
+        <symbol>ROTATION_DIFFICULTY_ANGLE_MATCH</symbol>
+        <lines>75-94</lines>
+        <reason>Placeholder configuration for angle-match difficulty levels already defined. Must be extended with: includeMirrors flag, proper angles array for each difficulty, correct optionCount (4/5/6), time limits (15s/12s/10s)</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/exercises/mental-rotation/types.ts</path>
+        <kind>interface</kind>
+        <symbol>RotationExercise</symbol>
+        <lines>23-42</lines>
+        <reason>Core exercise type already supports angle-match via: type='angle-match', options?: ShapeData[], correctAnswer: number (index). Must verify and document these fields for angle-match type.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/exercises/mental-rotation/generator.ts</path>
+        <kind>function</kind>
+        <symbol>generateRotationExercise</symbol>
+        <lines>19-29</lines>
+        <reason>Main generator function. Currently throws error for angle-match. Must implement case: if (type === 'angle-match') return generateAngleMatchExercise(difficulty);</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/exercises/mental-rotation/generator.ts</path>
+        <kind>function</kind>
+        <symbol>generateSameDifferentExercise</symbol>
+        <lines>45-82</lines>
+        <reason>Pattern reference for implementing generateAngleMatchExercise(). Shows: pure function, uses getRandomShape(), constructs ShapeData objects with rotation/mirroring, returns RotationExercise with id/type/difficulty/timeLimit.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/exercises/mental-rotation/scorer.ts</path>
+        <kind>function</kind>
+        <symbol>scoreRotationResponse</symbol>
+        <lines>34-45</lines>
+        <reason>Main scorer function. Currently throws error for angle-match. Must implement case: if (exercise.type === 'angle-match') return scoreAngleMatch(exercise, userAnswer as number, responseTime);</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/exercises/mental-rotation/scorer.ts</path>
+        <kind>function</kind>
+        <symbol>calculateSpeedBonus</symbol>
+        <lines>94-100</lines>
+        <reason>Reusable speed bonus calculation. Already implements linear decay from 1.0 (instant) to 0.0 (at time limit). Must reuse in angle-match scoring with 30% weight.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/training/exercises/same-or-different.tsx</path>
+        <kind>component</kind>
+        <symbol>SameOrDifferent</symbol>
+        <lines>1-120</lines>
+        <reason>Pattern reference for AngleMatching component. Shows: 'use client', props interface, CSS transform for rotation/mirroring with Image component, responsive layout (mobile/tablet), data-testid attributes, onClick handlers.</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/(main)/train/[moduleId]/page.tsx</path>
+        <kind>page</kind>
+        <symbol>TrainingModulePage</symbol>
+        <lines>141-150</lines>
+        <reason>Integration point. Already has mental-rotation moduleId case. Must extend with: check for exerciseTypeParam === 'angle-match', call generateRotationExercise(difficulty, 'angle-match'), add AngleMatching component rendering.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/exercises/mental-rotation/shapes.ts</path>
+        <kind>function</kind>
+        <symbol>getRandomShape</symbol>
+        <reason>Reusable utility for selecting puzzle piece SVG. Already implemented in Story 4.4. NO CHANGES NEEDED - reuse as-is for angle-match generation.</reason>
+      </artifact>
+    </code>
+
+    <dependencies>
+      <ecosystem name="node">
+        <package name="react" version="^18.0"></package>
+        <package name="next" version="^15.0"></package>
+        <package name="framer-motion" version="^11.0"></package>
+        <package name="zustand" version="^4.0"></package>
+        <package name="dexie" version="^3.0"></package>
+        <package name="shadcn/ui" version="latest"></package>
+      </ecosystem>
+      <framework name="Next.js 15 App Router">App Router for routing, React Server Components pattern</framework>
+      <framework name="TypeScript 5 (strict mode)">Required for all implementation</framework>
+      <framework name="Tailwind CSS 4">Styling with responsive utilities</framework>
+      <framework name="Framer Motion">Animation library for exercise UI transitions</framework>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint priority="critical">TypeScript strict mode: ALL code must pass `npm run type-check` with 0 errors. No 'any' types allowed.</constraint>
+    <constraint priority="critical">EXTEND, not recreate: Do NOT create new types.ts, generator.ts, or scorer.ts files. EXTEND existing files from Story 4.4 only.</constraint>
+    <constraint priority="critical">Shape assets: REUSE all 15 SVG files from public/shapes/ (5 easy, 5 medium, 5 hard). NO new SVGs needed.</constraint>
+    <constraint priority="critical">Exercise integration: Must support query param /train/mental-rotation?exerciseType=angle-match and alternate with same-different type.</constraint>
+    <constraint priority="critical">Dexie persistence: Sessions must save with moduleId='mental-rotation' and exercise.type='angle-match' for proper data tracking.</constraint>
+    <constraint priority="high">UI component pattern: Must follow same-or-different.tsx pattern - 'use client', responsive layout (2-col mobile, 3-col tablet), data-testid attributes.</constraint>
+    <constraint priority="high">Scoring formula: 70% correctness + 30% speed bonus (same as color-discrimination and same-different exercises).</constraint>
+    <constraint priority="high">Partial credit: Correct shape but wrong angle = 30% correctness. Wrong shape OR mirrored = 0% correctness.</constraint>
+    <constraint priority="high">Responsive touch targets: Minimum 44x44px for all interactive elements (accessibility requirement).</constraint>
+    <constraint priority="medium">Testing: ATDD workflow - write tests FIRST (RED), then implement (GREEN), then refactor. Unit tests must pass before E2E tests.</constraint>
+    <constraint priority="medium">Build validation: Production build must succeed before marking story done (`npm run build`).</constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>generateRotationExercise</name>
+      <kind>function</kind>
+      <signature>function generateRotationExercise(difficulty: 'easy' | 'medium' | 'hard', type: 'same-different' | 'angle-match' = 'same-different'): RotationExercise</signature>
+      <path>src/lib/exercises/mental-rotation/generator.ts</path>
+      <usage>Called by training page to generate exercises. Must handle angle-match type by delegating to generateAngleMatchExercise(difficulty).</usage>
+    </interface>
+    <interface>
+      <name>scoreRotationResponse</name>
+      <kind>function</kind>
+      <signature>function scoreRotationResponse(exercise: RotationExercise, userAnswer: 'same' | 'different' | number, responseTime: number): RotationResponse</signature>
+      <path>src/lib/exercises/mental-rotation/scorer.ts</path>
+      <usage>Called by training page after user submits angle-match answer (index: number). Must handle partial credit for correct shape/wrong angle.</usage>
+    </interface>
+    <interface>
+      <name>AngleMatching</name>
+      <kind>React component</kind>
+      <signature>function AngleMatching({ exercise, onSubmit }: AngleMatchingProps): JSX.Element</signature>
+      <path>src/components/training/exercises/angle-matching.tsx</path>
+      <usage>Rendered by training page when moduleId='mental-rotation' and exerciseType='angle-match'. Props: exercise (RotationExercise), onSubmit (answerIndex: number) => void.</usage>
+    </interface>
+    <interface>
+      <name>RotationExercise</name>
+      <kind>interface</kind>
+      <signature>interface RotationExercise { id, type, difficulty, shapeA, shapeB, options?, correctAnswer, rotationAngle, timeLimit }</signature>
+      <path>src/lib/exercises/mental-rotation/types.ts</path>
+      <usage>Data structure for both same-different and angle-match exercises. For angle-match: type='angle-match', options=ShapeData[], correctAnswer=number (index).</usage>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Story 4.5 follows ATDD test-first pattern established in Story 4.4. Test framework: Vitest (unit), Playwright (E2E). Test priorities: @P0 (critical, 3-2-1 countdown + full session), @P1 (ATDD ACs, core generator/scorer logic), @P2 (edge cases, responsive layout). All unit tests must pass (100%) before E2E. All E2E must pass at P0+P1 before code review. TypeScript strict mode applies to test code.
+    </standards>
+
+    <locations>
+      Unit tests: tests/unit/exercises/mental-rotation/*.test.ts
+      Component tests: tests/component/angle-matching.test.tsx
+      E2E tests: tests/e2e/05-mental-rotation.spec.ts (extend from Story 4.4)
+    </locations>
+
+    <ideas>
+      Unit - Generator (AC-MR-2, AC-MR-3):
+      - Test easy: 4 options, simple shapes, 15s time limit, no mirrors
+      - Test medium: 5 options, moderate shapes, 12s time limit, includes mirrors
+      - Test hard: 6 options, intricate shapes, 10s time limit, includes mirrors
+      - Test: correctAnswer is number within option count
+      - Test: options array length matches difficulty config
+      - Test: correct option (at correctAnswer index) matches target shape
+      - Test: distractor options are different shapes OR mirrors
+
+      Unit - Scorer (AC-MR-2):
+      - Test correct index → score=100, correct=true
+      - Test wrong index → score varies, correct=false
+      - Test correct shape/wrong angle → score~30, correct=false
+      - Test wrong shape → score≈0, correct=false
+      - Test speed bonus applied (30% weight)
+      - Test mirror selection → correct=false (0 score)
+
+      Component (AC-MR-2):
+      - Test target shape renders at top with correct rotation
+      - Test options grid renders with correct count (4/5/6)
+      - Test each option has rotation/mirror transforms applied
+      - Test clicking option calls onSubmit(index)
+      - Test responsive layout (2-col mobile, 3-col tablet)
+      - Test data-testid attributes present
+
+      E2E (AC-MR-2, AC-MR-3, Integration):
+      - [P0] Navigate to /train/mental-rotation?exerciseType=angle-match → angle-match component renders
+      - [P0] Complete 10-round session → XP earned, session saved
+      - [P1] Easy difficulty → 4 options, 15s timer
+      - [P1] Medium difficulty → 5 options, 12s timer
+      - [P1] Hard difficulty → 6 options, 10s timer
+      - [P1] Correct option → green flash feedback
+      - [P1] Incorrect option → red flash feedback
+      - [P1] Session saves to Dexie with exercise type='angle-match'
+    </ideas>
+  </tests>
+</story-context>

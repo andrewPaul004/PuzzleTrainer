@@ -70,25 +70,33 @@ export const ROTATION_DIFFICULTY_SAME_DIFFERENT = {
 
 /**
  * Difficulty configuration for angle-match exercises (Story 4.5)
- * Placeholder for future implementation
+ *
+ * Based on AC-MR-2 and AC-MR-3:
+ * - Easy: 4 options, simple shapes (5-8 vertices), 15s time limit, NO mirrors
+ * - Medium: 5 options, moderate complexity (8-12 vertices), 12s time limit, includes 1-2 mirror distractors
+ * - Hard: 6 options, intricate shapes (12-20 vertices), 10s time limit, includes 2-3 mirror distractors
  */
 export const ROTATION_DIFFICULTY_ANGLE_MATCH = {
   easy: {
-    angles: [0, 45, 90, 135, 180],
+    angles: [0, 30, 60, 90, 120, 150, 180], // Wider angle spacing
     shapeComplexity: 'easy' as const,
     optionCount: 4,
-    timeLimit: 20000,
+    timeLimit: 15000, // 15 seconds
+    includeMirrors: false, // No mirrors in easy
   },
   medium: {
-    angles: [0, 30, 60, 90, 120, 150, 180],
+    angles: [0, 30, 60, 90, 120, 150, 180, 210, 240, 270],
     shapeComplexity: 'medium' as const,
     optionCount: 5,
-    timeLimit: 15000,
+    timeLimit: 12000, // 12 seconds
+    includeMirrors: true, // 1-2 mirror distractors
   },
   hard: {
+    // Full 360° in 15° steps
     angles: Array.from({ length: 24 }, (_, i) => i * 15),
     shapeComplexity: 'hard' as const,
     optionCount: 6,
-    timeLimit: 10000,
+    timeLimit: 10000, // 10 seconds
+    includeMirrors: true, // 2-3 mirror distractors
   },
 } as const;

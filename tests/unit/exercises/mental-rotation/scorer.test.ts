@@ -1,13 +1,14 @@
 /**
  * Mental Rotation Scorer Unit Tests
  * Story 4.4: Mental Rotation - Same or Different
+ * Story 4.5: Mental Rotation - Angle Matching
  * Priority: @P1 (ATDD acceptance tests)
  */
 
 import { describe, it, expect } from 'vitest';
 import { scoreRotationResponse, calculateSpeedBonus } from '@/lib/exercises/mental-rotation/scorer';
 import { generateRotationExercise } from '@/lib/exercises/mental-rotation/generator';
-import type { RotationExercise } from '@/lib/exercises/mental-rotation/types';
+import type { RotationExercise, ShapeData } from '@/lib/exercises/mental-rotation/types';
 
 describe('Mental Rotation Scorer (@P1)', () => {
   describe('scoreRotationResponse - same-different type', () => {
@@ -207,20 +208,202 @@ describe('Mental Rotation Scorer (@P1)', () => {
     });
   });
 
-  describe('Error handling', () => {
-    it('should throw error for unsupported exercise type', () => {
-      const exercise = {
+  describe('scoreRotationResponse - angle-match type (Story 4.5)', () => {
+    it('should score correct index answer with 100% correctness (AC-MR-2)', () => {
+      const options: ShapeData[] = [
+        { svgPath: '/shapes/easy/easy-2.svg', rotation: 45, isMirrored: false },
+        { svgPath: '/shapes/easy/easy-1.svg', rotation: 90, isMirrored: false }, // Correct
+        { svgPath: '/shapes/easy/easy-3.svg', rotation: 60, isMirrored: false },
+        { svgPath: '/shapes/easy/easy-4.svg', rotation: 30, isMirrored: false },
+      ];
+
+      const exercise: RotationExercise = {
         id: crypto.randomUUID(),
         type: 'angle-match',
         difficulty: 'easy',
         shapeA: { svgPath: '/shapes/easy/easy-1.svg', rotation: 0, isMirrored: false },
-        shapeB: { svgPath: '/shapes/easy/easy-1.svg', rotation: 45, isMirrored: false },
+        shapeB: { svgPath: '', rotation: 0, isMirrored: false }, // Not used for angle-match
+        options,
+        correctAnswer: 1, // Index of correct option
+        rotationAngle: 90,
+        timeLimit: 15000,
+      };
+
+      const result = scoreRotationResponse(exercise, 1, 5000);
+
+      expect(result.correct).toBe(true);
+      expect(result.responseTime).toBe(5000);
+
+      // Score formula: 70% correctness + 30% speed
+      // Correctness: 100% = 1.0
+      // Speed: (1 - 5000/15000) = 0.6667
+      // Total: (1.0 * 0.7) + (0.6667 * 0.3) = 0.7 + 0.2 = 0.9 = 90%
+      expect(result.score).toBeGreaterThanOrEqual(89);
+      expect(result.score).toBeLessThanOrEqual(91);
+    });
+
+    it('should score incorrect index answer with 0% correctness (wrong shape) (AC-MR-2)', () => {
+      const options: ShapeData[] = [
+        { svgPath: '/shapes/easy/easy-2.svg', rotation: 45, isMirrored: false },
+        { svgPath: '/shapes/easy/easy-1.svg', rotation: 90, isMirrored: false }, // Correct
+        { svgPath: '/shapes/easy/easy-3.svg', rotation: 60, isMirrored: false },
+        { svgPath: '/shapes/easy/easy-4.svg', rotation: 30, isMirrored: false },
+      ];
+
+      const exercise: RotationExercise = {
+        id: crypto.randomUUID(),
+        type: 'angle-match',
+        difficulty: 'easy',
+        shapeA: { svgPath: '/shapes/easy/easy-1.svg', rotation: 0, isMirrored: false },
+        shapeB: { svgPath: '', rotation: 0, isMirrored: false },
+        options,
+        correctAnswer: 1,
+        rotationAngle: 90,
+        timeLimit: 15000,
+      };
+
+      // User selects index 0 (different shape)
+      const result = scoreRotationResponse(exercise, 0, 5000);
+
+      expect(result.correct).toBe(false);
+      expect(result.responseTime).toBe(5000);
+
+      // Score formula: 70% correctness + 30% speed
+      // Correctness: 0% = 0.0 (wrong shape)
+      // Speed: (1 - 5000/15000) = 0.6667
+      // Total: (0.0 * 0.7) + (0.6667 * 0.3) = 0 + 0.2 = 0.2 = 20%
+      expect(result.score).toBeGreaterThanOrEqual(19);
+      expect(result.score).toBeLessThanOrEqual(21);
+    });
+
+    it('should score correct shape but wrong angle with 30% partial credit (AC-MR-2)', () => {
+      const options: ShapeData[] = [
+        { svgPath: '/shapes/easy/easy-1.svg', rotation: 45, isMirrored: false }, // Same shape, wrong angle
+        { svgPath: '/shapes/easy/easy-1.svg', rotation: 90, isMirrored: false }, // Correct
+        { svgPath: '/shapes/easy/easy-3.svg', rotation: 60, isMirrored: false },
+        { svgPath: '/shapes/easy/easy-4.svg', rotation: 30, isMirrored: false },
+      ];
+
+      const exercise: RotationExercise = {
+        id: crypto.randomUUID(),
+        type: 'angle-match',
+        difficulty: 'easy',
+        shapeA: { svgPath: '/shapes/easy/easy-1.svg', rotation: 0, isMirrored: false },
+        shapeB: { svgPath: '', rotation: 0, isMirrored: false },
+        options,
+        correctAnswer: 1,
+        rotationAngle: 90,
+        timeLimit: 15000,
+      };
+
+      // User selects index 0 (same shape, wrong angle)
+      const result = scoreRotationResponse(exercise, 0, 5000);
+
+      expect(result.correct).toBe(false);
+      expect(result.responseTime).toBe(5000);
+
+      // Score formula: 70% correctness + 30% speed
+      // Correctness: 30% = 0.3 (partial credit)
+      // Speed: (1 - 5000/15000) = 0.6667
+      // Total: (0.3 * 0.7) + (0.6667 * 0.3) = 0.21 + 0.2 = 0.41 = 41%
+      expect(result.score).toBeGreaterThanOrEqual(40);
+      expect(result.score).toBeLessThanOrEqual(42);
+    });
+
+    it('should score mirrored shape with 0% correctness (no partial credit for mirrors) (AC-MR-3)', () => {
+      const options: ShapeData[] = [
+        { svgPath: '/shapes/easy/easy-1.svg', rotation: 90, isMirrored: true }, // Mirror (incorrect)
+        { svgPath: '/shapes/easy/easy-1.svg', rotation: 90, isMirrored: false }, // Correct
+        { svgPath: '/shapes/easy/easy-3.svg', rotation: 60, isMirrored: false },
+        { svgPath: '/shapes/easy/easy-4.svg', rotation: 30, isMirrored: false },
+      ];
+
+      const exercise: RotationExercise = {
+        id: crypto.randomUUID(),
+        type: 'angle-match',
+        difficulty: 'medium',
+        shapeA: { svgPath: '/shapes/easy/easy-1.svg', rotation: 0, isMirrored: false },
+        shapeB: { svgPath: '', rotation: 0, isMirrored: false },
+        options,
+        correctAnswer: 1,
+        rotationAngle: 90,
+        timeLimit: 12000,
+      };
+
+      // User selects index 0 (mirrored version)
+      const result = scoreRotationResponse(exercise, 0, 5000);
+
+      expect(result.correct).toBe(false);
+
+      // No partial credit for mirror selection
+      // Score formula: 70% correctness + 30% speed
+      // Correctness: 0% = 0.0
+      // Speed: (1 - 5000/12000) = 0.5833
+      // Total: (0.0 * 0.7) + (0.5833 * 0.3) = 0 + 0.175 = 0.175 = 17.5%
+      expect(result.score).toBeGreaterThanOrEqual(16);
+      expect(result.score).toBeLessThanOrEqual(19);
+    });
+
+    it('should apply 30% speed bonus weight (AC-MR-2)', () => {
+      const options: ShapeData[] = [
+        { svgPath: '/shapes/easy/easy-1.svg', rotation: 90, isMirrored: false }, // Correct
+        { svgPath: '/shapes/easy/easy-2.svg', rotation: 45, isMirrored: false },
+        { svgPath: '/shapes/easy/easy-3.svg', rotation: 60, isMirrored: false },
+        { svgPath: '/shapes/easy/easy-4.svg', rotation: 30, isMirrored: false },
+      ];
+
+      const exercise: RotationExercise = {
+        id: crypto.randomUUID(),
+        type: 'angle-match',
+        difficulty: 'easy',
+        shapeA: { svgPath: '/shapes/easy/easy-1.svg', rotation: 0, isMirrored: false },
+        shapeB: { svgPath: '', rotation: 0, isMirrored: false },
+        options,
         correctAnswer: 0,
+        rotationAngle: 90,
+        timeLimit: 15000,
+      };
+
+      // Fast response (instant)
+      const fastResult = scoreRotationResponse(exercise, 0, 100);
+      expect(fastResult.score).toBeGreaterThanOrEqual(99);
+      expect(fastResult.score).toBeLessThanOrEqual(100);
+
+      // Slow response (at time limit)
+      const slowResult = scoreRotationResponse(exercise, 0, 14900);
+      expect(slowResult.score).toBeGreaterThanOrEqual(70);
+      expect(slowResult.score).toBeLessThanOrEqual(71);
+    });
+
+    it('should handle generated exercises correctly', () => {
+      const exercise = generateRotationExercise('easy', 'angle-match');
+
+      // Test correct answer
+      const correctResult = scoreRotationResponse(exercise, exercise.correctAnswer as number, 5000);
+      expect(correctResult.correct).toBe(true);
+      expect(correctResult.score).toBeGreaterThan(70);
+
+      // Test incorrect answer (different index)
+      const incorrectIndex = (exercise.correctAnswer as number) === 0 ? 1 : 0;
+      const incorrectResult = scoreRotationResponse(exercise, incorrectIndex, 5000);
+      expect(incorrectResult.correct).toBe(false);
+    });
+  });
+
+  describe('Error handling', () => {
+    it('should throw error for unsupported exercise type', () => {
+      const exercise = {
+        id: crypto.randomUUID(),
+        type: 'unsupported' as any, // Intentionally invalid type for error testing
+        difficulty: 'easy',
+        shapeA: { svgPath: '/shapes/easy/easy-1.svg', rotation: 0, isMirrored: false },
+        shapeB: { svgPath: '/shapes/easy/easy-1.svg', rotation: 45, isMirrored: false },
+        correctAnswer: 'same',
         rotationAngle: 45,
         timeLimit: 15000,
       } as RotationExercise;
 
-      expect(() => scoreRotationResponse(exercise, 0, 5000)).toThrow('Unsupported exercise type: angle-match');
+      expect(() => scoreRotationResponse(exercise, 'same', 5000)).toThrow('Unsupported exercise type');
     });
   });
 });
