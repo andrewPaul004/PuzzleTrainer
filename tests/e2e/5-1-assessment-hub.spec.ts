@@ -69,8 +69,8 @@ test.describe('Story 5.1: Assessment Hub & Introduction', () => {
     const introSection = page.locator('[data-testid="assessment-intro"]');
     await expect(introSection).toBeVisible();
 
-    // THEN: Purpose explanation is present
-    await expect(introSection).toContainText('cognitive strengths');
+    // THEN: Purpose explanation is present (in page header)
+    await expect(page.locator('p.text-lg')).toContainText('cognitive strengths and weaknesses');
 
     // THEN: Time estimate is displayed
     await expect(page.getByText(/5-10 minutes/i)).toBeVisible({ timeout: 10000 });
@@ -185,9 +185,10 @@ test.describe('Story 5.1: Assessment Hub & Introduction', () => {
    * Then: "Retake Assessment" button is shown instead of "Start Assessment"
    * And: Last assessment date is displayed
    *
-   * NOTE: FIXME - Pending Story 5.2 implementation for assessment exercise flow
-   * This test validates retake functionality which requires assessment data to exist
-   * Deferred until Story 5.2 where assessment completion workflow is fully implemented
+   * DEFERRED TO STORY 5.2: This test requires valid assessment data structure that will be
+   * fully defined in Story 5.2 (assessment exercise flow). Current Dexie seeding approach has
+   * timing and schema validation challenges with the reactive useLiveQuery pattern.
+   * Will be enabled once assessment completion workflow establishes canonical data format.
    */
   test.fixme('[P1] AC-5.1.2: Retake Assessment button shown with last assessment date', async ({ page, context }) => {
     // GIVEN: User has completed an assessment (seed data in IndexedDB)
@@ -272,8 +273,11 @@ test.describe('Story 5.1: Assessment Hub & Introduction', () => {
    * Then: "Continue Assessment" button is shown
    * And: Progress indicator shows which skills remain
    *
-   * NOTE: FIXME - Pending Story 5.2 for full assessment flow validation
-   * This test requires assessment data created by Story 5.2 workflow
+   * DEFERRED TO STORY 5.2: This test requires valid incomplete assessment data structure
+   * that will be fully defined in Story 5.2 (assessment exercise flow). Current Dexie
+   * seeding approach has timing and schema validation challenges with the reactive
+   * useLiveQuery pattern. Will be enabled once assessment completion workflow establishes
+   * canonical data format including skillsCompleted array structure.
    */
   test.fixme('[P1] AC-5.1.3: Continue Assessment button shown with progress indicator', async ({ page }) => {
     // GIVEN: User has incomplete assessment (seed data)
@@ -348,8 +352,10 @@ test.describe('Story 5.1: Assessment Hub & Introduction', () => {
    * When: User clicks "Continue Assessment"
    * Then: Browser navigates to next incomplete skill assessment
    *
-   * NOTE: FIXME - Pending Story 5.2 for full assessment flow validation
-   * This test requires assessment data and routing to work end-to-end
+   * DEFERRED TO STORY 5.2: This test requires the /assessment/[skillId] route to exist
+   * (implemented in Story 5.2) and valid incomplete assessment data. Navigation cannot
+   * be fully validated until the exercise flow pages are implemented. Will be enabled
+   * in Story 5.2 when full assessment flow is available.
    */
   test.fixme('[P1] AC-5.1.3: Continue button navigates to next incomplete skill', async ({ page }) => {
     // GIVEN: User has incomplete assessment (pattern-recognition done, others pending)
@@ -446,7 +452,10 @@ test.describe('Story 5.1: Assessment Hub & Introduction', () => {
    * When: Navigation menu is displayed
    * Then: Assessment link is present in navigation
    *
-   * NOTE: DEFERRED to Story 5.2 - Navigation menu assessment link not yet implemented
+   * DEFERRED TO STORY 5.2: Navigation menu link will be added when full assessment
+   * flow is complete (Story 5.2). This allows users to discover the assessment feature
+   * through the navigation, but Story 5.1 focuses on the hub page itself. AC-5.1.4
+   * updated to clarify this scope decision.
    */
   test.skip('[P2] AC-5.1.4: Assessment link present in main navigation', async ({ page }) => {
     // GIVEN: User is on home page
