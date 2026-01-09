@@ -1,0 +1,535 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id="puzzletrainer/story-context" v="1.0">
+  <metadata>
+    <epicId>5</epicId>
+    <storyId>1</storyId>
+    <title>Assessment Hub & Introduction</title>
+    <status>drafted</status>
+    <generatedAt>2026-01-08</generatedAt>
+    <generator>BMAD Story Context Workflow (Auto-Continue)</generator>
+    <sourceStoryPath>docs/sprint-artifacts/5-1-assessment-hub-introduction.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>new user</asA>
+    <iWant>to understand what the skill assessment is and how it works</iWant>
+    <soThat>I can decide to take it and know what to expect</soThat>
+    <tasks>
+      <task name="Task 1: Create Assessment Hub Page Component" acIds="1,4">
+        <subtask>Create src/app/(main)/assessment/page.tsx</subtask>
+        <subtask>Set up basic page structure using main app layout</subtask>
+        <subtask>Add page metadata (title: "Skill Assessment", description)</subtask>
+        <subtask>Import necessary shadcn/ui components (Card, Button)</subtask>
+        <subtask>Implement responsive container (max-width: 1200px, centered)</subtask>
+        <subtask>Add page heading "Skill Assessment"</subtask>
+        <subtask>Test page renders at /assessment route</subtask>
+        <subtask>Verify navigation menu includes assessment link</subtask>
+      </task>
+      <task name="Task 2: Create Introduction Content Section" acIds="1,5">
+        <subtask>Create introduction text explaining assessment purpose</subtask>
+        <subtask>Add skill categories list with icons (puzzle, palette, rotate, search)</subtask>
+        <subtask>Add brief description for each skill category (1-2 sentences)</subtask>
+        <subtask>Display estimated time prominently: "5-10 minutes"</subtask>
+        <subtask>Add "What to expect" section (2-3 exercises per skill, no live score, results at end)</subtask>
+        <subtask>Style content with proper spacing (space-y-6 between sections)</subtask>
+        <subtask>Use Card component for visual grouping</subtask>
+        <subtask>Add data-testid="assessment-intro" to content section</subtask>
+      </task>
+      <task name="Task 3: Implement Assessment State Detection" acIds="2,3">
+        <subtask>Create helper function checkAssessmentStatus(userId) in src/lib/utils/assessment-helpers.ts</subtask>
+        <subtask>Query Dexie assessments table for user's assessments (reverse/sortBy completedAt)</subtask>
+        <subtask>Determine assessment status (none, completed, incomplete)</subtask>
+        <subtask>In page component, use useLiveQuery from dexie-react-hooks</subtask>
+        <subtask>Store assessment status in component state</subtask>
+        <subtask>Handle loading state while checking assessments</subtask>
+        <subtask>Add TypeScript interface for AssessmentStatus</subtask>
+        <subtask>Test query returns correct status for each scenario</subtask>
+      </task>
+      <task name="Task 4: Conditional UI Based on Assessment Status" acIds="1,2,3">
+        <subtask>Create "Start Assessment" button for first-time users (status === 'none')</subtask>
+        <subtask>Create "Retake Assessment" button for returning users (status === 'completed')</subtask>
+        <subtask>Create "Continue Assessment" button for incomplete (status === 'incomplete')</subtask>
+        <subtask>Create "Skip for Now" secondary button (all statuses)</subtask>
+        <subtask>Layout buttons vertically on mobile, horizontally on desktop</subtask>
+        <subtask>Add proper spacing between buttons (gap-4)</subtask>
+      </task>
+      <task name="Task 5: Create Assessment Progress Component" acIds="3">
+        <subtask>Create src/components/assessment/assessment-progress-indicator.tsx</subtask>
+        <subtask>Add 'use client' directive</subtask>
+        <subtask>Define props interface (completedSkills, totalSkills)</subtask>
+        <subtask>Render progress bar showing X of Y skills completed</subtask>
+        <subtask>Use shadcn/ui Progress component</subtask>
+        <subtask>Calculate percentage: (completed / total) * 100</subtask>
+        <subtask>List completed skills with checkmark icons</subtask>
+        <subtask>Highlight next skill to complete</subtask>
+        <subtask>Style with primary color for completed sections</subtask>
+        <subtask>Add data-testid="assessment-progress"</subtask>
+      </task>
+      <task name="Task 6: Implement Navigation Logic" acIds="1,2,3">
+        <subtask>Create navigation helper getNextAssessmentSkill(completedSkills)</subtask>
+        <subtask>Define skill order: ['pattern-recognition', 'color-discrimination', 'mental-rotation', 'visual-search']</subtask>
+        <subtask>Return first skill not in completedSkills array</subtask>
+        <subtask>Implement "Start Assessment" onClick: navigate to /assessment/pattern-recognition</subtask>
+        <subtask>Implement "Continue Assessment" onClick: navigate to /assessment/{nextSkill}</subtask>
+        <subtask>Implement "Retake Assessment" onClick: clear incomplete, navigate to /assessment/pattern-recognition</subtask>
+        <subtask>Implement "Skip for Now" onClick: navigate to /train</subtask>
+        <subtask>Use Next.js router (useRouter from next/navigation)</subtask>
+        <subtask>Test all navigation paths work correctly</subtask>
+      </task>
+      <task name="Task 7: Add Loading and Error States" acIds="4">
+        <subtask>Create loading skeleton while assessment status loads (use shadcn/ui Skeleton)</subtask>
+        <subtask>Show skeleton for button section</subtask>
+        <subtask>Show skeleton for content section</subtask>
+        <subtask>Handle error state if Dexie query fails (display message, fallback button)</subtask>
+        <subtask>Add error boundary at route level (create error.tsx if needed)</subtask>
+        <subtask>Test loading state appears briefly on page load</subtask>
+        <subtask>Verify no layout shift when content loads</subtask>
+      </task>
+      <task name="Task 8: Ensure Responsive Design" acIds="4">
+        <subtask>Test page on mobile viewport (375px): stacks vertically, full-width buttons, readable</subtask>
+        <subtask>Test page on tablet viewport (768px): content uses available width, buttons side-by-side if space</subtask>
+        <subtask>Test page on desktop viewport (1200px+): centered max-width, optimal line length, horizontal buttons</subtask>
+        <subtask>Use Tailwind responsive classes: sm:, md:, lg:</subtask>
+        <subtask>Add proper padding/margins for each breakpoint</subtask>
+        <subtask>Test with Chrome DevTools device emulation</subtask>
+      </task>
+      <task name="Task 9: Unit Tests for Assessment Helper Functions" acIds="2,3" priority="P1">
+        <subtask>Create tests/unit/utils/assessment-helpers.test.ts</subtask>
+        <subtask>Test checkAssessmentStatus() with no assessments → returns { status: 'none' }</subtask>
+        <subtask>Test checkAssessmentStatus() with completed assessment → returns { status: 'completed', lastDate }</subtask>
+        <subtask>Test checkAssessmentStatus() with incomplete assessment → returns { status: 'incomplete', skillsCompleted }</subtask>
+        <subtask>Test getNextAssessmentSkill() with no completed → returns 'pattern-recognition'</subtask>
+        <subtask>Test getNextAssessmentSkill() with some completed → returns next in sequence</subtask>
+        <subtask>Test getNextAssessmentSkill() with all completed → returns null</subtask>
+        <subtask>Mock Dexie database with fake-indexeddb</subtask>
+        <subtask>Run tests with npm run test</subtask>
+      </task>
+      <task name="Task 10: Component Tests for Assessment Hub Page" acIds="1,4,5" priority="P1">
+        <subtask>Create tests/component/assessment-hub.test.tsx</subtask>
+        <subtask>Test page renders introduction content</subtask>
+        <subtask>Test page renders all 4 skill categories</subtask>
+        <subtask>Test page shows estimated time (5-10 minutes)</subtask>
+        <subtask>Test "Start Assessment" button appears for new users</subtask>
+        <subtask>Test "Retake Assessment" button appears with last date for returning users</subtask>
+        <subtask>Test "Continue Assessment" button appears with progress for incomplete</subtask>
+        <subtask>Test "Skip for Now" button always appears</subtask>
+        <subtask>Test data-testid attributes are present</subtask>
+        <subtask>Test responsive layout changes at breakpoints</subtask>
+        <subtask>Mock useLiveQuery to return different assessment statuses</subtask>
+      </task>
+      <task name="Task 11: Component Tests for Progress Indicator" acIds="3" priority="P1">
+        <subtask>Create tests/component/assessment-progress-indicator.test.tsx</subtask>
+        <subtask>Test component renders with 0 completed skills</subtask>
+        <subtask>Test component renders with 2/4 skills completed</subtask>
+        <subtask>Test component renders with all skills completed</subtask>
+        <subtask>Test progress bar percentage calculation</subtask>
+        <subtask>Test completed skills show checkmarks</subtask>
+        <subtask>Test next skill is highlighted</subtask>
+        <subtask>Test data-testid attribute</subtask>
+      </task>
+      <task name="Task 12: E2E Tests for Assessment Hub Flow" acIds="1,2,3,4" priority="P0">
+        <subtask>Create tests/e2e/5-1-assessment-hub.spec.ts</subtask>
+        <subtask>Test [P0] AC1: Navigate to /assessment → page loads with intro content</subtask>
+        <subtask>Test [P0] AC1: Click "Start Assessment" → navigates to /assessment/pattern-recognition</subtask>
+        <subtask>Test [P1] AC1: Page displays all 4 skill categories</subtask>
+        <subtask>Test [P1] AC1: Page displays estimated time (5-10 minutes)</subtask>
+        <subtask>Test [P1] AC1: "Skip for Now" button navigates to /train</subtask>
+        <subtask>Test [P1] AC2: With completed assessment → "Retake Assessment" button shown with last date</subtask>
+        <subtask>Test [P1] AC3: With incomplete assessment → "Continue Assessment" button shown with progress</subtask>
+        <subtask>Test [P2] AC4: Page is responsive on mobile (375px width)</subtask>
+        <subtask>Test [P2] AC4: Page is responsive on tablet (768px width)</subtask>
+        <subtask>Test [P2] AC4: Page is responsive on desktop (1200px width)</subtask>
+        <subtask>Test [P2] AC5: Content is clear and informative</subtask>
+        <subtask>Use Playwright fixtures for Dexie database setup</subtask>
+        <subtask>Seed test data for different assessment states</subtask>
+        <subtask>Map all tests to ACs with priority tags (@P0, @P1, @P2)</subtask>
+      </task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="5.1.1">
+      <description>Assessment intro page displays purpose and information</description>
+      <details>
+        Given I navigate to /assessment
+        When the page loads
+        Then I see an introduction explaining the assessment purpose
+        And I see a list of the 4 skill categories that will be tested (Pattern Recognition, Color Discrimination, Mental Rotation, Visual Search)
+        And I see estimated time (5-10 minutes)
+        And I see a clear "Start Assessment" button
+        And I see a "Skip for Now" option with explanatory note about generic recommendations
+      </details>
+    </criterion>
+    <criterion id="5.1.2">
+      <description>Retake functionality for users with existing assessments</description>
+      <details>
+        Given I have previously completed an assessment
+        When I navigate to /assessment
+        Then the "Start Assessment" button changes to "Retake Assessment"
+        And I see the date of my last assessment displayed
+        And I can see a comparison to my previous results after retaking
+      </details>
+    </criterion>
+    <criterion id="5.1.3">
+      <description>Resume incomplete assessment functionality</description>
+      <details>
+        Given I have started but not completed an assessment
+        When I navigate to /assessment
+        Then I see partial assessment progress indicator showing which skills remain
+        And I see a "Continue Assessment" button
+        And clicking Continue resumes from where I left off
+      </details>
+    </criterion>
+    <criterion id="5.1.4">
+      <description>Assessment hub integrates with navigation and layout</description>
+      <details>
+        Given I am on the assessment hub page
+        When the page renders
+        Then the page uses the main app layout with navigation
+        And the assessment hub is accessible from the main navigation menu
+        And the page is responsive across mobile, tablet, and desktop breakpoints
+      </details>
+    </criterion>
+    <criterion id="5.1.5">
+      <description>Content is informative and user-friendly</description>
+      <details>
+        Given I am a first-time user viewing the assessment page
+        When I read the introduction
+        Then the purpose is clearly explained (identify strengths/weaknesses for personalized training)
+        And the skill categories are described with brief explanations
+        And the time commitment is clear (5-10 minutes)
+        And I understand what happens next (training recommendations)
+      </details>
+    </criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <artifact>
+        <path>docs/prd.md</path>
+        <title>Product Requirements Document</title>
+        <section>FR7 (Skill Assessment) - Diagnostic quiz covering key cognitive skill categories</section>
+        <snippet>FR7: Comprehensive assessment quiz that identifies user's top 3-5 weakest skills and generates personalized training recommendations based on performance</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/prd.md</path>
+        <title>Product Requirements Document</title>
+        <section>FR8 (Assessment Coverage) - Covers all four skill categories</section>
+        <snippet>FR8: Assessment covers all skill categories - Pattern Recognition, Color Discrimination, Mental Rotation, Visual Search</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/architecture.md</path>
+        <title>System Architecture</title>
+        <section>Assessment Routes (lines 80-86) - Route structure for assessment system</section>
+        <snippet>Assessment routes: src/app/(main)/assessment/page.tsx (hub), /assessment/[skillId]/page.tsx (exercise), /assessment/results/page.tsx (results display)</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/architecture.md</path>
+        <title>System Architecture</title>
+        <section>Dexie Database Pattern (lines 251-297) - Offline-first data storage and IndexedDB pattern</section>
+        <snippet>Assessment table defined in Dexie schema: assessments: '++id, userId, completedAt, synced' - stores assessment results with user isolation and sync tracking</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/architecture.md</path>
+        <title>System Architecture</title>
+        <section>Responsive Design Breakpoints (lines 519-523) - Mobile-first breakpoints</section>
+        <snippet>Responsive design: Mobile-first approach, breakpoints at 768px (tablet), 1024px (desktop). Use Tailwind responsive classes: sm:, md:, lg:</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/sprint-artifacts/tech-spec-epic-5.md</path>
+        <title>Epic 5 Technical Specification</title>
+        <section>Services and Modules (lines 55-66) - Assessment Hub Page responsibility</section>
+        <snippet>Assessment Hub Page: Display intro, check for existing assessments, start new or retake. Inputs: User navigation. Outputs: Assessment start trigger.</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/sprint-artifacts/tech-spec-epic-5.md</path>
+        <title>Epic 5 Technical Specification</title>
+        <section>Data Models (lines 69-92) - Assessment entity structure</section>
+        <snippet>Assessment interface: { id, userId, completedAt, skillScores, weakestSkills, recommendations, exerciseResults, synced }. Supports retake with previous date tracking and partial resume.</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/sprint-artifacts/tech-spec-epic-5.md</path>
+        <title>Epic 5 Technical Specification</title>
+        <section>Assessment Flow (lines 186-238) - User journey through assessment system</section>
+        <snippet>Flow: Navigate /assessment → Check for existing assessments → Show "Start"/"Retake"/"Continue" based on status → Click starts first skill → Progress bar shows X of 4</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/ux-design-specification.md</path>
+        <title>UX Design Specification</title>
+        <section>Card Component Usage - Visual grouping for content</section>
+        <snippet>Card component for grouping related content. Padding: p-4 (default), p-6 (featured). Use consistent spacing between sections with space-y-6.</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/ux-design-specification.md</path>
+        <title>UX Design Specification</title>
+        <section>Button Styles and Sizing - Primary and secondary button patterns</section>
+        <snippet>Primary buttons for main CTAs ("Start Assessment"), secondary/ghost buttons for alternative actions ("Skip for Now"). Minimum 44px touch targets on mobile.</snippet>
+      </artifact>
+    </docs>
+
+    <code>
+      <artifact>
+        <path>src/lib/db/schema.ts</path>
+        <kind>schema</kind>
+        <symbol>Assessment</symbol>
+        <lines>68-76</lines>
+        <reason>Assessment interface defines exact data structure for assessment records in Dexie. REUSE this interface for state management and API contracts. No modifications needed.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/db/index.ts</path>
+        <kind>database</kind>
+        <symbol>db.assessments</symbol>
+        <lines>N/A</lines>
+        <reason>Dexie database instance with assessments table already initialized in Story 1.4. Use pattern: db.assessments.where('userId').equals(userId) for querying assessment status.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/stores/user-store.ts</path>
+        <kind>store</kind>
+        <symbol>useUserStore</symbol>
+        <reason>User store provides current user ID via useUserStore(s => s.currentUser.id). REUSE this pattern for user isolation when querying assessments.</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/(main)/train/page.tsx</path>
+        <kind>component</kind>
+        <symbol>Training Module Browser</symbol>
+        <reason>Story 3.1 established module browser pattern at /train. REUSE similar card-based layout and navigation pattern for assessment skill categories. Reference for responsive grid layout.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/ui/button.tsx</path>
+        <kind>component</kind>
+        <symbol>Button</symbol>
+        <reason>shadcn/ui Button component. Use with variants: primary (default) for "Start Assessment", secondary for "Skip for Now".</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/ui/card.tsx</path>
+        <kind>component</kind>
+        <symbol>Card</symbol>
+        <reason>shadcn/ui Card component. Use for grouping introduction content and skill category sections. Standard padding and spacing patterns.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/ui/progress.tsx</path>
+        <kind>component</kind>
+        <symbol>Progress</symbol>
+        <reason>shadcn/ui Progress component. Use in AssessmentProgressIndicator component for visual progress bar (X of Y skills completed).</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/ui/skeleton.tsx</path>
+        <kind>component</kind>
+        <symbol>Skeleton</symbol>
+        <reason>shadcn/ui Skeleton component. Use for loading state while querying assessment status from Dexie (matches final layout structure).</reason>
+      </artifact>
+      <artifact>
+        <path>package.json</path>
+        <kind>config</kind>
+        <symbol>dexie-react-hooks</symbol>
+        <reason>dexie-react-hooks provides useLiveQuery hook for reactive Dexie queries. Already installed. Use pattern: const assessments = useLiveQuery(() => db.assessments.where('userId').equals(userId).reverse().sortBy('completedAt'))</reason>
+      </artifact>
+      <artifact>
+        <path>package.json</path>
+        <kind>config</kind>
+        <symbol>date-fns</symbol>
+        <reason>date-fns library for date formatting. Use formatDistanceToNow() to display "Last assessment: X days ago" format in retake button.</reason>
+      </artifact>
+      <artifact>
+        <path>tests/README.md</path>
+        <kind>documentation</kind>
+        <symbol>Test Architecture</symbol>
+        <reason>Test framework documentation. Story 5.1 should follow ATDD pattern: write unit/component tests first (RED), implement code (GREEN), refactor while keeping tests green.</reason>
+      </artifact>
+    </code>
+
+    <dependencies>
+      <ecosystem name="node">
+        <package name="next" version="^15.0.0">Framework - App Router, React Server Components</package>
+        <package name="react" version="^19.0.0">UI library for components</package>
+        <package name="typescript" version="^5.0.0">Type safety and strict mode</package>
+        <package name="dexie" version="^4.2.1">IndexedDB wrapper for assessment storage</package>
+        <package name="dexie-react-hooks" version="^4.2.0">useLiveQuery for reactive assessment queries</package>
+        <package name="zustand" version="^5.0.0">User state management (get current user ID)</package>
+        <package name="tailwindcss" version="^4.0.0">Utility-first CSS for responsive design</package>
+        <package name="date-fns" version="^4.1.0">Date formatting for "Last assessment: X days ago"</package>
+        <package name="framer-motion" version="^12.0.0">Animation library (optional for transitions)</package>
+        <package name="lucide-react" version="^0.561.0">Icons for skill categories (puzzle, palette, rotate, search)</package>
+        <package name="sonner" version="^2.0.0">Toast notifications (if needed for status messages)</package>
+      </ecosystem>
+      <ecosystem name="npm-dev">
+        <package name="vitest" version="^2.0.0">Unit test framework</package>
+        <package name="@testing-library/react" version="^16.0.0">Component testing utilities</package>
+        <package name="@playwright/test" version="^1.40.0">E2E testing</package>
+        <package name="fake-indexeddb" version="^6.0.0">IndexedDB mock for unit tests</package>
+      </ecosystem>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>
+      <title>Assessment State Detection Pattern</title>
+      <description>Must use useLiveQuery from dexie-react-hooks to reactively fetch assessment status from Dexie assessments table. Pattern: const assessments = useLiveQuery(() => db.assessments.where('userId').equals(userId).reverse().sortBy('completedAt'))</description>
+      <source>Story 2.8 (Session Persistence), Tech Spec line 41 (Integration: Dexie)</source>
+    </constraint>
+    <constraint>
+      <title>User Isolation in Dexie Queries</title>
+      <description>All Dexie queries must filter by current user ID to ensure data isolation. Get user ID from: useUserStore(s => s.currentUser.id) or similar pattern established in Story 2.8.</description>
+      <source>Architecture (Data Isolation), Story 2.8</source>
+    </constraint>
+    <constraint>
+      <title>Responsive Design Requirements</title>
+      <description>Page must be responsive across three breakpoints: mobile (375px, single column), tablet (768px, dual column), desktop (1200px+, full width). Use Tailwind responsive classes (sm:, md:, lg:) and CSS variables for consistent spacing.</description>
+      <source>Architecture (Responsive Design), Story 3.1 pattern</source>
+    </constraint>
+    <constraint>
+      <title>TypeScript Strict Mode</title>
+      <description>All code must pass TypeScript strict mode with zero errors. No "any" types, no implicit unknowns. All props, return types, and state must be properly typed.</description>
+      <source>CLAUDE.md, Test Strategy (Quality Standards from Story 4.7)</source>
+    </constraint>
+    <constraint>
+      <title>shadcn/ui Component Usage</title>
+      <description>Must use shadcn/ui components (Button, Card, Progress, Skeleton) with New York style and violet base color. All UI elements sourced from shadcn/ui, no custom component library.</description>
+      <source>Architecture, CLAUDE.md</source>
+    </constraint>
+    <constraint>
+      <title>Assessment Status Determination Logic</title>
+      <description>Assessment status must be determined as follows: (1) If no assessments exist: { status: 'none' }; (2) If latest has completedAt date: { status: 'completed', lastDate: completedAt }; (3) If latest missing completedAt: { status: 'incomplete', skillsCompleted: [...] }. Return from checkAssessmentStatus() helper.</description>
+      <source>Story 5.1 Task 3 (Subtask 3.3), Tech Spec (Assessment Flow)</source>
+    </constraint>
+    <constraint>
+      <title>Skill Order Constant</title>
+      <description>Assessment always follows fixed skill order for consistency: ['pattern-recognition', 'color-discrimination', 'mental-rotation', 'visual-search']. This order must be used in getNextAssessmentSkill() and throughout assessment flow.</description>
+      <source>Tech Spec (Skill Categories, lines 12-13), Story 5.1 Task 6</source>
+    </constraint>
+    <constraint>
+      <title>Navigation Routes</title>
+      <description>Assessment navigation must follow these routes: /assessment (hub) → /assessment/[skillId] (individual exercises) → /assessment/results (results display). "Skip for Now" navigates to /train (training module browser).</description>
+      <source>Architecture (lines 80-86), Tech Spec (lines 186-238)</source>
+    </constraint>
+    <constraint>
+      <title>ATDD Workflow - Red-Green-Refactor</title>
+      <description>Must follow ATDD pattern: (1) RED: Write failing unit/component tests first; (2) GREEN: Implement code to pass tests; (3) REFACTOR: Optimize while keeping tests green. Story 4.7 demonstrated this pattern with 100% test coverage.</description>
+      <source>CLAUDE.md (Testing Strategy), Story 4.7 learnings</source>
+    </constraint>
+    <constraint>
+      <title>Task Completion Verification</title>
+      <description>All task checkboxes must represent genuinely complete work, not false positives. Each subtask must have evidence: code files created, tests passing, or functionality verified. Story 4.7 achieved 100% genuine completion (34/34 subtasks).</description>
+      <source>Story 4.7 Quality Standards, ATDD Checklist pattern</source>
+    </constraint>
+    <constraint>
+      <title>Test Priorities Mapping</title>
+      <description>E2E tests must be tagged with priority levels: @P0 (critical, must pass before deploy), @P1 (high, core functionality), @P2 (medium, secondary features). Story 5.1 AC1 navigation is @P0; state detection and retake logic are @P1; responsive design is @P2.</description>
+      <source>tests/README.md (Test Priorities Matrix), Tech Spec (Test Strategy)</source>
+    </constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>Assessment Status Interface</name>
+      <kind>TypeScript interface</kind>
+      <signature>
+interface AssessmentStatus {
+  status: 'none' | 'completed' | 'incomplete';
+  lastDate?: Date;
+  skillsCompleted?: string[];
+}
+      </signature>
+      <path>src/lib/utils/assessment-helpers.ts</path>
+      <description>Return type for checkAssessmentStatus() helper. Determines which UI state to display (Start, Retake, or Continue).</description>
+    </interface>
+    <interface>
+      <name>Assessment Helper Functions API</name>
+      <kind>TypeScript function signatures</kind>
+      <signature>
+// Check current assessment status for a user
+function checkAssessmentStatus(userId: string): Promise&lt;AssessmentStatus&gt;
+
+// Get next skill in assessment sequence
+function getNextAssessmentSkill(completedSkills: string[]): string | null
+
+// Skill order constant
+const ASSESSMENT_SKILL_ORDER = ['pattern-recognition', 'color-discrimination', 'mental-rotation', 'visual-search']
+      </signature>
+      <path>src/lib/utils/assessment-helpers.ts</path>
+      <description>Helper functions for assessment state detection and navigation logic. Used in assessment hub page component.</description>
+    </interface>
+    <interface>
+      <name>Dexie Assessment Query Pattern</name>
+      <kind>IndexedDB query pattern</kind>
+      <signature>
+// Reactive query for user's assessments (latest first)
+const assessments = useLiveQuery(
+  () => db.assessments
+    .where('userId')
+    .equals(userId)
+    .reverse()
+    .sortBy('completedAt'),
+  [userId]
+)
+      </signature>
+      <path>src/lib/db/index.ts (Dexie instance)</path>
+      <description>Pattern for querying assessment status. Uses useLiveQuery for automatic reactivity when assessments change. Must filter by userId for data isolation.</description>
+    </interface>
+    <interface>
+      <name>Assessment Progress Indicator Component Props</name>
+      <kind>React component props</kind>
+      <signature>
+interface AssessmentProgressIndicatorProps {
+  completedSkills: string[];
+  totalSkills: number;
+}
+      </signature>
+      <path>src/components/assessment/assessment-progress-indicator.tsx</path>
+      <description>Props for progress indicator component used when assessment status is 'incomplete'. Shows visual progress bar and list of completed/remaining skills.</description>
+    </interface>
+    <interface>
+      <name>Next.js Route Navigation</name>
+      <kind>App Router navigation pattern</kind>
+      <signature>
+const router = useRouter();
+
+// Start new assessment
+router.push('/assessment/pattern-recognition');
+
+// Continue incomplete assessment
+router.push(`/assessment/${nextSkill}`);
+
+// Skip assessment
+router.push('/train');
+      </signature>
+      <path>src/app/(main)/assessment/page.tsx</path>
+      <description>Navigation pattern using Next.js useRouter hook. Used by button click handlers to navigate between assessment pages and to training module browser.</description>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Test architecture follows three levels: (1) Unit Tests (Vitest) for pure functions like checkAssessmentStatus() and getNextAssessmentSkill(); (2) Component Tests (Vitest + React Testing Library) for Assessment Hub page and AssessmentProgressIndicator component; (3) E2E Tests (Playwright) for full user journeys. Story 5.1 should achieve &gt;80% coverage following ATDD pattern: RED (write failing tests) → GREEN (implement) → REFACTOR (optimize while keeping tests green). Mock Dexie with fake-indexeddb for unit/component tests. Use Playwright fixtures for E2E test database setup. All tests tagged with priority (@P0 critical, @P1 high, @P2 medium) per tests/README.md framework.
+    </standards>
+    <locations>
+      <location glob="tests/unit/utils/assessment-helpers.test.ts">Unit tests for checkAssessmentStatus() and getNextAssessmentSkill() helper functions</location>
+      <location glob="tests/component/assessment-hub.test.tsx">Component tests for Assessment Hub page (intro content, button states, responsive layout)</location>
+      <location glob="tests/component/assessment-progress-indicator.test.tsx">Component tests for AssessmentProgressIndicator component (progress bar, skill list, highlights)</location>
+      <location glob="tests/e2e/5-1-assessment-hub.spec.ts">E2E tests for full assessment hub flow (navigation, button actions, responsive design, Dexie integration)</location>
+    </locations>
+    <ideas>
+      <test acId="5.1.1" priority="P0">E2E: Navigate to /assessment → verify intro text displays, all 4 skill categories visible, 5-10 minute estimate shown, "Start Assessment" and "Skip for Now" buttons present</test>
+      <test acId="5.1.1" priority="P0">E2E: Click "Start Assessment" → navigate to /assessment/pattern-recognition (first skill)</test>
+      <test acId="5.1.1" priority="P1">E2E: Click "Skip for Now" → navigate to /train (training module browser)</test>
+      <test acId="5.1.2" priority="P1">Unit: checkAssessmentStatus() with completed assessment → returns { status: 'completed', lastDate: Date }</test>
+      <test acId="5.1.2" priority="P1">E2E: With completed assessment in Dexie → page shows "Retake Assessment" button with last date (e.g., "Last taken: 3 days ago")</test>
+      <test acId="5.1.3" priority="P1">Unit: checkAssessmentStatus() with incomplete assessment → returns { status: 'incomplete', skillsCompleted: ['pattern-recognition', 'color-discrimination'] }</test>
+      <test acId="5.1.3" priority="P1">E2E: With incomplete assessment → page shows "Continue Assessment" button with progress indicator (e.g., "2 of 4 skills completed")</test>
+      <test acId="5.1.3" priority="P1">E2E: Click "Continue Assessment" → navigate to next incomplete skill (/assessment/mental-rotation)</test>
+      <test acId="5.1.4" priority="P1">Component: Assessment Hub uses main app layout (header, nav, footer present)</test>
+      <test acId="5.1.4" priority="P2">E2E: Page is responsive on mobile (375px): content stacks vertically, buttons full-width, text readable</test>
+      <test acId="5.1.4" priority="P2">E2E: Page is responsive on tablet (768px): buttons side-by-side if space available</test>
+      <test acId="5.1.4" priority="P2">E2E: Page is responsive on desktop (1200px+): content centered, max-width applied, optimal line length</test>
+      <test acId="5.1.5" priority="P2">Component: Intro text explains assessment purpose ("identify strengths/weaknesses for personalized training")</test>
+      <test acId="5.1.5" priority="P2">Component: Each skill category has brief description (1-2 sentences)</test>
+      <test acId="5.1.1" priority="P1">Unit: getNextAssessmentSkill(['pattern-recognition']) → returns 'color-discrimination'</test>
+      <test acId="5.1.1" priority="P1">Unit: getNextAssessmentSkill([]) → returns 'pattern-recognition'</test>
+      <test acId="5.1.1" priority="P1">Unit: getNextAssessmentSkill(['pattern-recognition', 'color-discrimination', 'mental-rotation', 'visual-search']) → returns null</test>
+      <test acId="5.1.1" priority="P0">Component: Page loads with skeleton/loading state while Dexie query completes</test>
+      <test acId="5.1.1" priority="P1">Component: Loading state disappears once assessment status determined (no layout shift)</test>
+      <test acId="5.1.1" priority="P0">Unit: checkAssessmentStatus() with no assessments → returns { status: 'none' }</test>
+      <test acId="5.1.1" priority="P1">E2E: First-time user sees "Start Assessment" button (no previous assessments)</test>
+    </ideas>
+  </tests>
+</story-context>
