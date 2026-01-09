@@ -184,7 +184,8 @@ export async function queueGuestDataForSync(userId: string): Promise<void> {
       table: 'sessions',
       recordId: s.id,
       payload: s as unknown,
-      createdAt: new Date(),
+      createdAt: new Date().toISOString(),
+      synced: false,
       attempts: 0,
     })),
     ...progressRecords.map((p) => ({
@@ -193,7 +194,8 @@ export async function queueGuestDataForSync(userId: string): Promise<void> {
       table: 'progress',
       recordId: p.id,
       payload: p as unknown,
-      createdAt: new Date(),
+      createdAt: new Date().toISOString(),
+      synced: false,
       attempts: 0,
     })),
     ...achievements.map((a) => ({
@@ -202,7 +204,8 @@ export async function queueGuestDataForSync(userId: string): Promise<void> {
       table: 'achievements',
       recordId: a.id,
       payload: a as unknown,
-      createdAt: new Date(),
+      createdAt: new Date().toISOString(),
+      synced: false,
       attempts: 0,
     })),
   ];

@@ -289,7 +289,8 @@ export const useTrainingStore = create<TrainingState>()((set, get) => ({
         table: 'sessions',
         recordId: sessionId,
         payload: null,
-        createdAt: new Date(),
+        createdAt: new Date().toISOString(),
+        synced: false,
         attempts: 0,
       });
     } catch (error) {
@@ -345,7 +346,8 @@ export const useTrainingStore = create<TrainingState>()((set, get) => ({
         table: 'sessions',
         recordId: sessionId,
         payload: null,
-        createdAt: new Date(),
+        createdAt: new Date().toISOString(),
+        synced: false,
         attempts: 0,
       });
 

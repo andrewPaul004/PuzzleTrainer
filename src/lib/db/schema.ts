@@ -64,15 +64,35 @@ export interface RoundResult {
  * Assessment
  * Skill assessment results
  * Comprehensive evaluation across all skills
+ * Story 5.2: Extended with exerciseResults, startedAt, and status for progress tracking
  */
 export interface Assessment {
   id: string; // UUID
   userId: string; // Reference to User.id
+  startedAt: Date; // When assessment was started (Story 5.2)
   completedAt?: Date; // Optional - undefined for incomplete assessments
   skillScores: Record<string, number>; // skillId -> score (0-100)
   weakestSkills: string[]; // Array of skillIds, sorted by weakness
   recommendations: string[]; // Array of recommended moduleIds
+  exerciseResults?: ExerciseResult[]; // Raw exercise data (Story 5.2)
+  status?: 'in-progress' | 'completed'; // Assessment status (Story 5.2)
   synced: boolean; // Has this been synced to Supabase?
+}
+
+/**
+ * ExerciseResult
+ * Result from a single exercise within an assessment
+ * Story 5.2: Assessment Exercise Flow
+ */
+export interface ExerciseResult {
+  skillId: string; // e.g., "pattern-recognition"
+  exerciseType: string; // e.g., "fragment-matching"
+  accuracy: number; // 0-100 (percentage correct)
+  averageResponseTime: number; // milliseconds
+  roundResults: {
+    correct: boolean;
+    responseTime: number;
+  }[];
 }
 
 /**
@@ -115,6 +135,7 @@ export interface SyncOperation {
   table: string; // Table name (users, sessions, etc.)
   recordId: string; // ID of the record to sync
   payload: unknown; // The data to sync (serialized entity)
-  createdAt: Date; // When the operation was queued
-  attempts: number; // Number of sync attempts (for retry logic)
+  createdAt: string; // ISO string - When the operation was queued
+  synced: boolean; // Has this operation been synced?
+  attempts?: number; // Number of sync attempts (for retry logic)
 }

@@ -20,6 +20,7 @@ import { toast } from 'sonner';
 const navigationItems = [
   { name: 'Dashboard', href: '/dashboard' },
   { name: 'Train', href: '/train' },
+  { name: 'Assessment', href: '/assessment' },
   { name: 'Progress', href: '/progress' },
   { name: 'Profile', href: '/profile' },
 ];

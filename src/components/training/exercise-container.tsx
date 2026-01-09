@@ -38,6 +38,8 @@ export interface ExerciseContainerProps {
   children: React.ReactNode;
   /** Is timer paused? */
   isPaused?: boolean;
+  /** Assessment mode - disables feedback and changes exit message */
+  assessmentMode?: boolean;
 }
 
 export function ExerciseContainer({
@@ -50,6 +52,7 @@ export function ExerciseContainer({
   onExit,
   children,
   isPaused = false,
+  assessmentMode = false,
 }: ExerciseContainerProps) {
   const [showExitDialog, setShowExitDialog] = useState(false);
 
@@ -69,8 +72,8 @@ export function ExerciseContainer({
         <Button
           variant="ghost"
           onClick={() => setShowExitDialog(true)}
-          data-testid="exit-button"
-          aria-label="Exit training session"
+          data-testid={assessmentMode ? 'exit-assessment-button' : 'exit-button'}
+          aria-label={assessmentMode ? 'Exit assessment' : 'Exit training session'}
         >
           <X className="w-5 h-5 mr-2" />
           Exit
@@ -105,10 +108,13 @@ export function ExerciseContainer({
       <Dialog open={showExitDialog} onOpenChange={setShowExitDialog}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Exit Training Session?</DialogTitle>
+            <DialogTitle>
+              {assessmentMode ? 'Exit Assessment?' : 'Exit Training Session?'}
+            </DialogTitle>
             <DialogDescription>
-              Your progress will be saved, but you won&apos;t earn XP for
-              incomplete sessions.
+              {assessmentMode
+                ? 'Your progress will be saved.'
+                : "Your progress will be saved, but you won't earn XP for incomplete sessions."}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
@@ -117,14 +123,14 @@ export function ExerciseContainer({
               onClick={() => setShowExitDialog(false)}
               data-testid="cancel-exit"
             >
-              Cancel
+              {assessmentMode ? 'Continue Assessment' : 'Cancel'}
             </Button>
             <Button
               variant="destructive"
               onClick={handleExitConfirm}
               data-testid="confirm-exit"
             >
-              Exit Session
+              {assessmentMode ? 'Exit' : 'Exit Session'}
             </Button>
           </DialogFooter>
         </DialogContent>

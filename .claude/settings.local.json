@@ -90,7 +90,9 @@
       "Bash(timeout 30 cat:*)",
       "Bash(tasklist:*)",
       "Bash(python:*)",
-      "Bash(timeout 90 tail:*)"
+      "Bash(timeout 90 tail:*)",
+      "Bash(timeout 30 bash:*)",
+      "Bash(del \"C:\\\\Users\\\\AndrewPaul\\\\source\\\\repos\\\\PuzzleTrainer\\\\tests\\\\unit\\\\utils\\\\assessment-exercise-helpers-new.test.ts\")"
     ],
     "deny": [],
     "ask": []

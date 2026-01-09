@@ -46,6 +46,7 @@ export const createSkillProgress = (
 export interface AssessmentData {
   id: string;
   userId: string;
+  startedAt: Date;
   completedAt: Date;
   skillScores: Record<string, number>; // skillId -> score (0-100)
   weakestSkills: string[]; // Array of skillIds, sorted by weakness
@@ -55,21 +56,26 @@ export interface AssessmentData {
 
 export const createAssessment = (
   overrides: Partial<AssessmentData> = {}
-): AssessmentData => ({
-  id: faker.string.uuid(),
-  userId: faker.string.uuid(),
-  completedAt: faker.date.recent({ days: 30 }),
-  skillScores: {
-    'pattern-recognition': faker.number.int({ min: 40, max: 80 }),
-    'mental-rotation': faker.number.int({ min: 40, max: 80 }),
-    'color-discrimination': faker.number.int({ min: 50, max: 90 }),
-    'visual-search': faker.number.int({ min: 50, max: 90 }),
-  },
-  weakestSkills: ['pattern-recognition', 'mental-rotation'],
-  recommendations: ['pattern-recognition', 'mental-rotation'], // Default recommendations
-  synced: false,
-  ...overrides,
-});
+): AssessmentData => {
+  const completedAt = faker.date.recent({ days: 30 });
+  const startedAt = new Date(completedAt.getTime() - 30 * 60 * 1000); // 30 minutes before completion
+  return {
+    id: faker.string.uuid(),
+    userId: faker.string.uuid(),
+    startedAt,
+    completedAt,
+    skillScores: {
+      'pattern-recognition': faker.number.int({ min: 40, max: 80 }),
+      'mental-rotation': faker.number.int({ min: 40, max: 80 }),
+      'color-discrimination': faker.number.int({ min: 50, max: 90 }),
+      'visual-search': faker.number.int({ min: 50, max: 90 }),
+    },
+    weakestSkills: ['pattern-recognition', 'mental-rotation'],
+    recommendations: ['pattern-recognition', 'mental-rotation'], // Default recommendations
+    synced: false,
+    ...overrides,
+  };
+};
 
 /**
  * Creates multiple skill progress records for a user

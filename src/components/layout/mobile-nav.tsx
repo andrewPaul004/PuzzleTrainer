@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Dumbbell, TrendingUp, User } from 'lucide-react';
+import { Home, Dumbbell, TrendingUp, User, ClipboardCheck } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useUserStore } from '@/lib/stores/user-store';
 
@@ -18,6 +18,7 @@ import { useUserStore } from '@/lib/stores/user-store';
 const navigationItems = [
   { name: 'Dashboard', href: '/dashboard', icon: Home },
   { name: 'Train', href: '/train', icon: Dumbbell },
+  { name: 'Assessment', href: '/assessment', icon: ClipboardCheck },
   { name: 'Progress', href: '/progress', icon: TrendingUp },
   { name: 'Profile', href: '/profile', icon: User },
 ];

@@ -1,0 +1,465 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id="5-2-assessment-exercise-flow" v="1.0">
+  <metadata>
+    <epicId>5</epicId>
+    <storyId>2</storyId>
+    <title>Assessment Exercise Flow</title>
+    <status>drafted</status>
+    <generatedAt>2026-01-09</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/5-2-assessment-exercise-flow.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user</asA>
+    <iWant>to complete a series of diagnostic exercises across all skill categories</iWant>
+    <soThat>my cognitive strengths and weaknesses can be accurately measured and I receive personalized training recommendations</soThat>
+    <tasks>
+      <task n="1">Create Assessment Skill Exercise Page (AC: 1, 2)</task>
+      <task n="2">Implement Exercise Generator Integration (AC: 1, 2)</task>
+      <task n="3">Create Assessment Progress Tracking (AC: 3, 5)</task>
+      <task n="4">Create Assessment Progress Component (AC: 3)</task>
+      <task n="5">Modify Exercise Components for Assessment Mode (AC: 2, 4)</task>
+      <task n="6">Implement Exercise Completion Flow (AC: 1, 3)</task>
+      <task n="7">Implement Exit Functionality (AC: 5)</task>
+      <task n="8">Create Assessment Navigation Helper (AC: 1)</task>
+      <task n="9">Add Navigation Link to Assessment (AC: deferred from 5.1)</task>
+      <task n="10">Unit Tests for Assessment Helpers (AC: 1, 2, 3)</task>
+      <task n="11">Component Tests for Assessment Exercise Page (AC: 1, 2, 4)</task>
+      <task n="12">E2E Tests for Assessment Flow (AC: 1, 2, 3, 4, 5)</task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <ac id="AC-5.2.1">
+      <title>User completes 2-3 exercises per skill category</title>
+      <description>Given I start the assessment from the assessment hub, when I work through the assessment, then I complete exactly 2 exercises for each of the 4 skill categories (Pattern Recognition, Color Discrimination, Mental Rotation, Visual Search), and each exercise uses existing exercise generators from Epic 3-4, and all exercises use medium difficulty as baseline, and total assessment time is 5-10 minutes</description>
+    </ac>
+    <ac id="AC-5.2.2">
+      <title>Exercises are simplified versions of training exercises</title>
+      <description>Given I am in an assessment exercise, when the exercise loads, then the exercise reuses the generator from the corresponding training module, and the exercise parameters are set to medium difficulty, and the exercise has appropriate time limits per exercise type, and the exercise follows the same interaction patterns as training mode</description>
+    </ac>
+    <ac id="AC-5.2.3">
+      <title>Progress bar shows overall assessment completion</title>
+      <description>Given I am working through the assessment, when I complete each exercise, then I see a progress indicator showing "X of 8 exercises" or "Skill Y of 4", and the progress bar updates after each exercise completion, and I can see which skill category I'm currently assessing, and progress is persistent (saved to Dexie after each exercise)</description>
+    </ac>
+    <ac id="AC-5.2.4">
+      <title>No score displayed during assessment</title>
+      <description>Given I am in an assessment exercise, when I complete a round, then I do NOT see whether I answered correctly or incorrectly, and I do NOT see my current score or accuracy, and I do NOT receive visual/audio feedback per round, and this reduces pressure and prevents gaming the assessment</description>
+    </ac>
+    <ac id="AC-5.2.5">
+      <title>Exit option saves partial progress</title>
+      <description>Given I am in the middle of an assessment, when I click the "Exit" button, then I see a confirmation dialog "Exit assessment? Your progress will be saved.", and if I confirm, partial progress is saved to Dexie, and I am navigated back to /assessment, and when I return, I can continue from where I left off (AC-5.1.3)</description>
+    </ac>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/prd.md</path>
+        <title>Product Requirements Document</title>
+        <section>FR7-13: Skill Assessment</section>
+        <snippet>FR7: Users can take a comprehensive skill assessment quiz. FR8: Assessment covers all major cognitive skill categories (visual, spatial, memory, executive function). FR9: System calculates skill scores and identifies top weaknesses. FR10: Users can view detailed assessment results with skill breakdown.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>System Architecture</title>
+        <section>Assessment routes and Exercise components</section>
+        <snippet>Assessment exercise route: `src/app/(main)/assessment/[skillId]/page.tsx`. Dynamic route with skillId param. Reuse ExerciseContainer from Epic 3 with assessmentMode prop. Dexie saves progress after each exercise. No audio/visual feedback in assessment mode.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-5.md</path>
+        <title>Epic Technical Specification: Skill Assessment System</title>
+        <section>AC-5.2, Assessment Exercise Page, Exercise Generator Wrappers, Assessment Flow</section>
+        <snippet>AC-5.2: User completes 2-3 exercises per skill category. Each exercise is simplified version of training exercises. Progress bar shows overall assessment completion. No score displayed during assessment. "Exit" option saves partial progress. Assessment Exercise Mapping: generateAssessmentExercise(skillId, exerciseNumber) with fixed 'medium' difficulty. Assessment Flow: For each skill (4 skills total), generate 2-3 exercises, run exercise (timed), store results, save Assessment to Dexie, navigate to /assessment/results.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/5-1-assessment-hub-introduction.md</path>
+        <title>Story 5.1: Assessment Hub Introduction (Done)</title>
+        <section>Learnings from Previous Story, Assessment Helper Functions, Files Created</section>
+        <snippet>Assessment Helper Functions: checkAssessmentStatus(userId) returns {status, lastDate?, skillsCompleted?}. getNextAssessmentSkill(completedSkills) returns first skill not in completedSkills array. Assessment Progress Component: assessment-progress-indicator.tsx shows "X of Y skills completed" with checkmarks. Dexie Patterns: useLiveQuery with defaultValue for loading states. User store: useUserStore(s => s.user.id) for current user. Extends: src/lib/utils/assessment-helpers.ts with exercise helpers, src/components/assessment/ with assessment-progress.tsx (exercise-level, not skill-level).</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-3.md</path>
+        <title>Epic 3: Training Framework & First Module</title>
+        <section>ExerciseContainer component, Exercise feedback system</section>
+        <snippet>ExerciseContainer at src/components/training/exercise-container.tsx. Exercise flow: countdown → exercise rounds → completion. Timer, round counter, exit button patterns established. Add assessmentMode prop to disable feedback. FeedbackFlash shows green/red on correct/incorrect. Audio plays on each answer. DISABLE in assessment mode: No feedback to reduce pressure.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-4.md</path>
+        <title>Epic 4: Additional Training Modules</title>
+        <section>Exercise Generators</section>
+        <snippet>Pattern Recognition: FragmentMatching, FindThePiece generators. Color Discrimination: GradientSorting, OddColorOut generators. Mental Rotation: SameOrDifferent, AngleMatching generators. Visual Search: TargetFinding, ColorHunt generators. REUSE: All generators at medium difficulty.</snippet>
+      </doc>
+    </docs>
+    <code>
+      <artifact>
+        <path>src/lib/utils/assessment-helpers.ts</path>
+        <kind>service</kind>
+        <symbol>checkAssessmentStatus</symbol>
+        <lines>53-85</lines>
+        <reason>Existing helper to check user's assessment history and determine current status. REUSE in 5.2 to check for incomplete assessment on exercise page load. Returns {status, lastDate?, skillsCompleted?}.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/utils/assessment-helpers.ts</path>
+        <kind>service</kind>
+        <symbol>getNextAssessmentSkill</symbol>
+        <lines>102-112</lines>
+        <reason>Existing helper to navigate between skills. REUSE in 5.2: Pass completedSkills array, returns next skill ID or null if all complete. Skill order: ['pattern-recognition', 'color-discrimination', 'mental-rotation', 'visual-search'].</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/utils/assessment-helpers.ts</path>
+        <kind>service</kind>
+        <symbol>ASSESSMENT_SKILL_ORDER</symbol>
+        <lines>28-33</lines>
+        <reason>Constants for assessment skill sequence. Use this in Task 8 (assessment navigation helper) and throughout assessment flow to ensure consistent skill order.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/training/exercise-container.tsx</path>
+        <kind>component</kind>
+        <symbol>ExerciseContainer</symbol>
+        <lines>43-134</lines>
+        <reason>Full-screen exercise wrapper with timer, round counter, and exit button. MODIFY in Task 5 to add assessmentMode prop that disables feedback flash and audio. Current structure: top bar with controls, center content area, exit dialog. Reuse in assessment exercise page with assessmentMode=true.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/db/schema.ts</path>
+        <kind>type</kind>
+        <symbol>Assessment</symbol>
+        <lines>68-76</lines>
+        <reason>Assessment entity interface already defined. Fields: id, userId, completedAt?, skillScores (Record), weakestSkills (array), recommendations (array), synced. EXTEND in Task 3 to add exerciseResults array per AC-5.2.5. Interface matches Dexie assessments table from Story 1.4.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/db/schema.ts</path>
+        <kind>type</kind>
+        <symbol>RoundResult</symbol>
+        <lines>55-61</lines>
+        <reason>Round result entity already defined. Fields: roundNumber, correct, responseTimeMs, timestamp, exerciseType?. Use in Task 3 to store exercise results during assessment. Each exercise produces array of RoundResult.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/assessment/assessment-progress-indicator.tsx</path>
+        <kind>component</kind>
+        <symbol>AssessmentProgressIndicator</symbol>
+        <reason>Existing component from Story 5.1. Shows "X of Y skills completed" with checkmarks. ADAPT in Task 4: Create new assessment-progress.tsx for exercise-level progress (X of 8 exercises) instead of skill-level. Component pattern and styling reference.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/exercises/pattern-recognition/generator.ts</path>
+        <kind>service</kind>
+        <symbol>FragmentMatchingGenerator, FindThePieceGenerator</symbol>
+        <reason>Exercise generators for pattern recognition. REUSE in Task 2: Import and call at medium difficulty in getAssessmentExercise helper. Generate 10 rounds per exercise type per AC-5.2.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/exercises/color-discrimination/generator.ts</path>
+        <kind>service</kind>
+        <symbol>GradientSortingGenerator, OddColorOutGenerator</symbol>
+        <reason>Exercise generators for color discrimination. REUSE in Task 2: Import and call at medium difficulty. Generate 10 rounds per exercise type.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/exercises/mental-rotation/generator.ts</path>
+        <kind>service</kind>
+        <symbol>SameOrDifferentGenerator, AngleMatchingGenerator</symbol>
+        <reason>Exercise generators for mental rotation. REUSE in Task 2: Import and call at medium difficulty. Generate 10 rounds per exercise type.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/exercises/visual-search/generator.ts</path>
+        <kind>service</kind>
+        <symbol>TargetFindingGenerator, ColorHuntGenerator</symbol>
+        <reason>Exercise generators for visual search. REUSE in Task 2: Import and call at medium difficulty. Generate 10 rounds per exercise type.</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/(main)/assessment/page.tsx</path>
+        <kind>page</kind>
+        <symbol>Assessment Hub Page</symbol>
+        <reason>Assessment hub page exists from Story 5.1. Check if incomplete assessment exists (Story 5.1 AC-5.1.3) in Task 3: loadIncompleteAssessment(userId). Route params: /assessment/[skillId] for exercise page created in Task 1.</reason>
+      </artifact>
+    </code>
+    <dependencies>
+      <node>
+        <name>next</name>
+        <version>^16.0.10</version>
+        <reason>App Router with dynamic routes [skillId], Server Components for page.tsx</reason>
+      </node>
+      <node>
+        <name>react</name>
+        <version>^19.2.3</version>
+        <reason>Components, hooks, state management for assessment page</reason>
+      </node>
+      <node>
+        <name>dexie</name>
+        <version>^4.2.1</version>
+        <reason>IndexedDB wrapper for saving assessment progress after each exercise (Task 3). Tables: assessments, syncQueue.</reason>
+      </node>
+      <node>
+        <name>dexie-react-hooks</name>
+        <version>^4.2.0</version>
+        <reason>useLiveQuery for reactive assessment state (Task 3). useQuery for loading incomplete assessment.</reason>
+      </node>
+      <node>
+        <name>zustand</name>
+        <version>^5.0.9</version>
+        <reason>useUserStore(s => s.user.id) to get current user ID for Dexie queries (Task 1).</reason>
+      </node>
+      <node>
+        <name>@radix-ui/react-progress</name>
+        <version>^1.1.8</version>
+        <reason>Progress indicator for assessment progress bar (Task 4). shadcn/ui Progress component wraps this.</reason>
+      </node>
+      <node>
+        <name>lucide-react</name>
+        <version>^0.561.0</version>
+        <reason>Icons for assessment progress, exit button, navigation (Task 9).</reason>
+      </node>
+      <node>
+        <name>date-fns</name>
+        <version>^4.1.0</version>
+        <reason>Format assessment timestamps in results, calculate assessment duration.</reason>
+      </node>
+      <node>
+        <name>framer-motion</name>
+        <version>^12.23.26</version>
+        <reason>Animations for progress bar updates, page transitions between skills (Task 6).</reason>
+      </node>
+      <node>
+        <name>sonner</name>
+        <version>^2.0.7</version>
+        <reason>Toast notifications for exit confirmation, assessment completion (Task 7).</reason>
+      </node>
+      <node>
+        <name>@testing-library/react</name>
+        <version>latest</version>
+        <reason>Component tests for assessment page and progress indicator (Task 11).</reason>
+      </node>
+      <node>
+        <name>vitest</name>
+        <version>^2.0.0</version>
+        <reason>Unit tests for assessment helpers (Task 10). Run with: npm run test</reason>
+      </node>
+      <node>
+        <name>@playwright/test</name>
+        <version>^1.40.0</version>
+        <reason>E2E tests for full assessment flow (Task 12). Run with: npm run test:e2e</reason>
+      </node>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>
+      <title>TypeScript Strict Mode</title>
+      <description>All new code must pass TypeScript strict mode with zero errors. Required for production build. Use proper types for all props, state, and function returns.</description>
+      <source>CLAUDE.md</source>
+    </constraint>
+    <constraint>
+      <title>Assessment Mode - No Feedback</title>
+      <description>When assessmentMode=true, disable all feedback: no green/red flash (FeedbackFlash), no audio feedback, no score display, no "Session Complete" screen. Silent progression between exercises to reduce pressure and prevent gaming. Task 5.</description>
+      <source>AC-5.2.4, Tech Spec lines 262-263</source>
+    </constraint>
+    <constraint>
+      <title>Medium Difficulty Only</title>
+      <description>All assessment exercises must use difficulty='medium' (fixed, not configurable). Task 2: Always call generators with 'medium' in getAssessmentExercise helper. Task 5: Ignore difficulty selector component, force medium for assessment mode.</description>
+      <source>AC-5.2.2, Tech Spec lines 148-149</source>
+    </constraint>
+    <constraint>
+      <title>Progress Persistence</title>
+      <description>Save assessment progress to Dexie after EACH exercise completion (not just at end). Task 3: saveAssessmentProgress() must write after every exercise. Enables resume functionality if user closes browser or crashes.</description>
+      <source>AC-5.2.3, AC-5.2.5, Tech Spec lines 310-313</source>
+    </constraint>
+    <constraint>
+      <title>Exercise Result Tracking</title>
+      <description>Collect round results (correct/incorrect, responseTime) during all exercises but do NOT display to user. Store in assessment state, save to Dexie. Use for Task 3 (scoring algorithm in Story 5.3). Task 5: ExerciseContainer must collect results even in assessmentMode=true.</description>
+      <source>AC-5.2.2, AC-5.2.4, Tech Spec lines 82-90</source>
+    </constraint>
+    <constraint>
+      <title>Exit Dialog Pattern</title>
+      <description>Task 7: Use shadcn/ui Dialog component (like ExerciseContainer exit dialog). Text: "Exit assessment? Your progress will be saved." Buttons: "Continue Assessment" (cancel), "Exit" (confirm). Save to Dexie and navigate to /assessment on confirm.</description>
+      <source>AC-5.2.5, ExerciseContainer lines 105-131</source>
+    </constraint>
+    <constraint>
+      <title>Component Naming & File Structure</title>
+      <description>Use kebab-case for file names (e.g., assessment-progress.tsx), PascalCase for components (AssessmentProgress). Co-locate tests with components: assessment-progress.test.tsx. Follow pattern from existing assessment components (assessment-progress-indicator.tsx).</description>
+      <source>CLAUDE.md Architecture section</source>
+    </constraint>
+    <constraint>
+      <title>Testing Requirements</title>
+      <description>Task 10-12: Unit tests for helpers (@P1 priority), component tests for page (@P1), E2E tests for full flow (@P0). All ACs must have mapped test scenarios. Target: 100% test coverage for pure functions, 80%+ for components. Run: npm run test && npm run test:e2e</description>
+      <source>Tech Spec lines 540-548</source>
+    </constraint>
+    <constraint>
+      <title>Route Params & Dynamic Routes</title>
+      <description>Task 1: Create src/app/(main)/assessment/[skillId]/page.tsx with Next.js dynamic route. Extract skillId from route params. Validate skillId is one of: pattern-recognition, color-discrimination, mental-rotation, visual-search. Throw 404 if invalid (Task 1.4).</description>
+      <source>Architecture lines 83-84, Tech Spec lines 55-66</source>
+    </constraint>
+    <constraint>
+      <title>Dexie Query Pattern</title>
+      <description>Task 3: Load incomplete assessment using Dexie query pattern from Story 5.1. Example: db.assessments.where('userId').equals(userId).first(). Use await for queries. Catch errors gracefully. Pattern: Load → Check status → Load exercise results → Continue from last skill.</description>
+      <source>assessment-helpers.ts lines 55-59, Schema lines 68-76</source>
+    </constraint>
+    <constraint>
+      <title>Skill Sequence Order</title>
+      <description>Task 8: Use ASSESSMENT_SKILL_ORDER constant from assessment-helpers.ts: ['pattern-recognition', 'color-discrimination', 'mental-rotation', 'visual-search']. Maintain this order in navigation, never shuffle or randomize.</description>
+      <source>assessment-helpers.ts lines 28-33</source>
+    </constraint>
+    <constraint>
+      <title>Path Aliases</title>
+      <description>Always use @/ imports (e.g., @/components/ui/button, @/lib/db). Never use relative imports (../../). Configured in tsconfig.json.</description>
+      <source>CLAUDE.md</source>
+    </constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>ExerciseContainerProps</name>
+      <kind>React component props interface</kind>
+      <signature>
+        {
+          moduleId: string;
+          difficulty: 'easy' | 'medium' | 'hard';
+          currentRound: number;
+          totalRounds: number;
+          timerSeconds: number;
+          onTimerComplete: () => void;
+          onExit: () => void;
+          children: React.ReactNode;
+          isPaused?: boolean;
+          assessmentMode?: boolean; // NEW in Task 5
+        }
+      </signature>
+      <path>src/components/training/exercise-container.tsx</path>
+      <reason>Primary exercise container for assessment. Task 5: Add assessmentMode prop to disable feedback. When true: no FeedbackFlash, no audio, no score display, no session-complete screen.</reason>
+    </interface>
+    <interface>
+      <name>Assessment</name>
+      <kind>Data entity interface</kind>
+      <signature>
+        {
+          id: string;
+          userId: string;
+          completedAt?: Date;
+          skillScores: Record&lt;string, number&gt;;
+          weakestSkills: string[];
+          recommendations: string[];
+          exerciseResults?: ExerciseResult[]; // ADD in Task 3
+          synced: boolean;
+        }
+      </signature>
+      <path>src/lib/db/schema.ts</path>
+      <reason>Dexie assessment entity. Task 3: Extend with exerciseResults array to store per-exercise accuracy and speed for scoring (Story 5.3). Matches Dexie assessments table.</reason>
+    </interface>
+    <interface>
+      <name>ExerciseResult</name>
+      <kind>Data entity interface (nested in Assessment)</kind>
+      <signature>
+        {
+          skillId: string;
+          exerciseType: string;
+          accuracy: number; // 0-100
+          averageResponseTime: number; // milliseconds
+          roundResults: { correct: boolean; responseTime: number; }[];
+        }
+      </signature>
+      <path>Tech Spec lines 82-90 (ADD to schema.ts in Task 3)</path>
+      <reason>Store exercise-specific results. One per exercise (8 total per assessment: 2 per skill × 4 skills). Used in Task 3 for progress saving, and in Story 5.3 for skill score calculation.</reason>
+    </interface>
+    <interface>
+      <name>AssessmentStatus</name>
+      <kind>Helper result interface</kind>
+      <signature>
+        {
+          status: 'none' | 'completed' | 'incomplete';
+          lastDate?: Date;
+          skillsCompleted?: string[];
+        }
+      </signature>
+      <path>src/lib/utils/assessment-helpers.ts lines 18-22</path>
+      <reason>Returned by checkAssessmentStatus(userId). Used in Task 1: Check for incomplete assessment on exercise page load. If status='incomplete', load last incomplete assessment and resume from skillsCompleted.</reason>
+    </interface>
+    <interface>
+      <name>getAssessmentExercise(skillId, exerciseNumber)</name>
+      <kind>Function signature (CREATE in Task 2)</kind>
+      <signature>
+        function getAssessmentExercise(
+          skillId: 'pattern-recognition' | 'color-discrimination' | 'mental-rotation' | 'visual-search',
+          exerciseNumber: 1 | 2
+        ): Exercise
+      </signature>
+      <path>src/lib/utils/assessment-helpers.ts (ADD in Task 2)</path>
+      <reason>Helper to map skill ID and exercise number to appropriate generator. Task 2: Import generators from Epic 3-4, always call with difficulty='medium', return Exercise interface (from src/lib/exercises/types.ts). Mapping: pattern-recognition→FragmentMatching/FindThePiece, color-discrimination→GradientSorting/OddColorOut, mental-rotation→SameOrDifferent/AngleMatching, visual-search→TargetFinding/ColorHunt.</reason>
+    </interface>
+    <interface>
+      <name>saveAssessmentProgress(assessment)</name>
+      <kind>Function signature (CREATE in Task 3)</kind>
+      <signature>
+        async function saveAssessmentProgress(
+          assessment: Omit&lt;Assessment, 'id'&gt;
+        ): Promise&lt;string&gt;
+      </signature>
+      <path>src/lib/utils/assessment-helpers.ts (ADD in Task 3)</path>
+      <reason>Save assessment to Dexie and queue for sync. Called after each exercise completion. Task 3: Use db.assessments.add(), generate UUID for id, set synced=false, add to syncQueue. Return assessment ID.</reason>
+    </interface>
+    <interface>
+      <name>loadIncompleteAssessment(userId)</name>
+      <kind>Function signature (CREATE in Task 3)</kind>
+      <signature>
+        async function loadIncompleteAssessment(
+          userId: string
+        ): Promise&lt;Assessment | null&gt;
+      </signature>
+      <path>src/lib/utils/assessment-helpers.ts (ADD in Task 3)</path>
+      <reason>Load incomplete assessment from Dexie if exists. Task 1: Call on exercise page mount. If null, start fresh. If exists, use to resume from correct skill and exercise number.</reason>
+    </interface>
+    <interface>
+      <name>getNextAssessmentExercise(state)</name>
+      <kind>Function signature (CREATE in Task 8)</kind>
+      <signature>
+        function getNextAssessmentExercise(
+          state: AssessmentState
+        ): { skillId: string; exerciseNumber: 1 | 2 } | null
+      </signature>
+      <path>src/lib/utils/assessment-helpers.ts (ADD in Task 8)</path>
+      <reason>Determine next exercise after current completes. Task 6: If exerciseNumber=1, return {skillId, exerciseNumber: 2}. If exerciseNumber=2, get nextSkill via getNextAssessmentSkill(), return {nextSkill, 1} or null if all complete.</reason>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      All tests follow ATDD (Acceptance Test Driven Development) workflow: RED (fail) → GREEN (pass) → REFACTOR. Unit tests use Vitest (npm run test), component tests use React Testing Library, E2E tests use Playwright (npm run test:e2e). Test priorities: @P0 (critical), @P1 (high), @P2 (medium). All ACs must have mapped test scenarios with priorities. Target: 100% coverage for pure functions (helpers), 80%+ for components, 100% for E2E user journeys.
+    </standards>
+    <locations>
+      tests/unit/utils/assessment-exercise-helpers.test.ts (Task 10 helpers)
+      tests/component/assessment-exercise-page.test.tsx (Task 11 page)
+      tests/e2e/5-2-assessment-exercise-flow.spec.ts (Task 12 E2E)
+      Mock Dexie with fake-indexeddb (Task 10)
+      Mock exercise generators to return test data (Task 11)
+    </locations>
+    <ideas>
+      AC-5.2.1 [P0]: Complete full assessment (8 exercises across 4 skills), verify skill order maintained, verify total time ≤ 10 minutes
+      AC-5.2.1 [P1]: Each skill has exactly 2 exercises, verify exercise counts for each skill
+      AC-5.2.2 [P1]: Verify each exercise uses correct generator type (pattern-recognition→FragmentMatching/FindThePiece, etc.)
+      AC-5.2.2 [P1]: Verify all exercises use medium difficulty (not easy/hard)
+      AC-5.2.2 [P1]: Verify exercise uses correct time limits per exercise type
+      AC-5.2.3 [P0]: Progress bar updates after each exercise completion
+      AC-5.2.3 [P1]: Progress shows "Exercise X of 8" with correct numbers
+      AC-5.2.3 [P1]: Progress shows current skill name ("Assessing: Pattern Recognition", etc.)
+      AC-5.2.3 [P1]: Progress saved to Dexie after each exercise (verify with db.assessments query)
+      AC-5.2.4 [P0]: No green/red feedback flash during assessment exercises
+      AC-5.2.4 [P0]: No audio feedback during assessment (even if sound enabled in settings)
+      AC-5.2.4 [P0]: No score/accuracy display during exercises
+      AC-5.2.4 [P1]: No "Session Complete" screen between exercises
+      AC-5.2.5 [P1]: Exit button visible during assessment
+      AC-5.2.5 [P1]: Exit dialog shows confirmation text "Exit assessment? Your progress will be saved."
+      AC-5.2.5 [P1]: Exit saves current assessment state to Dexie
+      AC-5.2.5 [P1]: After exit, user navigates back to /assessment hub
+      AC-5.2.5 [P1]: Resume flow: Return to assessment, verify can continue from last skill (AC-5.1.3)
+      Unit tests [P1]: getAssessmentExercise() returns correct exercise type for each (skill, exerciseNumber) pair
+      Unit tests [P1]: getAssessmentExercise() always returns medium difficulty
+      Unit tests [P1]: getNextAssessmentExercise() handles within-skill transition (1→2)
+      Unit tests [P1]: getNextAssessmentExercise() handles between-skill transition (skill2.ex2→skill3.ex1)
+      Unit tests [P1]: getNextAssessmentExercise() returns null when assessment complete
+      Component tests [P1]: Assessment exercise page renders for valid skillId
+      Component tests [P1]: Progress bar displays correctly
+      Component tests [P1]: Exit dialog functionality (open, cancel, confirm)
+      Component tests [P1]: Exercise container respects assessmentMode prop (no feedback)
+      Integration tests [P1]: Full skill completion flow saves results to Dexie
+      Integration tests [P1]: Incomplete assessment can be loaded and resumed
+    </ideas>
+  </tests>
+
+</story-context>

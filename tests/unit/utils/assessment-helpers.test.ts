@@ -37,10 +37,12 @@ describe('checkAssessmentStatus', () => {
   });
 
   it('should return status "completed" with lastDate when assessment is complete', async () => {
+    const startedDate = new Date('2026-01-08T09:30:00Z');
     const completedDate = new Date('2026-01-08T10:00:00Z');
     const assessment: Assessment = {
       id: 'assessment-1',
       userId: testUserId,
+      startedAt: startedDate,
       completedAt: completedDate,
       skillScores: {
         'pattern-recognition': 75,
@@ -66,6 +68,7 @@ describe('checkAssessmentStatus', () => {
     const assessment: Assessment = {
       id: 'assessment-2',
       userId: testUserId,
+      startedAt: new Date('2026-01-08T09:00:00Z'),
       completedAt: undefined as any, // Assessment not complete
       skillScores: {
         'pattern-recognition': 75,
@@ -92,6 +95,7 @@ describe('checkAssessmentStatus', () => {
     const olderAssessment: Assessment = {
       id: 'assessment-old',
       userId: testUserId,
+      startedAt: new Date('2026-01-01T09:30:00Z'),
       completedAt: olderDate,
       skillScores: { 'pattern-recognition': 50 },
       weakestSkills: [],
@@ -102,6 +106,7 @@ describe('checkAssessmentStatus', () => {
     const newerAssessment: Assessment = {
       id: 'assessment-new',
       userId: testUserId,
+      startedAt: new Date('2026-01-08T09:30:00Z'),
       completedAt: newerDate,
       skillScores: { 'pattern-recognition': 80 },
       weakestSkills: [],
@@ -122,6 +127,7 @@ describe('checkAssessmentStatus', () => {
     const assessment: Assessment = {
       id: 'assessment-empty',
       userId: testUserId,
+      startedAt: new Date('2026-01-08T09:00:00Z'),
       completedAt: undefined as any,
       skillScores: {},
       weakestSkills: [],
