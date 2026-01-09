@@ -68,7 +68,7 @@ export interface RoundResult {
 export interface Assessment {
   id: string; // UUID
   userId: string; // Reference to User.id
-  completedAt: Date;
+  completedAt?: Date; // Optional - undefined for incomplete assessments
   skillScores: Record<string, number>; // skillId -> score (0-100)
   weakestSkills: string[]; // Array of skillIds, sorted by weakness
   recommendations: string[]; // Array of recommended moduleIds

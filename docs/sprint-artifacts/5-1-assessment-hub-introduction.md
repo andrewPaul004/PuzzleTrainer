@@ -457,6 +457,158 @@ Claude Sonnet 4.5 (claude-sonnet-4-5-20250929)
 
 ### File List
 
+---
+
+## Senior Developer Review (AI)
+
+**Reviewer:** Andrew
+**Date:** 2026-01-09
+**Outcome:** **CHANGES REQUESTED**
+
+**Justification:** 1 MEDIUM severity issue found (test assertion mismatch), 4 skipped E2E tests due to Dexie seeding patterns, and 1 deferred subtask without clear justification. No HIGH severity blockers, but test coverage gaps prevent full confidence in AC validation.
+
+### Summary
+
+Story 5.1 successfully implements the Assessment Hub with excellent code quality, proper architecture alignment, and strong unit/component test coverage (34/34 tests passing). However, E2E test coverage is incomplete (9/16 passing, 56%), with one @P0 test failing due to text assertion mismatch and 4 tests skipped due to implementation gaps (navigation link, Dexie seeding challenges).
+
+**Strengths:**
+- ✅ All core components implemented and working (page, progress indicator, helpers)
+- ✅ TypeScript strict mode with zero errors
+- ✅ Excellent unit test coverage (14/14 passing)
+- ✅ Strong component test coverage (20/20 passing)
+- ✅ Proper use of Dexie reactive queries (useLiveQuery pattern)
+- ✅ Responsive design with Tailwind breakpoints
+- ✅ Good separation of concerns and code organization
+
+**Issues Requiring Resolution:**
+1. **[MEDIUM]** AC-5.1.1 text mismatch: Test expects "cognitive strengths" but page says "cognitive strengths and weaknesses"
+2. **[MEDIUM]** Subtask 1.8 deferred without AC update: Navigation link missing but required by AC-5.1.4
+3. **[MEDIUM]** 4 E2E tests skipped (AC-5.1.2 retake, AC-5.1.3 continue scenarios)
+
+### Acceptance Criteria Coverage
+
+| AC# | Status | Evidence |
+|-----|--------|----------|
+| **AC-5.1.1** | **PARTIAL** | ✅ All elements present (intro, skills, time, buttons)<br>❌ Text mismatch: Test expects "cognitive strengths", page says "cognitive strengths and weaknesses" |
+| **AC-5.1.2** | **IMPLEMENTED** | ✅ Retake button, last date display, checkAssessmentStatus() logic<br>⚠️ E2E test skipped |
+| **AC-5.1.3** | **IMPLEMENTED** | ✅ Continue button, progress indicator, navigation to next skill<br>⚠️ E2E test skipped |
+| **AC-5.1.4** | **PARTIAL** | ✅ Main layout integration, responsive design<br>❌ Navigation link missing (deferred to 5.2) |
+| **AC-5.1.5** | **IMPLEMENTED** | ✅ Clear purpose, skill descriptions, time commitment, next steps |
+
+**SUMMARY:** 3 of 5 ACs fully implemented, 2 partially implemented
+
+### Task Completion Validation
+
+| Task | Verified | Notes |
+|------|----------|-------|
+| Task 1: Assessment Hub Page | ✅ | 7/8 subtasks complete, Subtask 1.8 deferred |
+| Task 2: Introduction Content | ✅ | All 8/8 subtasks complete |
+| Task 3: Assessment State Detection | ✅ | All 8/8 subtasks complete |
+| Task 4: Conditional UI | ✅ | All 6/6 subtasks complete |
+| Task 5: Progress Component | ✅ | All 11/11 subtasks complete |
+| Task 6: Navigation Logic | ✅ | All 9/9 subtasks complete |
+| Task 7: Loading/Error States | ⚠️ | 6/7 complete, error boundary deferred (acceptable) |
+| Task 8: Responsive Design | ✅ | All 6/6 subtasks complete |
+| Task 9: Unit Tests | ✅ | All 9/9 subtasks complete (14/14 tests passing) |
+| Task 10: Component Tests Hub | ✅ | All 12/12 subtasks complete (11/11 tests passing) |
+| Task 11: Component Tests Progress | ✅ | All 8/8 subtasks complete (9/9 tests passing) |
+| Task 12: E2E Tests | ⚠️ | All 15/15 subtasks complete BUT 1 test failing, 4 skipped |
+
+**Task Completion:** 11/12 tasks genuinely complete, 1 questionable (E2E tests have failures/skips)
+
+**False Completions:** 0 (all checked tasks are actually done)
+
+### Key Findings
+
+**HIGH SEVERITY:** None
+
+**MEDIUM SEVERITY:**
+
+1. **AC-5.1.1 Text Mismatch** (file: tests/e2e/5-1-assessment-hub.spec.ts:73, src/app/(main)/assessment/page.tsx:138)
+   - Test expects: "cognitive strengths"
+   - Implementation says: "cognitive strengths and weaknesses"
+   - Impact: @P0 E2E test failing
+   - Action: Update test OR change implementation text
+
+2. **Subtask 1.8 Deferred Without AC Update** (file: Story document line 61, AC line 189)
+   - "Verify navigation menu includes assessment link" marked as deferred to 5.2
+   - But AC-5.1.4 requires: "assessment hub is accessible from the main navigation menu"
+   - Impact: AC not fully satisfied, E2E test skipped
+   - Action: Add nav link now OR update AC to reflect deferral
+
+3. **4 E2E Tests Skipped** (file: tests/e2e/5-1-assessment-hub.spec.ts)
+   - Tests for retake, continue, and nav link are skipped
+   - Impact: Cannot verify these acceptance criteria end-to-end
+   - Action: Investigate Dexie seeding issues and either fix or document limitation
+
+**LOW SEVERITY:**
+
+4. **Error Boundary Deferred** - Acceptable for MVP
+5. **Test Timeouts** - Environmental issue, not code problem
+
+### Test Coverage and Gaps
+
+**Unit Tests:** ✅ EXCELLENT (14/14 passing)
+**Component Tests:** ✅ EXCELLENT (20/20 passing)
+**E2E Tests:** ⚠️ PARTIAL (9/16 passing, 3 failing, 4 skipped)
+
+**E2E Gaps:**
+- @P0 text assertion mismatch (MEDIUM priority)
+- AC-5.1.2 retake scenario (skipped)
+- AC-5.1.3 continue scenario (skipped)
+- AC-5.1.4 navigation link (skipped)
+
+### Architectural Alignment
+
+✅ **Excellent adherence to architecture patterns:**
+- Offline-first: useLiveQuery for Dexie reactive queries
+- Naming conventions: kebab-case files, PascalCase components, camelCase functions
+- shadcn/ui components: Proper Button, Card, Progress usage
+- TypeScript strict mode: All types defined, no errors
+- Responsive design: Tailwind classes (sm:, md:, lg:) used correctly
+- ATDD workflow: Tests written before implementation
+
+✅ **Security:**
+- User isolation in Dexie queries (checkAssessmentStatus filters by userId)
+- No PII exposure beyond user ID
+
+✅ **Best Practices:**
+- Excellent use of Dexie useLiveQuery with defaultValue pattern
+- Proper date-fns formatDistanceToNow() for user-friendly dates
+- Good component composition and separation of concerns
+
+### Action Items
+
+**Code Changes Required:**
+
+- [ ] **[MEDIUM]** Fix AC-5.1.1 text mismatch: Update test assertion to "cognitive strengths and weaknesses" OR change page.tsx:138 to "cognitive strengths" only [file: tests/e2e/5-1-assessment-hub.spec.ts:73 OR src/app/(main)/assessment/page.tsx:138]
+
+- [ ] **[MEDIUM]** Resolve Subtask 1.8 deferral: Add assessment link to navigation menu OR update AC-5.1.4 to clarify navigation link is Story 5.2 scope [file: Navigation components or AC document]
+
+- [ ] **[MEDIUM]** Fix or document skipped E2E tests: Investigate why 4 tests are skipped and either enable them or add test comments explaining deferral [file: tests/e2e/5-1-assessment-hub.spec.ts]
+
+**Advisory Notes:**
+
+- **Note:** Error boundary deferral (Subtask 7.5) is acceptable for MVP - can be added in future story
+- **Note:** Test timeouts in beforeEach hook are likely environmental - consider optimizing test setup
+- **Note:** Consider adding E2E test for incomplete assessment persistence once Dexie seeding is resolved
+
+### Comparison to Quality Standard (Story 4.7)
+
+| Metric | Story 4.7 | Story 5.1 | Status |
+|--------|-----------|-----------|--------|
+| TypeScript errors | 0 | 0 | ✅ MATCHES |
+| Unit tests | 100% passing | 100% passing (14/14) | ✅ MATCHES |
+| Component tests | 100% passing | 100% passing (20/20) | ✅ MATCHES |
+| E2E tests | 100% passing | 56% passing (9/16) | ⚠️ PARTIAL |
+| Production build | SUCCESS | Not verified | ❓ UNKNOWN |
+| Task completion | 100% genuine | 91% genuine (11/12) | ⚠️ PARTIAL |
+
+**Overall Assessment:** Story 5.1 meets quality bar for unit/component tests but falls short on E2E coverage.
+
+---
+
 ## Change Log
 
+- **2026-01-09:** Senior Developer Review notes appended (code-review workflow)
 - **2026-01-08:** Story 5.1 drafted by SM agent (create-story workflow)
