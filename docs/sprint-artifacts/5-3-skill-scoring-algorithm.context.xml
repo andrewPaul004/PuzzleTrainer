@@ -1,0 +1,334 @@
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>5</epicId>
+    <storyId>3</storyId>
+    <title>Skill Scoring Algorithm</title>
+    <status>ready-for-dev</status>
+    <generatedAt>2026-01-10</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/5-3-skill-scoring-algorithm.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>system</asA>
+    <iWant>to calculate skill scores from assessment performance data</iWant>
+    <soThat>users receive accurate feedback on their cognitive abilities and can identify specific areas for improvement</soThat>
+    <tasks>
+      - Task 1: Create Scoring Module (AC: #1, #6)
+      - Task 2: Implement Accuracy Scoring (AC: #2)
+      - Task 3: Implement Speed Scoring (AC: #3)
+      - Task 4: Implement Consistency Bonus (AC: #4)
+      - Task 5: Implement Main Scoring Function (AC: #1, #6)
+      - Task 6: Create Baseline Configuration (AC: #2, #3)
+      - Task 7: Integrate Scoring with Assessment Flow (AC: #5)
+      - Task 8: Unit Tests for Scoring Functions (AC: #6) @P1
+      - Task 9: Integration Tests for Assessment Scoring (AC: #5) @P1
+      - Task 10: Component Tests for Score Display (AC: #5) @P2
+      - Task 11: E2E Tests for Scoring Integration (AC: #5, #6) @P1
+      - Task 12: Documentation and Logging (AC: #6)
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <ac id="1">Skill score calculated 0-100 based on accuracy and speed: Given a user completes assessment exercises for a skill, when scores are calculated, then the skill score is a number from 0-100, and the score combines accuracy (70% weight) and speed (30% weight), and scores are normalized against expected performance baselines, and scoring is deterministic (same inputs produce same outputs)</ac>
+    <ac id="2">Accuracy component weighted 70%: Given exercise results with accuracy data, when the accuracy component is calculated, then accuracy component = (actual accuracy / 70% baseline) * 70, and the accuracy component is capped at 70 (maximum possible), and accuracy is the percentage of correct answers across all exercises for that skill, and accuracy baseline is 70% for medium difficulty</ac>
+    <ac id="3">Speed component weighted 30%: Given exercise results with response time data, when the speed component is calculated, then speed component = (5000ms baseline / actual avg response time) * 30, and the speed component is capped at 30 (maximum possible), and speed is the average response time across all exercises for that skill, and speed baseline is 5000ms for medium difficulty</ac>
+    <ac id="4">Consistency bonus for stable performance: Given exercise results with variance in performance, when consistency is evaluated, then a bonus of 0-5 points is added based on performance variance, and low variance (consistent performance) = +5 bonus, and high variance (inconsistent performance) = 0 bonus, and consistency is measured by coefficient of variation in round accuracy</ac>
+    <ac id="5">Scores stored per skill in Assessment record: Given skill scores have been calculated, when the assessment is saved to Dexie, then Assessment.skillScores is a Record&lt;string, number&gt; object, and each key is a skillId (e.g., 'pattern-recognition'), and each value is the calculated score (0-100), and scores persist across browser sessions</ac>
+    <ac id="6">Scoring is deterministic and testable: Given the same exercise results as input, when scores are calculated multiple times, then the output is identical every time, and scoring functions are pure (no side effects), and scoring logic is unit-testable with fixtures</ac>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-5.md</path>
+        <title>Epic 5 Technical Specification: Skill Assessment System</title>
+        <section>Overview (lines 1-14)</section>
+        <snippet>Epic 5 implements the Skill Assessment System that measures user performance across four cognitive skill categories (Pattern Recognition, Color Discrimination, Mental Rotation, Visual Search) to identify weaknesses and generate personalized training recommendations.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-5.md</path>
+        <title>Epic 5 Tech Spec</title>
+        <section>Skill Score Calculation Contract (lines 94-110)</section>
+        <snippet>SkillScoreInput with exerciseResults and expectedPerformance; SkillScoreOutput with score (0-100), accuracyComponent (0-70), speedComponent (0-30), consistencyBonus (0-5). Baselines: 70% accuracy, 5000ms speed.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-5.md</path>
+        <title>Epic 5 Tech Spec</title>
+        <section>Assessment Scoring API (lines 114-137)</section>
+        <snippet>calculateSkillScore(exerciseResults, expectedPerformance) → SkillScoreOutput; identifyWeaknesses(skillScores) → string[]; generateRecommendations(weakSkills) → string[]; Pure functions, no async operations, performance target &lt; 100ms.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-5.md</path>
+        <title>Epic 5 Tech Spec</title>
+        <section>Scoring Algorithm Sequence (lines 240-260)</section>
+        <snippet>Four-step algorithm: (1) Accuracy component = (actual / 0.7) * 70, capped at 70; (2) Speed component = (5000 / actual) * 30, capped at 30; (3) Consistency bonus 0-5 based on coefficient of variation; (4) Total = accuracy + speed + consistency, capped at 100.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-5.md</path>
+        <title>Epic 5 Tech Spec</title>
+        <section>Data Models: Assessment Entity (lines 69-92)</section>
+        <snippet>Assessment interface with skillScores: Record&lt;string, number&gt; mapping skillId to 0-100 scores; exerciseResults: ExerciseResult[] with accuracy and averageResponseTime per exercise; ExerciseResult has roundResults array with correct boolean and responseTime milliseconds.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-5.md</path>
+        <title>Epic 5 Tech Spec</title>
+        <section>Performance Requirements (lines 274-285)</section>
+        <snippet>Score calculation target: &lt; 100ms. Pure function, no async operations. Optimization: calculate once on results load, memoize chart data. Exercise generators reuse Epic 3-4 optimized implementations.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-5.md</path>
+        <title>Epic 5 Tech Spec</title>
+        <section>Test Strategy Summary (lines 529-590)</section>
+        <snippet>Unit tests [P0/P1]: Scoring algorithm accuracy, edge cases (all high/low, ties), determinism (same input → same output). Integration tests [P1]: Dexie persistence, exercise generation. E2E tests [P0/P1]: Complete assessment, verify results page, Dexie save. Test tools: Vitest (unit), Playwright (E2E), fake-indexeddb (mocking).</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture Document</title>
+        <section>Assessment Scoring Logic Location (from Schema notes)</section>
+        <snippet>Scoring logic in src/lib/utils/assessment-scoring.ts. Pure functions, no async operations. Target performance: &lt; 100ms for score calculation. Used after assessment completion (Story 5.2). Scores stored in Dexie Assessment entity.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/5-2-assessment-exercise-flow.md</path>
+        <title>Story 5.2: Assessment Exercise Flow (DEPENDENCY - Story DONE 2026-01-09)</title>
+        <section>Assessment Data Structures Created</section>
+        <snippet>Assessment interface with skillScores field (populated by Story 5.3); ExerciseResult[] with skillId, exerciseType, accuracy (0-100), averageResponseTime (ms), roundResults with correct/responseTime per round. Integration point: Story 5.3 groups exerciseResults by skillId and calculates scores.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/5-2-assessment-exercise-flow.md</path>
+        <title>Story 5.2: Assessment Exercise Flow</title>
+        <section>Assessment Completion Hook (lines 405-421)</section>
+        <snippet>In src/app/(main)/assessment/[skillId]/page.tsx around line 410-421: When isAssessmentComplete(state) returns true, call calculateSkillScore() for each skill, populate Assessment.skillScores, save to Dexie, navigate to /assessment/results.</snippet>
+      </doc>
+    </docs>
+    <code>
+      <file>
+        <path>src/lib/db/schema.ts</path>
+        <kind>database schema</kind>
+        <symbol>Assessment, ExerciseResult interfaces</symbol>
+        <lines>69-96</lines>
+        <reason>Defines Assessment interface with skillScores: Record&lt;string, number&gt; field (populated by Story 5.3) and ExerciseResult interface with accuracy, averageResponseTime, roundResults. Story 5.3 consumes ExerciseResult[] and produces skillScores Record.</reason>
+      </file>
+      <file>
+        <path>src/lib/utils/assessment-helpers.ts</path>
+        <kind>utility module</kind>
+        <symbol>ASSESSMENT_SKILL_ORDER, isAssessmentComplete, saveAssessmentProgress</symbol>
+        <lines>all</lines>
+        <reason>Story 5.2 functions that Story 5.3 integrates with. ASSESSMENT_SKILL_ORDER defines skill sequence (pattern-recognition, color-discrimination, mental-rotation, visual-search). isAssessmentComplete() checks if all skills done. saveAssessmentProgress() persists partial assessment to Dexie.</reason>
+      </file>
+      <file>
+        <path>src/lib/exercises/pattern-recognition/generator.ts</path>
+        <kind>exercise generator</kind>
+        <symbol>generateFragmentMatching, generateFindThePiece</symbol>
+        <lines>all</lines>
+        <reason>Existing generators from Epic 3. Story 5.2 uses these at 'medium' difficulty. Story 5.3 scoring algorithms expect exerciseResults with accuracy/responseTime from these generators.</reason>
+      </file>
+      <file>
+        <path>src/lib/exercises/color-discrimination/generator.ts</path>
+        <kind>exercise generator</kind>
+        <symbol>generateColorExercise (variants: gradient-sort, odd-one-out)</symbol>
+        <lines>all</lines>
+        <reason>Existing generators from Epic 4. Used in assessment flow at medium difficulty. Story 5.3 scoring expects accuracy and responseTime fields from exerciseResults.</reason>
+      </file>
+      <file>
+        <path>src/lib/exercises/mental-rotation/generator.ts</path>
+        <kind>exercise generator</kind>
+        <symbol>generateRotationExercise (variants: same-different, angle-match)</symbol>
+        <lines>all</lines>
+        <reason>Existing generators from Epic 4. Story 5.3 scoring uses exerciseResults from these generators with accuracy/responseTime breakdown.</reason>
+      </file>
+      <file>
+        <path>src/lib/exercises/visual-search/generator.ts</path>
+        <kind>exercise generator</kind>
+        <symbol>generateVisualSearchExercise (variants: target-finding, color-hunt)</symbol>
+        <lines>all</lines>
+        <reason>Existing generators from Epic 4. Assessment exercise flow uses these. Story 5.3 scoring algorithms consume their output (accuracy, averageResponseTime, roundResults).</reason>
+      </file>
+      <file>
+        <path>src/app/(main)/assessment/[skillId]/page.tsx</path>
+        <kind>page component</kind>
+        <symbol>Assessment exercise page (location of integration point)</symbol>
+        <lines>410-421 (approximate, from Dev Notes)</lines>
+        <reason>Story 5.2 completed this page. Story 5.3 must import calculateSkillScore from assessment-scoring.ts and call it when isAssessmentComplete(state) is true, populating Assessment.skillScores before save.</reason>
+      </file>
+      <file>
+        <path>src/lib/db/index.ts</path>
+        <kind>database</kind>
+        <symbol>Dexie instance, assessments table</symbol>
+        <lines>all</lines>
+        <reason>Existing Dexie database from Story 1.4. Story 5.3 scoring populates Assessment records and saves via saveAssessmentProgress() or db.assessments.put().</reason>
+      </file>
+    </code>
+    <dependencies>
+      <node>
+        <package name="dexie" version="^4.2.1">IndexedDB wrapper for storing assessments with skillScores. Story 5.3 creates Assessment records with calculated scores.</package>
+        <package name="next" version="^15.x">Next.js framework. Story 5.3 pure functions work in any context (server/client/utility).</package>
+        <package name="typescript" version="^5.x">TypeScript strict mode. All scoring functions must have complete type annotations for SkillScoreInput, SkillScoreOutput, ExerciseResult.</package>
+      </node>
+      <devDependencies>
+        <package name="vitest" version="^4.0.15">Unit testing framework for pure scoring functions (calculateAccuracyComponent, calculateSpeedComponent, calculateConsistencyBonus, calculateSkillScore).</package>
+        <package name="fake-indexeddb" version="^6.2.5">Mock IndexedDB for integration tests. Story 5.3 integration tests save/query assessments with skillScores.</package>
+        <package name="@playwright/test" version="^1.57.0">E2E testing for complete assessment → scoring → results save flow.</package>
+        <package name="@testing-library/react" version="^latest">Component testing for temporary results preview component (Task 10).</package>
+      </devDependencies>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>TypeScript strict mode enabled - all scoring functions must have complete type annotations (no 'any' types)</constraint>
+    <constraint>Use @/ path aliases for all imports (e.g., @/lib/utils/assessment-scoring, not relative paths)</constraint>
+    <constraint>All scoring functions are pure (no side effects, no mutations, no async operations)</constraint>
+    <constraint>Accuracy scoring: (actual / 0.7) * 70, capped at 70 maximum</constraint>
+    <constraint>Speed scoring: (5000 / actual) * 30, capped at 30 maximum (inverse weighting - faster is better)</constraint>
+    <constraint>Consistency bonus: 0-5 based on coefficient of variation (CV = stdev / mean). Thresholds: CV &lt; 0.1 → +5, &lt; 0.2 → +3, &lt; 0.3 → +1, ≥ 0.3 → 0</constraint>
+    <constraint>Total score = accuracy + speed + consistency, then Math.min(score, 100) to cap at 100 and Math.max(score, 0) to floor at 0</constraint>
+    <constraint>Scoring must be deterministic: identical inputs produce identical outputs every time</constraint>
+    <constraint>Expected baselines for medium difficulty: accuracyBaseline = 0.7 (70%), speedBaseline = 5000 (ms)</constraint>
+    <constraint>Assessment entity must have skillScores: Record&lt;string, number&gt; field populated with { 'pattern-recognition': score, 'color-discrimination': score, ... }</constraint>
+    <constraint>Scoring happens ONCE at assessment completion (when all 4 skills done), not per-exercise</constraint>
+    <constraint>ExerciseResult data structure: skillId, exerciseType, accuracy (0-100), averageResponseTime (ms), roundResults[{correct, responseTime}]</constraint>
+    <constraint>Pure function exports: calculateAccuracyComponent(), calculateSpeedComponent(), calculateConsistencyBonus(), calculateSkillScore()</constraint>
+    <constraint>All test fixtures use mock ExerciseResult data (perfect, baseline, poor, inconsistent performance scenarios)</constraint>
+    <constraint>Integration tests must verify Dexie persistence: save assessment with skillScores, query back, verify scores match</constraint>
+    <constraint>E2E tests must complete full assessment flow and verify skillScores in Dexie (not just UI)</constraint>
+    <constraint>Development logging in dev mode: log intermediate accuracy, speed, consistency values to console (disable in production)</constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>SkillScoreOutput</name>
+      <kind>TypeScript interface</kind>
+      <signature>
+interface SkillScoreOutput {
+  score: number; // 0-100, final combined score
+  accuracyComponent: number; // 0-70, accuracy weight contribution
+  speedComponent: number; // 0-30, speed weight contribution
+  consistencyBonus: number; // 0-5, consistency bonus
+}
+      </signature>
+      <path>src/lib/utils/assessment-scoring.ts (to be created)</path>
+      <description>Output of calculateSkillScore() function. Breaks down score into components for transparency and validation.</description>
+    </interface>
+    <interface>
+      <name>SkillScoreInput</name>
+      <kind>TypeScript interface</kind>
+      <signature>
+interface SkillScoreInput {
+  exerciseResults: ExerciseResult[];
+  expectedPerformance: ExpectedPerformance;
+}
+
+interface ExpectedPerformance {
+  accuracyBaseline: number; // e.g., 0.7 for 70%
+  speedBaseline: number; // e.g., 5000 for 5000ms
+}
+      </signature>
+      <path>src/lib/utils/assessment-scoring.ts (to be created)</path>
+      <description>Input data for calculateSkillScore(). exerciseResults are the raw performance data from assessment. expectedPerformance provides baselines for normalization.</description>
+    </interface>
+    <interface>
+      <name>calculateSkillScore</name>
+      <kind>function signature</kind>
+      <signature>function calculateSkillScore(
+  exerciseResults: ExerciseResult[],
+  expectedPerformance: ExpectedPerformance = EXPECTED_PERFORMANCE_MEDIUM
+): SkillScoreOutput</signature>
+      <path>src/lib/utils/assessment-scoring.ts (to be created)</path>
+      <description>Main scoring function. Pure function, no side effects. Returns combined score (0-100) with component breakdown. Deterministic: same inputs always produce same output.</description>
+    </interface>
+    <interface>
+      <name>calculateAccuracyComponent</name>
+      <kind>function signature</kind>
+      <signature>function calculateAccuracyComponent(
+  exerciseResults: ExerciseResult[],
+  baseline: number = 0.7
+): number</signature>
+      <path>src/lib/utils/assessment-scoring.ts (to be created)</path>
+      <description>Calculates accuracy component (0-70). Formula: (actual / baseline) * 70, capped at 70. Actual accuracy is average across all exercises.</description>
+    </interface>
+    <interface>
+      <name>calculateSpeedComponent</name>
+      <kind>function signature</kind>
+      <signature>function calculateSpeedComponent(
+  exerciseResults: ExerciseResult[],
+  baseline: number = 5000
+): number</signature>
+      <path>src/lib/utils/assessment-scoring.ts (to be created)</path>
+      <description>Calculates speed component (0-30). Formula: (baseline / actual) * 30, capped at 30. Inverse weighting - faster is better. Speed is average responseTime across all exercises.</description>
+    </interface>
+    <interface>
+      <name>calculateConsistencyBonus</name>
+      <kind>function signature</kind>
+      <signature>function calculateConsistencyBonus(
+  exerciseResults: ExerciseResult[]
+): number</signature>
+      <path>src/lib/utils/assessment-scoring.ts (to be created)</path>
+      <description>Calculates consistency bonus (0-5). Measures coefficient of variation (stdev / mean) of accuracy across exercises. Low CV (consistent) = +5, high CV (inconsistent) = 0.</description>
+    </interface>
+    <interface>
+      <name>EXPECTED_PERFORMANCE_MEDIUM</name>
+      <kind>constant</kind>
+      <signature>
+const EXPECTED_PERFORMANCE_MEDIUM: ExpectedPerformance = {
+  accuracyBaseline: 0.7,  // 70% expected for medium difficulty
+  speedBaseline: 5000,    // 5000ms expected average response time
+};
+      </signature>
+      <path>src/lib/utils/assessment-scoring.ts (to be created)</path>
+      <description>Baseline performance values for medium difficulty assessment. Represents "average skilled user" performance. Future: could add EASY/HARD baselines post-MVP.</description>
+    </interface>
+    <interface>
+      <name>Assessment.skillScores</name>
+      <kind>data field</kind>
+      <signature>skillScores: Record&lt;string, number&gt;
+// Example: { 'pattern-recognition': 72, 'color-discrimination': 58, 'mental-rotation': 85, 'visual-search': 64 }</signature>
+      <path>src/lib/db/schema.ts (Assessment interface)</path>
+      <description>Map of skill ID to calculated score (0-100). Populated by Story 5.3 scoring. One entry per skill category (4 total). Persists to Dexie and syncs to Supabase.</description>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Following test-levels-framework from BMad best practices and tests/README.md. Unit tests [P0/P1] use Vitest for pure functions (calculateAccuracyComponent, calculateSpeedComponent, calculateConsistencyBonus, calculateSkillScore) with mock ExerciseResult fixtures. Integration tests [P1] validate scoring with real Dexie storage (fake-indexeddb) and exercise generators. E2E tests [P0/P1] verify end-to-end assessment → scoring → results save flow using Playwright. All tests verify determinism (same input produces same output). TypeScript strict mode required (0 type errors). Production build must pass. Test priorities: [P0] Perfect/baseline/poor performance scenarios; [P1] Edge cases (empty results, single exercise, all wrong); [P2] Consistency bonus thresholds, history comparison logic.
+    </standards>
+    <locations>
+      - tests/unit/utils/assessment-scoring.test.ts - Unit tests for all scoring functions and EXPECTED_PERFORMANCE_MEDIUM constant
+      - tests/integration/assessment-scoring-integration.test.ts - Integration tests with Dexie, fake-indexeddb, and full assessment flow
+      - tests/component/assessment-results-preview.test.tsx - Component tests for temporary results display (Task 10)
+      - tests/e2e/5-3-skill-scoring-algorithm.spec.ts - E2E tests completing assessment and verifying Dexie skillScores
+    </locations>
+    <ideas>
+      <test ac="1" priority="P0">Unit test: calculateSkillScore(perfect_fixture) returns ~100 (70 accuracy + 30 speed + 5 consistency = 105 capped at 100)</test>
+      <test ac="1" priority="P0">Unit test: calculateSkillScore(baseline_fixture) returns ~75 (70 accuracy + 30 speed + ~3 consistency - varies with variance)</test>
+      <test ac="1" priority="P0">Unit test: calculateSkillScore(poor_fixture) returns ~40 (50 accuracy + ~18.75 speed + 0 bonus)</test>
+      <test ac="1" priority="P1">Unit test: Determinism - run calculateSkillScore(same_input) 5 times, verify output identical every time</test>
+      <test ac="2" priority="P1">Unit test: calculateAccuracyComponent(100% accuracy) = 70 (capped)</test>
+      <test ac="2" priority="P1">Unit test: calculateAccuracyComponent(70% accuracy) = 70 (baseline)</test>
+      <test ac="2" priority="P1">Unit test: calculateAccuracyComponent(50% accuracy) ≈ 50</test>
+      <test ac="2" priority="P1">Unit test: calculateAccuracyComponent(0% accuracy) = 0</test>
+      <test ac="2" priority="P2">Unit test: calculateAccuracyComponent(100%+ accuracy, edge case) still capped at 70</test>
+      <test ac="3" priority="P1">Unit test: calculateSpeedComponent(2000ms fast) = 30 (capped)</test>
+      <test ac="3" priority="P1">Unit test: calculateSpeedComponent(5000ms baseline) = 30</test>
+      <test ac="3" priority="P1">Unit test: calculateSpeedComponent(8000ms slow) ≈ 18.75</test>
+      <test ac="3" priority="P1">Unit test: calculateSpeedComponent(10000ms very slow) = 15</test>
+      <test ac="3" priority="P2">Unit test: calculateSpeedComponent(very fast 500ms) still capped at 30</test>
+      <test ac="4" priority="P1">Unit test: calculateConsistencyBonus(perfect consistency 100% all rounds) = 5</test>
+      <test ac="4" priority="P1">Unit test: calculateConsistencyBonus(good consistency CV &lt; 0.1) = 5</test>
+      <test ac="4" priority="P1">Unit test: calculateConsistencyBonus(moderate consistency CV &lt; 0.2) = 3</test>
+      <test ac="4" priority="P1">Unit test: calculateConsistencyBonus(high variance CV ≥ 0.3) = 0</test>
+      <test ac="4" priority="P2">Unit test: calculateConsistencyBonus(edge case single exercise, CV undefined) = handle gracefully (return 0 or estimate)</test>
+      <test ac="5" priority="P0">Integration test: Complete assessment → calculate scores → save to Dexie → query back → verify skillScores persisted correctly</test>
+      <test ac="5" priority="P1">Integration test: Save assessment with skillScores to Dexie, query Assessment.where('userId'), verify skillScores field intact</test>
+      <test ac="5" priority="P1">Integration test: Determinism across sessions - save assessment, close DB, recalculate with same input, verify scores match exactly</test>
+      <test ac="5" priority="P2">Integration test: Use real exercise generators (FragmentMatching, GradientSorting, etc.) at medium difficulty, verify scores in reasonable range (20-80)</test>
+      <test ac="6" priority="P0">Unit test: calculateSkillScore is pure function (no console.log, no mutations, no side effects in production)</test>
+      <test ac="6" priority="P1">Unit test: All scoring function inputs have complete TypeScript types (no 'any')</test>
+      <test ac="6" priority="P1">E2E test: Complete full 8-exercise assessment, navigate to results page, verify Assessment in Dexie has all 4 skillScores (not empty or undefined)</test>
+      <test ac="6" priority="P1">E2E test: Take same assessment twice with identical responses, verify skillScores match exactly (determinism end-to-end)</test>
+      <test ac="6" priority="P2">E2E test: Take assessment with high accuracy (most correct) vs low accuracy (most wrong), verify high accuracy has higher scores</test>
+      <test ac="1" priority="P2">Unit test edge case: Empty exerciseResults array → return score 0 (no data)</test>
+      <test ac="1" priority="P2">Unit test edge case: Single exercise (incomplete assessment) → calculate score (don't require 2+ exercises)</test>
+      <test ac="2" priority="P2">Unit test edge case: All incorrect answers across all exercises → accuracy = 0%, component = 0</test>
+    </ideas>
+  </tests>
+</story-context>

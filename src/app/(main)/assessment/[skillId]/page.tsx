@@ -41,6 +41,10 @@ import {
   ASSESSMENT_SKILL_ORDER,
   type ExerciseResult,
 } from '@/lib/utils/assessment-helpers';
+import {
+  calculateSkillScore,
+  EXPECTED_PERFORMANCE_MEDIUM,
+} from '@/lib/utils/assessment-scoring';
 import type {
   FragmentMatchingExercise,
   FindThePieceExercise,
@@ -395,6 +399,30 @@ export default function AssessmentExercisePage({
         });
 
         if (complete) {
+          // Calculate skill scores from exercise results
+          const skillScores: Record<string, number> = {};
+
+          for (const skill of ASSESSMENT_SKILL_ORDER) {
+            // Filter results for this skill
+            const skillResults = updatedResults.filter(r => r.skillId === skill);
+
+            if (skillResults.length > 0) {
+              // Calculate score using assessment scoring algorithm
+              const scoreOutput = calculateSkillScore(skillResults, EXPECTED_PERFORMANCE_MEDIUM);
+              skillScores[skill] = Math.round(scoreOutput.score); // Round to whole number
+
+              // Log score breakdown in development
+              if (process.env.NODE_ENV === 'development') {
+                console.log(`[Assessment] ${skill} score:`, {
+                  score: scoreOutput.score,
+                  accuracy: scoreOutput.accuracyComponent,
+                  speed: scoreOutput.speedComponent,
+                  consistency: scoreOutput.consistencyBonus,
+                });
+              }
+            }
+          }
+
           // Mark assessment as completed
           await saveAssessmentProgress({
             id: assessmentId,
@@ -403,9 +431,9 @@ export default function AssessmentExercisePage({
             exerciseResults: updatedResults,
             status: 'completed',
             completedAt: new Date(),
-            skillScores: incomplete.skillScores,
-            weakestSkills: incomplete.weakestSkills,
-            recommendations: incomplete.recommendations,
+            skillScores, // Populated with calculated scores
+            weakestSkills: [], // TODO: Story 5.4 - weakness identification
+            recommendations: [], // TODO: Story 5.6 - recommendations engine
           });
           router.push(`/assessment/results?id=${assessmentId}`);
         } else {
