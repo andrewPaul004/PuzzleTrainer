@@ -92,7 +92,13 @@
       "Bash(python:*)",
       "Bash(timeout 90 tail:*)",
       "Bash(timeout 30 bash:*)",
-      "Bash(del \"C:\\\\Users\\\\AndrewPaul\\\\source\\\\repos\\\\PuzzleTrainer\\\\tests\\\\unit\\\\utils\\\\assessment-exercise-helpers-new.test.ts\")"
+      "Bash(del \"C:\\\\Users\\\\AndrewPaul\\\\source\\\\repos\\\\PuzzleTrainer\\\\tests\\\\unit\\\\utils\\\\assessment-exercise-helpers-new.test.ts\")",
+      "Bash(netstat:*)",
+      "Bash(taskkill:*)",
+      "Bash(timeout /t 5 /nobreak)",
+      "Bash(Select-String -Pattern \"error\")",
+      "Bash(timeout 120 tail:*)",
+      "Bash(timeout /t 2 /nobreak)"
     ],
     "deny": [],
     "ask": []
