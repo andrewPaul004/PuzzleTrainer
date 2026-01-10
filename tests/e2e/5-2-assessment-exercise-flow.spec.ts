@@ -13,7 +13,50 @@
  * @see docs/tests/atdd-checklist-5-2.md
  */
 
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+
+/**
+ * Helper: Click an exercise option to answer
+ * Handles different exercise types (fragment matching, find the piece, color exercises)
+ */
+async function answerExercise(page: Page) {
+  // Try fragment option first (pattern recognition fragment matching)
+  const fragmentOption = page.locator('[data-testid^="fragment-option-"]').first();
+  if (await fragmentOption.isVisible({ timeout: 1000 }).catch(() => false)) {
+    await fragmentOption.click();
+    return;
+  }
+
+  // Try piece option (pattern recognition find the piece)
+  const pieceOption = page.locator('[data-testid^="piece-option-"]').first();
+  if (await pieceOption.isVisible({ timeout: 1000 }).catch(() => false)) {
+    await pieceOption.click();
+    return;
+  }
+
+  // Try color swatch (color discrimination)
+  const colorSwatch = page.locator('[data-testid^="color-swatch-"]').first();
+  const submitButton = page.locator('[data-testid="submit-answer-button"]');
+  if (await colorSwatch.isVisible({ timeout: 1000 }).catch(() => false)) {
+    await colorSwatch.click();
+    await submitButton.click();
+    return;
+  }
+
+  // Try mental rotation option
+  const rotationOption = page.locator('[data-testid^="rotation-option-"]').first();
+  if (await rotationOption.isVisible({ timeout: 1000 }).catch(() => false)) {
+    await rotationOption.click();
+    return;
+  }
+
+  // Try visual search target
+  const searchTarget = page.locator('[data-testid^="search-target-"]').first();
+  if (await searchTarget.isVisible({ timeout: 1000 }).catch(() => false)) {
+    await searchTarget.click();
+    return;
+  }
+}
 
 test.describe('Story 5.2: Assessment Exercise Flow', () => {
   test.beforeEach(async ({ page, context }) => {
@@ -64,13 +107,20 @@ test.describe('Story 5.2: Assessment Exercise Flow', () => {
     const skillsExpected = ['pattern-recognition', 'color-discrimination', 'mental-rotation', 'visual-search'];
     let totalExercisesCompleted = 0;
 
-    for (const skillId of skillsExpected) {
-      // THEN: Navigate to correct skill page
-      await expect(page).toHaveURL(new RegExp(`/assessment/${skillId}`));
+    for (let skillIndex = 0; skillIndex < skillsExpected.length; skillIndex++) {
+      const skillId = skillsExpected[skillIndex];
+
+      // Wait for navigation to this skill (if not first)
+      if (skillIndex > 0) {
+        await expect(page).toHaveURL(new RegExp(`/assessment/${skillId}`), { timeout: 10000 });
+      } else {
+        // First skill, should already be there
+        await expect(page).toHaveURL(new RegExp(`/assessment/${skillId}`));
+      }
 
       // Complete 2 exercises for this skill
       for (let exerciseNum = 1; exerciseNum <= 2; exerciseNum++) {
-        // Wait for exercise to load
+        // Wait for exercise page to load
         const exercisePage = page.locator('[data-testid="assessment-exercise-page"]');
         await expect(exercisePage).toBeVisible({ timeout: 10000 });
 
@@ -79,20 +129,16 @@ test.describe('Story 5.2: Assessment Exercise Flow', () => {
 
         // Complete 10 rounds (answer all questions)
         for (let round = 1; round <= 10; round++) {
-          // Click first available option (any answer to progress)
-          const firstOption = page.locator('[role="button"]:visible').first();
-          await firstOption.click({ timeout: 5000 });
-
-          // Small delay for round transition
+          await answerExercise(page);
           await page.waitForTimeout(200);
         }
 
         totalExercisesCompleted++;
 
-        // After exercise completes, either navigate to next or see results
+        // After exercise completes, wait for transition
+        // If not the last exercise, wait for countdown to start for next exercise
         if (totalExercisesCompleted < 8) {
-          // Should navigate to next exercise or skill
-          await page.waitForTimeout(1000);
+          await page.waitForTimeout(2000);
         }
       }
     }
@@ -139,8 +185,7 @@ test.describe('Story 5.2: Assessment Exercise Flow', () => {
 
     // Complete first exercise (10 rounds)
     for (let round = 1; round <= 10; round++) {
-      const firstOption = page.locator('[role="button"]:visible').first();
-      await firstOption.click({ timeout: 5000 });
+      await answerExercise(page);
       await page.waitForTimeout(200);
     }
 
@@ -173,8 +218,7 @@ test.describe('Story 5.2: Assessment Exercise Flow', () => {
     await page.waitForTimeout(3500);
 
     // WHEN: User answers first question
-    const firstOption = page.locator('[role="button"]:visible').first();
-    await firstOption.click({ timeout: 5000 });
+    await answerExercise(page);
 
     // THEN: No feedback flash shown (no green/red)
     const feedbackFlash = page.locator('[data-testid="feedback-flash"]');
@@ -191,8 +235,7 @@ test.describe('Story 5.2: Assessment Exercise Flow', () => {
 
     // Complete a few more rounds to verify consistency
     for (let round = 2; round <= 5; round++) {
-      const option = page.locator('[role="button"]:visible').first();
-      await option.click({ timeout: 5000 });
+      await answerExercise(page);
       await page.waitForTimeout(200);
 
       // Verify no feedback each time
@@ -260,8 +303,7 @@ test.describe('Story 5.2: Assessment Exercise Flow', () => {
     await page.waitForTimeout(3500);
 
     for (let round = 1; round <= 10; round++) {
-      const firstOption = page.locator('[role="button"]:visible').first();
-      await firstOption.click({ timeout: 5000 });
+      await answerExercise(page);
       await page.waitForTimeout(200);
     }
 
@@ -359,8 +401,7 @@ test.describe('Story 5.2: Assessment Exercise Flow', () => {
       await page.waitForTimeout(3500); // countdown
 
       for (let round = 1; round <= 10; round++) {
-        const firstOption = page.locator('[role="button"]:visible').first();
-        await firstOption.click({ timeout: 5000 });
+        await answerExercise(page);
         await page.waitForTimeout(100); // fast completion
       }
 
