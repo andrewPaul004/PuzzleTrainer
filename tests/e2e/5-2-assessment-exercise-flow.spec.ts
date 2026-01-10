@@ -63,27 +63,23 @@ test.describe('Story 5.2: Assessment Exercise Flow', () => {
     // Setup: Create guest user to bypass auth
     const guestId = `guest-test-${Date.now()}`;
 
-    // Navigate first to establish context
+    // Set cookie BEFORE first navigation to avoid auth redirect
+    await context.addCookies([
+      {
+        name: 'guestUserId',
+        value: guestId,
+        domain: 'localhost',
+        path: '/',
+      },
+    ]);
+
+    // Navigate to establish page context
     await page.goto('/', { waitUntil: 'domcontentloaded', timeout: 60000 });
 
-    // Set guest ID in localStorage
+    // Set guest ID in localStorage for client-side user store
     await page.evaluate((id) => {
       localStorage.setItem('guestUserId', id);
     }, guestId);
-
-    // Add cookies after page context established
-    try {
-      await context.addCookies([
-        {
-          name: 'guestUserId',
-          value: guestId,
-          domain: 'localhost',
-          path: '/',
-        },
-      ]);
-    } catch (e) {
-      console.log('Cookie setup skipped, using localStorage');
-    }
   });
 
   /**
@@ -416,18 +412,21 @@ test.describe('Story 5.2: Assessment Exercise Flow', () => {
   });
 
   /**
-   * [P2] Edge case: Invalid skillId shows 404
+   * [P2] Edge case: Invalid skillId redirects to assessment hub
    *
    * Given: User navigates to invalid skill route
    * When: Page loads
-   * Then: 404 error is shown
+   * Then: Redirected to /assessment hub (per AC constraint line 287-289)
    */
-  test('[P2] Edge case: Invalid skillId shows error', async ({ page }) => {
+  test('[P2] Edge case: Invalid skillId redirects to hub', async ({ page }) => {
     // GIVEN: User navigates to invalid skill
     await page.goto('/assessment/invalid-skill-name', { waitUntil: 'domcontentloaded', timeout: 60000 });
 
-    // THEN: Either 404 page or error message shown
-    const notFoundText = page.locator('text=/Not Found|404|Invalid skill/i');
-    await expect(notFoundText).toBeVisible({ timeout: 10000 });
+    // THEN: Redirected to assessment hub
+    await expect(page).toHaveURL(/^.*\/assessment$/, { timeout: 10000 });
+
+    // THEN: Assessment hub page visible
+    const assessmentIntro = page.locator('[data-testid="assessment-intro"]');
+    await expect(assessmentIntro).toBeVisible();
   });
 });

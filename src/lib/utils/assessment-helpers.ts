@@ -75,8 +75,15 @@ export async function checkAssessmentStatus(userId: string): Promise<AssessmentS
   }
 
   // Assessment is incomplete - determine which skills are completed
-  // For now, we'll determine this from the skillScores object
-  const completedSkills = Object.keys(latestAssessment.skillScores || {});
+  // Count skills with 2 exercises completed (2 exercises per skill)
+  const skillExerciseCounts = new Map<string, number>();
+  (latestAssessment.exerciseResults || []).forEach((result) => {
+    const count = skillExerciseCounts.get(result.skillId) || 0;
+    skillExerciseCounts.set(result.skillId, count + 1);
+  });
+  const completedSkills = Array.from(skillExerciseCounts.entries())
+    .filter(([_, count]) => count >= 2) // 2 exercises per skill
+    .map(([skillId]) => skillId);
 
   return {
     status: 'incomplete',
