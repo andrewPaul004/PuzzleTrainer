@@ -1,9 +1,13 @@
 /**
  * Assessment Scoring Utilities
  * Story 5.3: Skill Scoring Algorithm
+ * Story 5.4: Weakness Identification
  *
- * Pure functions for calculating skill scores from assessment exercise results.
+ * Pure functions for calculating skill scores from assessment exercise results
+ * and identifying weaknesses for personalized training recommendations.
+ *
  * Scoring formula: Accuracy (70%) + Speed (30%) + Consistency Bonus (0-5)
+ * Weakness identification: Top 3-5 lowest scores with consistency tie-breaking
  *
  * All functions are deterministic: same inputs always produce same outputs.
  */
@@ -299,5 +303,264 @@ export function calculateSkillScore(
     accuracyComponent,
     speedComponent,
     consistencyBonus,
+  };
+}
+
+/**
+ * Story 5.4: Weakness Identification
+ * ===================================
+ */
+
+/**
+ * Input for weakness identification
+ */
+export interface WeaknessIdentificationInput {
+  /** Skill scores map (skillId -> score 0-100) */
+  skillScores: Record<string, number>;
+  /** Raw exercise results for consistency calculation */
+  exerciseResults: ExerciseResult[];
+  /** Threshold score below which skills are flagged (default: 50) */
+  threshold?: number;
+}
+
+/**
+ * Output from weakness identification
+ */
+export interface WeaknessIdentificationOutput {
+  /** Array of 3-5 weakest skill IDs, ranked from weakest to strongest */
+  weakestSkills: string[];
+  /** Full skill rankings with scores and consistency */
+  rankings: SkillRanking[];
+}
+
+/**
+ * Skill ranking with consistency for tie-breaking
+ */
+export interface SkillRanking {
+  /** Skill identifier */
+  skillId: string;
+  /** Skill score (0-100) */
+  score: number;
+  /** Consistency (CV - coefficient of variation) - higher = less consistent = weaker */
+  consistency: number;
+}
+
+/**
+ * Calculate skill consistency using coefficient of variation (CV)
+ *
+ * CV = standard deviation / mean
+ * - Lower CV = more consistent performance
+ * - Higher CV = less consistent performance (used as tie-breaker, weaker)
+ *
+ * Used for tie-breaking when two skills have equal scores:
+ * higher CV (less consistent) = weaker skill
+ *
+ * @param skillId - Skill to calculate consistency for
+ * @param exerciseResults - All exercise results (will be filtered by skillId)
+ * @returns Coefficient of variation (0+, higher = less consistent)
+ *
+ * @example
+ * // Consistent performance (70%, 70%, 70%)
+ * calculateSkillConsistency('color-discrimination', results) // => 0 (perfect consistency)
+ *
+ * @example
+ * // Inconsistent performance (30%, 90%, 50%)
+ * calculateSkillConsistency('visual-search', results) // => 0.5+ (high variance)
+ */
+export function calculateSkillConsistency(
+  skillId: string,
+  exerciseResults: ExerciseResult[]
+): number {
+  // Filter results for this skill
+  const skillResults = exerciseResults.filter((r) => r.skillId === skillId);
+
+  // Edge case: 0 or 1 exercises (cannot measure variance)
+  if (skillResults.length <= 1) {
+    return 0; // No variance with insufficient data
+  }
+
+  // Extract accuracy per exercise (0-1 range)
+  const accuracies: number[] = [];
+  for (const result of skillResults) {
+    const correctCount = result.roundResults.filter((r) => r.correct).length;
+    const totalCount = result.roundResults.length;
+    const accuracy = totalCount > 0 ? correctCount / totalCount : 0;
+    accuracies.push(accuracy);
+  }
+
+  // Calculate mean accuracy
+  const mean = accuracies.reduce((sum, acc) => sum + acc, 0) / accuracies.length;
+
+  // Edge case: mean is 0 (all wrong)
+  if (mean === 0) {
+    return 0; // Cannot calculate CV with mean of 0
+  }
+
+  // Calculate standard deviation
+  const squaredDiffs = accuracies.map((acc) => Math.pow(acc - mean, 2));
+  const variance = squaredDiffs.reduce((sum, diff) => sum + diff, 0) / accuracies.length;
+  const stdDev = Math.sqrt(variance);
+
+  // Calculate coefficient of variation (CV)
+  const cv = stdDev / mean;
+
+  return cv;
+}
+
+/**
+ * Rank skills by score ascending (lowest first) with consistency tie-breaking
+ *
+ * Sorting rules:
+ * 1. Primary sort: score ascending (lowest first)
+ * 2. Tie-breaker: consistency descending (higher CV = less consistent = weaker)
+ * 3. Final tie-breaker: skillId alphabetically (for determinism)
+ *
+ * @param skillScores - Map of skill IDs to scores
+ * @param exerciseResults - Exercise results for consistency calculation
+ * @returns Array of skill rankings sorted by weakness (weakest first)
+ */
+function rankSkillsByScore(
+  skillScores: Record<string, number>,
+  exerciseResults: ExerciseResult[]
+): SkillRanking[] {
+  // Convert map to array with consistency
+  const rankings: SkillRanking[] = [];
+
+  for (const [skillId, score] of Object.entries(skillScores)) {
+    const consistency = calculateSkillConsistency(skillId, exerciseResults);
+    rankings.push({ skillId, score, consistency });
+  }
+
+  // Sort by:
+  // 1. Score ascending (lowest first)
+  // 2. Consistency descending (higher CV first = less consistent = weaker)
+  // 3. Skill ID alphabetically (for determinism)
+  rankings.sort((a, b) => {
+    if (a.score !== b.score) {
+      return a.score - b.score; // Lower score = weaker
+    }
+    if (a.consistency !== b.consistency) {
+      return b.consistency - a.consistency; // Higher CV = weaker
+    }
+    return a.skillId.localeCompare(b.skillId); // Alphabetical for determinism
+  });
+
+  return rankings;
+}
+
+/**
+ * Select weakest skills from ranked list
+ *
+ * Selection strategy:
+ * - Take bottom 3-5 skills
+ * - OR all skills below threshold (default 50)
+ * - Minimum 3 skills (even if all high scores)
+ * - Maximum 5 skills
+ *
+ * @param rankings - Sorted skill rankings (weakest first)
+ * @param threshold - Score threshold for weakness (default: 50)
+ * @returns Array of 3-5 weakest skill IDs
+ */
+function selectWeakestSkills(rankings: SkillRanking[], threshold: number = 50): string[] {
+  // Edge case: no skills
+  if (rankings.length === 0) {
+    return [];
+  }
+
+  // Edge case: 1-2 skills total (return all)
+  if (rankings.length <= 2) {
+    return rankings.map((r) => r.skillId);
+  }
+
+  // Find skills below threshold
+  const belowThreshold = rankings.filter((r) => r.score < threshold);
+
+  // Strategy: Take minimum 3, maximum 5, OR all below threshold
+  let selectedCount: number;
+
+  if (belowThreshold.length >= 3 && belowThreshold.length <= 5) {
+    // If 3-5 skills below threshold, take all of them
+    selectedCount = belowThreshold.length;
+  } else if (belowThreshold.length > 5) {
+    // If more than 5 below threshold, cap at 5
+    selectedCount = 5;
+  } else {
+    // If fewer than 3 below threshold, take bottom 3 (or less if < 3 skills total)
+    selectedCount = Math.min(3, rankings.length);
+  }
+
+  // Return top N weakest
+  return rankings.slice(0, selectedCount).map((r) => r.skillId);
+}
+
+/**
+ * Identify the user's top weaknesses from assessment results
+ *
+ * Algorithm:
+ * 1. Rank all skills by score ascending (lowest first)
+ * 2. For tied scores, use consistency as tie-breaker (higher CV = weaker)
+ * 3. Select top 3-5 weakest skills OR all below threshold (50)
+ * 4. Return weakest skill IDs and full rankings
+ *
+ * Selection rules:
+ * - Minimum 3 weaknesses (even if all scores are high)
+ * - Maximum 5 weaknesses
+ * - If 3-5 skills score below threshold (50), return all of them
+ * - If more than 5 below threshold, cap at 5
+ * - If fewer than 3 below threshold, return bottom 3
+ *
+ * Tie-breaking:
+ * - When two skills have equal scores, consistency (CV) is used
+ * - Higher CV (less consistent) = weaker skill
+ * - If CV is also equal, sort alphabetically for determinism
+ *
+ * @param input - Weakness identification input
+ * @returns Weakness identification output with weakest skills and rankings
+ *
+ * @example
+ * // Clear weaknesses (scores: 30, 40, 50, 80)
+ * identifyWeaknesses({ skillScores, exerciseResults })
+ * // => { weakestSkills: ['skill-a', 'skill-b', 'skill-c'], rankings: [...] }
+ *
+ * @example
+ * // All below threshold (scores: 40, 45, 48, 42)
+ * identifyWeaknesses({ skillScores, exerciseResults, threshold: 50 })
+ * // => { weakestSkills: ['skill-a', 'skill-d', 'skill-b', 'skill-c'], rankings: [...] }
+ *
+ * @example
+ * // Tie-breaking with consistency (scores: 60, 60, 70, 80)
+ * // skill-a CV=0.5 (inconsistent), skill-b CV=0.1 (consistent)
+ * identifyWeaknesses({ skillScores, exerciseResults })
+ * // => { weakestSkills: ['skill-a', 'skill-b', 'skill-c'], ... }
+ */
+export function identifyWeaknesses(
+  input: WeaknessIdentificationInput
+): WeaknessIdentificationOutput {
+  const { skillScores, exerciseResults, threshold = 50 } = input;
+
+  // Rank skills by score (with consistency tie-breaking)
+  const rankings = rankSkillsByScore(skillScores, exerciseResults);
+
+  // Select top 3-5 weakest skills
+  const weakestSkills = selectWeakestSkills(rankings, threshold);
+
+  // Log in development mode
+  if (process.env.NODE_ENV === 'development') {
+    console.log('[Weakness Identification]', {
+      totalSkills: rankings.length,
+      threshold,
+      weakestCount: weakestSkills.length,
+      weakestSkills,
+      rankings: rankings.map((r) => ({
+        skillId: r.skillId,
+        score: r.score.toFixed(1),
+        cv: r.consistency.toFixed(3),
+      })),
+    });
+  }
+
+  return {
+    weakestSkills,
+    rankings,
   };
 }

@@ -1,0 +1,567 @@
+<story-context id="5-4-weakness-identification" v="1.0">
+  <metadata>
+    <epicId>5</epicId>
+    <storyId>4</storyId>
+    <title>Weakness Identification</title>
+    <status>drafted</status>
+    <generatedAt>2026-01-10T00:00:00Z</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/5-4-weakness-identification.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>system</asA>
+    <iWant>to identify the user's top weaknesses from assessment results</iWant>
+    <soThat>personalized training recommendations can be generated</soThat>
+    <tasks>
+      <task n="1" title="Create Weakness Identification Module">
+        <goal>AC: #1, #2, #3 - Build pure function module with interfaces and algorithms</goal>
+        <location>src/lib/utils/assessment-scoring.ts (extend from Story 5.3)</location>
+        <key-subtasks>
+          - Add WeaknessIdentificationInput and WeaknessIdentificationOutput interfaces
+          - Export identifyWeaknesses() pure function
+          - Ensure function is deterministic and testable with mock data
+        </key-subtasks>
+      </task>
+      <task n="2" title="Implement Skill Ranking Logic">
+        <goal>AC: #2 - Rank skills from weakest to strongest</goal>
+        <location>src/lib/utils/assessment-scoring.ts</location>
+        <key-subtasks>
+          - Create rankSkillsByScore() helper function
+          - Convert Record&lt;string, number&gt; to sorted array by score ascending
+          - Test edge case: all same scores (deterministic sorting)
+        </key-subtasks>
+      </task>
+      <task n="3" title="Implement Consistency Calculation for Tie-Breaking">
+        <goal>AC: #3 - Use consistency as tie-breaker when scores equal</goal>
+        <location>src/lib/utils/assessment-scoring.ts</location>
+        <key-subtasks>
+          - Create calculateSkillConsistency() helper
+          - Reuse CV calculation logic from Story 5.3 calculateConsistencyBonus()
+          - Filter exerciseResults by skillId, extract accuracy per exercise
+          - Calculate CV = stdDev / mean (higher CV = less consistent = weaker)
+        </key-subtasks>
+      </task>
+      <task n="4" title="Implement Weakness Selection Logic">
+        <goal>AC: #1 - Select top 3-5 weakest skills based on threshold</goal>
+        <location>src/lib/utils/assessment-scoring.ts</location>
+        <key-subtasks>
+          - Create selectWeakestSkills() helper
+          - Selection strategy: bottom 5 OR all below 50 (threshold) OR minimum 3 skills
+          - If ties at boundary, use consistency as tie-breaker (higher CV = weaker)
+          - Return 3-5 skill IDs
+        </key-subtasks>
+      </task>
+      <task n="5" title="Implement Main identifyWeaknesses Function">
+        <goal>AC: #1, #2, #3, #4 - Complete weakness identification flow</goal>
+        <location>src/lib/utils/assessment-scoring.ts</location>
+        <key-subtasks>
+          - Call rankSkillsByScore() to get initial ranking
+          - For each skill, calculate consistency from exerciseResults
+          - Apply tie-breaking: if equal scores, sort by consistency desc
+          - Call selectWeakestSkills() to pick top 3-5
+          - Return WeaknessIdentificationOutput with weakestSkills array
+        </key-subtasks>
+      </task>
+      <task n="6" title="Integrate with Assessment Completion Flow">
+        <goal>AC: #4 - Store weakestSkills in Assessment entity</goal>
+        <location>src/app/(main)/assessment/[skillId]/page.tsx (line 435)</location>
+        <key-subtasks>
+          - Import identifyWeaknesses from assessment-scoring.ts
+          - After calculateSkillScore() for all skills (line 410-424)
+          - Call identifyWeaknesses({ skillScores, exerciseResults })
+          - Update Assessment.weakestSkills before save
+          - Verify persistence: query assessment back from Dexie
+        </key-subtasks>
+      </task>
+      <task n="7" title="Unit Tests for Weakness Identification">
+        <goal>AC: #1, #2, #3 - Test @P1 priority</goal>
+        <location>tests/unit/utils/assessment-scoring.test.ts</location>
+        <key-subtasks>
+          - Test identifyWeaknesses() with various score distributions
+          - Test tie-breaking logic explicitly
+          - Test edge cases: empty scores, single skill, exactly 3 skills
+          - Test determinism: same input → same output (5 iterations)
+        </key-subtasks>
+      </task>
+      <task n="8" title="Integration Tests for Weakness Storage">
+        <goal>AC: #4 - Test @P1 priority</goal>
+        <location>tests/integration/assessment-scoring-integration.test.ts</location>
+        <key-subtasks>
+          - Test weakness identification with skill scoring
+          - Save to Dexie and query back
+          - Verify weakestSkills array matches expected
+          - Test persistence across sessions
+        </key-subtasks>
+      </task>
+      <task n="9" title="E2E Tests for Weakness Identification">
+        <goal>AC: #1, #4 - Test @P1 priority</goal>
+        <location>tests/e2e/5-4-weakness-identification.spec.ts (NEW)</location>
+        <key-subtasks>
+          - Complete assessment with deliberate weak performance
+          - Query Assessment from Dexie, verify weakestSkills populated
+          - Test tie-breaking scenario with same-scored skills
+          - Test all high scores scenario
+        </key-subtasks>
+      </task>
+      <task n="10" title="Documentation and Edge Case Handling">
+        <goal>AC: #3 - Comprehensive documentation</goal>
+        <location>src/lib/utils/assessment-scoring.ts + CLAUDE.md</location>
+        <key-subtasks>
+          - Add comprehensive JSDoc to identifyWeaknesses()
+          - Document tie-breaking algorithm
+          - Add edge case handling notes
+          - Add development logging (NODE_ENV check)
+        </key-subtasks>
+      </task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC-5.4.1">
+      <title>Top 3-5 lowest scoring skills flagged as weaknesses</title>
+      <description>
+        Given an assessment is complete with all skill scores calculated,
+        when weaknesses are identified,
+        then the top 3-5 lowest scoring skills are flagged as "weaknesses".
+        If fewer than 5 skills exist, all skills scoring below 50 are flagged.
+        The weakestSkills array contains skill IDs ranked from weakest to strongest.
+      </description>
+      <implementation>
+        - selectWeakestSkills() logic in assessment-scoring.ts
+        - Selection: bottom 5 OR all below threshold 50, whichever fewer
+        - Return 3-5 IDs ranked by weakness
+      </implementation>
+    </criterion>
+    <criterion id="AC-5.4.2">
+      <title>Skills ranked from weakest to strongest</title>
+      <description>
+        Given multiple skills have been scored,
+        when weaknesses are sorted,
+        then skills are ordered by score ascending (lowest first).
+        The order is deterministic (same scores produce same order).
+        The ranking is stored in Assessment.weakestSkills array.
+      </description>
+      <implementation>
+        - rankSkillsByScore() helper function
+        - Sort by score ascending, use stable sort for determinism
+        - Store in Assessment.weakestSkills
+      </implementation>
+    </criterion>
+    <criterion id="AC-5.4.3">
+      <title>Tie-breaking uses consistency</title>
+      <description>
+        Given two or more skills have identical scores,
+        when identifying which is weaker,
+        then consistency (variance) is used as tiebreaker.
+        Less consistent performance = weaker skill.
+        Tie-breaking is deterministic and documented.
+      </description>
+      <implementation>
+        - calculateSkillConsistency() extracts CV from exercise results
+        - Higher CV (less consistent) = weaker
+        - Apply during ranking: if scores equal, sort by consistency desc
+        - Documented in JSDoc and comments
+      </implementation>
+    </criterion>
+    <criterion id="AC-5.4.4">
+      <title>Results stored in Assessment entity</title>
+      <description>
+        Given weaknesses have been identified,
+        when the assessment is saved,
+        then Assessment.weakestSkills is a string array of skill IDs.
+        The array contains 3-5 skill IDs (or fewer if threshold-based).
+        The data persists across browser sessions in Dexie.
+      </description>
+      <implementation>
+        - Integration in [skillId]/page.tsx line 435
+        - Call identifyWeaknesses() before saveAssessmentProgress()
+        - Store in Assessment.weakestSkills: string[]
+        - Verify query from Dexie returns persisted data
+      </implementation>
+    </criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-5.md</path>
+        <title>Epic 5 Technical Specification</title>
+        <section>Weakness Identification Logic (lines 262-267)</section>
+        <snippet>
+          1. Sort all skill scores ascending (lowest first)
+          2. Take bottom 5 skills OR all skills scoring below 50 (whichever is fewer)
+          3. If tie at threshold, use consistency as tiebreaker (less consistent = weaker)
+          4. Return array of skill IDs
+        </snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-5.md</path>
+        <title>Epic 5 Technical Specification</title>
+        <section>Weakness Identifier Service (lines 55-66, 123-127)</section>
+        <snippet>
+          Module: Weakness Identifier (src/lib/utils/assessment-scoring.ts)
+          Responsibility: Identify top 3-5 weakest skills
+          Inputs: All skill scores, exerciseResults for tie-breaking
+          Outputs: Array of weak skill IDs
+
+          API: export function identifyWeaknesses(
+            skillScores: Record&lt;string, number&gt;,
+            threshold?: number
+          ): string[];
+        </snippet>
+      </doc>
+      <doc>
+        <path>docs/prd.md</path>
+        <title>Product Requirements Document</title>
+        <section>FR9: Skill Assessment System</section>
+        <snippet>
+          Calculate numerical scores (0-100) for each skill based on accuracy and speed.
+          Identify the user's top 3-5 weakness areas from assessment results.
+          These feed into FR11 (generate personalized training recommendations).
+        </snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture Document</title>
+        <section>Assessment Scoring Service (lines ~545-655 in architecture patterns)</section>
+        <snippet>
+          Pure functions for scoring and weakness identification.
+          Location: src/lib/utils/assessment-scoring.ts
+          Pattern: Deterministic, no async operations, no side effects.
+          Integrated at assessment completion (src/app/(main)/assessment/[skillId]/page.tsx)
+        </snippet>
+      </doc>
+    </docs>
+    <code>
+      <artifact>
+        <path>src/lib/utils/assessment-scoring.ts</path>
+        <kind>module</kind>
+        <symbol>assessment-scoring</symbol>
+        <lines>1-303</lines>
+        <reason>
+          Story 5.3 implementation: calculateSkillScore() and helpers.
+          Story 5.4 will extend this file with:
+          - identifyWeaknesses() main function
+          - rankSkillsByScore() helper
+          - calculateSkillConsistency() helper (reuses CV logic from calculateConsistencyBonus)
+          - selectWeakestSkills() helper
+        </reason>
+      </artifact>
+      <artifact>
+        <path>src/app/(main)/assessment/[skillId]/page.tsx</path>
+        <kind>page</kind>
+        <symbol>AssessmentExercisePage</symbol>
+        <lines>401-437</lines>
+        <reason>
+          Assessment completion flow.
+          Line 435: TODO comment marks where weakness identification will be integrated.
+          After skillScores calculation (line 410-424), will call:
+          const { weakestSkills } = identifyWeaknesses({ skillScores, exerciseResults: updatedResults });
+        </reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/db/schema.ts</path>
+        <kind>interface</kind>
+        <symbol>Assessment</symbol>
+        <lines>69-80</lines>
+        <reason>
+          Assessment data model already has weakestSkills field defined (line 75).
+          Story 5.4 will populate this field via saveAssessmentProgress().
+          No schema changes required - field exists from Story 1.4.
+        </reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/utils/assessment-helpers.ts</path>
+        <kind>module</kind>
+        <symbol>assessment-helpers</symbol>
+        <reason>
+          Helper functions for assessment flow (saveAssessmentProgress, loadIncompleteAssessment, isAssessmentComplete).
+          Used by [skillId]/page.tsx.
+          No changes needed for Story 5.4, but worth reviewing for integration context.
+        </reason>
+      </artifact>
+      <artifact>
+        <path>tests/unit/utils/assessment-scoring.test.ts</path>
+        <kind>test</kind>
+        <symbol>assessment-scoring.test</symbol>
+        <reason>
+          Story 5.3 unit tests (226 lines, 17 tests).
+          Story 5.4 will extend with weakness identification tests.
+          Same file, same pattern: use fixtures with mock skillScores and exerciseResults.
+        </reason>
+      </artifact>
+      <artifact>
+        <path>tests/integration/assessment-scoring-integration.test.ts</path>
+        <kind>test</kind>
+        <symbol>assessment-scoring-integration.test</symbol>
+        <reason>
+          Story 5.3 integration tests.
+          Story 5.4 will add 2-3 new test cases for weakestSkills persistence.
+          Test the full flow: weakness identification → save to Dexie → query back.
+        </reason>
+      </artifact>
+    </code>
+    <dependencies>
+      <ecosystem>Node.js</ecosystem>
+      <packages>
+        <package name="typescript" version="^5.0" reason="Type safety for interfaces and pure functions" />
+        <package name="vitest" version="^2.0" reason="Unit testing framework for weakness identification logic" />
+        <package name="@testing-library/react" version="latest" reason="Component testing if needed" />
+        <package name="fake-indexeddb" version="^6.0" reason="Mock IndexedDB for integration tests (already in test setup)" />
+        <package name="playwright" version="^1.40" reason="E2E testing framework" />
+      </packages>
+      <notes>
+        No new npm dependencies required.
+        All needed tools already installed from Story 1.1 (Vitest) and Story 1.4 (Dexie).
+        Weakness identification is pure TypeScript functions - no external libraries needed.
+      </notes>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint type="code-quality">
+      <description>TypeScript strict mode (0 errors required)</description>
+      <applies-to>src/lib/utils/assessment-scoring.ts, test files</applies-to>
+      <validation>npm run type-check must pass</validation>
+    </constraint>
+    <constraint type="pattern">
+      <description>Pure functions only - deterministic, no side effects</description>
+      <applies-to>identifyWeaknesses() and all helpers</applies-to>
+      <validation>Same input → same output (test 5x with identical inputs)</validation>
+    </constraint>
+    <constraint type="testing">
+      <description>100% unit test coverage for weakness identification functions</description>
+      <applies-to>All exported functions and core logic</applies-to>
+      <validation>npm run test must pass with 100% coverage for new functions</validation>
+    </constraint>
+    <constraint type="persistence">
+      <description>Assessment.weakestSkills must persist in Dexie across sessions</description>
+      <applies-to>Dexie save and query operations</applies-to>
+      <validation>Integration test: query assessment back, verify weakestSkills populated</validation>
+    </constraint>
+    <constraint type="algorithm">
+      <description>Tie-breaking must use consistency (CV) as deterministic secondary sort key</description>
+      <applies-to>rankSkillsByScore() and selectWeakestSkills()</applies-to>
+      <validation>Test case: two skills with same score but different CV values</validation>
+    </constraint>
+    <constraint type="data-model">
+      <description>weakestSkills field is string array of skill IDs, 3-5 elements</description>
+      <applies-to>Assessment entity, assessment-scoring.ts output</applies-to>
+      <validation>Type: string[], length: 3-5 (or fewer if all scores high)</validation>
+    </constraint>
+    <constraint type="integration">
+      <description>Must integrate at assessment completion, AFTER skill score calculation</description>
+      <applies-to>[skillId]/page.tsx, line ~425-437</applies-to>
+      <validation>Line 435 TODO: Replace with call to identifyWeaknesses()</validation>
+    </constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>WeaknessIdentificationInput</name>
+      <kind>TypeScript interface</kind>
+      <signature>
+        interface WeaknessIdentificationInput {
+          skillScores: Record&lt;string, number&gt;;
+          exerciseResults: ExerciseResult[];
+          threshold?: number; // Optional: default 50
+        }
+      </signature>
+      <path>src/lib/utils/assessment-scoring.ts</path>
+      <rationale>Main input to identifyWeaknesses() function. Requires both skill scores and raw exercise data for consistency calculation.</rationale>
+    </interface>
+    <interface>
+      <name>WeaknessIdentificationOutput</name>
+      <kind>TypeScript interface</kind>
+      <signature>
+        interface WeaknessIdentificationOutput {
+          weakestSkills: string[];
+          rankings: SkillRanking[];
+        }
+      </signature>
+      <path>src/lib/utils/assessment-scoring.ts</path>
+      <rationale>Output from identifyWeaknesses(). Rankings array used for debugging/logging. weakestSkills array stored in Assessment.</rationale>
+    </interface>
+    <interface>
+      <name>SkillRanking</name>
+      <kind>TypeScript interface</kind>
+      <signature>
+        interface SkillRanking {
+          skillId: string;
+          score: number;
+          consistency: number; // CV value for tie-breaking
+        }
+      </signature>
+      <path>src/lib/utils/assessment-scoring.ts</path>
+      <rationale>Intermediate ranking structure used internally and for logging. Helps with tie-breaking logic and debugging.</rationale>
+    </interface>
+    <interface>
+      <name>identifyWeaknesses()</name>
+      <kind>Pure function signature</kind>
+      <signature>
+        export function identifyWeaknesses(
+          input: WeaknessIdentificationInput
+        ): WeaknessIdentificationOutput
+      </signature>
+      <path>src/lib/utils/assessment-scoring.ts</path>
+      <rationale>Main exported function. Called from [skillId]/page.tsx at assessment completion. Must be pure and deterministic.</rationale>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      <para>
+        Testing follows ATDD (Acceptance Test Driven Development) pattern established in Story 5.3.
+        All new functions require unit tests (Vitest) before implementation, plus integration tests for Dexie persistence.
+        E2E tests verify the complete weakness identification flow within the assessment.
+        Tests use fixtures with mock skill scores and exerciseResults data (no production dependencies).
+        Edge cases include: empty scores, tied scores, single skill, all high scores.
+        Determinism validation: run same test 5x with identical inputs, verify identical outputs.
+        Test coverage target: 100% for new functions (critical path).
+        Priority: P1 (high) for core weakness logic, P2 for edge cases.
+      </para>
+    </standards>
+    <locations>
+      <location pattern="tests/unit/utils/assessment-scoring.test.ts" kind="unit" />
+      <location pattern="tests/integration/assessment-scoring-integration.test.ts" kind="integration" />
+      <location pattern="tests/e2e/5-4-weakness-identification.spec.ts" kind="e2e" />
+    </locations>
+    <ideas>
+      <idea ac="AC-5.4.1">
+        Test identifyWeaknesses() with clear weak skills (scores: 30, 40, 50, 80).
+        Expected: weakestSkills = ['skill-with-30', 'skill-with-40', 'skill-with-50'].
+        Validates threshold logic and weak skill selection.
+      </idea>
+      <idea ac="AC-5.4.1">
+        Test with all skills below threshold (all &lt; 50).
+        Expected: all skills in weakestSkills (up to 5), ranked by score ascending.
+        Validates threshold-based selection.
+      </idea>
+      <idea ac="AC-5.4.2">
+        Test with tied scores at different skill levels (e.g., skill-a=60, skill-b=60, skill-c=70).
+        Expected: both 60-scored skills in output, ordered consistently.
+        Validates deterministic sorting.
+      </idea>
+      <idea ac="AC-5.4.3">
+        Test tie-breaking with identical scores but different consistency.
+        E.g., skill-a (score 60, CV=0.1), skill-b (score 60, CV=0.3).
+        Expected: skill-b (higher CV, less consistent) ranked weaker = first in weakestSkills.
+        Validates consistency tie-breaker logic.
+      </idea>
+      <idea ac="AC-5.4.4">
+        Integration test: Complete assessment, save to Dexie, query back.
+        Expected: Assessment.weakestSkills matches identifyWeaknesses() output.
+        Validates persistence and data flow.
+      </idea>
+      <idea ac="AC-5.4.1,AC-5.4.2">
+        E2E test: Complete assessment with deliberate weak performance in Color Discrimination and Visual Search.
+        Answer most exercises incorrectly (low accuracy).
+        Expected: Color Discrimination and Visual Search in weakestSkills, ranked by score.
+        Validates end-to-end weakness identification.
+      </idea>
+      <idea ac="AC-5.4.3">
+        Determinism test: Run identifyWeaknesses() 5x with same input.
+        Expected: identical output all 5 times (same order, same contents).
+        Validates deterministic function behavior.
+      </idea>
+      <idea ac="general">
+        Edge case: All skills score &gt; 80 (high performance).
+        Expected: Still return weakest 3 (even though all are "strong").
+        Validates minimum 3-weakness constraint.
+      </idea>
+      <idea ac="general">
+        Edge case: Only 1 skill total.
+        Expected: That skill is in weakestSkills (even if score is high).
+        Validates single-skill handling.
+      </idea>
+    </ideas>
+  </tests>
+
+  <devNotes>
+    <section title="Key Learning from Story 5.3">
+      <content>
+        Story 5.3 (Skill Scoring Algorithm) calculated skill scores using:
+        - Accuracy component: (actual / 0.7) * 70, capped at 70
+        - Speed component: (5000 / actual) * 30, capped at 30
+        - Consistency bonus: 0-5 based on CV (coefficient of variation)
+
+        Story 5.4 REUSES the consistency calculation logic:
+        - Extract CV calculation from calculateConsistencyBonus() (lines 191-232)
+        - Use CV (not the bonus) as tie-breaker: higher CV = less consistent = weaker skill
+        - Same formula, different interpretation
+
+        This is efficient and maintains consistency with existing scoring model.
+      </content>
+    </section>
+
+    <section title="Integration Point">
+      <content>
+        Assessment completion flow (src/app/(main)/assessment/[skillId]/page.tsx, lines 401-437):
+
+        BEFORE (Story 5.3):
+          // Calculate skill scores
+          const skillScores = { skill1: 72, skill2: 58, ... };
+          await saveAssessmentProgress({ skillScores, weakestSkills: [] });
+
+        AFTER (Story 5.4):
+          const skillScores = { skill1: 72, skill2: 58, ... };
+          const { weakestSkills } = identifyWeaknesses({ skillScores, exerciseResults });
+          await saveAssessmentProgress({ skillScores, weakestSkills });
+
+        Line 435 contains a TODO comment marking this exact location.
+      </content>
+    </section>
+
+    <section title="Selection Algorithm Details">
+      <content>
+        Threshold-based weakness selection:
+        1. Sort all skills by score ascending (lowest first)
+        2. Take bottom 5 skills OR all skills below 50 (whichever produces fewer)
+        3. If selection includes ties at boundary, use consistency to break ties:
+           - Higher CV (coefficient of variation) = less consistent = ranked weaker
+           - Only apply to boundary-tie skills, not all skills
+        4. Return 3-5 skill IDs in weakness order
+
+        Examples:
+        - 4 skills [30, 40, 50, 80]: Bottom 3 = [30, 40, 50]
+        - 6 skills [40, 45, 48, 50, 80, 85]: All below 50 = [40, 45, 48] (3 skills, less than 5)
+        - 4 skills [60, 60, 70, 80]: Bottom 3 = [60, 60, 70]; if tied at 60, use CV to pick which 60 is weaker
+      </content>
+    </section>
+
+    <section title="Files Already Exist (No Changes)">
+      <content>
+        - src/lib/db/schema.ts: Assessment interface has weakestSkills field (line 75)
+        - src/lib/db/index.ts: Dexie database schema includes assessments table
+        - All supporting types (ExerciseResult, Assessment) already defined
+      </content>
+    </section>
+
+    <section title="Quality Standards (from Story 5.3 Review)">
+      <content>
+        Apply same quality bar as Story 5.3:
+        - TypeScript strict mode: 0 errors (REQUIRED)
+        - Pure functions: deterministic, no side effects
+        - Unit tests: 100% coverage for new functions
+        - Integration tests: Verify Dexie persistence
+        - E2E tests: @P1 priority for weakness identification flow
+        - Production build: SUCCESS
+        - Comprehensive JSDoc documentation
+        - Development logging with NODE_ENV check
+      </content>
+    </section>
+
+    <section title="Dependencies on Previous Stories">
+      <content>
+        Story 5.4 depends on:
+        - Story 5.1: Assessment hub and flow exist
+        - Story 5.2: Assessment exercise flow and exerciseResults data model
+        - Story 5.3: calculateSkillScore() function and consistency logic (REUSE CV calculation)
+
+        Must verify Story 5.3 PR is merged before implementation.
+      </content>
+    </section>
+  </devNotes>
+
+</story-context>

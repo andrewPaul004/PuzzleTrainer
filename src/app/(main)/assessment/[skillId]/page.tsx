@@ -1,6 +1,7 @@
 /**
  * Assessment Exercise Page
  * Story 5.2: Assessment Exercise Flow
+ * Story 5.4: Weakness Identification
  *
  * Displays assessment exercises for a specific skill category.
  * - Generates a NEW exercise for each of 10 rounds per skill
@@ -9,6 +10,7 @@
  * - No feedback during exercises (assessment mode)
  * - Exit saves progress and returns to /assessment
  * - Auto-navigates to next skill after 10 rounds complete
+ * - Calculates skill scores and identifies weaknesses on completion
  *
  * Route: /assessment/[skillId]
  *
@@ -44,6 +46,7 @@ import {
 import {
   calculateSkillScore,
   EXPECTED_PERFORMANCE_MEDIUM,
+  identifyWeaknesses,
 } from '@/lib/utils/assessment-scoring';
 import type {
   FragmentMatchingExercise,
@@ -423,6 +426,21 @@ export default function AssessmentExercisePage({
             }
           }
 
+          // Identify weaknesses from skill scores (Story 5.4)
+          const weaknessOutput = identifyWeaknesses({
+            skillScores,
+            exerciseResults: updatedResults,
+            threshold: 50, // Skills below 50 are weak
+          });
+
+          // Log weakness identification in development
+          if (process.env.NODE_ENV === 'development') {
+            console.log('[Assessment] Weakness Identification:', {
+              weakestSkills: weaknessOutput.weakestSkills,
+              rankings: weaknessOutput.rankings,
+            });
+          }
+
           // Mark assessment as completed
           await saveAssessmentProgress({
             id: assessmentId,
@@ -431,8 +449,8 @@ export default function AssessmentExercisePage({
             exerciseResults: updatedResults,
             status: 'completed',
             completedAt: new Date(),
-            skillScores, // Populated with calculated scores
-            weakestSkills: [], // TODO: Story 5.4 - weakness identification
+            skillScores, // Story 5.3: Populated with calculated scores
+            weakestSkills: weaknessOutput.weakestSkills, // Story 5.4: Top 3-5 weakest skills
             recommendations: [], // TODO: Story 5.6 - recommendations engine
           });
           router.push(`/assessment/results?id=${assessmentId}`);
