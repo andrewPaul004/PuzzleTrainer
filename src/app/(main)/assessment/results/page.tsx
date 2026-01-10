@@ -1,71 +1,67 @@
 /**
- * Assessment Results Page (Placeholder)
- * Story 5.5: Assessment Results Display (FUTURE)
+ * @file page.tsx
+ * @description Assessment results display page
+ * Story 5.5: Assessment Results Display (AC-5.5.1, AC-5.5.2, AC-5.5.3, AC-5.5.4, AC-5.5.5)
  *
- * TEMPORARY PLACEHOLDER for Story 5.2 - allows navigation to complete.
- * Full implementation will be done in Story 5.5 with:
- * - Radar/bar chart visualization
- * - Weakness identification
- * - Training recommendations
- * - Comparison to previous assessments
- *
- * Route: /assessment/results?id={assessmentId}
- *
- * Note: Converted to Server Component to resolve build blocker (Suspense boundary issue).
- * Uses Next.js server-side searchParams instead of useSearchParams() hook.
+ * This page displays:
+ * - Congratulations header with assessment date
+ * - Radar chart visualizing all skill scores
+ * - Focus areas highlighting weakest skills
+ * - Comparison indicators (if previous assessment exists)
+ * - "View Recommended Training" CTA
  */
 
-import Link from 'next/link';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { CheckCircle, ArrowLeft } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { Suspense } from 'react';
+import AssessmentResultsClient from './client';
 
-interface AssessmentResultsPageProps {
-  searchParams: Promise<{ id?: string }>;
+export const metadata = {
+  title: 'Assessment Results | PuzzleTrainer',
+  description: 'View your cognitive skill assessment results and personalized training recommendations',
+};
+
+/**
+ * Server Component wrapper for Assessment Results page
+ * Uses Next.js 15 searchParams pattern with Suspense boundary
+ */
+export default function AssessmentResultsPage() {
+  return (
+    <Suspense fallback={<ResultsSkeleton />}>
+      <AssessmentResultsClient />
+    </Suspense>
+  );
 }
 
-export default async function AssessmentResultsPage({
-  searchParams,
-}: AssessmentResultsPageProps) {
-  const params = await searchParams;
-  const assessmentId = params.id;
-
+/**
+ * Skeleton loader for results page
+ */
+function ResultsSkeleton() {
   return (
-    <div className="mx-auto max-w-2xl space-y-8">
-      {/* Page Header */}
-      <div className="space-y-2 text-center">
-        <div className="flex justify-center mb-4">
-          <CheckCircle className="h-16 w-16 text-primary" />
-        </div>
-        <h1 className="text-3xl font-bold">Assessment Complete!</h1>
-        <p className="text-lg text-muted-foreground">
-          Your assessment has been saved successfully.
-        </p>
+    <div className="container max-w-5xl mx-auto px-4 py-8 space-y-8">
+      {/* Header skeleton */}
+      <div className="text-center space-y-2">
+        <div className="h-8 w-64 bg-muted animate-pulse rounded mx-auto" />
+        <div className="h-4 w-48 bg-muted animate-pulse rounded mx-auto" />
       </div>
 
-      {/* Placeholder Card */}
-      <Card data-testid="assessment-results-placeholder">
-        <CardHeader>
-          <CardTitle>Results Coming Soon</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <p className="text-muted-foreground">
-            Your assessment results have been recorded (ID: {assessmentId || 'unknown'}).
-          </p>
-          <p className="text-muted-foreground">
-            Detailed results with skill scores, weakness analysis, and personalized
-            recommendations will be available in Story 5.5.
-          </p>
-          <div className="pt-4">
-            <Button asChild className="w-full">
-              <Link href="/assessment">
-                <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to Assessment Hub
-              </Link>
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+      {/* Chart skeleton */}
+      <div className="bg-card border border-border rounded-lg p-6">
+        <div className="h-[400px] bg-muted animate-pulse rounded" />
+      </div>
+
+      {/* Focus areas skeleton */}
+      <div className="space-y-4">
+        <div className="h-6 w-48 bg-muted animate-pulse rounded" />
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="h-32 bg-muted animate-pulse rounded" />
+          ))}
+        </div>
+      </div>
+
+      {/* CTA skeleton */}
+      <div className="flex justify-center">
+        <div className="h-12 w-64 bg-primary/20 animate-pulse rounded" />
+      </div>
     </div>
   );
 }

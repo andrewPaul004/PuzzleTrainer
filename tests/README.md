@@ -267,7 +267,40 @@ See `docs/tests/atdd-checklist-3-6-pattern-recognition-find-the-piece-exercise.m
 
 See `docs/tests/atdd-checklist-3-7-difficulty-adjustment-system.md` and `docs/tests/automation-summary-story-3-7.md` for complete ATDD details.
 
-**Combined Total: 309 test scenarios** (up from 249)
+**Story 5.5: Assessment Results Display**
+- Status: ✅ ATDD complete (RED phase verified)
+- E2E Tests: 11 tests (results page, chart visualization, focus areas, comparison, CTA, persistence)
+- Unit Tests: 0 tests (to be created for comparison logic during GREEN phase)
+- Component Tests: 0 tests (E2E coverage sufficient for acceptance criteria)
+- Total: 11 test scenarios
+- Acceptance Criteria Coverage: 100% (all 6 ACs covered)
+- Priority Distribution: 3 P0 tests, 4 P1 tests, 3 P2 tests, 1 P3 test
+
+See `docs/tests/atdd-checklist-5-5-assessment-results-display.md` and `docs/tests/atdd-summary-5-5-assessment-results-display.md` for complete ATDD details.
+
+**Combined Total: 320 test scenarios** (up from 309)
+
+### Running Story 5.5 Tests
+
+```bash
+# All Story 5.5 E2E tests (Assessment Results Display)
+npx playwright test tests/e2e/5-5-assessment-results-display.spec.ts
+
+# Run P0 + P1 tests only (critical path - 7 tests)
+npx playwright test 5-5-assessment-results-display.spec.ts --grep "@P0|@P1"
+
+# Run specific acceptance criterion tests
+npx playwright test 5-5-assessment-results-display.spec.ts -g "AC-5.5.1"
+
+# Run in headed mode (see browser)
+npx playwright test 5-5-assessment-results-display.spec.ts --headed
+
+# Debug specific test
+npx playwright test 5-5-assessment-results-display.spec.ts --debug -g "Results page displays"
+
+# Run all Epic 5 assessment tests (Stories 5.1 - 5.5)
+npx playwright test 5-1-assessment-hub.spec.ts 5-2-assessment-exercise-flow.spec.ts 5-3-skill-scoring-algorithm.spec.ts 5-4-weakness-identification.spec.ts 5-5-assessment-results-display.spec.ts
+```
 
 ### Running Story 3.3 Tests
 

@@ -1,0 +1,444 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id="bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>5</epicId>
+    <storyId>5-5</storyId>
+    <title>Assessment Results Display</title>
+    <status>drafted</status>
+    <generatedAt>2026-01-10</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/5-5-assessment-results-display.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user</asA>
+    <iWant>to see detailed results from my skill assessment</iWant>
+    <soThat>I understand my cognitive strengths and weaknesses</soThat>
+    <tasks>
+      12 tasks with 120 subtasks:
+      - Task 1: Create Assessment Results Page Component (10 subtasks)
+      - Task 2: Implement Results Chart Component (12 subtasks)
+      - Task 3: Create Focus Areas Component (10 subtasks)
+      - Task 4: Implement Assessment Comparison Logic (10 subtasks)
+      - Task 5: Display Comparison Indicators on Results Page (9 subtasks)
+      - Task 6: Create Recommended Training CTA (10 subtasks)
+      - Task 7: Verify Assessment Persistence (7 subtasks)
+      - Task 8: Unit Tests for Comparison Logic (6 subtasks)
+      - Task 9: Component Tests for Results Display (6 subtasks)
+      - Task 10: Integration Tests for Results Page (6 subtasks)
+      - Task 11: E2E Tests for Results Page (8 subtasks)
+      - Task 12: Styling and Polish (7 subtasks)
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC-5.5.1">
+      <description>Results page displays after assessment completion</description>
+      <details>
+        Given I complete the skill assessment
+        When all 4 skills have been tested
+        Then I am redirected to /assessment/results automatically
+        And the results page loads within 1 second
+        And I see a congratulations message or summary header
+      </details>
+      <relatedTasks>Task 1, Task 11</relatedTasks>
+    </criterion>
+    <criterion id="AC-5.5.2">
+      <description>Radar chart or bar chart visualizes all skill scores</description>
+      <details>
+        Given I am on the results page
+        When the page renders
+        Then I see a radar chart or bar chart showing all 4 skill categories
+        And each skill displays its score on a 0-100 scale
+        And the chart uses the UX color system (primary for strong, warning for weak)
+        And chart axes and labels are clearly readable
+        And the chart is responsive (mobile and desktop)
+      </details>
+      <relatedTasks>Task 2, Task 9, Task 12</relatedTasks>
+    </criterion>
+    <criterion id="AC-5.5.3">
+      <description>Top 3-5 weakest skills highlighted as "Focus Areas"</description>
+      <details>
+        Given my assessment results include weakestSkills array from Story 5.4
+        When the results page displays
+        Then I see a "Focus Areas" section listing my 3-5 weakest skills
+        And each weak skill shows: skill name, score, and visual indicator (warning color)
+        And weak skills are ordered from weakest to strongest
+        And focus areas stand out visually from the overall chart
+      </details>
+      <relatedTasks>Task 3, Task 9, Task 12</relatedTasks>
+    </criterion>
+    <criterion id="AC-5.5.4">
+      <description>Comparison to previous assessment if exists</description>
+      <details>
+        Given I have taken the assessment before
+        When viewing current results
+        Then I see improvement arrows (↑ ↓ →) next to each skill score
+        And the arrow direction indicates: ↑ improved, ↓ declined, → unchanged
+        And the percentage change is displayed (e.g., "+8%", "-3%")
+        And if this is my first assessment, no comparison is shown
+      </details>
+      <relatedTasks>Task 4, Task 5, Task 8, Task 11</relatedTasks>
+    </criterion>
+    <criterion id="AC-5.5.5">
+      <description>"View Recommended Training" CTA navigates to training modules</description>
+      <details>
+        Given I am viewing assessment results
+        When I see the "View Recommended Training" button
+        Then clicking it navigates me to the training module browser
+        And recommended modules are highlighted with "Recommended" badges
+        And I can start training immediately from there
+      </details>
+      <relatedTasks>Task 6, Task 11</relatedTasks>
+    </criterion>
+    <criterion id="AC-5.5.6">
+      <description>Assessment saved to Dexie and queued for sync</description>
+      <details>
+        Given assessment is complete
+        When results are displayed
+        Then the Assessment entity is saved to Dexie with: id, userId, completedAt, skillScores, weakestSkills, exerciseResults
+        And the assessment is queued for Supabase sync (syncQueue table)
+        And synced: false flag is set initially
+        And I can view results offline (data persists)
+      </details>
+      <relatedTasks>Task 7, Task 10, Task 11</relatedTasks>
+    </criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-5.md</path>
+        <title>Epic 5: Skill Assessment System - Technical Specification</title>
+        <section>Results Display Page Service (lines 55-66), Assessment Entity (lines 69-92), Chart Component (lines 405-409), Acceptance Criteria (lines 451-458)</section>
+        <snippet>Assessment Entity includes skillScores (Record of skill scores 0-100), weakestSkills array (3-5 lowest scoring skills), exerciseResults (raw exercise data), and synced flag for offline-first pattern. Results Display Page renders radar/bar chart, shows focus areas, comparison arrows, and recommended training CTA. Chart component accepts skillScores and weakestSkills props with responsive layout.</snippet>
+      </doc>
+      <doc>
+        <path>docs/prd.md</path>
+        <title>Product Requirements Document</title>
+        <section>FR10 (view detailed results with skill breakdown), FR12 (retake to measure improvement)</section>
+        <snippet>Users must be able to view detailed results from assessments with visual skill breakdown. Retaking assessments should allow users to measure improvement over time and see comparison to previous results.</snippet>
+      </doc>
+      <doc>
+        <path>docs/ux-design-specification.md</path>
+        <title>UX Design Specification</title>
+        <section>Color system (lines 115-153), Design direction gamified experience (lines 158-183), Component library (lines 264-289), Responsive design (lines 372-397), Accessibility (lines 398-427)</section>
+        <snippet>Use primary color (#8b5cf6) for strong skills (>70), warning color (#fbbf24) for weak skills (<50), success color (#10b981) for improvements. Gamified experience direction with celebratory tone. Mobile-responsive with card-based layout. Section spacing space-y-6 or gap-6. WCAG AA compliance required (4.5:1 contrast).</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>System Architecture</title>
+        <section>Results page location (src/app/(main)/assessment/results/page.tsx), Chart component (src/components/assessment/results-chart.tsx), Offline-first pattern, Project structure</section>
+        <snippet>Results page location: src/app/(main)/assessment/results/page.tsx. Chart component: src/components/assessment/results-chart.tsx. Offline-first: results display from Dexie data. Use recharts library for visualization. Leverage existing exercise infrastructure and patterns.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/5-4-weakness-identification.md</path>
+        <title>Story 5.4: Weakness Identification (Prerequisite Story - DONE)</title>
+        <section>Assessment Entity structure (lines 337-349), Integration points (lines 379-420), Quality standards (lines 437-445)</section>
+        <snippet>Story 5.4 produces Assessment entity with skillScores and weakestSkills arrays. Story 5.5 reads from this entity (no recalculation). Assessment completion redirects to /assessment/results?assessmentId=... Query params. Story 5.5 MUST maintain quality standards: TypeScript strict mode (0 errors), production build success, responsive design, offline-first, WCAG AA accessibility.</snippet>
+      </doc>
+    </docs>
+
+    <code>
+      <artifact>
+        <path>src/app/(main)/assessment/[skillId]/page.tsx</path>
+        <kind>component</kind>
+        <symbol>AssessmentExercisePage</symbol>
+        <lines>1-450+</lines>
+        <reason>Assessment completion logic with navigation to results page. Lines ~429-453 show where assessment is saved and redirect to /assessment/results?assessmentId=X is triggered. REFERENCE ONLY - no changes needed.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/db/schema.ts</path>
+        <kind>types</kind>
+        <symbol>Assessment, ExerciseResult</symbol>
+        <lines>69-96</lines>
+        <reason>Assessment interface with skillScores, weakestSkills, exerciseResults, completedAt. ExerciseResult type. Story 5.5 reads directly from these types. REFERENCE ONLY - no schema changes needed.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/utils/assessment-scoring.ts</path>
+        <kind>utilities</kind>
+        <symbol>calculateSkillScore, identifyWeaknesses, EXPECTED_PERFORMANCE_MEDIUM</symbol>
+        <lines>1-571</lines>
+        <reason>Scoring and weakness logic from Story 5.3-5.4. Story 5.5 does NOT import these (reads from Assessment entity). REFERENCE ONLY - understand the data flow and quality standards.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/utils/assessment-helpers.ts</path>
+        <kind>utilities</kind>
+        <symbol>saveAssessmentProgress, loadIncompleteAssessment, isAssessmentComplete, ASSESSMENT_SKILL_ORDER</symbol>
+        <lines>1-100+</lines>
+        <reason>Assessment state management helpers. Story 5.5 uses loadIncompleteAssessment to fetch saved assessment from Dexie when viewing results. May need to extend for result-specific queries.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/constants/skills.ts</path>
+        <kind>data</kind>
+        <symbol>SKILLS, getSkillById, getAvailableSkills</symbol>
+        <lines>1-325</lines>
+        <reason>Skill definitions with names, descriptions, icons. Story 5.5 uses getSkillById() to resolve skillId strings to display names in chart and focus areas. Helper functions available for skill lookups.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/assessment/skill-card.tsx</path>
+        <kind>component</kind>
+        <symbol>SkillCard</symbol>
+        <lines>1-100+</lines>
+        <reason>Skill card component used in training module browser (Story 3.1). Story 5.5 MODIFIES this to add optional isRecommended prop and display "Recommended" badge (~10-15 lines change). Integration point for recommended training flow.</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/(main)/assessment/page.tsx</path>
+        <kind>component</kind>
+        <symbol>AssessmentHub</symbol>
+        <lines>1-100+</lines>
+        <reason>Assessment hub page. Story 5.5 uses this as navigation reference point. Users can navigate back from results to hub. No changes needed to this file.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/assessment/assessment-progress.tsx</path>
+        <kind>component</kind>
+        <symbol>AssessmentProgress</symbol>
+        <lines>1-100+</lines>
+        <reason>Progress indicator component from Story 5.2. Shows current skill progress during assessment. Reference for component patterns and styling.</reason>
+      </artifact>
+    </code>
+
+    <dependencies>
+      <npm>
+        <package name="recharts">
+          <version>latest</version>
+          <purpose>Chart visualization library (NEW DEPENDENCY). Needed for radar chart or bar chart on results page. Bundle: ~100KB gzipped. Dynamic import recommended for lazy loading. Provides React-friendly declarative API for charts with accessibility support.</purpose>
+          <install>npm install recharts @types/recharts</install>
+        </package>
+        <package name="dexie">
+          <version>existing</version>
+          <purpose>IndexedDB wrapper. Story 5.5 uses useLiveQuery() hook to fetch Assessment data from Dexie. Read current and previous assessments for display and comparison.</purpose>
+        </package>
+        <package name="dexie-react-hooks">
+          <version>existing</version>
+          <purpose>React hooks for Dexie queries. useLiveQuery() hook provides reactive queries on Assessment table.</purpose>
+        </package>
+        <package name="shadcn/ui">
+          <version>existing</version>
+          <purpose>UI components: Button (CTA), Card (layout), Progress (focus areas bar). New York style, violet base color.</purpose>
+        </package>
+        <package name="lucide-react">
+          <version>existing</version>
+          <purpose>Icons for skill names in chart/focus areas, improvement arrows (↑ ↓ →) for comparison indicators.</purpose>
+        </package>
+        <package name="framer-motion">
+          <version>existing</version>
+          <purpose>Optional animations: chart fade-in, focus areas stagger. Not required but enhances gamified feel.</purpose>
+        </package>
+        <package name="next">
+          <version>15 (App Router)</version>
+          <purpose>Framework. Results page uses Next.js 15 searchParams pattern for reading assessmentId from query params.</purpose>
+        </package>
+        <package name="react">
+          <version>19+</version>
+          <purpose>UI framework. Results page is Client Component ('use client' directive) for state and Dexie queries.</purpose>
+        </package>
+      </npm>
+      <buildTools>
+        <tool>TypeScript (strict mode)</tool>
+        <tool>Tailwind CSS 4 (styling)</tool>
+        <tool>Vitest (unit tests)</tool>
+        <tool>Playwright (E2E tests)</tool>
+      </buildTools>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint id="C1">
+      <title>TypeScript Strict Mode Required</title>
+      <description>All files must pass TypeScript strict mode validation. Zero errors allowed. Run: npm run type-check</description>
+      <impact>HIGH - Production build blocker</impact>
+    </constraint>
+    <constraint id="C2">
+      <title>Offline-First Data Pattern</title>
+      <description>Results page MUST display from Dexie (local IndexedDB). No direct API calls for results retrieval. Assessment data pre-fetched during completion (Story 5.4).</description>
+      <impact>HIGH - Core architecture requirement</impact>
+    </constraint>
+    <constraint id="C3">
+      <title>Mobile Responsive Design</title>
+      <description>All UI components (chart, focus areas, buttons) must be responsive from 320px (mobile) to 2560px (desktop). Use Tailwind responsive prefixes (sm:, md:, lg:). Test on actual devices or browser dev tools.</description>
+      <impact>MEDIUM - Affects UX</impact>
+    </constraint>
+    <constraint id="C4">
+      <title>WCAG AA Accessibility Compliance</title>
+      <description>Contrast ratios 4.5:1 for text. Keyboard navigation support. Chart accessibility: provide table fallback for screen readers. ARIA labels where needed. Color should not be only way to convey information (e.g., improvement arrows + text labels).</description>
+      <impact>MEDIUM - Legal/compliance</impact>
+    </constraint>
+    <constraint id="C5">
+      <title>Assessment Data Integrity</title>
+      <description>Assessment entity (created by Story 5.4) contains final skillScores and weakestSkills. Story 5.5 READS these, does NOT recalculate. Comparison logic uses deterministic calculations (no randomness).</description>
+      <impact>HIGH - Data consistency</impact>
+    </constraint>
+    <constraint id="C6">
+      <title>UX Design Token Compliance</title>
+      <description>Use design tokens from src/app/globals.css: Primary #8b5cf6 (strong skills), Warning #fbbf24 (weak skills), Success #10b981 (improvement), Error #f43f5e (decline). Card padding p-4 default, p-6 featured. Spacing space-y-6 or gap-6 between sections.</description>
+      <impact>MEDIUM - Visual consistency</impact>
+    </constraint>
+    <constraint id="C7">
+      <title>Production Build Must Succeed</title>
+      <description>Run: npm run build. Must complete without errors. Recharts bundle size acceptable (~100KB gzipped). Dynamic import if needed for code splitting.</description>
+      <impact>HIGH - Production blocker</impact>
+    </constraint>
+    <constraint id="C8">
+      <title>Test Priorities</title>
+      <description>P0 (critical): Results page loads, chart renders, focus areas display. P1 (high): Comparison arrows, recommended training CTA. P2 (medium): Offline viewing, edge cases. Use @P0 @P1 @P2 tags in E2E tests.</description>
+      <impact>MEDIUM - Quality standards</impact>
+    </constraint>
+    <constraint id="C9">
+      <title>No Junk Data Allowed</title>
+      <description>Results page must validate assessment data: skillScores has 4 keys (pattern-recognition, color-discrimination, mental-rotation, visual-search), weakestSkills is non-empty array. Show error state if data invalid.</description>
+      <impact>MEDIUM - Error handling</impact>
+    </constraint>
+    <constraint id="C10">
+      <title>Integration with Training Browser (Story 3.1)</title>
+      <description>Results page has CTA "View Recommended Training" → navigates to /train. Training browser (Story 3.1 page) MUST read latest assessment from Dexie and show "Recommended" badges on SkillCard for modules in assessment.recommendations. Story 5.5 prepares UI for this (Story 5.6 generates recommendations array).</description>
+      <impact>MEDIUM - Feature completeness</impact>
+    </constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>Assessment Entity (Dexie)</name>
+      <kind>database</kind>
+      <signature>
+        interface Assessment {
+          id: string;                           // UUID
+          userId: string;                       // User ID
+          startedAt: Date;                      // When assessment started (ISO string)
+          completedAt?: Date;                   // When assessment completed (ISO string)
+          skillScores: Record&lt;string, number&gt;;  // { 'pattern-recognition': 72, ... } (0-100 scale)
+          weakestSkills: string[];              // ['color-discrimination', 'mental-rotation', ...] (1-5 items)
+          recommendations: string[];            // Array of recommended moduleIds (from Story 5.6)
+          exerciseResults?: ExerciseResult[];   // Raw exercise data
+          status?: 'in-progress' | 'completed'; // Assessment status
+          synced: boolean;                      // Cloud sync status (false initially, true after sync)
+        }
+      </signature>
+      <path>src/lib/db/schema.ts (lines 69-80)</path>
+      <usage>Story 5.5 reads Assessment from Dexie using useLiveQuery(). Loads by assessmentId from query params. Extracts skillScores, weakestSkills, completedAt for display. Fetches previous assessment for comparison using userId and sortBy('completedAt').</usage>
+    </interface>
+    <interface>
+      <name>ExerciseResult Type</name>
+      <kind>data structure</kind>
+      <signature>
+        interface ExerciseResult {
+          skillId: string;                 // e.g., 'pattern-recognition'
+          exerciseType: string;            // e.g., 'fragment-matching'
+          accuracy: number;                // 0-100 (percentage)
+          averageResponseTime: number;     // milliseconds
+          roundResults: {
+            correct: boolean;
+            responseTime: number;
+          }[];
+        }
+      </signature>
+      <path>src/lib/db/schema.ts (lines 87-96)</path>
+      <usage>Story 5.5 does NOT directly process ExerciseResult. Already aggregated into skillScores by Story 5.3-5.4. Reference only to understand Assessment.exerciseResults contents.</usage>
+    </interface>
+    <interface>
+      <name>Skill Definition</name>
+      <kind>data structure</kind>
+      <signature>
+        interface Skill {
+          id: string;           // e.g., 'pattern-recognition'
+          name: string;         // e.g., 'Pattern Recognition'
+          description: string;  // e.g., 'Identify fragments and find matching pieces'
+          category: SkillCategory;
+          iconName: string;     // e.g., 'search'
+          isAvailable: boolean; // true for 4 MVP modules
+          moduleId?: string;    // e.g., 'pattern-recognition' (for navigation)
+        }
+      </signature>
+      <path>src/lib/constants/skills.ts (lines 37-58)</path>
+      <usage>Story 5.5 uses getSkillById(skillId) to resolve skillId → display name, icon, description. Used in chart labels and focus areas card headers.</usage>
+    </interface>
+    <interface>
+      <name>AssessmentComparison (NEW)</name>
+      <kind>data structure</kind>
+      <signature>
+        interface AssessmentComparison {
+          skillId: string;             // e.g., 'pattern-recognition'
+          currentScore: number;        // Current assessment score
+          previousScore: number;       // Previous assessment score
+          delta: number;               // currentScore - previousScore
+          trend: 'improved' | 'declined' | 'unchanged';  // Based on delta threshold (±2 points)
+          percentageChange: string;    // e.g., '+12%' or '-8%'
+        }
+      </signature>
+      <path>src/lib/utils/assessment-comparison.ts (NEW FILE)</path>
+      <usage>Story 5.5 creates compareAssessments() function that returns AssessmentComparison array. Used to display improvement arrows and percentage change badges on results page.</usage>
+    </interface>
+    <interface>
+      <name>Dexie useLiveQuery Hook</name>
+      <kind>React hook</kind>
+      <signature>
+        useLiveQuery&lt;T&gt;(
+          querier: () => Promise&lt;T&gt;,
+          dependencies?: DependencyList,
+          initialValue?: T
+        ): T | undefined
+      </signature>
+      <path>dexie-react-hooks package</path>
+      <usage>Story 5.5 uses useLiveQuery() to fetch Assessment and previous Assessment from Dexie. Provides reactive updates if data changes (though results should be static after completion).</usage>
+    </interface>
+    <interface>
+      <name>Recharts Radar Chart Component</name>
+      <kind>React component</kind>
+      <signature>
+        &lt;RadarChart width={400} height={400} data={chartData}&gt;
+          &lt;PolarGrid /&gt;
+          &lt;PolarAngleAxis dataKey="skill" /&gt;
+          &lt;PolarRadiusAxis angle={90} domain={[0, 100]} /&gt;
+          &lt;Radar name="Score" dataKey="score" stroke="#8b5cf6" fill="#8b5cf6" fillOpacity={0.6} /&gt;
+        &lt;/RadarChart&gt;
+      </signature>
+      <path>recharts library documentation</path>
+      <usage>Story 5.5 implements results-chart.tsx component using Recharts RadarChart (or BarChart fallback). Transforms skillScores Record into chartData array. Colors: primary (#8b5cf6) for strong skills, warning (#fbbf24) for weak skills.</usage>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Unit tests (Vitest) for pure functions: assessment-comparison.ts (compareAssessments function, delta calculation, percentage formatting, edge cases). Component tests (Vitest + React Testing Library) for results-chart.tsx (data transformation, color application, legend rendering) and focus-areas.tsx (skill ordering, styling, edge cases with 3-5 weak skills). Integration tests (Vitest + Dexie test utilities) for full results page flow: load assessment from Dexie, fetch previous assessment, render components, handle missing data. E2E tests (Playwright) for complete user journey: complete assessment → redirect to results → view chart → view focus areas → click CTA → navigate to training browser. All tests use @P0/@P1/@P2 priority tags. TypeScript strict mode required for all test files. Test files co-located with source files or in tests/ directory following existing patterns.
+    </standards>
+    <locations>
+      tests/unit/utils/assessment-comparison.test.ts (NEW - comparison logic)
+      tests/component/assessment/results-chart.test.tsx (NEW - chart component)
+      tests/component/assessment/focus-areas.test.tsx (NEW - focus areas component)
+      tests/integration/assessment-results-integration.test.ts (NEW - full page integration)
+      tests/e2e/5-5-assessment-results-display.spec.ts (NEW - end-to-end user journey)
+    </locations>
+    <ideas>
+      AC-5.5.1: [P0] Redirect from /assessment/[skillId] to /assessment/results on completion
+      AC-5.5.1: [P0] Results page loads within 1 second (performance benchmark)
+      AC-5.5.1: [P0] Congratulations header displays with assessment date
+      AC-5.5.2: [P0] Radar chart renders with all 4 skills visible
+      AC-5.5.2: [P0] Chart scale 0-100 with correct axis labels
+      AC-5.5.2: [P0] Strong skills (#8b5cf6) vs weak skills (#fbbf24) color differentiation
+      AC-5.5.2: [P1] Chart responsive on mobile (stacks differently)
+      AC-5.5.2: [P1] Accessibility: table fallback for screen readers
+      AC-5.5.3: [P0] "Your Focus Areas" section displays 3-5 weak skills
+      AC-5.5.3: [P0] Skills ordered weakest to strongest
+      AC-5.5.3: [P0] Focus area cards show: skill icon, name, score, progress bar
+      AC-5.5.3: [P1] Warning color (#fbbf24) visually distinct from chart
+      AC-5.5.4: [P1] Improvement arrows (↑ ↓ →) display for second assessment
+      AC-5.5.4: [P1] Percentage change badge (+8%, -3%) accurate
+      AC-5.5.4: [P1] Unchanged threshold ±2 points (no noise from small fluctuations)
+      AC-5.5.4: [P2] First assessment shows "First Assessment" badge instead of arrows
+      AC-5.5.4: [P2] Comparison uses most recent previous assessment only
+      AC-5.5.5: [P0] "View Recommended Training" button navigates to /train
+      AC-5.5.5: [P1] Training browser displays "Recommended" badges on SkillCard
+      AC-5.5.5: [P1] Recommended modules highlighted based on assessment.weakestSkills
+      AC-5.5.6: [P0] Assessment saved to Dexie with all required fields
+      AC-5.5.6: [P0] syncQueue entry created for Supabase sync
+      AC-5.5.6: [P0] synced: false flag set initially (queued but not synced)
+      AC-5.5.6: [P1] Offline: results display after browser restart (persistence)
+      AC-5.5.6: [P1] Online: syncQueue processes and synced flag updates to true
+      General: [P0] TypeScript strict mode passes (0 errors)
+      General: [P0] Production build succeeds
+      General: [P1] All P0+P1 tests passing
+      General: [P2] WCAG AA accessibility (4.5:1 contrast, keyboard nav)
+      General: [P2] Mobile-responsive layout (320px-2560px)
+    </ideas>
+  </tests>
+</story-context>
