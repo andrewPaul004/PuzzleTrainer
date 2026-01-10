@@ -687,3 +687,24 @@ NEXT STEPS:
 - Improved E2E test reliability by fixing cookie/localStorage setup order
 - Updated invalid skillId test to verify redirect to assessment hub (not 404)
 - Refactored guest user setup flow in E2E tests
+
+**2026-01-09 - Code Review Iteration 2 - BUILD BLOCKER IDENTIFIED**
+
+CRITICAL ISSUE - Suspense Boundary Violation:
+- ❌ `src/app/(main)/assessment/results/page.tsx` is marked as `'use client'` page
+- ❌ Page uses `useSearchParams()` hook which requires special Suspense handling in App Router
+- ❌ Build fails: "useSearchParams() should be wrapped in a <Suspense> boundary"
+- 🔧 RESOLUTION: Convert to Server Component (remove `'use client'`) OR wrap with `<Suspense>` and dynamic import
+
+RESOLUTION STRATEGY:
+- Convert assessment results page to Server Component (preferred)
+- Get assessmentId from route search params as server-side prop
+- Keep client-side interactivity only where needed (Back button)
+- Remove `'use client'` directive
+- This is a temporary placeholder for Story 5.5 anyway
+
+IMPACT:
+- Build was failing in TypeScript + Next.js strict mode
+- Affects Story 5.2 completion criteria (prod build must pass)
+- Once fixed, all tests should pass and build succeeds
+- Follow-up: Story 5.5 will implement full results page with charts (can use Suspense if needed)
