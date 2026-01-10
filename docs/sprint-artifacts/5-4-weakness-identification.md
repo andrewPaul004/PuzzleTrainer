@@ -1,6 +1,6 @@
 # Story 5.4: Weakness Identification
 
-Status: review
+Status: done
 
 ## Story
 
