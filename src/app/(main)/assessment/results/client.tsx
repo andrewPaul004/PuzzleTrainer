@@ -297,6 +297,22 @@ export default function AssessmentResultsClient() {
         </CardContent>
       </Card>
 
+      {/* View History Link (AC-5.7.6) */}
+      <Card>
+        <CardContent className="flex items-center justify-between py-6">
+          <div>
+            <h3 className="font-semibold">Track Your Progress</h3>
+            <p className="text-sm text-muted-foreground">
+              See how your skills have improved over time
+            </p>
+          </div>
+          <Button variant="outline" onClick={() => router.push('/assessment/history')}>
+            View History
+            <ArrowRight className="ml-2 h-4 w-4" />
+          </Button>
+        </CardContent>
+      </Card>
+
       {/* Back to Hub Link */}
       <div className="text-center">
         <Button variant="ghost" onClick={() => router.push('/assessment')}>

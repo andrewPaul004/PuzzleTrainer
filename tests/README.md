@@ -278,7 +278,18 @@ See `docs/tests/atdd-checklist-3-7-difficulty-adjustment-system.md` and `docs/te
 
 See `docs/tests/atdd-checklist-5-5-assessment-results-display.md` and `docs/tests/atdd-summary-5-5-assessment-results-display.md` for complete ATDD details.
 
-**Combined Total: 320 test scenarios** (up from 309)
+**Story 5.7: Assessment History & Progress**
+- Status: ✅ ATDD complete (RED phase verified)
+- E2E Tests: 18 tests (history list, score comparison, trend chart, most improved skills, navigation)
+- Unit Tests: 0 tests (comparison logic will be tested during GREEN phase)
+- Component Tests: 0 tests (E2E coverage sufficient for acceptance criteria)
+- Total: 18 test scenarios
+- Acceptance Criteria Coverage: 100% (all 6 ACs covered)
+- Priority Distribution: 3 P0 tests, 11 P1 tests, 3 P2 tests, 1 P3 test
+
+See `docs/tests/atdd-checklist-5-7-assessment-history-progress.md` and `docs/tests/atdd-summary-5-7-assessment-history-progress.md` for complete ATDD details.
+
+**Combined Total: 338 test scenarios** (up from 320)
 
 ### Running Story 5.5 Tests
 
@@ -300,6 +311,30 @@ npx playwright test 5-5-assessment-results-display.spec.ts --debug -g "Results p
 
 # Run all Epic 5 assessment tests (Stories 5.1 - 5.5)
 npx playwright test 5-1-assessment-hub.spec.ts 5-2-assessment-exercise-flow.spec.ts 5-3-skill-scoring-algorithm.spec.ts 5-4-weakness-identification.spec.ts 5-5-assessment-results-display.spec.ts
+```
+
+### Running Story 5.7 Tests
+
+```bash
+# All Story 5.7 E2E tests (Assessment History & Progress)
+npx playwright test tests/e2e/5-7-assessment-history-progress.spec.ts
+
+# Run P0 + P1 tests only (critical path - 14 tests)
+npx playwright test 5-7-assessment-history-progress.spec.ts --grep "@P0|@P1"
+
+# Run specific acceptance criterion tests
+npx playwright test 5-7-assessment-history-progress.spec.ts -g "AC-5.7.1"
+npx playwright test 5-7-assessment-history-progress.spec.ts -g "AC-5.7.2"
+npx playwright test 5-7-assessment-history-progress.spec.ts -g "AC-5.7.3"
+
+# Run in headed mode (see browser)
+npx playwright test 5-7-assessment-history-progress.spec.ts --headed
+
+# Debug specific test
+npx playwright test 5-7-assessment-history-progress.spec.ts --debug -g "Assessment history displays list"
+
+# Run all Epic 5 assessment tests (Stories 5.1 - 5.7)
+npx playwright test 5-1-assessment-hub.spec.ts 5-2-assessment-exercise-flow.spec.ts 5-3-skill-scoring-algorithm.spec.ts 5-4-weakness-identification.spec.ts 5-5-assessment-results-display.spec.ts 5-6-training-recommendations-engine.spec.ts 5-7-assessment-history-progress.spec.ts
 ```
 
 ### Running Story 3.3 Tests

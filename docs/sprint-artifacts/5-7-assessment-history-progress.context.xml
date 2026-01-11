@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id="bmad/bmm/workflows/4-implementation/story-context" v="1.0">
+  <metadata>
+    <epicId>5</epicId>
+    <storyId>5.7</storyId>
+    <title>Assessment History & Progress</title>
+    <status>drafted</status>
+    <generatedAt>2026-01-10</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/5-7-assessment-history-progress.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user</asA>
+    <iWant>to see my assessment history over time</iWant>
+    <soThat>I can track how my skills have improved</soThat>
+    <tasks>
+      - Task 1: Create Assessment History Query Logic (AC-5.7.1)
+      - Task 2: Create Assessment Comparison Logic (AC-5.7.2, AC-5.7.4)
+      - Task 3: Create Assessment History Page (AC-5.7.1, AC-5.7.2, AC-5.7.4, AC-5.7.5)
+      - Task 4: Create Trend Chart Component (AC-5.7.3)
+      - Task 5: Integrate History Link from Results Page (AC-5.7.6)
+      - Task 6: Unit Tests for Comparison Logic (AC-5.7.2, AC-5.7.4)
+      - Task 7: Integration Tests for History Query (AC-5.7.1)
+      - Task 8: E2E Tests for Assessment History Flow (All ACs)
+      - Task 9: Styling and Responsive Design (AC-5.7.1, AC-5.7.3)
+      - Task 10: Performance Optimization (AC-5.7.3)
+      - Task 11: Documentation and Dev Notes
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC-5.7.1">
+      <text>Assessment history displays list of past assessments</text>
+      <details>Given I have taken multiple assessments, when I navigate to the assessment history section, then I see a list of all my past assessments sorted by date (newest first), and each entry shows completion date, overall score summary, and time ago (relative). List is responsive (stacks on mobile, table on desktop).</details>
+    </criterion>
+    <criterion id="AC-5.7.2">
+      <text>Score comparison between assessments displayed</text>
+      <details>Given I have taken at least 2 assessments, when viewing the assessment history, then I see score comparison indicators between consecutive assessments with improvements shown as green up arrow (↑), declines shown as red down arrow (↓), and stable scores shown as neutral dash (→). Percentage change is calculated and displayed (e.g., "+12%", "-5%").</details>
+    </criterion>
+    <criterion id="AC-5.7.3">
+      <text>Trend visualization shows skill scores over time</text>
+      <details>Given I have assessment history, when I view the trend visualization, then I see a line chart showing skill scores over time with each skill having a distinct colored line. X-axis shows assessment dates, y-axis shows skill scores (0-100 scale). Can toggle skills on/off in legend and hover over data points to see exact values. Chart is responsive.</details>
+    </criterion>
+    <criterion id="AC-5.7.4">
+      <text>Most improved skills highlighted</text>
+      <details>Given I have taken at least 2 assessments, when viewing assessment history, then I see a "Most Improved Skills" section with skills ranked by improvement magnitude. Each skill shows name, improvement percentage, and badge/icon. Section displays top 3 most improved skills, or encouraging message if no improvements.</details>
+    </criterion>
+    <criterion id="AC-5.7.5">
+      <text>"Retake Assessment" button available</text>
+      <details>Given I am viewing assessment history, when I see the history page, then I see a prominent "Retake Assessment" button that navigates to /assessment when clicked, is accessible on both desktop and mobile, and matches UX design (primary action style).</details>
+    </criterion>
+    <criterion id="AC-5.7.6">
+      <text>History accessible from multiple locations</text>
+      <details>Given I have completed at least one assessment, when I navigate to /assessment/results, then I see a "View History" link or button. History persists offline (Dexie) and syncs to cloud when online.</details>
+    </criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/prd.md</path>
+        <title>Product Requirements Document</title>
+        <section>FR13: System tracks assessment history and shows progress between assessments; FR12: Users can retake assessment to measure improvement over time</section>
+        <snippet>Assessment history feature allows users to see all past assessments, track improvement over time, and retake assessments to measure progress. This is part of Core Capability 3 (Progress Tracking) which tracks improvement per skill category over time with visual graphs showing training trends and session history.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>System Architecture</title>
+        <section>Progress Tracking (FR35-40), Data Layer - Dexie.js Tables for assessments</section>
+        <snippet>Assessment data persists in Dexie assessments table with indexing on userId, completedAt, and synced status. Story 5.7 will query this table to retrieve historical assessments, compare them across time, and display trends.</snippet>
+      </doc>
+      <doc>
+        <path>docs/ux-design-specification.md</path>
+        <title>UX Design Specification</title>
+        <section>Responsive design patterns, gamified design direction</section>
+        <snippet>Assessment history page should use gamified, encouraging design with semantic colors (green for improvements, red for declines, gray for stable). Responsive layout: mobile uses cards (stacked vertically), desktop uses table format. Chart height: mobile 300px, desktop 400px. Section spacing: space-y-6 or gap-6.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-5.md</path>
+        <title>Epic 5 Technical Specification</title>
+        <section>Story 5.7 Assessment History & Progress (lines 468-475)</section>
+        <snippet>Story 5.7 implements assessment history display with line chart visualization of skill trends, comparison between consecutive assessments with trend indicators, and identification of most improved skills. Requires extending assessment-comparison.ts from Story 5.5 with list comparison functions.</snippet>
+      </doc>
+    </docs>
+
+    <code>
+      <artifact>
+        <path>src/lib/db/schema.ts</path>
+        <kind>type-definition</kind>
+        <symbol>Assessment</symbol>
+        <lines>71-82</lines>
+        <reason>Core Assessment interface that Story 5.7 will query and analyze. Contains skillScores, weakestSkills, and recommendations fields needed for history display and comparisons.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/utils/assessment-comparison.ts</path>
+        <kind>utility</kind>
+        <symbol>compareAssessments</symbol>
+        <lines>45-75</lines>
+        <reason>Existing function for comparing two assessments. Story 5.7 will EXTEND this file to add compareAssessmentList() for comparing multiple assessments and identifyMostImprovedSkills() for ranking improvements.</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/(main)/assessment/results/client.tsx</path>
+        <kind>component</kind>
+        <symbol>AssessmentResults (Client)</symbol>
+        <reason>Story 5.7 will add "View History" button/link below recommendations section to navigate to /assessment/history. This integrates history feature into the results display.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/constants/skills.ts</path>
+        <kind>constants</kind>
+        <symbol>SKILL_DEFINITIONS</symbol>
+        <reason>Contains skill name mappings needed to display skill names in comparison logic and most improved skills section.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/constants/module-mappings.ts</path>
+        <kind>constants</kind>
+        <symbol>getSkillName, SKILL_COLORS</symbol>
+        <reason>Provides utility functions to get skill names and color definitions used for rendering trend chart lines with distinct colors per skill.</reason>
+      </artifact>
+      <artifact>
+        <path>tests/support/factories/assessment-scoring.factory.ts</path>
+        <kind>test-factory</kind>
+        <symbol>createMockAssessment</symbol>
+        <reason>Test factory for creating mock Assessment objects. Story 5.7 will use this in unit and integration tests for comparison logic and history queries.</reason>
+      </artifact>
+    </code>
+
+    <dependencies>
+      <ecosystem name="npm">
+        <package name="recharts" version="^3.6.0" reason="Line chart visualization for skill score trends. Already installed in Epic 5 setup."/>
+        <package name="dexie" version="^4.x" reason="Query assessment history from IndexedDB. Already installed in Story 1.4."/>
+        <package name="date-fns" version="^x.x" reason="Date formatting and relative time display (e.g., '2 days ago'). Check if available."/>
+        <package name="vitest" version="^4.0.15" reason="Unit test framework for comparison logic. Already installed."/>
+        <package name="@playwright/test" version="^1.57.0" reason="E2E testing framework. Already installed."/>
+      </ecosystem>
+    </dependencies>
+
+    <interfaces>
+      <interface>
+        <name>Assessment</name>
+        <kind>TypeScript Interface</kind>
+        <signature>interface Assessment { id: string; userId: string; completedAt?: Date; skillScores: Record&lt;string, number&gt;; weakestSkills: string[]; recommendations?: TrainingRecommendation[]; synced: boolean; }</signature>
+        <path>src/lib/db/schema.ts (lines 71-82)</path>
+      </interface>
+      <interface>
+        <name>AssessmentComparison</name>
+        <kind>TypeScript Interface</kind>
+        <signature>interface AssessmentComparison { skillId: string; currentScore: number; previousScore: number; delta: number; trend: 'improved' | 'declined' | 'unchanged'; percentageChange: string; }</signature>
+        <path>src/lib/utils/assessment-comparison.ts (lines 17-24)</path>
+      </interface>
+      <interface>
+        <name>AssessmentComparisonList</name>
+        <kind>TypeScript Interface (to be created)</kind>
+        <signature>interface AssessmentComparisonList { currentId: string; previousId: string; currentDate: Date; previousDate: Date; skillChanges: Record&lt;string, SkillChange&gt;; overallChange: number; }</signature>
+        <reason>New interface for Story 5.7 to compare entire assessment lists with per-skill deltas and overall trends.</reason>
+      </interface>
+      <interface>
+        <name>ImprovedSkill</name>
+        <kind>TypeScript Interface (to be created)</kind>
+        <signature>interface ImprovedSkill { skillId: string; skillName: string; totalImprovement: number; assessmentsImproved: number; }</signature>
+        <reason>New interface for Story 5.7 to represent ranked most-improved skills.</reason>
+      </interface>
+      <interface>
+        <name>TrendChartProps</name>
+        <kind>TypeScript Interface (to be created)</kind>
+        <signature>interface TrendChartProps { assessments: Assessment[]; skills: string[]; }</signature>
+        <reason>Props for new TrendChart component to display line chart of skill scores over time.</reason>
+      </interface>
+    </interfaces>
+
+    <constraints>
+      <constraint>TypeScript Strict Mode: All new code must pass strict mode type checking with 0 errors</constraint>
+      <constraint>Offline-First: History queries must work from local Dexie database before cloud sync</constraint>
+      <constraint>Responsive Design: Mobile cards stacking vertically, desktop table format, tablet hybrid layout</constraint>
+      <constraint>Accessibility: WCAG AA compliance - ARIA labels, keyboard navigation, 4.5:1 contrast ratios</constraint>
+      <constraint>Performance: Default history limit 10 assessments, memoize chart data transformations, lazy-load Recharts</constraint>
+      <constraint>Pattern Compliance: Use existing assessment-comparison.ts patterns, extend rather than recreate</constraint>
+      <constraint>File Locations: Follow project structure - create page.tsx/client.tsx in (main)/assessment/history/, utilities in lib/utils/, components in components/assessment/</constraint>
+      <constraint>Testing: @P0 for critical paths, @P1 for core features, E2E tests for user journeys</constraint>
+    </constraints>
+  </artifacts>
+
+  <tests>
+    <standards>Story 5.7 follows ATDD workflow: Unit tests for pure functions (assessment-comparison logic), Integration tests for Dexie queries with database operations, E2E tests for complete user journeys (take assessment, view history, click through UI). Test priorities: [P0] History display and navigation, [P1] Trend chart rendering and comparisons, [P2] Secondary features and edge cases. All tests use Vitest for unit/integration, Playwright for E2E. Test fixtures use assessment-scoring.factory.ts for mock data generation. Patterns: Pure function testing with various input scenarios (empty arrays, single item, multiple items), database queries with mock Dexie, UI component testing with user interactions.</standards>
+    <locations>
+      - Unit tests: tests/unit/utils/assessment-comparison.test.ts (extend existing)
+      - Integration tests: tests/integration/assessment-history-integration.test.ts (new)
+      - Component tests: tests/component/assessment/ (directory)
+      - E2E tests: tests/e2e/5-7-assessment-history-progress.spec.ts (new)
+      - Test factories: tests/support/factories/assessment-scoring.factory.ts (reuse existing)
+      - Test fixtures: tests/e2e/fixtures/ (if needed for assessment sequences)
+    </locations>
+    <ideas>
+      [P0-Critical] View assessment history: Create 2 assessments with different scores, navigate to /assessment/history, verify both appear sorted by date (newest first) with scores and comparison indicators
+      [P0-Critical] Score comparison indicators: Take assessment with low scores, then assessment with improved scores, verify ↑ indicator and +X% change displayed
+      [P1-High] Trend chart renders: Complete 3 assessments with varying scores, view history page, verify line chart renders with one line per skill, different colors
+      [P1-High] Most improved skills: Complete assessments showing clear improvements in specific skills, verify "Most Improved Skills" section displays top 3 with percentages
+      [P1-High] Retake Assessment button: Click button on history page, verify navigation to /assessment and ability to start new assessment
+      [P2-Medium] Navigation from results: Complete assessment, on results page click "View History", verify navigation to /assessment/history
+      [P2-Medium] Empty state: New user with no assessments, navigate to /assessment/history, verify empty state message and CTA
+      [P2-Medium] Responsive layout: Test on mobile (320px), tablet (768px), desktop (1920px), verify cards stack on mobile, table on desktop
+      [P2-Medium] Pagination future: Add note about implementing "Load More" pagination if user has 10+ assessments (deferred to Epic 6)
+    </ideas>
+  </tests>
+
+</story-context>
