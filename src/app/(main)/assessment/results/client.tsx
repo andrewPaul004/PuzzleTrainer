@@ -205,19 +205,93 @@ export default function AssessmentResultsClient() {
         skillScores={assessment.skillScores}
       />
 
-      {/* View Recommended Training CTA */}
+      {/* Recommended Training Section - Story 5.6 */}
+      {assessment.recommendations && assessment.recommendations.length > 0 && (
+        <div data-testid="recommended-training-section" className="space-y-4">
+          <div className="space-y-2">
+            <h2
+              data-testid="recommended-training-header"
+              className="text-2xl font-bold"
+            >
+              Recommended Training
+            </h2>
+            <p className="text-muted-foreground">
+              Based on your assessment, we recommend these training modules to help you improve.
+            </p>
+          </div>
+
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {assessment.recommendations.map((recommendation, index) => (
+              <Card
+                key={recommendation.moduleId}
+                data-testid="recommendation-card"
+                className="border-primary/20 hover:border-primary/40 transition-colors"
+              >
+                <CardHeader className="pb-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <CardTitle
+                      data-testid="module-name"
+                      className="text-lg leading-tight"
+                    >
+                      {recommendation.moduleName}
+                    </CardTitle>
+                    <Badge
+                      variant="outline"
+                      className="bg-primary/10 text-primary border-primary/30 shrink-0"
+                    >
+                      #{index + 1}
+                    </Badge>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div className="space-y-2">
+                    <p
+                      data-testid="skill-targeted"
+                      className="text-sm text-muted-foreground"
+                    >
+                      Targets: {recommendation.skillTargeted}
+                    </p>
+                    <p
+                      data-testid="recommendation-reason"
+                      className="text-sm font-medium"
+                    >
+                      {recommendation.reason}
+                    </p>
+                  </div>
+                  <Button
+                    data-testid="start-training-button"
+                    className="w-full"
+                    onClick={() => router.push(`/train/${recommendation.moduleId}`)}
+                  >
+                    Start Training
+                    <ArrowRight className="ml-2 h-4 w-4" />
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* View All Training CTA (only if no recommendations or as fallback) */}
       <Card className="border-primary/30 bg-primary/5">
         <CardContent className="p-6 text-center space-y-4">
-          <h3 className="text-xl font-semibold">Ready to Improve?</h3>
+          <h3 className="text-xl font-semibold">
+            {assessment.recommendations && assessment.recommendations.length > 0
+              ? 'Explore More Training'
+              : 'Ready to Improve?'}
+          </h3>
           <p className="text-muted-foreground">
-            Start training on your focus areas to see dramatic improvements in your next assessment.
+            {assessment.recommendations && assessment.recommendations.length > 0
+              ? 'Check out all available training modules to enhance your skills further.'
+              : 'Start training on your focus areas to see dramatic improvements in your next assessment.'}
           </p>
           <Button
             size="lg"
             onClick={() => router.push('/train')}
             className="min-w-[200px]"
           >
-            View Recommended Training
+            View All Training Modules
             <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
         </CardContent>
