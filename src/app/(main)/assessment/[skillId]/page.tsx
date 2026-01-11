@@ -48,6 +48,7 @@ import {
   EXPECTED_PERFORMANCE_MEDIUM,
   identifyWeaknesses,
 } from '@/lib/utils/assessment-scoring';
+import { generateRecommendations } from '@/lib/utils/training-recommendations';
 import type {
   FragmentMatchingExercise,
   FindThePieceExercise,
@@ -441,6 +442,30 @@ export default function AssessmentExercisePage({
             });
           }
 
+          // Generate training recommendations (Story 5.6)
+          const recommendations = generateRecommendations({
+            id: assessmentId,
+            userId,
+            startedAt: incomplete.startedAt,
+            completedAt: new Date(),
+            skillScores,
+            weakestSkills: weaknessOutput.weakestSkills,
+            exerciseResults: updatedResults,
+            synced: false,
+          });
+
+          // Log recommendations in development
+          if (process.env.NODE_ENV === 'development') {
+            console.log('[Assessment] Training Recommendations:', {
+              count: recommendations.length,
+              recommendations: recommendations.map(r => ({
+                priority: r.priority,
+                module: r.moduleName,
+                score: r.skillScore,
+              })),
+            });
+          }
+
           // Mark assessment as completed
           await saveAssessmentProgress({
             id: assessmentId,
@@ -451,7 +476,7 @@ export default function AssessmentExercisePage({
             completedAt: new Date(),
             skillScores, // Story 5.3: Populated with calculated scores
             weakestSkills: weaknessOutput.weakestSkills, // Story 5.4: Top 3-5 weakest skills
-            recommendations: [], // TODO: Story 5.6 - recommendations engine
+            recommendations, // Story 5.6: Personalized training recommendations
           });
           router.push(`/assessment/results?id=${assessmentId}`);
         } else {

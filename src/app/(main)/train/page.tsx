@@ -61,8 +61,10 @@ export default function TrainPage() {
     ]) || []
   );
 
-  // Extract recommended skill IDs from assessment
-  const recommendedSkillIds = new Set(latestAssessment?.recommendations || []);
+  // Extract recommended skill IDs from assessment (Story 5.6)
+  const recommendedSkillIds = new Set(
+    latestAssessment?.recommendations?.map(rec => rec.moduleId) || []
+  );
 
   // Get all categories in display order
   const categories = [

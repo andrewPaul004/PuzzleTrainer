@@ -4,6 +4,8 @@
  * Defines TypeScript interfaces for all Dexie database entities
  */
 
+import type { TrainingRecommendation } from '@/lib/utils/training-recommendations';
+
 /**
  * User
  * Local user profile cache
@@ -73,7 +75,7 @@ export interface Assessment {
   completedAt?: Date; // Optional - undefined for incomplete assessments
   skillScores: Record<string, number>; // skillId -> score (0-100)
   weakestSkills: string[]; // Array of skillIds, sorted by weakness
-  recommendations: string[]; // Array of recommended moduleIds
+  recommendations?: TrainingRecommendation[]; // Personalized training recommendations (Story 5.6)
   exerciseResults?: ExerciseResult[]; // Raw exercise data (Story 5.2)
   status?: 'in-progress' | 'completed'; // Assessment status (Story 5.2)
   synced: boolean; // Has this been synced to Supabase?

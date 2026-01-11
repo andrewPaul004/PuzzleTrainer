@@ -1,0 +1,456 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id="bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>5</epicId>
+    <storyId>6</storyId>
+    <title>Training Recommendations Engine</title>
+    <status>drafted</status>
+    <generatedAt>2026-01-10</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/5-6-training-recommendations-engine.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user</asA>
+    <iWant>personalized training recommendations based on my assessment</iWant>
+    <soThat>I know exactly what to work on</soThat>
+    <tasks>
+      <task id="1">Create Skill-to-Module Mapping System (AC: #1)</task>
+      <task id="2">Create Recommendation Generation Logic (AC: #1, #2, #3)</task>
+      <task id="3">Integrate Recommendations into Assessment Flow (AC: #1, #5)</task>
+      <task id="4">Display Recommendations on Results Page (AC: #3, #4, #6)</task>
+      <task id="5">Display Recommendations on Dashboard (AC: #6)</task>
+      <task id="6">Add "Recommended" Badges to Training Browser (AC: #6)</task>
+      <task id="7">Handle Recommendation Updates on Retake (AC: #5)</task>
+      <task id="8">Unit Tests for Recommendation Logic (AC: #1, #2, #3) @P1</task>
+      <task id="9">Integration Tests for Recommendation Persistence (AC: #6) @P1</task>
+      <task id="10">E2E Tests for Recommendation Flow (AC: #4, #6) @P0</task>
+      <task id="11">Styling and Polish (AC: #3, #4)</task>
+      <task id="12">Documentation and Dev Notes</task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC-5.6.1">
+      <description>Recommendations generated after assessment completion</description>
+      <details>
+        - Given assessment results are available with skillScores and weakestSkills
+        - When recommendations are generated
+        - Then recommended modules match weakest skills
+        - And each weakest skill maps to at least one training module
+        - And recommendations are stored in Assessment entity
+      </details>
+    </criterion>
+    <criterion id="AC-5.6.2">
+      <description>Recommendations prioritized by skill weakness</description>
+      <details>
+        - Given multiple weak skills identified
+        - When recommendations are ordered
+        - Then weakest skill (lowest score) appears first
+        - And second weakest appears second, and so on
+        - And priority order is deterministic and reproducible
+        - And all recommendations include priority rank (1, 2, 3, etc.)
+      </details>
+    </criterion>
+    <criterion id="AC-5.6.3">
+      <description>Each recommendation includes explanatory context</description>
+      <details>
+        - Given a recommended module
+        - When displayed to the user
+        - Then I see: module name, skill targeted, and reason for recommendation
+        - And reason explains my weakness: "Your visual search scored 42%"
+        - And reason is personalized to my specific score
+        - And recommendation text is encouraging, not discouraging
+      </details>
+    </criterion>
+    <criterion id="AC-5.6.4">
+      <description>"Start Training" button per recommendation navigates to module</description>
+      <details>
+        - Given I see a list of recommendations
+        - When I click "Start Training" for a recommendation
+        - Then I navigate to `/train/[moduleId]` for that specific module
+        - And the module loads at the appropriate difficulty (based on score)
+        - And I can immediately begin training
+      </details>
+    </criterion>
+    <criterion id="AC-5.6.5">
+      <description>Recommendations update when assessment is retaken</description>
+      <details>
+        - Given I have taken the assessment previously
+        - When I retake the assessment and complete it
+        - Then new recommendations replace old recommendations
+        - And new recommendations reflect current weakest skills
+        - And previous recommendations are not shown
+        - And recommendations stored in latest Assessment entity
+      </details>
+    </criterion>
+    <criterion id="AC-5.6.6">
+      <description>Recommendations displayed on multiple pages</description>
+      <details>
+        - Given I have completed an assessment
+        - When I navigate to `/assessment/results`
+        - Then I see my recommendations listed
+        - And when I navigate to `/dashboard`
+        - Then I see my top 3 recommendations
+        - And when I navigate to `/train`
+        - Then recommended modules display "Recommended" badge
+        - And recommendations persist across sessions (Dexie)
+      </details>
+    </criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <artifact>
+        <path>docs/prd.md</path>
+        <title>Product Requirements Document</title>
+        <section>Core Capability 1: Skill Assessment (lines 65-68)</section>
+        <snippet>Personalized training recommendations based on assessment results. Ability to retake assessment to measure improvement over time.</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/architecture.md</path>
+        <title>System Architecture</title>
+        <section>Project Structure, Frontend modules (lines 71-98)</section>
+        <snippet>Assessment results page at /assessment/results, training module browser at /train, dashboard at /dashboard. All support recommendation display.</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/ux-design-specification.md</path>
+        <title>UX Design Specification</title>
+        <section>Design System, Color system, Gamified experience (lines 27-100)</section>
+        <snippet>Primary color gradient (#8b5cf6) for recommendations, shadcn/ui Badge component, gamified design direction with encouraging tone, mobile-responsive layouts.</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/sprint-artifacts/tech-spec-epic-5.md</path>
+        <title>Epic 5 Technical Specification</title>
+        <section>Training Recommendation Engine (lines 21-27, 459-465)</section>
+        <snippet>Recommendations generated from weakestSkills array, priority order (weakest first), personalized reasons, display on multiple pages, stored in Assessment entity.</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/sprint-artifacts/5-4-weakness-identification.md</path>
+        <title>Story 5.4: Weakness Identification</title>
+        <section>Dev Notes, Integration Points</section>
+        <snippet>weakestSkills array already ordered from weakest to strongest. Story 5.6 will use this ordering for priority (1st weakest = priority 1).</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/sprint-artifacts/5-5-assessment-results-display.md</path>
+        <title>Story 5.5: Assessment Results Display</title>
+        <section>Integration Points, Results Page Components</section>
+        <snippet>Story 5.6 will ADD "Recommended Training" section below Focus Areas in results/client.tsx component.</snippet>
+      </artifact>
+    </docs>
+    <code>
+      <artifact>
+        <path>src/lib/db/schema.ts</path>
+        <kind>interface</kind>
+        <symbol>Assessment</symbol>
+        <lines>69-80</lines>
+        <reason>Assessment entity already has recommendations field (Story 5.5), skillScores and weakestSkills from Story 5.4. Story 5.6 will populate the recommendations array.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/utils/assessment-scoring.ts</path>
+        <kind>module</kind>
+        <symbol>assessment-scoring</symbol>
+        <lines>1-200</lines>
+        <reason>Existing scoring and weakness identification logic from Stories 5.3-5.4. Story 5.6 will ADD generateRecommendations() function and TrainingRecommendation interface.</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/(main)/assessment/[skillId]/page.tsx</path>
+        <kind>page</kind>
+        <symbol>Assessment Exercise Page</symbol>
+        <reason>Story 5.6 will MODIFY this page: After assessment completion, call generateRecommendations() and include recommendations in Assessment entity before saving to Dexie.</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/(main)/assessment/results/client.tsx</path>
+        <kind>component</kind>
+        <symbol>Assessment Results Client</symbol>
+        <reason>Story 5.6 will MODIFY this component: Add "Recommended Training" section below Focus Areas (from Story 5.5). Display recommendations with "Start Training" buttons.</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/(main)/train/page.tsx</path>
+        <kind>page</kind>
+        <symbol>Training Module Browser</symbol>
+        <reason>Story 5.6 will MODIFY this page: Query latest assessment, extract recommendedModuleIds, pass isRecommended prop to SkillCard components.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/assessment/skill-card.tsx</path>
+        <kind>component</kind>
+        <symbol>SkillCard</symbol>
+        <reason>Story 5.6 will MODIFY this component: Add optional isRecommended prop, display "Recommended" badge using shadcn/ui Badge when prop is true.</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/(main)/dashboard/page.tsx</path>
+        <kind>page</kind>
+        <symbol>Dashboard Page</symbol>
+        <reason>Story 5.6 will MODIFY this page (future, Story 6.1): Query latest assessment, display top 3 recommendations in "Recommended for You" section with "Start Training" buttons.</reason>
+      </artifact>
+    </code>
+    <dependencies>
+      <package>
+        <name>shadcn/ui</name>
+        <version>latest</version>
+        <usage>Badge component for "Recommended" badges, Button component, Card component for recommendation cards</usage>
+        <reason>Already installed (Story 1.2). Badge is already available from shadcn/ui library.</reason>
+      </package>
+      <package>
+        <name>dexie</name>
+        <version>4.x</version>
+        <usage>Query assessments table, persist recommendations</usage>
+        <reason>Already installed (Story 1.4). Assessment table already has schema.</reason>
+      </package>
+      <package>
+        <name>framer-motion</name>
+        <version>11.x</version>
+        <usage>Optional: recommendation cards fade-in with stagger, badge pulse animation</usage>
+        <reason>Already installed (Story 1.6, Story 3.4). Optional for polish.</reason>
+      </package>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>
+      <category>TypeScript</category>
+      <description>Strict mode required: zero TypeScript errors</description>
+      <rationale>From Story 1.1 and maintained through all stories</rationale>
+    </constraint>
+    <constraint>
+      <category>Offline-First</category>
+      <description>All recommendations stored in Assessment entity in Dexie. No cloud sync required for Story 5.6 (Supabase sync handled by framework).</description>
+      <rationale>Core architecture decision. Assessment data persists locally and user can see recommendations offline.</rationale>
+    </constraint>
+    <constraint>
+      <category>Module Mapping</category>
+      <description>MVP: 1:1 skill-to-module mapping. 4 skills map to 4 modules. Stored in constants file for easy updates.</description>
+      <rationale>Simplicity for MVP. Future support for N:M mappings post-MVP.</rationale>
+    </constraint>
+    <constraint>
+      <category>Deterministic Ordering</category>
+      <description>Recommendation ordering must be deterministic: same input always produces same output. Use weakestSkills array order (already sorted by Story 5.4).</description>
+      <rationale>Ensures consistent behavior, prevents confusing UI flickering, reproducible for testing.</rationale>
+    </constraint>
+    <constraint>
+      <category>Naming Conventions</category>
+      <description>Follow project conventions: kebab-case for files, PascalCase for components, camelCase for functions, SCREAMING_SNAKE_CASE for constants.</description>
+      <rationale>Consistency with existing codebase (Story 1.1-1.3).</rationale>
+    </constraint>
+    <constraint>
+      <category>Component Structure</category>
+      <description>Use existing shadcn/ui components. Default to React Server Components, add 'use client' only when needed (state, effects, browser APIs).</description>
+      <rationale>Architecture decision from Story 1.2, UX spec requirement.</rationale>
+    </constraint>
+    <constraint>
+      <category>Styling</category>
+      <description>Use Tailwind CSS utilities and design tokens from globals.css. Primary color: --color-primary (#8b5cf6). Spacing: space-y-6 or gap-6 between sections.</description>
+      <rationale>Design system from Story 1.2, UX spec (ux-design-specification.md).</rationale>
+    </constraint>
+    <constraint>
+      <category>Accessibility</category>
+      <description>WCAG AA compliance: 4.5:1 contrast ratios, keyboard navigation, ARIA labels on interactive elements.</description>
+      <rationale>From Story 1.2 design system and UX spec.</rationale>
+    </constraint>
+    <constraint>
+      <category>Performance</category>
+      <description>Sub-100ms response times. No network calls required for recommendation display (data from Dexie). Lazy-load recommendation section if needed.</description>
+      <rationale>Core architecture requirement (architecture.md). Assessment data already in Dexie from Story 5.2-5.4.</rationale>
+    </constraint>
+    <constraint>
+      <category>Test Coverage</category>
+      <description>@P0 (critical): Complete assessment flow, recommendations generated, "Start Training" navigates correctly. @P1 (high): Unit/integration tests. @P2 (medium): Edge cases.</description>
+      <rationale>From CLAUDE.md test priorities and story's test plan (Tasks 8-10).</rationale>
+    </constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>TrainingRecommendation</name>
+      <kind>TypeScript Interface</kind>
+      <signature>
+interface TrainingRecommendation {
+  moduleId: string;                // e.g., 'pattern-recognition'
+  moduleName: string;              // e.g., 'Pattern Recognition'
+  skillTargeted: string;           // e.g., 'Pattern Recognition'
+  reason: string;                  // e.g., "Your pattern recognition scored 38%"
+  priority: number;                // 1 = highest priority (weakest skill)
+  skillScore: number;              // Original score for context (0-100)
+}
+      </signature>
+      <path>src/lib/utils/training-recommendations.ts</path>
+      <description>Data model for a single training recommendation. Includes module mapping, personalized reason, and priority.</description>
+    </interface>
+    <interface>
+      <name>SkillModuleMapping</name>
+      <kind>TypeScript Interface</kind>
+      <signature>
+interface SkillModuleMapping {
+  skillId: string;           // e.g., 'pattern-recognition'
+  moduleId: string;          // e.g., 'pattern-recognition'
+  moduleName: string;        // Display name
+  moduleDescription: string; // Brief description
+}
+      </signature>
+      <path>src/lib/constants/module-mappings.ts</path>
+      <description>Maps skill IDs to training modules. Used by recommendation generation to find appropriate module for each weak skill.</description>
+    </interface>
+    <interface>
+      <name>generateRecommendations()</name>
+      <kind>TypeScript Function</kind>
+      <signature>
+export function generateRecommendations(assessment: Assessment): TrainingRecommendation[]
+
+Input: Assessment entity with:
+  - weakestSkills: string[] (ordered weakest to strongest from Story 5.4)
+  - skillScores: Record&lt;string, number&gt; (from Story 5.3)
+
+Output: Array of TrainingRecommendation objects (typically 3-5 items)
+
+Behavior:
+  - Maps each weakest skill to module using SKILL_MODULE_MAPPINGS
+  - Gets skill score from assessment.skillScores
+  - Generates personalized reason: "Your [skill name] scored [score]%"
+  - Sets priority = index + 1 (1st weakest = priority 1)
+  - Returns array sorted by priority (ascending)
+  - Deterministic: same input = same output
+      </signature>
+      <path>src/lib/utils/training-recommendations.ts</path>
+      <description>Core recommendation generation logic. Takes assessment results and produces array of recommendations prioritized by skill weakness.</description>
+    </interface>
+    <interface>
+      <name>GET /assessment/results</name>
+      <kind>Next.js App Router Page</kind>
+      <signature>
+Page Component: src/app/(main)/assessment/results/page.tsx
+Client Component: src/app/(main)/assessment/results/client.tsx
+
+Route: /assessment/results
+
+Displays:
+  - Radar/bar chart (from Story 5.5)
+  - Focus Areas section (from Story 5.5)
+  - NEW: "Recommended Training" section (Story 5.6)
+    - Lists 3-5 recommendations from assessment.recommendations
+    - Each card shows: module name, skill targeted, personalized reason, "Start Training" button
+    - Cards styled with primary color gradient, mobile-responsive
+    - "Start Training" navigates to /train/[moduleId]
+      </signature>
+      <path>src/app/(main)/assessment/results/client.tsx</path>
+      <description>Results page display component. Story 5.6 adds "Recommended Training" section with interactive recommendation cards.</description>
+    </interface>
+    <interface>
+      <name>GET /train</name>
+      <kind>Next.js App Router Page</kind>
+      <signature>
+Page Component: src/app/(main)/train/page.tsx
+
+Route: /train
+
+Changes:
+  - Query latest assessment from Dexie using useLiveQuery()
+  - Extract recommendedModuleIds from assessment.recommendations array
+  - Pass isRecommended={true|false} prop to each SkillCard
+  - SkillCard displays "Recommended" badge if isRecommended=true
+
+Behavior:
+  - If no assessment, no badges shown
+  - After assessment completed, refresh page to see badges
+  - Badges update after retake assessment
+      </signature>
+      <path>src/app/(main)/train/page.tsx</path>
+      <description>Training module browser page. Story 5.6 adds "Recommended" badges to modules that match user's weak skills.</description>
+    </interface>
+    <interface>
+      <name>SkillCard Component</name>
+      <kind>React Component</kind>
+      <signature>
+export interface SkillCardProps {
+  skill: Skill;
+  isRecommended?: boolean;  // NEW: Story 5.6
+}
+
+Component: src/components/assessment/skill-card.tsx
+
+Changes:
+  - Add optional isRecommended?: boolean prop
+  - If isRecommended=true, display Badge in top-right corner
+  - Badge text: "Recommended" or "Recommended for You"
+  - Badge color: primary (#8b5cf6) or success (#10b981)
+  - Badge component: shadcn/ui Badge
+  - Ensure responsive layout (badge adapts to card size)
+      </signature>
+      <path>src/components/assessment/skill-card.tsx</path>
+      <description>Module card component. Story 5.6 adds "Recommended" badge display when module is recommended.</description>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Unit tests use Vitest with pure function testing pattern (fixtures + assertions). Integration tests use Dexie test database for offline-first validation. E2E tests use Playwright with @P0/@P1/@P2 priority tags. All tests must pass before story completion. Critical path (@P0) tests MUST be working. Test files follow naming convention: filename.test.ts or filename.spec.ts. Tests are organized by directory: tests/unit/ for unit tests, tests/integration/ for integration tests, tests/e2e/ for E2E tests. TypeScript strict mode required in all test files. Mock data uses fixtures from tests/support/fixtures/.
+    </standards>
+    <locations>
+      tests/unit/utils/training-recommendations.test.ts - Unit tests for recommendation generation logic
+      tests/integration/training-recommendations-integration.test.ts - Integration tests for persistence and Dexie queries
+      tests/e2e/5-6-training-recommendations-engine.spec.ts - E2E tests for complete user flows
+      tests/support/fixtures/ - Test data factories (Assessment, TrainingRecommendation, etc.)
+    </locations>
+    <ideas>
+      [P0] Test: Complete assessment and see recommendations
+        - Given: Completed assessment with varied skill scores
+        - When: Navigate to /assessment/results
+        - Then: "Recommended Training" section displays with 3-5 recommendations
+        - Mapped to AC-5.6.1, AC-5.6.6
+
+      [P0] Test: "Start Training" button navigates correctly
+        - Given: Assessment with recommendations visible
+        - When: Click "Start Training" on first recommendation
+        - Then: Navigate to /train/[moduleId] and module loads
+        - Mapped to AC-5.6.4
+
+      [P1] Test: Unit test - Recommendation generation from weakestSkills
+        - Given: Assessment with skillScores {pattern-recognition: 38, color-discrimination: 45, ...}
+        - When: Call generateRecommendations(assessment)
+        - Then: Returns array with priority 1=pattern-recognition, priority 2=color-discrimination, etc.
+        - Mapped to AC-5.6.1, AC-5.6.2
+
+      [P1] Test: Unit test - Personalized reason generation
+        - Given: Weak skill with score 42%
+        - When: Generate recommendation
+        - Then: reason = "Your [skill name] scored 42%"
+        - Mapped to AC-5.6.3
+
+      [P1] Test: Integration test - Recommendations persist in Dexie
+        - Given: Assessment entity with recommendations array
+        - When: Save to Dexie, reload page, query assessment
+        - Then: Recommendations still present and correct
+        - Mapped to AC-5.6.6
+
+      [P1] Test: Dashboard displays top 3 recommendations
+        - Given: Assessment with 5 recommendations
+        - When: Navigate to /dashboard
+        - Then: "Recommended for You" section shows top 3 only
+        - Mapped to AC-5.6.6
+
+      [P1] Test: Training browser badges display correctly
+        - Given: Assessment with recommended modules
+        - When: Navigate to /train
+        - Then: Recommended modules have "Recommended" badge, others don't
+        - Mapped to AC-5.6.6
+
+      [P2] Test: Recommendations update on retake
+        - Given: First assessment with recommendations A
+        - When: Retake assessment, get recommendations B
+        - Then: Results page and browser show recommendations B, not A
+        - Mapped to AC-5.6.5
+
+      [P2] Test: Edge case - Assessment with no weak skills
+        - Given: Assessment where all skills scored 80%+
+        - When: Generate recommendations
+        - Then: Returns empty array or top 3 anyway (define behavior)
+        - Mapped to AC-5.6.1, AC-5.6.2
+
+      [P2] Test: Edge case - Weak skill with no module mapping
+        - Given: Weak skill that doesn't map to any module
+        - When: Generate recommendations
+        - Then: Skip that skill, log warning, return remaining recommendations
+        - Mapped to AC-5.6.1
+    </ideas>
+  </tests>
+
+</story-context>

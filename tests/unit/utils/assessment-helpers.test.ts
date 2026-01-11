@@ -51,7 +51,7 @@ describe('checkAssessmentStatus', () => {
         'visual-search': 71,
       },
       weakestSkills: ['color-discrimination'],
-      recommendations: ['color-discrimination'],
+      // recommendations field optional (Story 5.6)
       synced: false,
     };
 
@@ -75,7 +75,7 @@ describe('checkAssessmentStatus', () => {
         'color-discrimination': 68,
       },
       weakestSkills: [],
-      recommendations: [],
+      // recommendations field optional (Story 5.6)
       synced: false,
     };
 
@@ -99,7 +99,7 @@ describe('checkAssessmentStatus', () => {
       completedAt: olderDate,
       skillScores: { 'pattern-recognition': 50 },
       weakestSkills: [],
-      recommendations: [],
+      // recommendations field optional (Story 5.6)
       synced: true,
     };
 
@@ -110,7 +110,7 @@ describe('checkAssessmentStatus', () => {
       completedAt: newerDate,
       skillScores: { 'pattern-recognition': 80 },
       weakestSkills: [],
-      recommendations: [],
+      // recommendations field optional (Story 5.6)
       synced: false,
     };
 
@@ -131,7 +131,7 @@ describe('checkAssessmentStatus', () => {
       completedAt: undefined as any,
       skillScores: {},
       weakestSkills: [],
-      recommendations: [],
+      // recommendations field optional (Story 5.6)
       synced: false,
     };
 

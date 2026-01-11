@@ -60,7 +60,7 @@ describe('Assessment Results Integration', () => {
         completedAt: new Date(),
         skillScores,
         weakestSkills,
-        recommendations: [],
+        // recommendations optional (Story 5.6)
         exerciseResults,
         status: 'completed',
         synced: false,
@@ -91,7 +91,7 @@ describe('Assessment Results Integration', () => {
         completedAt: new Date(),
         skillScores: { 'pattern-recognition': 85 },
         weakestSkills: [],
-        recommendations: [],
+        // recommendations optional (Story 5.6)
         exerciseResults: [],
         status: 'completed',
         synced: false,
@@ -113,7 +113,7 @@ describe('Assessment Results Integration', () => {
         completedAt: new Date('2026-01-01'),
         skillScores: { 'pattern-recognition': 80 },
         weakestSkills: [],
-        recommendations: [],
+        // recommendations optional (Story 5.6)
         exerciseResults: [],
         status: 'completed',
         synced: false,
@@ -126,7 +126,7 @@ describe('Assessment Results Integration', () => {
         completedAt: new Date('2026-01-02'),
         skillScores: { 'pattern-recognition': 85 },
         weakestSkills: [],
-        recommendations: [],
+        // recommendations optional (Story 5.6)
         exerciseResults: [],
         status: 'completed',
         synced: false,
@@ -162,7 +162,7 @@ describe('Assessment Results Integration', () => {
         completedAt: new Date(),
         skillScores: { 'pattern-recognition': 75 },
         weakestSkills: [],
-        recommendations: [],
+        // recommendations optional (Story 5.6)
         exerciseResults,
         status: 'completed',
         synced: false,
@@ -188,7 +188,7 @@ describe('Assessment Results Integration', () => {
         completedAt: new Date(),
         skillScores: { 'pattern-recognition': 85 },
         weakestSkills: [],
-        recommendations: [],
+        // recommendations optional (Story 5.6)
         exerciseResults: [],
         status: 'completed',
         synced: false,
@@ -226,7 +226,7 @@ describe('Assessment Results Integration', () => {
         completedAt: new Date(),
         skillScores: { 'pattern-recognition': 85 },
         weakestSkills: [],
-        recommendations: [],
+        // recommendations optional (Story 5.6)
         exerciseResults: [],
         status: 'completed',
         synced: false,
@@ -264,7 +264,7 @@ describe('Assessment Results Integration', () => {
           'visual-search': 55,
         },
         weakestSkills: ['visual-search', 'color-discrimination'],
-        recommendations: [],
+        // recommendations optional (Story 5.6)
         exerciseResults: [],
         status: 'completed',
         synced: true,
@@ -282,7 +282,7 @@ describe('Assessment Results Integration', () => {
           'visual-search': 68,
         },
         weakestSkills: ['visual-search', 'mental-rotation'],
-        recommendations: [],
+        // recommendations optional (Story 5.6)
         exerciseResults: [],
         status: 'completed',
         synced: false,
@@ -315,7 +315,7 @@ describe('Assessment Results Integration', () => {
         completedAt: new Date(),
         skillScores: { 'pattern-recognition': 85 },
         weakestSkills: [],
-        recommendations: [],
+        // recommendations optional (Story 5.6)
         exerciseResults: [],
         status: 'completed',
         synced: false,
@@ -346,7 +346,7 @@ describe('Assessment Results Integration', () => {
         completedAt: new Date('2026-01-01'),
         skillScores: { 'pattern-recognition': 60 },
         weakestSkills: [],
-        recommendations: [],
+        // recommendations optional (Story 5.6)
         exerciseResults: [],
         status: 'completed',
         synced: true,
@@ -359,7 +359,7 @@ describe('Assessment Results Integration', () => {
         completedAt: new Date('2026-01-05'),
         skillScores: { 'pattern-recognition': 75 },
         weakestSkills: [],
-        recommendations: [],
+        // recommendations optional (Story 5.6)
         exerciseResults: [],
         status: 'completed',
         synced: true,
@@ -372,7 +372,7 @@ describe('Assessment Results Integration', () => {
         completedAt: new Date('2026-01-10'),
         skillScores: { 'pattern-recognition': 85 },
         weakestSkills: [],
-        recommendations: [],
+        // recommendations optional (Story 5.6)
         exerciseResults: [],
         status: 'completed',
         synced: false,
@@ -414,7 +414,7 @@ describe('Assessment Results Integration', () => {
           'visual-search': 92,
         },
         weakestSkills: ['color-discrimination', 'mental-rotation'],
-        recommendations: [],
+        // recommendations optional (Story 5.6)
         exerciseResults: [],
         status: 'completed',
         synced: false,
@@ -443,7 +443,7 @@ describe('Assessment Results Integration', () => {
         completedAt: new Date(),
         skillScores: { 'pattern-recognition': 85 },
         weakestSkills: [],
-        recommendations: [],
+        // recommendations optional (Story 5.6)
         exerciseResults: [],
         status: 'completed',
         synced: false, // Not synced
@@ -475,7 +475,7 @@ describe('Assessment Results Integration', () => {
         completedAt: new Date(),
         skillScores: originalSkillScores,
         weakestSkills: [],
-        recommendations: [],
+        // recommendations optional (Story 5.6)
         exerciseResults: [],
         status: 'completed',
         synced: false,
@@ -502,7 +502,7 @@ describe('Assessment Results Integration', () => {
         completedAt: new Date(),
         skillScores: largeSkillScores,
         weakestSkills: [],
-        recommendations: [],
+        // recommendations optional (Story 5.6)
         exerciseResults: [],
         status: 'completed',
         synced: false,
@@ -518,7 +518,25 @@ describe('Assessment Results Integration', () => {
 
   describe('Recommendations Field', () => {
     it('should store and retrieve recommendations array', async () => {
-      const recommendations = ['pattern-recognition', 'color-discrimination'];
+      // Story 5.6: Recommendations are now TrainingRecommendation objects, not strings
+      const recommendations = [
+        {
+          moduleId: 'pattern-recognition',
+          moduleName: 'Pattern Recognition',
+          skillTargeted: 'Pattern Recognition',
+          reason: 'Your pattern recognition scored 65%',
+          priority: 1,
+          skillScore: 65,
+        },
+        {
+          moduleId: 'color-discrimination',
+          moduleName: 'Color Discrimination',
+          skillTargeted: 'Color Discrimination',
+          reason: 'Your color discrimination scored 42%',
+          priority: 2,
+          skillScore: 42,
+        },
+      ];
 
       const assessment: Assessment = {
         id: 'test-recs-' + Date.now(),
@@ -548,7 +566,7 @@ describe('Assessment Results Integration', () => {
         completedAt: new Date(),
         skillScores: { 'pattern-recognition': 85 },
         weakestSkills: [],
-        recommendations: [],
+        // recommendations optional (Story 5.6)
         exerciseResults: [],
         status: 'completed',
         synced: false,

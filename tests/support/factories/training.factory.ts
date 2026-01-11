@@ -9,6 +9,7 @@
  */
 
 import { faker } from '@faker-js/faker';
+import type { TrainingRecommendation } from '@/lib/utils/training-recommendations';
 
 /**
  * SkillProgress factory
@@ -50,7 +51,7 @@ export interface AssessmentData {
   completedAt: Date;
   skillScores: Record<string, number>; // skillId -> score (0-100)
   weakestSkills: string[]; // Array of skillIds, sorted by weakness
-  recommendations: string[]; // Array of recommended moduleIds
+  recommendations?: TrainingRecommendation[]; // Training recommendations (Story 5.6)
   synced: boolean;
 }
 
@@ -71,7 +72,6 @@ export const createAssessment = (
       'visual-search': faker.number.int({ min: 50, max: 90 }),
     },
     weakestSkills: ['pattern-recognition', 'mental-rotation'],
-    recommendations: ['pattern-recognition', 'mental-rotation'], // Default recommendations
     synced: false,
     ...overrides,
   };
@@ -110,7 +110,6 @@ export const createAssessmentWithWeakSkills = (
     userId,
     skillScores,
     weakestSkills: weakSkillIds,
-    recommendations: weakSkillIds,
   });
 };
 
