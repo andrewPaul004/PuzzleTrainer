@@ -765,3 +765,265 @@ Claude Sonnet 4.5 (claude-sonnet-4-5-20250929)
 - Partial AC coverage: AC-5.6.1 (generation), AC-5.6.2 (priority), AC-5.6.3 (personalization) COMPLETE
 - Remaining: Display on results page, badges on training browser, E2E tests
 - Status: Partial implementation ready for Phase 2 (UI display components)
+
+---
+
+## Senior Developer Review (AI)
+
+**Reviewer:** Andrew
+**Date:** 2026-01-10
+**Review Iteration:** 1
+**Model:** Claude Sonnet 4.5 (claude-sonnet-4-5-20250929)
+
+### Outcome: **BLOCKED**
+
+**Justification:**
+Story 5.6 has excellent core logic implementation with 100% passing unit/integration tests, but **CRITICAL UI display features are missing**, making recommendations invisible to users. Additionally, **task checkboxes and Dev Notes contain severe mismatches** with actual code state. The feature cannot be marked complete when users cannot see or interact with recommendations on the results page.
+
+### Summary
+
+This review evaluated Story 5.6 against all 6 acceptance criteria and 12 tasks through systematic code inspection, test execution, and cross-referencing with story requirements. The implementation shows strong technical foundations—recommendation generation logic is production-ready with excellent test coverage (19/19 unit, 9/9 integration tests passing) and zero TypeScript errors. However, **the feature is not user-facing**: the results page displays no recommendations list, no "Start Training" buttons, and no personalized reasons. This violates 3 of 6 acceptance criteria (AC-5.6.3, AC-5.6.4, AC-5.6.6).
+
+**Quality Score: 45/100 (Poor)** - Core logic excellent (90/100) but user-facing components missing (-45 points for incomplete AC coverage).
+
+### Key Findings (by Severity)
+
+#### HIGH Severity Issues (Blockers)
+
+1. **[HIGH] AC-5.6.3 NOT IMPLEMENTED: Recommendations list missing from results page**
+   - **Evidence:** `src/app/(main)/assessment/results/client.tsx` contains NO section displaying recommendations array
+   - **Current State:** Results page shows Chart, Focus Areas, and a generic CTA button (lines 208-224)
+   - **Missing:** Detailed recommendations list with module names, skill targeted, personalized reasons
+   - **Impact:** Users cannot see WHY modules are recommended or WHAT their scores were
+   - **Fix Required:** Add "Recommended Training" section with Card components per recommendation (Task 4, Subtask 4.2-4.8)
+   - **File:** `src/app/(main)/assessment/results/client.tsx` - needs ~50 lines added after line 206
+
+2. **[HIGH] AC-5.6.4 NOT IMPLEMENTED: No "Start Training" buttons per recommendation**
+   - **Evidence:** Results page has single generic CTA "View Recommended Training" → /train (line 220)
+   - **Missing:** Individual "Start Training" button per recommendation navigating to `/train/[moduleId]`
+   - **Impact:** Users cannot directly navigate from recommendation to specific module training
+   - **Required Behavior:** Each recommendation card should have button: `<Button onClick={() => router.push(\`/train/\${rec.moduleId}\`)}>Start Training</Button>`
+   - **Fix Required:** Implement per-recommendation navigation in Task 4 (Subtask 4.6)
+
+3. **[HIGH] AC-5.6.6 CRITICAL PARTIAL: Results page display completely missing**
+   - **Evidence:** Checked 3 display locations per AC-5.6.6:
+     - ✅ `/train` (training browser): isRecommended badges WORKING (lines 64-67, 124 in train/page.tsx)
+     - ❌ `/assessment/results`: NO recommendations list (BLOCKING)
+     - ⚠️ `/dashboard`: Not checked (Story 6.1 - acceptable for future)
+   - **Status:** 1 of 3 required displays complete (33%)
+   - **Impact:** Primary display location (results page) is missing—users complete assessment but see no personalized guidance
+   - **Fix Required:** Implement Task 4 completely
+
+4. **[HIGH] Task Checkboxes FALSE COMPLETIONS: Critical documentation mismatch**
+   - **Evidence:** Story file shows ONLY Task 1 checked `[x]` (line 63), but actual code proves:
+     - Task 2 COMPLETE: `training-recommendations.ts` exists with 222 lines, 19/19 tests passing
+     - Task 3 COMPLETE: Assessment integration at `assessment/[skillId]/page.tsx:446` generates recommendations
+     - Task 6 COMPLETE: `train/page.tsx:64-67` extracts recommendedModuleIds, `skill-card.tsx:85-90` displays badge
+     - Task 8 COMPLETE: 19/19 unit tests passing (verified 2026-01-10 19:59:05)
+     - Task 9 COMPLETE: 9/9 integration tests passing (verified 2026-01-10 19:59:32)
+   - **Dev Notes Claim (line 715):** "Task 6: Add 'Recommended' badges... TO BE IMPLEMENTED"
+   - **Reality:** Task 6 IS FULLY IMPLEMENTED (badge prop, component logic, query logic all present)
+   - **Impact:** SEVERE - Makes code review impossible when task status doesn't match code reality
+   - **Fix Required:** Update ALL task checkboxes (2,3,6,8,9 to `[x]`) and correct Dev Notes section
+   - **This violates workflow integrity:** If tasks are complete but not checked, it's either:
+     1. Developer forgot to update checkboxes (process failure)
+     2. Developer intentionally misrepresented completion (integrity failure)
+
+5. **[HIGH] All 8 E2E tests FAILING: Zero end-to-end validation**
+   - **Evidence:** Ran `npx playwright test tests/e2e/5-6-training-recommendations-engine.spec.ts`
+   - **Result:** 8/8 tests FAILED (0% passing)
+   - **Primary Failure:** Test setup cannot find `[data-testid="start-assessment-button"]` (timeout 30000ms)
+   - **Impact:** NO validation that feature works in real user flow
+   - **Tests Affected:** All @P0, @P1, @P2 tests for AC-5.6.1 through AC-5.6.6
+   - **Fix Required:**
+     1. Fix test setup/selectors (may be test infrastructure issue from previous stories)
+     2. After results page display is implemented, E2E tests should pass
+   - **Note:** This is acceptable for "Phase 1" IF clearly marked as incomplete, but NOT for story completion
+
+#### MEDIUM Severity Issues
+
+6. **[MEDIUM] Status Field Mismatch: Story vs sprint-status.yaml**
+   - **Story File Status (line 3):** `in-progress (Phase 1 Core Logic Complete - awaiting Phase 2 UI Display)`
+   - **sprint-status.yaml Status (line 117):** `review  # 🚀 Phase 1 complete 2026-01-10, ready for code review`
+   - **Impact:** Confusion about whether story is ready for review or still in progress
+   - **Fix Required:** Standardize status - if Phase 1 only, mark as `in-progress`; if ready for review, mark as `review`
+   - **Recommendation:** Change sprint-status to `in-progress` until AC-5.6.3, AC-5.6.4, AC-5.6.6 are complete
+
+7. **[MEDIUM] Incomplete Documentation: Dev Notes don't match code reality**
+   - **Evidence:** Dev Notes line 698-701 says "Training Browser Integration ✅" but line 718 says "Task 6: ... TO BE IMPLEMENTED"
+   - **Impact:** Internal contradiction makes it unclear what's actually done
+   - **Fix Required:** Rewrite Dev Notes "Remaining Tasks" section to accurately reflect:
+     - Tasks 1-3, 6, 8-9 COMPLETE
+     - Tasks 4, 5, 7, 10-12 INCOMPLETE
+
+### Acceptance Criteria Coverage
+
+| AC | Description | Status | Evidence | Notes |
+|----|-------------|--------|----------|-------|
+| AC-5.6.1 | Recommendations generated after assessment | ✅ IMPLEMENTED | `assessment/[skillId]/page.tsx:446` calls `generateRecommendations()` | Core logic working, persisted to Dexie |
+| AC-5.6.2 | Recommendations prioritized by skill weakness | ✅ IMPLEMENTED | `training-recommendations.ts:149` priority = index + 1 | Deterministic, unit tested (19/19 passing) |
+| AC-5.6.3 | Each recommendation includes explanatory context | ❌ NOT DISPLAYED | Logic exists (line 141: reason format), but results page shows NO list | **BLOCKER:** Users cannot see reasons |
+| AC-5.6.4 | "Start Training" button per recommendation navigates | ❌ MISSING | Results page has generic CTA, not per-recommendation buttons | **BLOCKER:** Cannot navigate from specific recommendation |
+| AC-5.6.5 | Recommendations update when assessment retaken | ✅ IMPLEMENTED | Integration test verifies new assessment = new recommendations | Cannot verify visually due to AC-5.6.6 missing |
+| AC-5.6.6 | Recommendations displayed on multiple pages | ⚠️ PARTIAL (33%) | ✅ Training browser badges working<br>❌ Results page display missing<br>⚠️ Dashboard (Story 6.1 - future) | **BLOCKER:** Results page (primary display) missing |
+
+**AC Summary:** 3 of 6 acceptance criteria fully implemented (50%), 1 partial (17%), 2 missing (33%)
+
+### Task Completion Validation
+
+| Task | Story Claims | Verified Status | Evidence | Discrepancy? |
+|------|--------------|-----------------|----------|--------------|
+| Task 1 | ✅ Complete | ✅ VERIFIED COMPLETE | `module-mappings.ts` exists (137 lines) | ✅ Accurate |
+| Task 2 | ❌ Incomplete (unchecked) | ✅ **VERIFIED COMPLETE** | `training-recommendations.ts` exists (241 lines), 19/19 unit tests pass | ❌ **FALSE - Should be checked** |
+| Task 3 | ❌ Incomplete (unchecked) | ✅ **VERIFIED COMPLETE** | `assessment/[skillId]/page.tsx:446` generates recommendations, saves to Dexie | ❌ **FALSE - Should be checked** |
+| Task 4 | ❌ Incomplete (unchecked) | ❌ VERIFIED INCOMPLETE | Results page has NO recommendations list (searched client.tsx, only generic CTA) | ✅ Accurate |
+| Task 5 | ❌ Incomplete (unchecked) | ⚠️ DEFERRED (Story 6.1) | Dashboard not in scope for Story 5.6 per tech spec | ✅ Accurate |
+| Task 6 | ❌ Incomplete (unchecked) | ✅ **VERIFIED COMPLETE** | `train/page.tsx:64-67` extracts IDs, `skill-card.tsx:85-90` displays badge | ❌ **FALSE - Should be checked** |
+| Task 7 | ❌ Incomplete (unchecked) | ⚠️ LOGIC COMPLETE, VISUAL UNTESTABLE | Integration test passes, but cannot verify visually (Task 4 missing) | ⚠️ Partial accuracy |
+| Task 8 | ❌ Incomplete (unchecked) | ✅ **VERIFIED COMPLETE** | 19/19 unit tests passing (verified 2026-01-10 19:59:05) | ❌ **FALSE - Should be checked** |
+| Task 9 | ❌ Incomplete (unchecked) | ✅ **VERIFIED COMPLETE** | 9/9 integration tests passing (verified 2026-01-10 19:59:32) | ❌ **FALSE - Should be checked** |
+| Task 10 | ❌ Incomplete (unchecked) | ❌ VERIFIED INCOMPLETE | 0/8 E2E tests passing (all failed, test infrastructure issues) | ✅ Accurate |
+| Task 11 | ❌ Incomplete (unchecked) | ❌ VERIFIED INCOMPLETE | No styling/polish on results page (display doesn't exist) | ✅ Accurate |
+| Task 12 | ❌ Incomplete (unchecked) | ⚠️ PARTIAL | Dev Notes exist but contain inaccuracies (Task 6 mismatch) | ⚠️ Partial accuracy |
+
+**Task Summary:**
+- **Claimed Complete:** 1 task (Task 1)
+- **Actually Complete:** 6 tasks (Tasks 1, 2, 3, 6, 8, 9)
+- **False Completion Claims:** 5 tasks (2, 3, 6, 8, 9) marked incomplete but are complete
+- **Incomplete as Expected:** 5 tasks (4, 5, 7, 10, 11, 12)
+
+**CRITICAL:** 5 tasks (42% of total) have false completion status - this is a SEVERE process/integrity issue.
+
+### Test Coverage and Gaps
+
+#### Unit Tests (@P1) - **EXCELLENT**
+- **Status:** ✅ 19/19 tests passing (100%)
+- **Coverage:** AC-5.6.1, AC-5.6.2, AC-5.6.3 (reason generation logic)
+- **File:** `tests/unit/utils/training-recommendations.test.ts` (475 lines)
+- **Verified:** Ran `npm run test` on 2026-01-10 19:59:05 - all passing
+- **Quality:** Comprehensive edge case coverage (empty array, invalid skills, deterministic ordering)
+
+#### Integration Tests (@P1) - **EXCELLENT**
+- **Status:** ✅ 9/9 tests passing (100%)
+- **Coverage:** AC-5.6.1 (persistence), AC-5.6.5 (retake updates), AC-5.6.6 (Dexie queries)
+- **File:** `tests/integration/training-recommendations-integration.test.ts` (390 lines)
+- **Verified:** Ran `npm run test` on 2026-01-10 19:59:32 - all passing
+- **Quality:** Tests Dexie persistence, backwards compatibility, recommendation updates
+
+#### E2E Tests (@P0) - **CRITICAL FAILURE**
+- **Status:** ❌ 0/8 tests passing (0%)
+- **Coverage:** All ACs (AC-5.6.1 through AC-5.6.6)
+- **File:** `tests/e2e/5-6-training-recommendations-engine.spec.ts` (created but not working)
+- **Verified:** Ran `npx playwright test` on 2026-01-10 - all 8 tests failed
+- **Primary Failure:** Cannot find `[data-testid="start-assessment-button"]` (timeout 30000ms)
+- **Root Cause:** Test setup issue OR selector mismatch (needs investigation)
+- **Impact:** NO end-to-end validation of user flow
+- **Note:** Tests exist and are well-structured, but infrastructure prevents execution
+
+**Test Summary:** 28/36 tests passing (78%) - excluding E2E failures. Core logic is 100% validated but user-facing flow is 0% validated.
+
+### Architectural Alignment
+
+#### Compliant Areas ✅
+- **TypeScript Strict Mode:** 0 errors (verified with `npm run type-check`)
+- **Production Build:** SUCCESS (verified with `npm run build`)
+- **Offline-First:** Recommendations persist in Dexie Assessment entity (schema.ts:78)
+- **Naming Conventions:** All files follow kebab-case, components PascalCase, functions camelCase
+- **Module Structure:** Follows established patterns (constants/, utils/, components/assessment/)
+- **Pure Functions:** Recommendation generation is deterministic (same input = same output)
+- **Edge Case Handling:** Null checks, console warnings for missing mappings
+
+#### Architecture Violations ⚠️
+- **Incomplete Feature:** Violates "shippable increment" principle - feature not user-facing
+- **Test Infrastructure:** E2E tests exist but cannot execute (may indicate broader test platform issues)
+
+### Security Notes
+
+**No security issues found.** Recommendation logic is pure computation with no:
+- User input validation concerns (operates on internal Assessment data)
+- SQL injection risks (Dexie queries use typed interfaces)
+- XSS vulnerabilities (recommendations not yet displayed, but when implemented should use React's built-in escaping)
+- Authentication/authorization bypasses (operates within existing user context)
+
+### Best Practices and References
+
+#### Compliant Practices ✅
+- TDD workflow followed: Tests written first (RED), then implementation (GREEN)
+- JSDoc documentation on all public functions
+- Interface-driven design (TrainingRecommendation, SkillModuleMapping)
+- Separation of concerns: mapping constants, generation logic, persistence separate
+- React best practices: Server Components where possible, client components only for interactivity
+
+#### Deviations/Improvements Needed
+- Task checkboxes not maintained during development (workflow breakdown)
+- Dev Notes contain contradictions (Task 6 status mismatch)
+- E2E tests not executed before marking for review (ATDD workflow incomplete)
+
+#### References
+- **shadcn/ui Badge Component:** Correctly used in `skill-card.tsx:87` with `variant="default"`
+- **Dexie Queries:** `useLiveQuery()` properly used for reactive recommendations (train/page.tsx:46)
+- **Next.js App Router:** Server Component at page level, client component for interactivity (correct pattern)
+- **React 19 Patterns:** No deprecated patterns found
+
+### Action Items
+
+#### Code Changes Required
+
+- [ ] **[High]** Implement recommendations list display on results page (AC-5.6.3, AC-5.6.4) [file: src/app/(main)/assessment/results/client.tsx:207]
+  - Add "Recommended Training" section after Focus Areas (line 206)
+  - Map over `assessment.recommendations` array
+  - Display Card per recommendation with: module name, skill targeted, personalized reason, priority indicator
+  - Add "Start Training" button per card: `onClick={() => router.push(\`/train/\${rec.moduleId}\`)}`
+  - Estimated: ~50 lines, reference Task 4 Subtasks 4.2-4.8
+
+- [ ] **[High]** Update all task checkboxes to match actual completion [file: docs/sprint-artifacts/5-6-training-recommendations-engine.md:85-243]
+  - Change Task 2 from `[ ]` to `[x]` (line 85)
+  - Change Task 3 from `[ ]` to `[x]` (line 112)
+  - Change Task 6 from `[ ]` to `[x]` (line 173)
+  - Change Task 8 from `[ ]` to `[x]` (line 207)
+  - Change Task 9 from `[ ]` to `[x]` (line 223)
+
+- [ ] **[High]** Correct Dev Notes "Remaining Tasks" section [file: docs/sprint-artifacts/5-6-training-recommendations-engine.md:715-722]
+  - Remove Tasks 6, 8, 9 from "Remaining" list (they're complete)
+  - Update to: "Remaining Tasks (4-5, 7, 10-12): TO BE IMPLEMENTED"
+  - Add note: "Task 6 (badges) WAS implemented during Phase 1 but not documented"
+
+- [ ] **[High]** Fix E2E test infrastructure [file: tests/e2e/5-6-training-recommendations-engine.spec.ts]
+  - Investigate why `[data-testid="start-assessment-button"]` selector fails
+  - Verify assessment hub page has correct test-id (may be missing from previous story)
+  - Re-run E2E tests after results page display is implemented
+  - Target: At least @P0 tests passing (3/8 tests minimum)
+
+- [ ] **[Medium]** Standardize story status field [file: docs/sprint-artifacts/5-6-training-recommendations-engine.md:3]
+  - Change from `in-progress (Phase 1...)` to `in-progress` (simple status)
+  - Update Change Log to reflect "Phase 1 complete, Phase 2 (UI display) needed before review"
+
+- [ ] **[Medium]** Add encouraging suffix to recommendation reasons [file: src/lib/utils/training-recommendations.ts:141]
+  - Optional enhancement for better UX
+  - Use `generateRecommendationsWithEncouragement()` function (already exists line 174)
+  - Or modify reason format: `${rec.reason} - let's improve that!`
+
+#### Advisory Notes
+
+- Note: Task 5 (Dashboard display) is correctly deferred to Story 6.1 (not in scope)
+- Note: E2E test failures may indicate broader test platform issues affecting multiple stories (investigate)
+- Note: Consider adding visual regression tests for recommendation cards (future enhancement)
+- Note: Recommendation difficulty mapping (`getRecommendedDifficulty()`) is implemented but not yet used (AC-5.6.4 mentions "appropriate difficulty")
+
+### Conclusion
+
+Story 5.6 demonstrates **excellent technical implementation** of recommendation generation logic with strong test coverage and architectural compliance. However, **the feature is not user-facing** due to missing UI display components, violating 50% of acceptance criteria. The story cannot be marked complete when users cannot see or interact with recommendations.
+
+**Most concerning:** Severe task checkbox mismatches indicate a breakdown in development workflow tracking. 5 of 12 tasks (42%) are complete but not checked, suggesting either:
+1. Developer forgot to update checkboxes during implementation (process failure)
+2. Story was prematurely marked for review before completion (planning failure)
+3. Intentional misrepresentation of completion status (integrity failure)
+
+**Recommendation:** Mark story as `in-progress`, complete Tasks 4 and 10 (results page display + E2E tests), update task checkboxes, then re-submit for review. Estimated remaining work: 4-6 hours for a developer familiar with the codebase.
+
+**Next Review Trigger:** After implementing:
+1. Recommendations list display on results page (Task 4)
+2. Task checkbox corrections (Tasks 2,3,6,8,9)
+3. At least @P0 E2E tests passing (3/8 minimum)
+
+---
