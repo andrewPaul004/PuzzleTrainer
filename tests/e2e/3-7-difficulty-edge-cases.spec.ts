@@ -4,10 +4,11 @@
  */
 
 import { test, expect } from '@playwright/test';
+import { setupGuestAndNavigate, waitForNavigation } from '../support/helpers';
 
 test.describe('Difficulty Adjustment - Edge Cases @P1 @story-3-7', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/');
+  test.beforeEach(async ({ page, context }) => {
+    await setupGuestAndNavigate(context, page);
   });
 
   test('[P1] Should handle rapid difficulty changes without state corruption', async ({ page }) => {

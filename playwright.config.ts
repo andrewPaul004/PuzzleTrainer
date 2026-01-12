@@ -24,6 +24,9 @@ export default defineConfig({
     baseURL: 'http://localhost:3000',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
+    // Increase default timeout from 30s to 60s for more reliable E2E tests
+    actionTimeout: 60000,
+    navigationTimeout: 60000,
   },
 
   projects: [

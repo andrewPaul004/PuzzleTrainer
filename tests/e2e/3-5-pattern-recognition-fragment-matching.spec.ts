@@ -12,10 +12,11 @@
  */
 
 import { test, expect } from '@playwright/test';
+import { setupGuestAndNavigate } from '../support/helpers';
 
 test.describe('Pattern Recognition - Fragment Matching Exercise (Story 3.5)', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/');
+  test.beforeEach(async ({ page, context }) => {
+    await setupGuestAndNavigate(context, page);
   });
 
   test('[P0][AC1] Fragment matching exercise displays target fragment prominently', async ({ page }) => {

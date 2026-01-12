@@ -1,12 +1,15 @@
 import { test, expect } from '@playwright/test';
+import { setupGuestAndNavigate, waitForNavigation } from '../support/helpers';
 
 test.describe('Session Completion & Scoring - Story 3.4', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/');
+  test.beforeEach(async ({ page, context }) => {
+    // Set up guest user and navigate to dashboard
+    await setupGuestAndNavigate(context, page);
   });
 
   test('[P0][AC1] Shows score, XP, time, and accuracy breakdown', async ({ page }) => {
-    // Navigate to training and start session
+    // Wait for navigation to load, then navigate to training
+    await waitForNavigation(page);
     await page.click('[data-testid="train-link"]');
     await page.click('[data-testid="skill-card-pattern-recognition"]');
     await page.click('[data-testid="start-training-button"]');
@@ -31,7 +34,8 @@ test.describe('Session Completion & Scoring - Story 3.4', () => {
   });
 
   test('[P0][AC2] Train Again button resets session', async ({ page }) => {
-    // Navigate to training and complete a quick session
+    // Wait for navigation to load, then navigate to training
+    await waitForNavigation(page);
     await page.click('[data-testid="train-link"]');
     await page.click('[data-testid="skill-card-pattern-recognition"]');
     await page.click('[data-testid="start-training-button"]');
@@ -54,7 +58,8 @@ test.describe('Session Completion & Scoring - Story 3.4', () => {
   });
 
   test('[P0][AC3] Back to Modules button navigates to /train', async ({ page }) => {
-    // Navigate to training and complete a quick session
+    // Wait for navigation to load, then navigate to training
+    await waitForNavigation(page);
     await page.click('[data-testid="train-link"]');
     await page.click('[data-testid="skill-card-pattern-recognition"]');
     await page.click('[data-testid="start-training-button"]');

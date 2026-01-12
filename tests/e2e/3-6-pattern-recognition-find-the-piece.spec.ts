@@ -12,10 +12,11 @@
  */
 
 import { test, expect } from '@playwright/test';
+import { setupGuestAndNavigate } from '../support/helpers';
 
 test.describe('Pattern Recognition - Find the Piece Exercise (Story 3.6)', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/');
+  test.beforeEach(async ({ page, context }) => {
+    await setupGuestAndNavigate(context, page);
   });
 
   test('[P0][AC1] Find the Piece exercise displays target piece prominently at top', async ({ page }) => {

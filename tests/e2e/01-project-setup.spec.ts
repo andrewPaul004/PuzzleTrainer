@@ -102,7 +102,7 @@ test.describe('Story 1.1: Project Initialization & Core Dependencies', () => {
     expect(fs.existsSync(uiPath)).toBeTruthy();
 
     // AND: Required components should be present
-    const requiredComponents = ['button', 'card', 'progress', 'input', 'toast'];
+    const requiredComponents = ['button', 'card', 'progress', 'input', 'sonner'];
 
     for (const component of requiredComponents) {
       const componentPath = path.join(uiPath, `${component}.tsx`);
@@ -138,7 +138,7 @@ test.describe('Story 1.1: Project Initialization & Core Dependencies', () => {
     // THEN: Both fonts should be imported from next/font
     expect(layoutContent).toContain('next/font');
     expect(layoutContent).toContain('Inter');
-    expect(layoutContent).toContain('JetBrains Mono');
+    expect(layoutContent).toContain('JetBrains_Mono'); // Next.js uses underscore for multi-word font names
   });
 
   test('AC8: All core dependencies installed', async () => {

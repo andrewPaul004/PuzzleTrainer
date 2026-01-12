@@ -1,0 +1,419 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id="puzzletrainer/story-context/6-1" v="1.0">
+  <metadata>
+    <epicId>6</epicId>
+    <storyId>1</storyId>
+    <title>Dashboard Layout &amp; Overview</title>
+    <status>drafted</status>
+    <generatedAt>2026-01-11</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/6-1-dashboard-layout-overview.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user</asA>
+    <iWant>a dashboard showing my overall training status</iWant>
+    <soThat>I can quickly see my progress and decide what to do next</soThat>
+    <tasks>
+      <task id="1" title="Create Dashboard Stats Utility Functions">
+        <subtasks>
+          <subtask>Create `src/lib/utils/dashboard-stats.ts`</subtask>
+          <subtask>Export function `getDashboardStats(userId: string): Promise&lt;DashboardStats&gt;`</subtask>
+          <subtask>Implement sessions this week calculation using date-fns subDays</subtask>
+          <subtask>Implement total XP calculation by summing xpEarned from all sessions</subtask>
+          <subtask>Implement total time trained by summing durationMs and converting to hours</subtask>
+          <subtask>Get last module trained from most recent session</subtask>
+          <subtask>Get recommended module from latest assessment recommendations</subtask>
+          <subtask>Return DashboardStats interface with proper typing</subtask>
+          <subtask>Add JSDoc comments with examples</subtask>
+          <subtask>Handle edge cases (no sessions, no assessments)</subtask>
+        </subtasks>
+      </task>
+      <task id="2" title="Create Dashboard Page Server Component">
+        <subtasks>
+          <subtask>Create `src/app/(main)/dashboard/page.tsx` as Server Component</subtask>
+          <subtask>Get userId from auth context or server session</subtask>
+          <subtask>Call `getDashboardStats(userId)` to fetch initial data</subtask>
+          <subtask>Fetch user name from userStore or profile</subtask>
+          <subtask>Fetch current level and XP from gamificationStore or Dexie</subtask>
+          <subtask>Fetch recent sessions (last 3) from Dexie</subtask>
+          <subtask>Pass all data to client component for reactive display</subtask>
+          <subtask>Add metadata for SEO (title: "Dashboard - PuzzleTrainer")</subtask>
+          <subtask>Handle loading state with Suspense boundary</subtask>
+        </subtasks>
+      </task>
+      <task id="3" title="Create Dashboard Client Component">
+        <subtasks>
+          <subtask>Create `src/app/(main)/dashboard/client.tsx` marked with 'use client'</subtask>
+          <subtask>Accept props: initialStats, userName, level, xp, streak</subtask>
+          <subtask>Use useLiveQuery for reactive stats updates with dependency arrays</subtask>
+          <subtask>Render greeting section with name and level</subtask>
+          <subtask>Render XPBar component (imported from gamification)</subtask>
+          <subtask>Render StreakDisplay component (imported from gamification)</subtask>
+          <subtask>Render three StatsCard components for quick stats</subtask>
+          <subtask>Render "Continue Training" CTA with dynamic module name</subtask>
+          <subtask>Render DailyChallenge component (if active)</subtask>
+          <subtask>Render recent activity list with last 3 sessions</subtask>
+          <subtask>Apply responsive layout (mobile: stack, desktop: grid)</subtask>
+        </subtasks>
+      </task>
+      <task id="4" title="Create StatsCard Component">
+        <subtasks>
+          <subtask>Create `src/components/shared/stats-card.tsx`</subtask>
+          <subtask>Define props interface with title, value, icon, trend, onClick</subtask>
+          <subtask>Render Card component from shadcn/ui</subtask>
+          <subtask>Display title (muted text)</subtask>
+          <subtask>Display value (large, bold)</subtask>
+          <subtask>Display icon if provided (top-right corner)</subtask>
+          <subtask>Display trend indicator if provided (arrow + percentage)</subtask>
+          <subtask>Make clickable if onClick provided</subtask>
+          <subtask>Apply responsive sizing (mobile: full-width, desktop: 1/3 width)</subtask>
+          <subtask>Add hover state for clickable cards</subtask>
+        </subtasks>
+      </task>
+      <task id="5" title="Integrate XPBar Component from Epic 7">
+        <subtasks>
+          <subtask>Verify `src/components/gamification/xp-bar.tsx` exists (from Epic 7)</subtask>
+          <subtask>If not exists, create placeholder XPBar component</subtask>
+          <subtask>Import XPBar in dashboard client component</subtask>
+          <subtask>Pass currentXP, xpToNextLevel, currentLevel props</subtask>
+          <subtask>Subscribe to gamificationStore for reactive updates</subtask>
+          <subtask>Test XP bar displays correctly with various values</subtask>
+          <subtask>Add animation when XP increases (Framer Motion)</subtask>
+        </subtasks>
+      </task>
+      <task id="6" title="Integrate StreakDisplay Component from Epic 7">
+        <subtasks>
+          <subtask>Verify `src/components/gamification/streak-display.tsx` exists (from Epic 7)</subtask>
+          <subtask>If not exists, create placeholder StreakDisplay component</subtask>
+          <subtask>Import StreakDisplay in dashboard client component</subtask>
+          <subtask>Pass currentStreak prop from gamificationStore</subtask>
+          <subtask>Subscribe to gamificationStore for reactive updates</subtask>
+          <subtask>Test streak displays correctly</subtask>
+          <subtask>Add flame icon intensity variants for milestones (7, 14, 30 days)</subtask>
+        </subtasks>
+      </task>
+      <task id="7" title="Create Daily Challenge Component Placeholder">
+        <subtasks>
+          <subtask>Create `src/components/gamification/daily-challenge.tsx`</subtask>
+          <subtask>Define props interface for challenge with progress, goal, bonusXP, expiresAt</subtask>
+          <subtask>If no challenge, return null</subtask>
+          <subtask>Render Card component with challenge details</subtask>
+          <subtask>Show progress bar (progress / goal)</subtask>
+          <subtask>Show bonus XP reward</subtask>
+          <subtask>Show time remaining (format with date-fns)</subtask>
+          <subtask>Add "Start Challenge" CTA button</subtask>
+          <subtask>If completed, show checkmark and "Completed" state</subtask>
+          <subtask>Note: Full daily challenge logic in Epic 7 Story 7.6</subtask>
+          <subtask>For Story 6.1, hardcode or mock challenge data for testing</subtask>
+        </subtasks>
+      </task>
+      <task id="8" title="Create Recent Activity Component">
+        <subtasks>
+          <subtask>Create `src/components/dashboard/recent-activity.tsx`</subtask>
+          <subtask>Define props interface for sessions array with module info</subtask>
+          <subtask>Render list of last 3 sessions</subtask>
+          <subtask>Each session shows: module name, score, time ago, XP earned</subtask>
+          <subtask>If no sessions, show empty state: "No activity yet - Start training!"</subtask>
+          <subtask>Make clickable (future: navigate to session detail)</subtask>
+          <subtask>Add hover state for each session item</subtask>
+          <subtask>Apply responsive layout (mobile: full-width cards, desktop: compact list)</subtask>
+        </subtasks>
+      </task>
+      <task id="9" title="Styling and Responsive Layout">
+        <subtasks>
+          <subtask>Apply UX design tokens from globals.css (colors, spacing, radius)</subtask>
+          <subtask>Desktop layout (1024px+): greeting + XP + streak, 3-col stats, prominent CTA, challenge + activity</subtask>
+          <subtask>Mobile layout (&lt;1024px): stack vertically, 2-col stats, full-width CTA</subtask>
+          <subtask>Tablet breakpoint (768px-1023px): hybrid layout with 3-col stats</subtask>
+          <subtask>Add section spacing (space-y-6 or gap-6)</subtask>
+          <subtask>Ensure WCAG contrast ratios (4.5:1 for text)</subtask>
+          <subtask>Test on multiple screen sizes (320px to 2560px)</subtask>
+          <subtask>Add loading skeletons for each section (Suspense fallback)</subtask>
+        </subtasks>
+      </task>
+      <task id="10" title="Unit Tests for Dashboard Stats">
+        <subtasks>
+          <subtask>Create `tests/unit/utils/dashboard-stats.test.ts`</subtask>
+          <subtask>Test getDashboardStats() with various session counts</subtask>
+          <subtask>Verify total XP sums xpEarned from all sessions</subtask>
+          <subtask>Verify total time sums durationMs and converts to hours</subtask>
+          <subtask>Verify lastModuleTrained returns most recent module</subtask>
+          <subtask>Verify recommendedModule fetched from latest assessment</subtask>
+          <subtask>Test edge cases: no sessions, no assessments, multiple sessions same module</subtask>
+          <subtask>Test date filtering (sessions this week vs older)</subtask>
+          <subtask>Run unit tests with `npm run test`</subtask>
+        </subtasks>
+      </task>
+      <task id="11" title="Component Tests for Dashboard UI">
+        <subtasks>
+          <subtask>Create `tests/component/dashboard/dashboard-client.test.tsx`</subtask>
+          <subtask>Test DashboardClient renders greeting with user name</subtask>
+          <subtask>Test XPBar displays with correct XP and level</subtask>
+          <subtask>Test StreakDisplay shows current streak</subtask>
+          <subtask>Test StatsCard components render with correct values</subtask>
+          <subtask>Test "Continue Training" CTA shows correct module</subtask>
+          <subtask>Test DailyChallenge displays when active</subtask>
+          <subtask>Test RecentActivity shows last 3 sessions</subtask>
+          <subtask>Test empty state when no sessions</subtask>
+          <subtask>Test responsive layout (mobile vs desktop)</subtask>
+          <subtask>Run component tests with `npm run test`</subtask>
+        </subtasks>
+      </task>
+      <task id="12" title="E2E Tests for Dashboard Flow">
+        <subtasks>
+          <subtask>Create `tests/e2e/6-1-dashboard-layout-overview.spec.ts`</subtask>
+          <subtask>[P0] Dashboard loads with all sections: login, navigate, verify visibility</subtask>
+          <subtask>[P0] Stats update after completing training session</subtask>
+          <subtask>[P1] "Continue Training" CTA navigation to /train/{moduleId}</subtask>
+          <subtask>[P1] Dashboard displays recommended module if assessment completed</subtask>
+          <subtask>[P2] Daily challenge displays if active</subtask>
+          <subtask>[P2] Empty state for new user</subtask>
+          <subtask>[P2] Responsive layout: mobile 375px and desktop 1280px</subtask>
+          <subtask>Run E2E tests with `npx playwright test`</subtask>
+        </subtasks>
+      </task>
+      <task id="13" title="Integration with Gamification Store">
+        <subtasks>
+          <subtask>Verify `src/lib/stores/gamification-store.ts` exists (from Epic 7 or Story 1.5)</subtask>
+          <subtask>If not exists, create minimal gamificationStore with xp, level, currentStreak, longestStreak</subtask>
+          <subtask>Sync gamificationStore with Dexie for persistence</subtask>
+          <subtask>Test store integration with dashboard</subtask>
+          <subtask>Verify XP and streak update after session completion</subtask>
+        </subtasks>
+      </task>
+      <task id="14" title="Performance Optimization">
+        <subtasks>
+          <subtask>Use useLiveQuery with dependency arrays to prevent unnecessary re-queries</subtask>
+          <subtask>Memoize dashboard stats calculations with useMemo</subtask>
+          <subtask>Lazy-load DailyChallenge component (dynamic import)</subtask>
+          <subtask>Add Suspense boundaries for each section</subtask>
+          <subtask>Profile dashboard load time (target: &lt;1s)</subtask>
+          <subtask>Optimize Dexie queries with indexes (userId + completedAt)</subtask>
+          <subtask>Cache stats in memory for session duration</subtask>
+          <subtask>Use React.memo for StatsCard and RecentActivity components</subtask>
+        </subtasks>
+      </task>
+      <task id="15" title="Documentation and Dev Notes">
+        <subtasks>
+          <subtask>Update story markdown with implementation notes</subtask>
+          <subtask>Document dashboard layout decision (grid vs flexbox)</subtask>
+          <subtask>Document gamificationStore integration approach</subtask>
+          <subtask>Note any deviations from original plan</subtask>
+          <subtask>Note Epic 7 component dependencies (XPBar, StreakDisplay)</subtask>
+          <subtask>Note DailyChallenge is minimal placeholder for Epic 7 Story 7.6</subtask>
+          <subtask>Update file list with created/modified files</subtask>
+          <subtask>Document test results (unit, component, E2E)</subtask>
+          <subtask>Mark story status as "review" in sprint-status.yaml after implementation</subtask>
+        </subtasks>
+      </task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC-6.1.1" title="Dashboard displays greeting with name and level">
+      <description>Dashboard shows personalized greeting with user's name and current level from gamificationStore</description>
+      <implementation>Greeting section renders "Welcome back, {userName}! Level {level}"</implementation>
+      <priority>P0</priority>
+    </criterion>
+    <criterion id="AC-6.1.2" title="XP bar shows progress to next level">
+      <description>XP bar displays current XP, target XP for next level, and animated progress bar with gradient</description>
+      <implementation>XPBar component displays filled percentage and updates on XP changes</implementation>
+      <priority>P0</priority>
+    </criterion>
+    <criterion id="AC-6.1.3" title="Current streak display visible with flame icon">
+      <description>Streak counter shows consecutive training days with flame icon intensity matching milestones</description>
+      <implementation>StreakDisplay component shows flame emoji + day count + "Current Streak" label</implementation>
+      <priority>P0</priority>
+    </criterion>
+    <criterion id="AC-6.1.4" title="Quick stats show sessions this week, total XP, time trained">
+      <description>Three stat cards display aggregated metrics calculated from Dexie session data</description>
+      <implementation>StatsCard components render "5 Sessions This Week", "1,200 Total XP", "2.5 hrs Trained"</implementation>
+      <priority>P0</priority>
+    </criterion>
+    <criterion id="AC-6.1.5" title="Continue Training CTA shows last or recommended module">
+      <description>Prominent button navigates to continue training, showing last module or assessment recommendation</description>
+      <implementation>Button text changes based on context: "Continue Pattern Recognition" or "Continue Training" or "Start Training"</implementation>
+      <priority>P0</priority>
+    </criterion>
+    <criterion id="AC-6.1.6" title="Daily challenge card displays if available">
+      <description>If daily challenge active, card shows description, progress, bonus XP, and time remaining</description>
+      <implementation>DailyChallenge component renders challenge card or returns null if not active</implementation>
+      <priority>P1</priority>
+    </criterion>
+    <criterion id="AC-6.1.7" title="Recent activity summary shows last 3 sessions">
+      <description>Recent Activity section displays latest 3 sessions with module, score, time ago, and XP earned</description>
+      <implementation>RecentActivity component queries Dexie for last 3 sessions, renders list or empty state</implementation>
+      <priority>P0</priority>
+    </criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/prd.md</path>
+        <title>Product Requirements Document</title>
+        <section>FR35-40, FR41-48 (Dashboard, Progress Tracking, Gamification)</section>
+        <snippet>FR35: Users can view a dashboard showing overall skill levels. FR39: System displays improvement metrics (percentage gains, personal bests). FR41-48: Gamification system with XP, streaks, achievements, daily challenges.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>System Architecture</title>
+        <section>Project Structure (src/app/(main)/dashboard), Data Layer (Dexie), Component Locations</section>
+        <snippet>Dashboard page at src/app/(main)/dashboard/page.tsx serves as home base. Data flows from Dexie (offline-first) to client component with useLiveQuery. gamificationStore manages XP, level, streak state. Zustand persist middleware for offline state.</snippet>
+      </doc>
+      <doc>
+        <path>docs/ux-design-specification.md</path>
+        <title>UX Design Specification</title>
+        <section>Design Direction (Gamified Experience), Color System (Energetic Purple), Component Library (StatsCard, StreakDisplay)</section>
+        <snippet>Dashboard uses Gamified Experience direction with XP bar, streak display, achievement-focused layout. Primary color: Violet #8b5cf6. Typography: Inter for UI, JetBrains Mono for numbers. Responsive: mobile stack, desktop grid layout with space-y-6 between sections.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-6.md</path>
+        <title>Epic 6 Technical Specification</title>
+        <section>Overview, Services and Modules (Dashboard Page, Stats Aggregator, Skill Progress Calculator), Data Models (DashboardStats, SkillProgressWithTrend)</section>
+        <snippet>Epic 6 delivers progress tracking and dashboard system. Story 6.1 implements dashboard layout with greeting, XP bar, streak display, quick stats, continue training CTA, and recent activity. Uses offline-first Dexie for fast loads. Sub-2s target. All data reactive via useLiveQuery.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/6-1-dashboard-layout-overview.md</path>
+        <title>Story 6.1 Detailed Requirements</title>
+        <section>Dev Notes, Technical Implementation, Key Design Decisions</section>
+        <snippet>Story 6.1 implements dashboard layout with 7 ACs and 15 tasks. Reuses patterns from Story 5.7 (Dexie queries, Server+Client split, empty states). Creates StatsCard utility, integrates gamificationStore, handles Epic 7 placeholders for XPBar/StreakDisplay/DailyChallenge.</snippet>
+      </doc>
+    </docs>
+
+    <code>
+      <file>
+        <path>src/lib/db/schema.ts</path>
+        <kind>type-definition</kind>
+        <symbol>Session, SkillProgress, Assessment</symbol>
+        <reason>Story 6.1 queries Session table for stats (sessionsThisWeek, totalXP, totalTimeMs) and SkillProgress for trend data. Assessment table provides recommendations for "Continue Training" CTA.</reason>
+      </file>
+      <file>
+        <path>src/lib/stores/gamification-store.ts</path>
+        <kind>store</kind>
+        <symbol>useGamificationStore, GamificationState</symbol>
+        <reason>Dashboard displays xp, level, currentStreak from this store. Story verifies store exists or creates minimal placeholder if not from Epic 7.</reason>
+      </file>
+      <file>
+        <path>src/lib/stores/user-store.ts</path>
+        <kind>store</kind>
+        <symbol>useUserStore, UserState</symbol>
+        <reason>Dashboard fetches user name and profile information from this store for greeting section.</reason>
+      </file>
+      <file>
+        <path>src/components/ui/card.tsx</path>
+        <kind>component</kind>
+        <symbol>Card</symbol>
+        <reason>StatsCard, RecentActivity, and DailyChallenge components use shadcn Card as base component.</reason>
+      </file>
+      <file>
+        <path>src/components/ui/progress.tsx</path>
+        <kind>component</kind>
+        <symbol>Progress</symbol>
+        <reason>XPBar component uses Progress bar from shadcn/ui to display XP progress to next level.</reason>
+      </file>
+      <file>
+        <path>src/components/ui/button.tsx</path>
+        <kind>component</kind>
+        <symbol>Button</symbol>
+        <reason>Dashboard uses Button for "Continue Training" CTA and DailyChallenge action buttons.</reason>
+      </file>
+      <file>
+        <path>src/components/ui/badge.tsx</path>
+        <kind>component</kind>
+        <symbol>Badge</symbol>
+        <reason>May be used for level badge or status indicators on dashboard.</reason>
+      </file>
+      <file>
+        <path>tests/e2e</path>
+        <kind>test-directory</kind>
+        <symbol>Playwright test files</symbol>
+        <reason>Story includes E2E tests for dashboard loading, stats updates, CTA navigation, responsive layout. Uses auth helper and existing Playwright setup from Story 1.2+.</reason>
+      </file>
+    </code>
+
+    <dependencies>
+      <nodejs>
+        <package name="dexie" version="^4.x">Used for offline-first local database queries via useLiveQuery hook</package>
+        <package name="dexie-react-hooks" version="^1.x">Provides useLiveQuery hook for reactive database updates</package>
+        <package name="zustand" version="^5.x">State management for gamificationStore and user store</package>
+        <package name="date-fns" version="^3.x">Date formatting and calculations (subDays, formatDistanceToNow)</package>
+        <package name="framer-motion" version="^11.x">Animation library for XP bar and transitions</package>
+      </nodejs>
+      <shadcn-ui>
+        <component>card</component>
+        <component>button</component>
+        <component>progress</component>
+        <component>badge</component>
+        <component>tabs (optional)</component>
+        <component>dialog (future)</component>
+      </shadcn-ui>
+      <note>Story 6.1 does NOT require new npm packages - uses existing dependencies from Story 1.2 onwards.</note>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint type="architecture">Dashboard is Server Component (page.tsx) + Client Component (client.tsx) pattern. Server component handles initial load, client component manages reactive updates via useLiveQuery.</constraint>
+    <constraint type="performance">Target load time: &lt;1s. All queries from local Dexie (no blocking Supabase calls). Use dependency arrays in useLiveQuery to prevent unnecessary re-queries.</constraint>
+    <constraint type="accessibility">WCAG AA contrast ratios (4.5:1). Keyboard navigation for all interactive elements. Semantic HTML with ARIA labels.</constraint>
+    <constraint type="offline-first">Dashboard must work offline. All data from Dexie IndexedDB. No blocking network calls during render.</constraint>
+    <constraint type="responsive">Mobile-first design. Stack all sections vertically on &lt;768px. 3-column stats grid on desktop (1024px+). Test 320px to 2560px.</constraint>
+    <constraint type="typing">TypeScript strict mode required. All functions and components must have explicit type signatures.</constraint>
+    <constraint type="gamification">XPBar and StreakDisplay components may come from Epic 7 or need placeholders. DailyChallenge is minimal placeholder for Epic 7 Story 7.6.</constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>DashboardStats</name>
+      <kind>TypeScript interface</kind>
+      <signature>interface DashboardStats { sessionsThisWeek: number; totalXP: number; totalTimeMs: number; lastModuleTrained: string | null; recommendedModule: string | null; }</signature>
+      <path>src/lib/utils/dashboard-stats.ts</path>
+      <description>Return type for getDashboardStats() utility function. Aggregates key metrics for dashboard display.</description>
+    </interface>
+    <interface>
+      <name>StatsCardProps</name>
+      <kind>Component Props</kind>
+      <signature>interface StatsCardProps { title: string; value: string | number; icon?: React.ReactNode; trend?: { direction: 'up' | 'down' | 'neutral'; value: string; }; onClick?: () => void; }</signature>
+      <path>src/components/shared/stats-card.tsx</path>
+      <description>Props for reusable StatsCard component used for sessions, XP, and time metrics.</description>
+    </interface>
+    <interface>
+      <name>RecentActivityProps</name>
+      <kind>Component Props</kind>
+      <signature>interface RecentActivityProps { sessions: Array&lt;{ id: string; moduleId: string; moduleName: string; score: number; completedAt: Date; xpEarned: number; }&gt;; }</signature>
+      <path>src/components/dashboard/recent-activity.tsx</path>
+      <description>Props for RecentActivity component showing last 3 training sessions.</description>
+    </interface>
+    <interface>
+      <name>getDashboardStats()</name>
+      <kind>Utility function</kind>
+      <signature>export async function getDashboardStats(userId: string): Promise&lt;DashboardStats&gt;</signature>
+      <path>src/lib/utils/dashboard-stats.ts</path>
+      <description>Aggregates dashboard statistics from Dexie sessions and assessments tables. Used by server component for initial load.</description>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Unit tests use Vitest for fast feedback and TypeScript support. Mock Dexie using vitest.mock() and create test fixtures for sessions, assessments, and users. Component tests use React Testing Library with render() and userEvent() for interactions. E2E tests use Playwright with auth helper (from Story 1.2) to log in test users, navigate to /dashboard, and verify UI elements and reactive updates.
+    </standards>
+    <locations>
+      <pattern>tests/unit/utils/dashboard-stats.test.ts</pattern>
+      <pattern>tests/component/dashboard/dashboard-client.test.tsx</pattern>
+      <pattern>tests/e2e/6-1-dashboard-layout-overview.spec.ts</pattern>
+      <note>E2E tests inherit from existing setup (playwright.config.ts, Supabase test project). Use existing auth helper at tests/support/helpers/auth.helper.ts if available.</note>
+    </locations>
+    <ideas>
+      <idea criteria="AC-6.1.1">Unit test greeting renders with correct name and level from props</idea>
+      <idea criteria="AC-6.1.2">Component test XPBar fills to 90% for 450/500 XP, animates on change</idea>
+      <idea criteria="AC-6.1.3">Component test StreakDisplay shows flame emoji and correct day count</idea>
+      <idea criteria="AC-6.1.4">Unit test getDashboardStats() calculates sessionsThisWeek, totalXP, totalTimeMs correctly</idea>
+      <idea criteria="AC-6.1.5">E2E test [P1] click "Continue Pattern Recognition" navigates to /train/pattern-recognition</idea>
+      <idea criteria="AC-6.1.6">Component test DailyChallenge renders when challenge exists, returns null when not</idea>
+      <idea criteria="AC-6.1.7">E2E test [P0] Recent Activity shows last 3 sessions with correct data</idea>
+      <idea criteria="AC-6.1.4,AC-6.1.5">E2E test [P0] Stats update reactively after completing training session (sessionsThisWeek increments, new session appears in recent activity)</idea>
+      <idea criteria="all">E2E test [P2] Responsive: verify grid layout on 1280px, stack on 375px</idea>
+    </ideas>
+  </tests>
+</story-context>
