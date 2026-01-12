@@ -99,7 +99,8 @@
       "Bash(Select-String -Pattern \"error\")",
       "Bash(timeout 120 tail:*)",
       "Bash(timeout /t 2 /nobreak)",
-      "Bash([ -f \"docs/sprint-artifacts/5-7-assessment-history-progress.context.xml\" ])"
+      "Bash([ -f \"docs/sprint-artifacts/5-7-assessment-history-progress.context.xml\" ])",
+      "Bash(timeout 300 tail:*)"
     ],
     "deny": [],
     "ask": []
