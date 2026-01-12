@@ -180,9 +180,9 @@ test.describe('Dashboard Layout & Overview [Story 6.1]', () => {
       await expect(cta).toBeVisible();
 
       // And: CTA is styled as primary action button (large, prominent)
-      // Check button size and color
-      const buttonClasses = await cta.getAttribute('class');
-      expect(buttonClasses).toContain('button'); // Should be a button component
+      // Check button role (semantic check, not CSS classes)
+      const buttonRole = await cta.getAttribute('role');
+      expect(buttonRole === 'button' || await cta.evaluate((el) => el.tagName === 'BUTTON')).toBeTruthy();
 
       // And: CTA text shows appropriate action
       const ctaText = await cta.textContent();
