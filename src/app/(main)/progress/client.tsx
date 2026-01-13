@@ -9,6 +9,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { getAllSkillProgress } from '@/lib/utils/skill-progress';
 import { SkillsGrid } from '@/components/progress/skills-grid';
+import { SkillProgressCardSkeleton } from '@/components/progress/skill-progress-card-skeleton';
 import { useUserStore } from '@/lib/stores/user-store';
 import { useRouter } from 'next/navigation';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -62,7 +63,14 @@ export function ProgressClient({ userId: initialUserId }: ProgressClientProps) {
             </p>
           </div>
 
-          {skillProgress && skillProgress.length > 0 ? (
+          {!skillProgress ? (
+            // Loading state: Show skeleton grid
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+              {Array.from({ length: 8 }).map((_, i) => (
+                <SkillProgressCardSkeleton key={i} />
+              ))}
+            </div>
+          ) : skillProgress.length > 0 ? (
             <SkillsGrid
               skills={skillProgress}
               recommendedSkillIds={[]} // TODO: Get from assessment

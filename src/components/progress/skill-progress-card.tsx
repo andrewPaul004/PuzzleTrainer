@@ -6,10 +6,14 @@
  * Displays individual skill progress with level, progress bar, trend indicator,
  * and training statistics. Used on dashboard and progress page.
  *
+ * Performance optimized with React.memo to prevent unnecessary re-renders
+ * when rendering multiple skill cards (20+).
+ *
  * @see docs/sprint-artifacts/6-2-skill-progress-cards.md - Story requirements
  * @see docs/ux-design-specification.md - SkillCard design patterns
  */
 
+import React from 'react';
 import { Card } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
@@ -39,6 +43,9 @@ export interface SkillProgressCardProps {
  * Renders a card showing skill name, icon, level, progress bar, sessions,
  * last trained date, and trend indicator.
  *
+ * Wrapped with React.memo for performance optimization when rendering
+ * multiple cards in a grid (prevents unnecessary re-renders).
+ *
  * @example
  * <SkillProgressCard
  *   skill={skillProgress}
@@ -46,11 +53,11 @@ export interface SkillProgressCardProps {
  *   onClick={() => navigateToSkill(skillId)}
  * />
  */
-export function SkillProgressCard({
+const SkillProgressCardComponent = ({
   skill,
   isRecommended = false,
   onClick,
-}: SkillProgressCardProps) {
+}: SkillProgressCardProps) => {
   // Get icon component (fallback to CircleHelp if not found)
   const IconComponent =
     (Icons[skill.skillIcon as keyof typeof Icons] as React.ComponentType<
@@ -208,4 +215,7 @@ export function SkillProgressCard({
       )}
     </Card>
   );
-}
+};
+
+// Export memoized component for performance optimization
+export const SkillProgressCard = React.memo(SkillProgressCardComponent);

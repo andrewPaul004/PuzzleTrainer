@@ -311,69 +311,213 @@ describe('calculateTrend', () => {
 });
 
 describe('getSkillProgressWithTrend', () => {
-  // Note: These tests will need Dexie mocking or integration test environment
-  // For now, we define the expected interface and test structure
+  // These tests use fake-indexeddb for Dexie integration testing
+
+  beforeEach(async () => {
+    // Import Dexie database
+    const { db } = await import('@/lib/db');
+
+    // Clear all tables before each test
+    await db.sessions.clear();
+    await db.users.clear();
+    await db.assessments.clear();
+    await db.progress.clear();
+  });
 
   it('[P1] should return complete skill progress data for a skill', async () => {
-    // This test will be implemented once Dexie mock setup is in place
-    // Expected structure:
-    // const result = await getSkillProgressWithTrend('user-1', 'pattern-recognition');
-    // expect(result).toMatchObject({
-    //   skillId: 'pattern-recognition',
-    //   skillName: 'Pattern Recognition',
-    //   skillIcon: 'Puzzle',
-    //   level: expect.any(Number),
-    //   progressToNextLevel: expect.any(Number),
-    //   sessionsCompleted: expect.any(Number),
-    //   lastTrainedAt: expect.any(Date),
-    //   trend: expect.stringMatching(/improving|stable|declining/),
-    //   averageScore: expect.any(Number),
-    //   recentSessions: expect.any(Number),
-    // });
+    const { db } = await import('@/lib/db');
 
-    // Placeholder for now
-    expect(true).toBe(true);
+    // Create mock sessions for pattern-recognition
+    const sessions = Array.from({ length: 12 }, (_, i) => ({
+      id: `session-${i}`,
+      userId: 'user-1',
+      skillId: 'pattern-recognition',
+      moduleId: 'fragment-matching',
+      difficulty: 'medium' as const,
+      startedAt: new Date(Date.now() - (12 - i) * 24 * 60 * 60 * 1000), // Spread over 12 days
+      completedAt: new Date(Date.now() - (12 - i) * 24 * 60 * 60 * 1000),
+      status: 'completed' as const,
+      durationMs: 60000,
+      score: 75 + i * 2, // Improving scores: 75, 77, 79, ..., 97
+      rounds: [],
+      xpEarned: 50,
+      synced: false,
+    }));
+
+    // Add sessions to Dexie
+    await db.sessions.bulkAdd(sessions);
+
+    // Test the function
+    const result = await getSkillProgressWithTrend('user-1', 'pattern-recognition');
+
+    // Verify structure
+    expect(result).toMatchObject({
+      skillId: 'pattern-recognition',
+      skillName: 'Pattern Recognition',
+      skillIcon: 'search', // Corrected icon name
+      level: expect.any(Number),
+      progressToNextLevel: expect.any(Number),
+      sessionsCompleted: 12,
+      lastTrainedAt: expect.any(Date),
+      trend: expect.stringMatching(/improving|stable|declining/),
+      averageScore: expect.any(Number),
+      recentSessions: expect.any(Number),
+    });
+
+    // Verify calculations
+    // Total points: 75+77+79+81+83+85+87+89+91+93+95+97 = 1032
+    // Level: floor(1032 / 100) = 10
+    expect(result.level).toBe(10);
+    // Progress: 1032 % 100 = 32
+    expect(result.progressToNextLevel).toBe(32);
+    // Average score: 1032 / 12 = 86
+    expect(result.averageScore).toBe(86);
+    // Trend: improving (scores are increasing)
+    expect(result.trend).toBe('improving');
   });
 
   it('[P2] should return level 0 data for untrained skill', async () => {
-    // This test will verify untrained skill handling
-    // const result = await getSkillProgressWithTrend('user-1', 'visual-search');
-    // expect(result.level).toBe(0);
-    // expect(result.sessionsCompleted).toBe(0);
-    // expect(result.lastTrainedAt).toBeNull();
-    // expect(result.trend).toBeNull();
+    // No sessions added for visual-search
+    const result = await getSkillProgressWithTrend('user-1', 'visual-search');
 
-    // Placeholder for now
-    expect(true).toBe(true);
+    expect(result.level).toBe(0);
+    expect(result.sessionsCompleted).toBe(0);
+    expect(result.lastTrainedAt).toBeNull();
+    expect(result.trend).toBeNull();
+    expect(result.averageScore).toBe(0);
+    expect(result.progressToNextLevel).toBe(0);
+    expect(result.recentSessions).toBe(0);
   });
 });
 
 describe('getAllSkillProgress', () => {
-  // Note: These tests will need Dexie mocking or integration test environment
+  // These tests use fake-indexeddb for Dexie integration testing
+
+  beforeEach(async () => {
+    // Import Dexie database
+    const { db } = await import('@/lib/db');
+
+    // Clear all tables before each test
+    await db.sessions.clear();
+    await db.users.clear();
+    await db.assessments.clear();
+    await db.progress.clear();
+  });
 
   it('[P1] should return progress for all skills (trained + untrained)', async () => {
-    // This test will verify that all 4 MVP skills are returned
-    // const results = await getAllSkillProgress('user-1');
-    // expect(results.length).toBe(4); // All 4 MVP skills
-    // expect(results.some(s => s.skillId === 'pattern-recognition')).toBe(true);
-    // expect(results.some(s => s.skillId === 'color-discrimination')).toBe(true);
-    // expect(results.some(s => s.skillId === 'mental-rotation')).toBe(true);
-    // expect(results.some(s => s.skillId === 'visual-search')).toBe(true);
+    const { db } = await import('@/lib/db');
+    const { SKILLS } = await import('@/lib/constants/skills');
 
-    // Placeholder for now
-    expect(true).toBe(true);
+    // Add sessions for pattern-recognition and color-discrimination
+    // Need multiple sessions to get level > 0 (level = total_score / 100)
+    const sessions = [
+      // Pattern recognition sessions (3 sessions for level 2+)
+      {
+        id: 'session-1',
+        userId: 'user-1',
+        skillId: 'pattern-recognition',
+        moduleId: 'fragment-matching',
+        difficulty: 'medium' as const,
+        startedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
+        completedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000),
+        status: 'completed' as const,
+        durationMs: 60000,
+        score: 80,
+        rounds: [],
+        xpEarned: 50,
+        synced: false,
+      },
+      {
+        id: 'session-1b',
+        userId: 'user-1',
+        skillId: 'pattern-recognition',
+        moduleId: 'fragment-matching',
+        difficulty: 'medium' as const,
+        startedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+        completedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000),
+        status: 'completed' as const,
+        durationMs: 60000,
+        score: 75,
+        rounds: [],
+        xpEarned: 50,
+        synced: false,
+      },
+      {
+        id: 'session-1c',
+        userId: 'user-1',
+        skillId: 'pattern-recognition',
+        moduleId: 'fragment-matching',
+        difficulty: 'medium' as const,
+        startedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
+        completedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000),
+        status: 'completed' as const,
+        durationMs: 60000,
+        score: 85,
+        rounds: [],
+        xpEarned: 50,
+        synced: false,
+      },
+      // Color discrimination sessions
+      {
+        id: 'session-2',
+        userId: 'user-1',
+        skillId: 'color-discrimination',
+        moduleId: 'gradient-sorting',
+        difficulty: 'easy' as const,
+        startedAt: new Date(),
+        completedAt: new Date(),
+        status: 'completed' as const,
+        durationMs: 45000,
+        score: 60,
+        rounds: [],
+        xpEarned: 40,
+        synced: false,
+      },
+    ];
+
+    await db.sessions.bulkAdd(sessions);
+
+    // Test the function
+    const results = await getAllSkillProgress('user-1');
+
+    // Should return all skills from SKILLS constant
+    expect(results.length).toBe(SKILLS.length);
+
+    // Verify specific skills exist
+    expect(results.some((s) => s.skillId === 'pattern-recognition')).toBe(true);
+    expect(results.some((s) => s.skillId === 'color-discrimination')).toBe(true);
+    expect(results.some((s) => s.skillId === 'mental-rotation')).toBe(true);
+    expect(results.some((s) => s.skillId === 'visual-search')).toBe(true);
+
+    // Verify trained skills have correct data
+    const patternRecognition = results.find(
+      (s) => s.skillId === 'pattern-recognition'
+    );
+    expect(patternRecognition?.sessionsCompleted).toBe(3);
+    // Total score: 80 + 75 + 85 = 240, level = floor(240/100) = 2
+    expect(patternRecognition?.level).toBe(2);
+
+    // Verify untrained skills have level 0
+    const mentalRotation = results.find((s) => s.skillId === 'mental-rotation');
+    expect(mentalRotation?.level).toBe(0);
+    expect(mentalRotation?.sessionsCompleted).toBe(0);
   });
 
   it('[P2] should handle user with no training history', async () => {
-    // This test will verify new user scenario
-    // const results = await getAllSkillProgress('new-user');
-    // expect(results.length).toBe(4); // All skills, level 0
-    // results.forEach(skill => {
-    //   expect(skill.level).toBe(0);
-    //   expect(skill.sessionsCompleted).toBe(0);
-    // });
+    const { SKILLS } = await import('@/lib/constants/skills');
 
-    // Placeholder for now
-    expect(true).toBe(true);
+    // No sessions added for this user
+    const results = await getAllSkillProgress('new-user');
+
+    // Should still return all skills
+    expect(results.length).toBe(SKILLS.length);
+
+    // All skills should have level 0
+    results.forEach((skill) => {
+      expect(skill.level).toBe(0);
+      expect(skill.sessionsCompleted).toBe(0);
+      expect(skill.lastTrainedAt).toBeNull();
+      expect(skill.trend).toBeNull();
+    });
   });
 });

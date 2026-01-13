@@ -20,6 +20,7 @@ import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
 import React, { useMemo } from 'react';
 import { SkillsGrid } from '@/components/progress/skills-grid';
+import { SkillProgressCardSkeleton } from '@/components/progress/skill-progress-card-skeleton';
 import { getAllSkillProgress } from '@/lib/utils/skill-progress';
 
 /**
@@ -221,18 +222,25 @@ export function DashboardClient({
       </div>
 
       {/* Your Skills Section */}
-      {previewSkills.length > 0 && (
-        <div className="space-y-4" data-testid="skills-section">
-          <div className="flex justify-between items-center">
-            <h2 className="text-xl font-semibold">Your Skills</h2>
-            <Button
-              variant="link"
-              onClick={() => router.push('/progress')}
-              data-testid="view-all-skills-link"
-            >
-              View All Skills →
-            </Button>
+      <div className="space-y-4" data-testid="skills-section">
+        <div className="flex justify-between items-center">
+          <h2 className="text-xl font-semibold">Your Skills</h2>
+          <Button
+            variant="link"
+            onClick={() => router.push('/progress')}
+            data-testid="view-all-skills-link"
+          >
+            View All Skills →
+          </Button>
+        </div>
+        {!skillProgress ? (
+          // Loading state: Show skeleton grid
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <SkillProgressCardSkeleton key={i} />
+            ))}
           </div>
+        ) : previewSkills.length > 0 ? (
           <SkillsGrid
             skills={previewSkills}
             recommendedSkillIds={[]} // TODO: Get from assessment when implemented
@@ -241,8 +249,8 @@ export function DashboardClient({
               router.push(`/train/${skillId}`);
             }}
           />
-        </div>
-      )}
+        ) : null}
+      </div>
     </div>
   );
 }
