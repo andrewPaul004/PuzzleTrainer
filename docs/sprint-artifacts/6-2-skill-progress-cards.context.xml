@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>6</epicId>
+    <storyId>2</storyId>
+    <title>Skill Progress Cards</title>
+    <status>drafted</status>
+    <generatedAt>2026-01-12</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/6-2-skill-progress-cards.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user</asA>
+    <iWant>to see my progress level for each skill</iWant>
+    <soThat>I know where I'm strong and where I need work</soThat>
+    <tasks>
+      <task number="1" title="Create Skill Progress Calculation Utility (AC: #1, #3)" subtasks="8"/>
+      <task number="2" title="Define Skill Constants and Metadata (AC: #1, #5)" subtasks="8"/>
+      <task number="3" title="Create SkillProgressCard Component (AC: all)" subtasks="16"/>
+      <task number="4" title="Create Skills Grid Container Component (AC: #4)" subtasks="9"/>
+      <task number="5" title="Add Skills Section to Dashboard Page (AC: all)" subtasks="10"/>
+      <task number="6" title="Create Progress Page with Full Skills Grid (AC: all)" subtasks="10"/>
+      <task number="7" title="Skill Detail Modal (Optional Enhancement) (AC: all)" subtasks="10"/>
+      <task number="8" title="Styling and Responsive Layout (AC: all)" subtasks="8"/>
+      <task number="9" title="Unit Tests for Skill Progress Utility (AC: #1, #3) @P1" subtasks="8"/>
+      <task number="10" title="Component Tests for SkillProgressCard (AC: all) @P1" subtasks="13"/>
+      <task number="11" title="E2E Tests for Skill Progress Cards (AC: all) @P0" subtasks="10"/>
+      <task number="12" title="Integration with Dashboard and Progress Pages (AC: all)" subtasks="8"/>
+      <task number="13" title="Performance Optimization (AC: all)" subtasks="8"/>
+      <task number="14" title="Accessibility and UX Polish (AC: all)" subtasks="8"/>
+      <task number="15" title="Documentation and Dev Notes" subtasks="9"/>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC-6.2.1">
+      <title>Skill cards display name, icon, current level, and progress bar</title>
+      <description>Given I have trained "Pattern Recognition" skill to level 25, when viewing skill progress cards (dashboard or progress page), then I see a card for "Pattern Recognition" with skill name, skill icon (from constants/skills.ts), current level: 25 (displayed as "Level 25" or "Lv. 25"), and progress bar showing progress to level 26 filled proportionally based on sessions completed toward next level. Level is calculated from session history (see dev notes for formula).</description>
+    </criterion>
+    <criterion id="AC-6.2.2">
+      <title>Skill cards show sessions completed and last trained date</title>
+      <description>Given I have completed 12 sessions for "Color Discrimination" skill and my last session was 2 days ago, when viewing the "Color Discrimination" skill card, then I see "12 sessions completed" or "12 sessions", "Last trained 2 days ago" using formatDistanceToNow (date-fns). If never trained, shows "Not started" instead of date. Session count is accurate sum from Dexie sessions table.</description>
+    </criterion>
+    <criterion id="AC-6.2.3">
+      <title>Trend indicator shows improving/stable/declining</title>
+      <description>Given I have completed at least 10 sessions for a skill, when viewing skill card, then I see trend indicator: "↑ Improving" (green) if avg score of last 5 sessions > previous 5 by ≥5%, "→ Stable" (neutral) if avg score changed by <5%, "↓ Declining" (amber) if avg score decreased by ≥5%. Trend calculation compares last 5 sessions to previous 5 sessions. If fewer than 10 sessions, trend indicator is not displayed. Trend updates immediately after completing new session.</description>
+    </criterion>
+    <criterion id="AC-6.2.4">
+      <title>Skills sorted by recommended first, then recently trained</title>
+      <description>Given I have completed assessment with "Mental Rotation" as weakest skill, and I last trained "Pattern Recognition" yesterday, and I trained "Color Discrimination" 3 days ago, when viewing skill cards, then skills are displayed in order: 1) "Mental Rotation" (recommended from assessment), 2) "Pattern Recognition" (most recently trained), 3) "Color Discrimination" (second most recently trained), 4) Other skills (alphabetically or by category). Recommended skills have "Recommended" badge. Sort order updates when assessment is retaken.</description>
+    </criterion>
+    <criterion id="AC-6.2.5">
+      <title>Untrained skills show "Not started" state</title>
+      <description>Given I have never trained "Visual Search" skill, when viewing "Visual Search" skill card, then I see: Skill name and icon, "Not started" text, "0 sessions" or "No sessions yet", No progress bar (or empty progress bar at 0%), No trend indicator, "Start Training" CTA button. Clicking button navigates to `/train/visual-search`. Untrained skills appear after all trained skills in sort order.</description>
+    </criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/prd.md</path>
+        <title>Product Requirements Document</title>
+        <section>Core Capability 3: Progress Tracking, Core Capability 4: Gamification Foundation</section>
+        <snippet>Track improvement per skill category over time. Visual graphs showing training trends. Session history with scores and duration. Streak tracking for consistency motivation. Daily training streaks with visual feedback. Achievement badges for milestones. XP/level progression system.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>System Architecture</title>
+        <section>Data Models, Component Locations, APIs</section>
+        <snippet>Skill progress utility: src/lib/utils/skill-progress.ts. Skills constants: src/lib/constants/skills.ts. SkillProgressCard component: src/components/progress/skill-progress-card.tsx. Skills grid: src/components/progress/skills-grid.tsx. Progress page: src/app/(main)/progress/page.tsx. Data models: SkillProgress, SkillProgressWithTrend. Dexie queries: Filter by userId + skillId, aggregate scores, calculate trends.</snippet>
+      </doc>
+      <doc>
+        <path>docs/ux-design-specification.md</path>
+        <title>UX Design Specification</title>
+        <section>SkillCard component, Responsive grid, Trend indicators, "Recommended" badge, Empty state</section>
+        <snippet>SkillCard anatomy: Icon + Name + Level + Progress bar + Stats. Responsive grid: 1 col mobile → 4 col large desktop. Trend indicators: Color-coded (green improving, amber declining). "Recommended" badge: Accent color (violet-500). Empty state: "Not started" with "Start Training" CTA.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-6.md</path>
+        <title>Epic Technical Specification: Progress Tracking & Dashboard</title>
+        <section>Skill Progress Cards (Story 6.2), Data Models, APIs and Interfaces, Workflows</section>
+        <snippet>Story 6.2 implements skill progress cards that display each skill's level, progress, trend, and training history. AC-6.2: Skills sorted by: recommended first, then by most recently trained. Untrained skills show "Not started" state. Display on both dashboard (preview: top 3-4 skills) and progress page (full grid). SkillProgressWithTrend interface with trend: 'improving' | 'stable' | 'declining' | null. Trend calculation: last 5 sessions avg vs previous 5 sessions avg, ≥5% change = improving/declining, <5% = stable. Minimum 10 sessions required (otherwise return null).</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/6-1-dashboard-layout-overview.md</path>
+        <title>Story 6.1: Dashboard Layout & Overview</title>
+        <section>Learnings from Previous Story, Patterns to Reuse</section>
+        <snippet>StatsCard pattern: Similar structure for SkillProgressCard. useLiveQuery reactive pattern for reactive dashboard stats. Dexie query aggregation with .where().filter(). Empty state pattern with "Start Training" button. Responsive grid layout (Story 6.1: Dashboard stats grid 3 columns desktop, Story 6.2: Skills grid 4 columns large desktop).</snippet>
+      </doc>
+    </docs>
+    <code>
+      <artifact>
+        <path>src/lib/constants/skills.ts</path>
+        <kind>constants</kind>
+        <symbol>SKILLS, SkillCategory, Skill interface, getSkillById, getAvailableSkills</symbol>
+        <reason>Already defines all 21 skills with icons, categories, names. Story 6.2 reuses Skill interface and SKILLS array. MVP skills: pattern-recognition (Puzzle icon), color-discrimination (Palette icon), mental-rotation (RotateCw icon), visual-search (Search icon).</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/utils/dashboard-stats.ts</path>
+        <kind>utility</kind>
+        <symbol>getDashboardStats, DashboardStats interface, formatDuration</symbol>
+        <reason>Story 6.1 utility for dashboard stats. Story 6.2 will create parallel skill-progress.ts utility with similar Dexie query patterns. Reference implementation for querying Dexie, filtering by userId, aggregating data.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/db/index.ts</path>
+        <kind>database</kind>
+        <symbol>db instance, sessions table, progress table</symbol>
+        <reason>Dexie database instance and schema. Story 6.2 queries will use db.sessions.where('userId').equals(userId).filter() patterns and db.progress table for storing/retrieving SkillProgress records.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/shared/stats-card.tsx</path>
+        <kind>component</kind>
+        <symbol>StatsCard, StatsCardProps</symbol>
+        <reason>Story 6.1 component for dashboard stat display. Story 6.2 SkillProgressCard will follow similar structure: Card wrapper, title/value display, optional trend/icon, onClick handler.</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/(main)/dashboard/client.tsx</path>
+        <kind>component</kind>
+        <symbol>DashboardClient, useLiveQuery pattern, useMemo transformation, module name formatting</symbol>
+        <lines>1-150</lines>
+        <reason>Story 6.1 implementation showing useLiveQuery pattern for reactive data, useMemo for derived data (session transformation), module name string formatting (split-map-join). Story 6.2 will use same patterns for skill progress queries and rendering.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/gamification/xp-bar.tsx</path>
+        <kind>component</kind>
+        <symbol>XPBar</symbol>
+        <reason>Pre-built component (Epic 7) used in dashboard. Story 6.2 progress bar for skill level progression uses similar progress visualization pattern.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/ui/progress.tsx</path>
+        <kind>ui-component</kind>
+        <symbol>Progress (shadcn/ui)</symbol>
+        <reason>shadcn/ui Progress component for rendering skill progress bars. Story 6.2 uses this in SkillProgressCard for visual progress indication to next level.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/ui/card.tsx</path>
+        <kind>ui-component</kind>
+        <symbol>Card (shadcn/ui)</symbol>
+        <reason>shadcn/ui Card wrapper component. Story 6.2 SkillProgressCard uses this as main layout container.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/ui/badge.tsx</path>
+        <kind>ui-component</kind>
+        <symbol>Badge (shadcn/ui)</symbol>
+        <reason>shadcn/ui Badge component for level display and "Recommended" badge in SkillProgressCard.</reason>
+      </artifact>
+      <artifact>
+        <path>tests/e2e/6-1-dashboard-layout-overview.spec.ts</path>
+        <kind>test</kind>
+        <symbol>E2E test patterns, page navigation, data validation</symbol>
+        <reason>Story 6.1 E2E tests showing Playwright patterns for dashboard testing. Story 6.2 E2E tests will follow similar patterns for skill cards (navigate to /dashboard or /progress, find skill cards, verify content, check responsiveness).</reason>
+      </artifact>
+    </code>
+    <dependencies>
+      <package name="dexie" version="^4.2.1" purpose="Local IndexedDB storage and querying for skill progress data"/>
+      <package name="dexie-react-hooks" version="^4.2.0" purpose="useLiveQuery hook for reactive skill progress updates"/>
+      <package name="date-fns" version="^4.1.0" purpose="formatDistanceToNow for displaying last trained date"/>
+      <package name="lucide-react" version="latest" purpose="Dynamic icon rendering for skills (Puzzle, Palette, RotateCw, Search icons)"/>
+      <package name="next" version="15" purpose="Next.js 15 App Router for page structure and server components"/>
+      <package name="react" version="19" purpose="React components and hooks"/>
+      <package name="typescript" version="^5" purpose="TypeScript strict mode for type safety"/>
+      <package name="tailwindcss" version="4" purpose="Responsive styling and utility classes"/>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint category="TypeScript">Must maintain TypeScript strict mode (0 errors required). All interfaces must be properly typed (Session, SkillProgressWithTrend, etc). Use type safety for Dexie queries and component props.</constraint>
+    <constraint category="Performance">Dashboard skills section must load in <200ms for 10 skills. Use useLiveQuery with proper dependency arrays [userId]. Use React.memo for SkillProgressCard if rendering >5 cards. Avoid unnecessary re-renders with useMemo for sort operations.</constraint>
+    <constraint category="Offline-First">All data queries must come from Dexie IndexedDB (not Supabase). Dashboard must work completely offline. Skill progress calculations use local session data only. No network calls in critical paths.</constraint>
+    <constraint category="Responsive Design">Mobile (1 column), Tablet (2 columns), Desktop (3-4 columns). Use Tailwind responsive classes: grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4. Test on 320px to 2560px viewports.</constraint>
+    <constraint category="Accessibility">WCAG AA compliance required. ARIA labels on progress bars ("Progress to level X: Y%"), icons ("Pattern Recognition skill"), trend indicators ("Trend: improving"). Focus indicators (2px ring) on keyboard navigation. Screen reader tested (VoiceOver, NVDA). Color contrast 4.5:1 for all text.</constraint>
+    <constraint category="Data Models">Reuse Skill interface from constants/skills.ts. Implement SkillProgressWithTrend interface with fields: skillId, skillName, skillIcon, level, progressToNextLevel, sessionsCompleted, lastTrainedAt, trend, averageScore, recentSessions. Store skill level calculation: sum of session scores / 100 (rounded down, capped at 100).</constraint>
+    <constraint category="Testing">Unit tests required for skill-progress.ts (calculateSkillLevel, calculateTrend, getSkillProgressWithTrend). Component tests for SkillProgressCard (render skill, display level, show trend, responsive). E2E tests for skill cards on dashboard and progress page. All tests must pass before marking done.</constraint>
+    <constraint category="Code Pattern Reuse">Follow Story 6.1 patterns: useLiveQuery for reactive data, useMemo for derived data transformations, Dexie .where().filter() queries, module name formatting. Follow StatsCard layout pattern for SkillProgressCard. Use same responsive grid approach as Story 6.1 dashboard.</constraint>
+    <constraint category="Build and Lint">npm run build must succeed. npm run type-check must pass (0 TypeScript errors). npm run lint must pass. Tests must run with npm run test.</constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>SkillProgressWithTrend</name>
+      <kind>TypeScript interface</kind>
+      <signature>
+        interface SkillProgressWithTrend {
+          skillId: string;
+          skillName: string;
+          skillIcon: string; // Lucide icon name
+          level: number; // 1-100
+          progressToNextLevel: number; // 0-100 percentage
+          sessionsCompleted: number;
+          lastTrainedAt: Date | null;
+          trend: 'improving' | 'stable' | 'declining' | null;
+          averageScore: number;
+          recentSessions: number; // Last 7 days
+        }
+      </signature>
+      <path>src/lib/utils/skill-progress.ts</path>
+    </interface>
+    <interface>
+      <name>SkillProgressCardProps</name>
+      <kind>React component props</kind>
+      <signature>
+        interface SkillProgressCardProps {
+          skill: SkillProgressWithTrend;
+          isRecommended?: boolean;
+          onClick?: () => void;
+        }
+      </signature>
+      <path>src/components/progress/skill-progress-card.tsx</path>
+    </interface>
+    <interface>
+      <name>SkillsGridProps</name>
+      <kind>React component props</kind>
+      <signature>
+        interface SkillsGridProps {
+          skills: SkillProgressWithTrend[];
+          recommendedSkillIds?: string[];
+          onSkillClick?: (skillId: string) => void;
+        }
+      </signature>
+      <path>src/components/progress/skills-grid.tsx</path>
+    </interface>
+    <interface>
+      <name>calculateSkillLevel</name>
+      <kind>Function signature</kind>
+      <signature>
+        function calculateSkillLevel(sessions: Session[]): number
+        // Formula: Sum of all session scores / 100 = level (rounded down, capped at 100)
+        // Example: 15 sessions avg 75% = 1125 / 100 = Level 11
+      </signature>
+      <path>src/lib/utils/skill-progress.ts</path>
+    </interface>
+    <interface>
+      <name>calculateTrend</name>
+      <kind>Function signature</kind>
+      <signature>
+        function calculateTrend(sessions: Session[]): 'improving' | 'stable' | 'declining' | null
+        // Return null if fewer than 10 sessions
+        // Compare last 5 sessions avg to previous 5 sessions avg
+        // Threshold: ≥5% change = improving/declining, <5% = stable
+      </signature>
+      <path>src/lib/utils/skill-progress.ts</path>
+    </interface>
+    <interface>
+      <name>getAllSkillProgress</name>
+      <kind>Dexie query function</kind>
+      <signature>
+        async function getAllSkillProgress(userId: string): Promise<SkillProgressWithTrend[]>
+        // Get all unique skillIds from user's sessions
+        // For each skill, call getSkillProgressWithTrend()
+        // Include untrained skills from constants/skills.ts with level 0
+        // Return array sorted by recommended → recent → level → alpha
+      </signature>
+      <path>src/lib/utils/skill-progress.ts</path>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Story 6.2 testing follows ATDD workflow with three test levels:
+      1. Unit Tests (Vitest): Pure utility functions (skill-progress.ts), edge cases (trend calculation with sparse data), Dexie query mocks using fake-indexeddb.
+      2. Component Tests (@testing-library/react): SkillProgressCard rendering, data transformation, responsive layout, accessibility (aria-labels).
+      3. E2E Tests (Playwright): Navigation to /dashboard and /progress, skill cards visible, data updates after session completion, responsiveness across devices.
+      Test priority: [P0] Critical (skill cards display, updates after session), [P1] High (trend indicator, sort order, untrained state), [P2] Medium (responsive grid, detail modal).
+    </standards>
+    <locations>
+      tests/unit/utils/skill-progress.test.ts - Unit tests for calculateSkillLevel, calculateTrend, getSkillProgressWithTrend, getAllSkillProgress
+      tests/component/progress/skill-progress-card.test.tsx - Component tests for SkillProgressCard rendering and interaction
+      tests/e2e/6-2-skill-progress-cards.spec.ts - E2E tests for skill cards on dashboard and progress page
+    </locations>
+    <ideas>
+      Test AC-6.2.1: Card displays name, icon, level, progress bar → Render mock SkillProgressWithTrend, verify all fields visible in DOM
+      Test AC-6.2.2: Sessions count and last trained date → Verify "12 sessions" and "2 days ago" text renders from formatDistanceToNow
+      Test AC-6.2.3: Trend indicator (improving/stable/declining) → Mock 15 sessions with varied scores, verify trend calculation correct, verify icon and color rendered
+      Test AC-6.2.4: Skills sorted by recommended, then recent → Create mock skills array with different recommendations and dates, verify sort order in grid
+      Test AC-6.2.5: Untrained skill "Not started" state → Render skill with level 0, verify "Not started" text, no progress bar, "Start Training" button visible
+      Test performance: Render 50 skill cards, verify <200ms render time (use React DevTools Profiler)
+      Test accessibility: ARIA labels on progress bar and icons, keyboard Tab navigation between cards, screen reader announces trend correctly
+      Test offline: Disable network, load dashboard/progress page, verify skill cards display from Dexie cache
+    </ideas>
+  </tests>
+</story-context>

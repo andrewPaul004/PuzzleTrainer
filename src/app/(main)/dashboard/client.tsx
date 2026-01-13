@@ -19,6 +19,8 @@ import { RecentActivity, type RecentActivitySession } from '@/components/dashboa
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
 import React, { useMemo } from 'react';
+import { SkillsGrid } from '@/components/progress/skills-grid';
+import { getAllSkillProgress } from '@/lib/utils/skill-progress';
 
 /**
  * Dashboard Client Props Interface
@@ -120,6 +122,19 @@ export function DashboardClient({
   // Daily challenge data (placeholder - will be implemented in Epic 7)
   const dailyChallenge: DailyChallengeData | null = null;
 
+  // Reactive skill progress data
+  const skillProgress = useLiveQuery(
+    () => getAllSkillProgress(userId),
+    [userId]
+  );
+
+  // Get top 3-4 skills for dashboard preview (recommended + most recent)
+  const previewSkills = useMemo(() => {
+    if (!skillProgress) return [];
+    // Return first 4 skills (already sorted by recommended → recent → level)
+    return skillProgress.slice(0, 4);
+  }, [skillProgress]);
+
   // Determine Continue Training CTA text and navigation
   const getContinueTrainingAction = () => {
     if (liveStats?.recommendedModule) {
@@ -204,6 +219,30 @@ export function DashboardClient({
         {dailyChallenge && <DailyChallenge challenge={dailyChallenge} />}
         <RecentActivity sessions={recentActivitySessions} />
       </div>
+
+      {/* Your Skills Section */}
+      {previewSkills.length > 0 && (
+        <div className="space-y-4" data-testid="skills-section">
+          <div className="flex justify-between items-center">
+            <h2 className="text-xl font-semibold">Your Skills</h2>
+            <Button
+              variant="link"
+              onClick={() => router.push('/progress')}
+              data-testid="view-all-skills-link"
+            >
+              View All Skills →
+            </Button>
+          </div>
+          <SkillsGrid
+            skills={previewSkills}
+            recommendedSkillIds={[]} // TODO: Get from assessment when implemented
+            onSkillClick={(skillId) => {
+              // Navigate to skill training module
+              router.push(`/train/${skillId}`);
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 }
