@@ -7,7 +7,7 @@
  * Displays comprehensive skill progress with tabs for different views
  */
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { getAllSkillProgress } from '@/lib/utils/skill-progress';
 import { SkillsGrid } from '@/components/progress/skills-grid';
@@ -19,6 +19,7 @@ import { db } from '@/lib/db';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { formatDistanceToNow } from 'date-fns';
+import type { Session } from '@/lib/db/schema';
 
 // Story 6.3: Trend Graphs imports
 import { TrendGraph } from '@/components/shared/trend-graph';
@@ -35,6 +36,16 @@ import {
 import { calculateTrendLine } from '@/lib/utils/trend-line';
 import { SKILLS } from '@/lib/constants/skills';
 
+// Story 6.4: Session History imports
+import { SessionHistoryList } from '@/components/progress/session-history-list';
+import { SessionHistoryListSkeleton } from '@/components/progress/session-history-list-skeleton';
+import { SessionHistoryFilters } from '@/components/progress/session-history-filters';
+import { SessionDetailModal } from '@/components/progress/session-detail-modal';
+import {
+  getSessionHistory,
+  type SessionHistoryFilters as HistoryFilters,
+} from '@/lib/utils/session-history';
+
 export interface ProgressClientProps {
   userId: string;
 }
@@ -47,6 +58,12 @@ export function ProgressClient({ userId: initialUserId }: ProgressClientProps) {
   // Story 6.3: Graph state
   const [timeRange, setTimeRange] = useState<TimeRange>('month');
   const [selectedSkillId, setSelectedSkillId] = useState<string | null>(null);
+
+  // Story 6.4: Session History state
+  const [historyFilters, setHistoryFilters] = useState<HistoryFilters>({});
+  const [historyPage, setHistoryPage] = useState(1);
+  const [selectedSession, setSelectedSession] = useState<Session | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
 
   // Reactive skill progress
   const skillProgress = useLiveQuery(
@@ -85,6 +102,67 @@ export function ProgressClient({ userId: initialUserId }: ProgressClientProps) {
 
     return graphData;
   }, [graphData, selectedSkillId]);
+
+  // Story 6.4: Session history query
+  const historyResult = useLiveQuery(
+    async () => {
+      if (!userId) return null;
+      return getSessionHistory(userId, historyFilters, { page: historyPage, limit: 50 });
+    },
+    [userId, historyFilters, historyPage]
+  );
+
+  // Story 6.4: Update URL when filters/page change (optional - for shareable links)
+  useEffect(() => {
+    // Skip URL update if no filters/pagination active (avoid unnecessary navigation)
+    const hasFiltersOrPagination =
+      historyFilters.moduleId ||
+      historyFilters.startDate ||
+      historyFilters.endDate ||
+      historyPage > 1;
+
+    if (!hasFiltersOrPagination) return;
+
+    const params = new URLSearchParams();
+    if (historyFilters.moduleId) params.set('module', historyFilters.moduleId);
+    if (historyFilters.startDate) params.set('startDate', historyFilters.startDate.toISOString().split('T')[0]);
+    if (historyFilters.endDate) params.set('endDate', historyFilters.endDate.toISOString().split('T')[0]);
+    if (historyPage > 1) params.set('page', historyPage.toString());
+
+    const queryString = params.toString();
+    const newUrl = `/progress?${queryString}`;
+    router.replace(newUrl, { scroll: false });
+  }, [historyFilters, historyPage, router]);
+
+  // Story 6.4: Reset page to 1 when filters change
+  useEffect(() => {
+    setHistoryPage(1);
+  }, [historyFilters]);
+
+  // Story 6.4: Handle session click
+  const handleSessionClick = (session: Session) => {
+    setSelectedSession(session);
+    setModalOpen(true);
+  };
+
+  // Story 6.4: Handle modal close
+  const handleCloseModal = () => {
+    setModalOpen(false);
+    setTimeout(() => setSelectedSession(null), 300);
+  };
+
+  // Story 6.4: Handle clear filters
+  const handleClearFilters = () => {
+    setHistoryFilters({});
+  };
+
+  // Story 6.4: Get modules and skills for filters
+  const modules = [
+    { id: 'pattern-recognition', name: 'Pattern Recognition' },
+    { id: 'color-discrimination', name: 'Color Discrimination' },
+    { id: 'mental-rotation', name: 'Mental Rotation' },
+    { id: 'visual-search', name: 'Visual Search' },
+  ];
 
   // Story 6.3: Generate graph title
   const graphTitle = useMemo(() => {
@@ -206,80 +284,42 @@ export function ProgressClient({ userId: initialUserId }: ProgressClientProps) {
           </div>
         </TabsContent>
 
-        {/* History Tab */}
-        <TabsContent value="history">
-          <Card>
-            <CardHeader>
-              <CardTitle>Session History</CardTitle>
-              <CardDescription>
-                Your recent training sessions ({sessions?.length || 0} total)
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {!sessions || sessions.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  No training sessions yet. Start a training module to begin!
-                </p>
-              ) : (
-                <div className="space-y-4" data-testid="session-history">
-                  {sessions.map((session) => {
-                    const statusColor =
-                      session.status === 'completed'
-                        ? 'bg-green-500'
-                        : session.status === 'abandoned'
-                        ? 'bg-yellow-500'
-                        : 'bg-blue-500';
+        {/* History Tab - Story 6.4 */}
+        <TabsContent value="history" className="space-y-4">
+          {/* Filters */}
+          <SessionHistoryFilters
+            filters={historyFilters}
+            onFiltersChange={setHistoryFilters}
+            modules={modules}
+          />
 
-                    const statusLabel =
-                      session.status === 'in_progress' ? 'In Progress' :
-                      session.status === 'completed' ? 'Completed' :
-                      'Abandoned';
+          {/* Session List */}
+          {!historyResult ? (
+            // Loading state
+            <SessionHistoryListSkeleton />
+          ) : (
+            <SessionHistoryList
+              sessions={historyResult.sessions}
+              total={historyResult.total}
+              page={historyResult.page}
+              totalPages={historyResult.totalPages}
+              onPageChange={setHistoryPage}
+              onSessionClick={handleSessionClick}
+              hasActiveFilters={
+                Boolean(historyFilters.moduleId) ||
+                Boolean(historyFilters.startDate) ||
+                Boolean(historyFilters.endDate)
+              }
+              onClearFilters={handleClearFilters}
+            />
+          )}
 
-                    return (
-                      <div
-                        key={session.id}
-                        className="flex items-center justify-between border-b pb-4 last:border-0"
-                        data-testid={`session-item-${session.status}`}
-                      >
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-2">
-                            <span className="font-medium capitalize">
-                              {session.moduleId.replace(/-/g, ' ')}
-                            </span>
-                            <Badge
-                              variant="secondary"
-                              className={statusColor}
-                              data-testid={`status-badge-${session.status}`}
-                            >
-                              {statusLabel}
-                            </Badge>
-                          </div>
-                          <div className="text-sm text-muted-foreground">
-                            {formatDistanceToNow(new Date(session.startedAt), {
-                              addSuffix: true,
-                            })}
-                            {' • '}
-                            {session.rounds.length}/{10} rounds
-                            {session.status === 'completed' && (
-                              <>
-                                {' • '}
-                                Score: {session.score}%
-                              </>
-                            )}
-                            {' • '}
-                            Difficulty: {session.difficulty}
-                          </div>
-                        </div>
-                        <div className="text-sm text-muted-foreground">
-                          {Math.round(session.durationMs / 1000)}s
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+          {/* Session Detail Modal */}
+          <SessionDetailModal
+            session={selectedSession}
+            isOpen={modalOpen}
+            onClose={handleCloseModal}
+          />
         </TabsContent>
       </Tabs>
     </div>

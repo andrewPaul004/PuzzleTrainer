@@ -1,0 +1,474 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>6</epicId>
+    <storyId>4</storyId>
+    <title>Session History</title>
+    <status>drafted</status>
+    <generatedAt>2026-01-13T00:00:00Z</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/6-4-session-history.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user</asA>
+    <iWant>to view my complete training session history</iWant>
+    <soThat>I can review my past performance</soThat>
+    <tasks>
+      <taskSummary>15 tasks across 14 subtasks totaling implementation of session history module with filtering, pagination, and detailed modal</taskSummary>
+      <keyTasks>
+        <task id="1" name="Session History Query Utility" status="pending">Create src/lib/utils/session-history.ts with filters, pagination, and preset date ranges</task>
+        <task id="2" name="SessionHistoryList Component" status="pending">Create src/components/progress/session-history-list.tsx (table + mobile cards)</task>
+        <task id="3" name="SessionHistoryFilters Component" status="pending">Create src/components/progress/session-history-filters.tsx (module, skill, date filters)</task>
+        <task id="4" name="Pagination Component" status="pending">Create src/components/shared/pagination.tsx (reusable pagination controls)</task>
+        <task id="5" name="SessionDetailModal Component" status="pending">Create src/components/progress/session-detail-modal.tsx (round-by-round breakdown)</task>
+        <task id="6" name="Progress Page Integration" status="pending">Modify src/app/(main)/progress/client.tsx to add History tab</task>
+        <task id="7" name="Loading Skeleton" status="pending">Create src/components/progress/session-history-list-skeleton.tsx</task>
+        <task id="8" name="Styling and Responsive Layout" status="pending">Tailwind CSS styling for all components (desktop/mobile/tablet)</task>
+        <task id="9" name="Unit Tests" status="pending">Create tests/unit/utils/session-history.test.ts with fake-indexeddb mocking</task>
+        <task id="10" name="Component Tests - List" status="pending">Create tests/component/progress/session-history-list.test.tsx</task>
+        <task id="11" name="Component Tests - Modal" status="pending">Create tests/component/progress/session-detail-modal.test.tsx</task>
+        <task id="12" name="E2E Tests" status="pending">Create tests/e2e/6-4-session-history.spec.ts with P0/P1/P2 priorities</task>
+        <task id="13" name="Accessibility and UX Polish" status="pending">ARIA labels, keyboard navigation, focus indicators, screen reader testing</task>
+        <task id="14" name="Performance Optimization" status="pending">useMemo, React.memo, Dexie query optimization, debouncing</task>
+        <task id="15" name="Documentation and Dev Notes" status="pending">Update story markdown with implementation notes and test results</task>
+      </keyTasks>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <ac id="AC-6.4.1">
+      <title>Session history list displays all training sessions</title>
+      <description>Given user is on progress page at /progress, when navigating to History tab, then see list of all training sessions (date/time, module, score %, duration, XP earned) ordered newest first. List is paginated (50 sessions/page) with infinite scroll option. Each session row is clickable for details.</description>
+      <priority>P0</priority>
+      <testable>true</testable>
+    </ac>
+    <ac id="AC-6.4.2">
+      <title>Filter sessions by module/skill</title>
+      <description>Given viewing session history, when selecting module from dropdown, then list shows only sessions for that module. Filter persists during pagination. Selecting "All Modules" shows all sessions again. Can also filter by specific skills (Pattern Recognition, Color Discrimination, etc.).</description>
+      <priority>P0</priority>
+      <testable>true</testable>
+    </ac>
+    <ac id="AC-6.4.3">
+      <title>Filter sessions by date range</title>
+      <description>Given viewing session history, when selecting date range (start/end dates), then list shows only sessions within that range using calendar UI. Preset ranges available: "Last 7 days", "Last 30 days", "Last 90 days". Clicking "Clear Filters" resets all filters and displays full history.</description>
+      <priority>P1</priority>
+      <testable>true</testable>
+    </ac>
+    <ac id="AC-6.4.4">
+      <title>Session detail modal shows round-by-round breakdown</title>
+      <description>Given viewing session history, when clicking on session row, then modal opens showing: session metadata (date, module, difficulty, duration), overall score and XP earned, round-by-round results table (Round #, Result ✓/✗, Response Time, Timestamp), average response time, accuracy breakdown (X correct, Y incorrect, Z timed out). Modal is keyboard dismissable (ESC) and has focus trap.</description>
+      <priority>P0</priority>
+      <testable>true</testable>
+    </ac>
+    <ac id="AC-6.4.5">
+      <title>Pagination controls at bottom of list</title>
+      <description>Given session history has >50 sessions, when viewing list, then see pagination controls: Previous button (disabled on page 1), page numbers (1, 2, 3, ..., Last), Next button (disabled on last page), "Showing X-Y of Z sessions" text. Clicking page number loads that page. Current page highlighted. Pagination state updates URL query params (?page=2) for shareable links.</description>
+      <priority>P1</priority>
+      <testable>true</testable>
+    </ac>
+    <ac id="AC-6.4.6">
+      <title>Empty state when no sessions match filters</title>
+      <description>Given filters match no sessions, when viewing history list, then see empty state message "No sessions found matching your filters" with "Clear Filters" button. For new users with no training history: see "No training sessions yet" with "Start Training" button linking to /train. No session rows or pagination displayed.</description>
+      <priority>P2</priority>
+      <testable>true</testable>
+    </ac>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/prd.md</path>
+        <title>Product Requirements Document</title>
+        <section>FR35-40: Progress Tracking &amp; Dashboard</section>
+        <snippet>FR37: View complete session history with scores and dates. Users can review all training sessions, filter by module/date, and view detailed round-by-round performance breakdowns to understand specific areas needing improvement.</snippet>
+        <relevance>Core requirement for session history feature</relevance>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>System Architecture</title>
+        <section>Project Structure (lines 56-214), Data Models (lines 545-655)</section>
+        <snippet>Session entity with roundResults, Dexie.js for IndexedDB storage with reactive queries via useLiveQuery. Architecture patterns for offline-first design with background sync to Supabase. Path aliases using @/ for component imports.</snippet>
+        <relevance>Technical architecture foundation for implementing session history queries and components</relevance>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-6.md</path>
+        <title>Epic 6 Technical Specification</title>
+        <section>Session History Module (Story 6.4)</section>
+        <snippet>Session history query with filters (module, skill, date range) and pagination (50 sessions/page). SessionHistoryList component for table/card layouts. SessionDetailModal for round-by-round breakdown. Pagination component as reusable module. Dexie queries with filter combinations and sorting.</snippet>
+        <relevance>Complete technical spec for Story 6.4 implementation patterns and component architecture</relevance>
+      </doc>
+      <doc>
+        <path>docs/ux-design-specification.md</path>
+        <title>UX Design Specification</title>
+        <section>Design System (shadcn/ui, Tailwind CSS), Color System (score colors: green >80%, yellow 60-80%, red &lt;60%), Responsive Design (breakpoints 768px, 1024px)</section>
+        <snippet>shadcn/ui components with WCAG AA accessibility. Responsive layouts: mobile (&lt;768px) uses card layout, desktop (1024px+) uses tables. Color contrast ratios 4.5:1. Dark mode by default. Spacing tokens: xs=4px, sm=8px, md=16px, lg=24px.</snippet>
+        <relevance>Design system foundation for styling session history components with proper accessibility</relevance>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/6-3-trend-graphs.md</path>
+        <title>Previous Story: Trend Graphs (DONE)</title>
+        <section>Dev Notes - Learnings from Previous Story (lines 486-596, 627-650)</section>
+        <snippet>Key patterns to reuse: useLiveQuery with complex dependencies, filter state management, Dexie query with filters, loading skeleton pattern, React.memo for performance, useMemo for expensive calculations, tabs integration in progress page, responsive layout pattern, WCAG AA accessibility, shadcn/ui components (Select, ToggleGroup, Card, Skeleton).</snippet>
+        <relevance>Proven patterns from Story 6.3 to reuse for session history implementation (filtering, pagination, responsive design)</relevance>
+      </doc>
+    </docs>
+    <code>
+      <codeArtifact>
+        <path>src/app/(main)/progress/client.tsx</path>
+        <kind>component</kind>
+        <symbol>ProgressClient</symbol>
+        <lines>1-150</lines>
+        <reason>Existing progress page client component where History tab will be added. Shows pattern for useLiveQuery, state management, tabs integration. Will be modified to add SessionHistoryList, SessionHistoryFilters, SessionDetailModal.</reason>
+      </codeArtifact>
+      <codeArtifact>
+        <path>src/lib/db/schema.ts</path>
+        <kind>schema</kind>
+        <symbol>Session, RoundResult</symbol>
+        <lines>29-63</lines>
+        <reason>Database schema definitions. Session entity with userId, moduleId, skillId, completedAt, score, rounds array, xpEarned. RoundResult with roundNumber, correct, responseTimeMs, timestamp. Will use these types for session history queries.</reason>
+      </codeArtifact>
+      <codeArtifact>
+        <path>src/lib/utils/skill-progress.ts</path>
+        <kind>utility</kind>
+        <symbol>getAllSkillProgress</symbol>
+        <reason>Existing utility for Dexie queries. Shows pattern for db.sessions and db.skillProgress queries. Will follow similar pattern for session history query utility.</reason>
+      </codeArtifact>
+      <codeArtifact>
+        <path>src/lib/utils/trend-data.ts</path>
+        <kind>utility</kind>
+        <symbol>getOverallXPGraphData, getSkillGraphData</symbol>
+        <reason>Existing trend data query utilities showing Dexie filter patterns, date range calculations, user ID filtering. Will reuse filter logic structure for session history queries.</reason>
+      </codeArtifact>
+      <codeArtifact>
+        <path>src/components/progress/time-range-selector.tsx</path>
+        <kind>component</kind>
+        <symbol>TimeRangeSelector</symbol>
+        <reason>Existing selector component for time range (week/month/year). Similar pattern needed for date range picker with presets (Last 7/30/90 days) in SessionHistoryFilters.</reason>
+      </codeArtifact>
+      <codeArtifact>
+        <path>src/components/shared/trend-graph.tsx</path>
+        <kind>component</kind>
+        <symbol>TrendGraph</symbol>
+        <reason>Existing Recharts-based graph component. Shows responsive design pattern and React.memo usage. Session history will use similar responsive patterns for table/card layouts.</reason>
+      </codeArtifact>
+      <codeArtifact>
+        <path>src/components/progress/skill-progress-card.tsx</path>
+        <kind>component</kind>
+        <symbol>SkillProgressCard</symbol>
+        <reason>Existing card component from Story 6.2. Shows pattern for displaying session-derived metrics, skeleton loading, responsive design. Mobile card layout will follow similar structure.</reason>
+      </codeArtifact>
+    </code>
+    <dependencies>
+      <framework name="Next.js" version="15.x">
+        <library name="next/navigation" use="useRouter, usePathname, useSearchParams for URL state management" />
+      </framework>
+      <framework name="React" version="18.x">
+        <library name="react" use="useState, useMemo, useEffect for state and memoization" />
+        <library name="dexie-react-hooks" use="useLiveQuery for reactive database queries" />
+      </framework>
+      <ui name="shadcn/ui" version="latest">
+        <component name="Button" use="Pagination controls, filter buttons, clear filters, close modal" />
+        <component name="Card" use="Mobile session history layout, empty states, modal container" />
+        <component name="Dialog" use="SessionDetailModal with round-by-round breakdown" />
+        <component name="Table" use="Desktop session history layout with columns: Date, Module, Score, Duration, XP" />
+        <component name="Select" use="Module and skill filter dropdowns" />
+        <component name="Badge" use="Difficulty indicator, score color coding in modal" />
+        <component name="Calendar" use="Date range pickers (start date, end date)" />
+        <component name="Popover" use="Popover containers for date pickers" />
+        <component name="Skeleton" use="Loading state for session list (10 skeleton rows)" />
+        <component name="Progress" use="Score progress bar in session detail modal" />
+      </ui>
+      <database name="Dexie.js" version="4.x">
+        <table name="sessions" use="Query all sessions with filters (moduleId, skillId, date range), sort by completedAt DESC, paginate" />
+        <query pattern="db.sessions.where('userId').equals(userId).filter(...).reverse().offset(...).limit(...).toArray()" />
+      </database>
+      <utility name="date-fns" version="latest">
+        <function name="format" use="Format session date: 'MMM d, yyyy h:mm a'" />
+        <function name="subDays" use="Calculate date range presets (Last 7/30/90 days)" />
+        <function name="formatDistanceToNow" use="Relative timestamps for round timestamps in modal" />
+      </utility>
+      <testing name="Vitest" version="2.x">
+        <library name="fake-indexeddb" use="Mock Dexie for unit tests" />
+        <library name="@testing-library/react" use="Component testing utilities" />
+      </testing>
+      <testing name="Playwright" version="1.x">
+        <use>E2E tests for session history tab, filtering, pagination, modal interactions</use>
+      </testing>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint priority="critical">
+      <title>TypeScript Strict Mode</title>
+      <description>All TypeScript code must pass strict mode compilation (no `any` types, all function returns typed). Story 6.3 achieved 0 errors with strict mode enabled. Story 6.4 must maintain 0 TypeScript errors.</description>
+      <implementationNote>Use SessionHistoryFilters, SessionHistoryPagination, SessionHistoryResult interfaces for type safety</implementationNote>
+    </constraint>
+    <constraint priority="critical">
+      <title>Production Build Success</title>
+      <description>npm run build must complete successfully with no errors or warnings. Story 6.3 verified production build passing.</description>
+      <implementationNote>Test build before marking story complete</implementationNote>
+    </constraint>
+    <constraint priority="critical">
+      <title>Offline-First Architecture</title>
+      <description>All session data reads must come from Dexie (local IndexedDB), not Supabase. No blocking network calls during session history retrieval. User must be able to view complete history without internet connection.</description>
+      <implementationNote>Use db.sessions queries only, never Supabase client</implementationNote>
+    </constraint>
+    <constraint priority="high">
+      <title>Responsive Design</title>
+      <description>Must render correctly on mobile (&lt;768px), tablet (768-1023px), and desktop (1024px+). Story 6.3 pattern: Table on desktop, card list on mobile. Tap targets minimum 44px on mobile (WCAG AAA).</description>
+      <implementationNote>SessionHistoryList has hidden md:block table and block md:hidden card layout. SessionHistoryFilters stack vertically on mobile.</implementationNote>
+    </constraint>
+    <constraint priority="high">
+      <title>WCAG AA Accessibility</title>
+      <description>All interactive elements must have ARIA labels. Keyboard navigation (Tab, Enter, ESC) must work throughout. Focus indicators (2px ring). Color contrast ratio minimum 4.5:1 for text. Score colors must pass contrast checks (green, yellow, red).</description>
+      <implementationNote>Apply aria-label to table (Training session history), filters (Filter sessions by module and date), pagination (Session history pagination). Test with VoiceOver (Mac) and NVDA (Windows) screen readers.</implementationNote>
+    </constraint>
+    <constraint priority="high">
+      <title>Performance Target: &lt;100ms Dexie Queries</title>
+      <description>Session history queries must complete in &lt;100ms for 50-session pages. Story 6.3 achieved &lt;100ms for graph queries. Use Dexie indexes and .where() clauses for efficient filtering.</description>
+      <implementationNote>Index sessions table by (userId, completedAt) if not already indexed. Apply date range filter at query level. Profile query time during testing.</implementationNote>
+    </constraint>
+    <constraint priority="high">
+      <title>Pagination: 50 Sessions Per Page</title>
+      <description>Fixed page size of 50 sessions per page. URL query params must include ?page=N for shareable links. Reset page to 1 when filters change.</description>
+      <implementationNote>SessionHistoryResult returns totalPages. Pagination component shows page buttons. URL update on filter/page change using router.replace.</implementationNote>
+    </constraint>
+    <constraint priority="high">
+      <title>Filter Logic: AND Conditions</title>
+      <description>All filters must combine with AND logic (not OR). Example: Module = "Pattern Recognition" AND Date = "Last 7 days" means show only Pattern Recognition sessions from last 7 days.</description>
+      <implementationNote>Filter function applies all conditions: if (moduleId &amp;&amp; ...) if (skillId &amp;&amp; ...) if (startDate &amp;&amp; ...)</implementationNote>
+    </constraint>
+    <constraint priority="medium">
+      <title>Component Memoization</title>
+      <description>SessionHistoryList, SessionDetailModal, Pagination components must use React.memo to prevent unnecessary rerenders. Story 6.3 pattern applied to TrendGraph and TrendGraphTooltip.</description>
+      <implementationNote>Export const SessionHistoryList = React.memo(SessionHistoryListComponent)</implementationNote>
+    </constraint>
+    <constraint priority="medium">
+      <title>Unit Tests with fake-indexeddb</title>
+      <description>Unit tests must mock Dexie using fake-indexeddb. Story 6.3 showed Dexie reactive queries work in test environment. All getSessionHistory scenarios must be tested before marking tasks complete.</description>
+      <implementationNote>Set up fake-indexeddb in test setup. Mock Session records. Test pagination, filters, sorting, empty results.</implementationNote>
+    </constraint>
+    <constraint priority="medium">
+      <title>E2E Tests with P0/P1 Priority</title>
+      <description>E2E tests must mark critical paths with @P0 (session history displays, module filter works, detail modal opens) and high-priority with @P1 (date range filter, pagination, clear filters). Must pass P0+P1 before marking story complete.</description>
+      <implementationNote>Use @P0 and @P1 tags in test names. Run with: npx playwright test --grep "@P0|@P1"</implementationNote>
+    </constraint>
+    <constraint priority="medium">
+      <title>Date Handling: ISO 8601 and Local Timezone</title>
+      <description>Store sessions with ISO 8601 timestamps. Display using user's local timezone via date-fns format. Date range pickers should use user's local date (not UTC).</description>
+      <implementationNote>session.completedAt is Date object (local). Format with format(completedAt, 'MMM d, yyyy h:mm a'). Presets use subDays(now, 7).</implementationNote>
+    </constraint>
+    <constraint priority="medium">
+      <title>Modal Accessibility: Focus Trap and ESC Dismissal</title>
+      <description>SessionDetailModal must implement focus trap (Tab cycles within modal). ESC key must close modal. Keyboard accessible (all buttons focusable, Enter to confirm).</description>
+      <implementationNote>Use shadcn/ui Dialog (has built-in focus trap and ESC handling)</implementationNote>
+    </constraint>
+    <constraint priority="low">
+      <title>Round-by-Round Timestamps: Relative Time</title>
+      <description>Display round timestamps as relative to session start, not absolute. Example: "Round 1 at 0:02" (2 seconds), "Round 5 at 1:15" (1m 15s). Use formatDistanceToNow for smaller deltas.</description>
+      <implementationNote>Calculate delta = round.timestamp - session.startedAt. Format as MM:SS or use formatDistanceToNow.</implementationNote>
+    </constraint>
+  </constraints>
+
+  <interfaces>
+    <interface id="SessionHistoryFilters">
+      <kind>TypeScript Interface</kind>
+      <signature>
+interface SessionHistoryFilters {
+  moduleId?: string;
+  skillId?: string;
+  startDate?: Date;
+  endDate?: Date;
+}
+      </signature>
+      <location>src/lib/utils/session-history.ts</location>
+      <purpose>Filter criteria for session history queries</purpose>
+    </interface>
+    <interface id="SessionHistoryPagination">
+      <kind>TypeScript Interface</kind>
+      <signature>
+interface SessionHistoryPagination {
+  page: number;
+  limit: number;
+}
+      </signature>
+      <location>src/lib/utils/session-history.ts</location>
+      <purpose>Pagination parameters (page number, items per page)</purpose>
+    </interface>
+    <interface id="SessionHistoryResult">
+      <kind>TypeScript Interface</kind>
+      <signature>
+interface SessionHistoryResult {
+  sessions: Session[];
+  total: number;
+  hasMore: boolean;
+  page: number;
+  totalPages: number;
+}
+      </signature>
+      <location>src/lib/utils/session-history.ts</location>
+      <purpose>Result of paginated session history query</purpose>
+    </interface>
+    <interface id="getSessionHistory">
+      <kind>Async Function</kind>
+      <signature>
+async function getSessionHistory(
+  userId: string,
+  filters: SessionHistoryFilters,
+  pagination: SessionHistoryPagination
+): Promise&lt;SessionHistoryResult&gt;
+      </signature>
+      <location>src/lib/utils/session-history.ts</location>
+      <purpose>Query sessions from Dexie with filters and pagination. Applies module filter, skill filter, date range, sorting (newest first), then paginates results.</purpose>
+      <details>
+        - Queries db.sessions.where('userId').equals(userId)
+        - Applies filters: moduleId, skillId, startDate, endDate with AND logic
+        - Sorts by completedAt DESC (newest first)
+        - Returns paginated subset with total count and page info
+      </details>
+    </interface>
+    <interface id="getDateRangePresets">
+      <kind>Function</kind>
+      <signature>
+function getDateRangePresets(): Array&lt;{ label: string; startDate: Date; endDate: Date }&gt;
+      </signature>
+      <location>src/lib/utils/session-history.ts</location>
+      <purpose>Return preset date range options (Last 7 days, Last 30 days, Last 90 days)</purpose>
+    </interface>
+    <interface id="SessionHistoryListProps">
+      <kind>React Component Props</kind>
+      <signature>
+interface SessionHistoryListProps {
+  sessions: Session[];
+  total: number;
+  page: number;
+  totalPages: number;
+  onPageChange: (page: number) =&gt; void;
+  onSessionClick: (session: Session) =&gt; void;
+  isLoading?: boolean;
+}
+      </signature>
+      <location>src/components/progress/session-history-list.tsx</location>
+      <purpose>Props for session history list component (table on desktop, cards on mobile)</purpose>
+    </interface>
+    <interface id="SessionHistoryFiltersProps">
+      <kind>React Component Props</kind>
+      <signature>
+interface SessionHistoryFiltersProps {
+  filters: SessionHistoryFilters;
+  onFiltersChange: (filters: SessionHistoryFilters) =&gt; void;
+  modules: { id: string; name: string }[];
+  skills: { id: string; name: string }[];
+}
+      </signature>
+      <location>src/components/progress/session-history-filters.tsx</location>
+      <purpose>Props for filter controls component (module, skill, date range dropdowns)</purpose>
+    </interface>
+    <interface id="SessionDetailModalProps">
+      <kind>React Component Props</kind>
+      <signature>
+interface SessionDetailModalProps {
+  session: Session | null;
+  isOpen: boolean;
+  onClose: () =&gt; void;
+}
+      </signature>
+      <location>src/components/progress/session-detail-modal.tsx</location>
+      <purpose>Props for session detail modal with round-by-round breakdown</purpose>
+    </interface>
+    <interface id="PaginationProps">
+      <kind>React Component Props</kind>
+      <signature>
+interface PaginationProps {
+  currentPage: number;
+  totalPages: number;
+  onPageChange: (page: number) =&gt; void;
+  total: number;
+  pageSize: number;
+}
+      </signature>
+      <location>src/components/shared/pagination.tsx</location>
+      <purpose>Props for reusable pagination component (Previous, page numbers, Next)</purpose>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Unit Tests (Vitest): Test session-history utility with fake-indexeddb mock. Mock 100+ sessions, test filters (module, skill, date range), pagination edge cases, sorting (newest first), empty results. Use @testing-library/react for component testing. All tests must pass before marking tasks complete. Target: 85%+ test coverage.
+
+      Component Tests (Vitest): Test SessionHistoryList renders sessions, handles pagination click, shows empty state. Test SessionDetailModal opens/closes, displays metadata and round table, handles ESC key. Test SessionHistoryFilters updates on dropdown/calendar change. Test Pagination shows correct page range, disables buttons at bounds.
+
+      E2E Tests (Playwright): Test complete user journeys. Login → Navigate to /progress → Click History tab → Verify list shows 50 sessions → Select module filter → Verify list updates → Click session row → Modal opens with details → Close modal. Test pagination: click Next, verify page 2 loads. Test date range preset (Last 7 days). Test empty state (new user with no sessions).
+
+      Test Priorities:
+      - P0 (Critical): Session history displays, module filter works, detail modal opens
+      - P1 (High): Date range filter, pagination controls, clear filters, keyboard navigation
+      - P2 (Medium): Empty states, URL persistence, responsive layout
+
+      Testing Framework Patterns (from Story 6.3):
+      - Use useLiveQuery in tests with fake-indexeddb
+      - Mock all Dexie queries before component render
+      - Test both success and error paths
+      - Verify TypeScript types in tests
+    </standards>
+    <locations>
+      <location type="unit">tests/unit/utils/session-history.test.ts - Tests for getSessionHistory and getDateRangePresets utilities</location>
+      <location type="component">tests/component/progress/session-history-list.test.tsx - Tests for table/card rendering, pagination, empty state</location>
+      <location type="component">tests/component/progress/session-history-filters.test.tsx - Tests for filter dropdown and date picker interactions</location>
+      <location type="component">tests/component/progress/session-detail-modal.test.tsx - Tests for modal display, round table, close/ESC handling</location>
+      <location type="component">tests/component/shared/pagination.test.tsx - Tests for page buttons, Previous/Next, truncation logic</location>
+      <location type="e2e">tests/e2e/6-4-session-history.spec.ts - Full user journey tests with @P0/@P1 tags</location>
+    </locations>
+    <ideas>
+      Test Ideas Mapped to Acceptance Criteria:
+
+      AC-6.4.1 (Session history list displays all sessions):
+      - @P0: Load progress page, click History tab, verify SessionHistoryList visible with ≥50 sessions
+      - @P1: Verify sessions ordered newest first (completedAt DESC)
+      - @P1: Verify table columns display correct data (date, module, score, duration, XP)
+      - @P2: Verify session rows are clickable (hover state visible)
+
+      AC-6.4.2 (Filter by module/skill):
+      - @P0: Select "Pattern Recognition" from module filter, verify only PR sessions shown
+      - @P0: Verify module filter persists when paginating to page 2
+      - @P1: Select "Fragment Matching" (specific skill), verify filtered correctly
+      - @P1: Select "All Modules", verify all sessions reappear
+
+      AC-6.4.3 (Filter by date range):
+      - @P1: Click "Last 7 days" preset, verify only sessions from past 7 days shown
+      - @P1: Click "Last 30 days" preset, verify date range updated correctly
+      - @P1: Set custom start/end dates, verify sessions within range only
+      - @P1: Click "Clear Filters", verify all sessions reappear
+
+      AC-6.4.4 (Session detail modal):
+      - @P0: Click session row, verify modal opens with session metadata (date, module, difficulty, duration)
+      - @P0: Verify modal shows round-by-round table with correct columns (Round, Result, Response Time, Timestamp)
+      - @P1: Verify modal shows overall score and XP earned
+      - @P1: Verify accuracy breakdown (X correct, Y incorrect, Z timed out)
+      - @P1: Press ESC key, verify modal closes
+      - @P1: Tab through modal elements, verify focus trap works (cycles through buttons, closes with ESC)
+
+      AC-6.4.5 (Pagination):
+      - @P0: Verify "Previous" button disabled on page 1
+      - @P0: Click "Next" button, verify page 2 loads with different sessions
+      - @P0: Verify "Next" button disabled on last page
+      - @P1: Click page number "3", verify page 3 loads
+      - @P1: Verify current page highlighted in pagination
+      - @P1: Verify URL contains ?page=N when on page N
+
+      AC-6.4.6 (Empty states):
+      - @P2: Apply filters with no matches, verify "No sessions found" message
+      - @P2: Create new user with no training history, verify "No training sessions yet" with "Start Training" CTA
+      - @P2: Verify empty state icon visible in both cases
+
+      Additional Test Coverage:
+      - Responsive layout: Verify table on desktop (&gt;1024px), card layout on mobile (&lt;768px)
+      - Keyboard navigation: Tab through session rows, Enter opens detail modal, ESC closes modal
+      - ARIA labels: Verify screen reader announces table header, session data, pagination
+      - Score color coding: Verify green (&gt;80%), yellow (60-80%), red (&lt;60%)
+      - Performance: Query 50 sessions should complete in &lt;100ms
+      - Large dataset: Test with 500+ sessions in Dexie, verify pagination and performance
+    </ideas>
+  </tests>
+</story-context>
