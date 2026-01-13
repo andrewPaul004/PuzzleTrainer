@@ -1,0 +1,701 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id="puzzle-trainer-bmad/story-context/6-5-streak-tracking-system" v="1.0">
+  <metadata>
+    <epicId>6</epicId>
+    <storyId>6.5</storyId>
+    <title>Streak Tracking System</title>
+    <status>ready-for-dev</status>
+    <generatedAt>2026-01-13</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/6-5-streak-tracking-system.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user</asA>
+    <iWant>my training streaks tracked accurately</iWant>
+    <soThat>I'm motivated to train consistently</soThat>
+    <tasks>
+      Task 1: Create Streak Calculator Utility (AC: #1, #2, #6)
+      - Implement calculateStreak() function with timezone-aware logic
+      - Implement updateStreakOnSessionComplete() for session integration
+      - Implement getCalendarDay() and getDaysDifference() helpers
+      - Handle edge cases: DST, midnight, timezone changes, offline sessions
+
+      Task 2: Update Gamification Store with Streak State (AC: #2, #5)
+      - Add currentStreak, longestStreak, lastTrainingDate to GamificationState
+      - Implement updateStreak() action
+      - Ensure persist middleware syncs to localStorage
+
+      Task 3: Integrate Streak Update into Session Completion (AC: #1, #2, #3)
+      - Call updateStreakOnSessionComplete() after session save
+      - Check for streak milestones and unlock achievements
+      - Show streak toast notification
+
+      Task 4: Create Streak Achievements (AC: #3)
+      - Define achievements: Week Warrior (7 days), Monthly Dedication (30 days), Unstoppable (100 days), Year of Excellence (365 days)
+      - Implement checkAndUnlockStreakAchievement() with idempotency check
+
+      Task 5: Create StreakDisplay Component (AC: #4)
+      - Render flame icon with streak number
+      - Apply visual intensity based on milestones
+      - Add tooltip showing longest streak
+      - Support size variants (sm, md, lg)
+
+      Task 6: Integrate StreakDisplay into Dashboard (AC: #4)
+      - Import and display StreakDisplay in dashboard
+      - Subscribe to gamificationStore updates
+      - Responsive layout (desktop header, mobile quick stats)
+
+      Task 7: Persist Streak State to Dexie (AC: #2, #5)
+      - Update gamification table schema with streak fields
+      - Implement syncToDexie() action
+      - Load streak state on app initialization
+
+      Task 8: Sync Streak State to Supabase (AC: #5)
+      - Implement syncGamificationToSupabase() function
+      - Call after streak update (background, non-blocking)
+      - Handle sync errors gracefully
+
+      Task 9: Handle Streak Recalculation on App Load (AC: #5, #6)
+      - Implement recalculateStreakOnLoad() function
+      - Call when user logs in or app initializes
+      - Show empathetic message if streak broken
+
+      Task 10: Unit Tests for Streak Calculator (AC: #1, #2, #6) @P0
+      - Test consecutive days, gap, same-day sessions, DST, midnight, timezone, first session, empty sessions
+
+      Task 11: Integration Tests for Streak Update Flow (AC: #1, #2, #3) @P1
+      - Test session complete → streak update → Dexie sync
+      - Test achievement unlock, streak reset, longest streak update, idempotency
+
+      Task 12: Component Tests for StreakDisplay (AC: #4) @P1
+      - Test all streak values, size variants, tooltip, ARIA labels
+
+      Task 13: E2E Tests for Streak Tracking (AC: all) @P0
+      - Test streak increment, reset, display, milestone achievement, persistence, edge cases
+
+      Task 14: Accessibility and UX Polish (AC: all)
+      - ARIA labels, live regions, screen reader testing, contrast, reduced motion, empathetic messaging
+
+      Task 15: Performance Optimization (AC: all)
+      - Memoize functions, debounce Supabase sync, profile calculations
+
+      Task 16: Documentation (AC: all)
+      - Document algorithm, timezone handling, edge cases, test results
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC-6.5.1">
+      <title>Current Streak Increments on Consecutive Days</title>
+      <description>
+        Current streak increments when training on consecutive days (0-1 day gap allowed).
+        Resets to 1 if gap exceeds 1 day. Multiple sessions same day count as 1 day.
+        Calculation is timezone-aware using user's local timezone.
+      </description>
+      <givenWhen>Given I complete a training session; When the streak is calculated</givenWhen>
+      <then>
+        - If trained yesterday or earlier today, current streak increments by 1
+        - If no training yesterday (gap > 1 day), current streak resets to 1
+        - Multiple sessions on same day count as 1 day
+        - Calculation uses user's local timezone (timezone-aware)
+      </then>
+    </criterion>
+
+    <criterion id="AC-6.5.2">
+      <title>Longest Streak Recorded and Persisted</title>
+      <description>
+        Longest streak is updated when current streak exceeds it.
+        Persists across sessions in Dexie and syncs to Supabase cloud.
+      </description>
+      <givenWhen>Given I have a current streak; When the current streak exceeds my longest streak record</givenWhen>
+      <then>
+        - Longest streak updated to current streak value
+        - Longest streak persists across sessions in Dexie
+        - Longest streak syncs to Supabase cloud (background)
+      </then>
+    </criterion>
+
+    <criterion id="AC-6.5.3">
+      <title>Streak Milestone Achievements Triggered</title>
+      <description>
+        Achievement unlocked when streak reaches key thresholds: 7, 30, 100, 365 days.
+        Shows toast notification and is idempotent (cannot earn same achievement twice).
+      </description>
+      <givenWhen>Given I complete a training session; When my current streak reaches 7, 30, 100, or 365 days</givenWhen>
+      <then>
+        - Achievement unlocked: Week Warrior (7), Monthly Dedication (30), Unstoppable (100), Year of Excellence (365)
+        - Achievement unlock shows toast notification
+        - Achievement is idempotent (cannot earn same achievement twice)
+      </then>
+    </criterion>
+
+    <criterion id="AC-6.5.4">
+      <title>Streak Displayed on Dashboard with Visual Indicator</title>
+      <description>
+        Streak displayed prominently on dashboard with flame icon and day count.
+        Visual emphasis at milestones with different flame intensity.
+        Empty state when streak is 0.
+      </description>
+      <givenWhen>Given I am logged in; When I navigate to /dashboard</givenWhen>
+      <then>
+        - Current streak displayed prominently
+        - Flame icon (🔥) with number of days shown
+        - Visual emphasis at milestones (different flame intensity)
+        - If streak is 0, display shows "Start your streak today!"
+      </then>
+    </criterion>
+
+    <criterion id="AC-6.5.5">
+      <title>Streak Persists Across Browser Sessions</title>
+      <description>
+        Streak preserved from Dexie storage when app reopens.
+        State loads from gamificationStore (persisted with Zustand persist middleware).
+        Syncs to Supabase in background when online.
+      </description>
+      <givenWhen>Given I have a current streak; When I close and reopen the app</givenWhen>
+      <then>
+        - Streak preserved from Dexie storage
+        - Streak state loads from gamificationStore (Zustand persist middleware)
+        - Streak syncs to Supabase in background when online
+      </then>
+    </criterion>
+
+    <criterion id="AC-6.5.6">
+      <title>Streak Calculation Handles Edge Cases</title>
+      <description>
+        Handles DST transitions, multiple same-day sessions, midnight sessions, timezone changes,
+        offline sessions, and first-ever session correctly.
+      </description>
+      <givenWhen>Given various training patterns; When streak is calculated</givenWhen>
+      <then>
+        - DST (Daylight Saving Time) transitions: streak continues across DST changes
+        - Multiple sessions same day: counts as 1 day
+        - Session completed at midnight: correctly assigned to calendar day
+        - Timezone changes (user travels): uses consistent local timezone from settings
+        - Offline sessions: streak calculated when synced
+        - First session ever: streak = 1
+      </then>
+    </criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-6.md</path>
+        <title>Epic Technical Specification: Progress Tracking & Dashboard</title>
+        <section>Streak Calculation on Session Complete (Workflow 5, lines 455-488)</section>
+        <snippet>
+          Workflow 5 defines the streak calculation sequence: (1) User completes session,
+          (2) Save session to Dexie, (3) Get lastTrainingDate and compare with today (timezone-aware),
+          (4) If consecutive days: increment, if gap: reset to 1, (5) Update longest streak if needed,
+          (6) Check for streak milestones (7, 30, 100, 365 days), (7) Persist to Dexie.
+        </snippet>
+      </doc>
+
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-6.md</path>
+        <title>Epic Technical Specification: Progress Tracking & Dashboard</title>
+        <section>Streak Calculator Module (lines 82, 224-231)</section>
+        <snippet>
+          Streak Calculator: "Determine current streak and longest streak from User ID and session dates.
+          Timezone-aware streak calculation using date-fns. A streak continues if sessions exist on consecutive
+          calendar days (user's local timezone)."
+        </snippet>
+      </doc>
+
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-6.md</path>
+        <title>Epic Technical Specification: Progress Tracking & Dashboard</title>
+        <section>Data Models: GamificationState (lines 120-128)</section>
+        <snippet>
+          GamificationState interface includes: xp: number, level: number, currentStreak: number,
+          longestStreak: number, lastTrainingDate: Date | null.
+        </snippet>
+      </doc>
+
+      <doc>
+        <path>docs/sprint-artifacts/6-5-streak-tracking-system.md</path>
+        <title>Story 6.5: Streak Tracking System</title>
+        <section>Learnings from Previous Story (Story 6.4, lines 523-813)</section>
+        <snippet>
+          Story 6.4 (Session History) provides reusable patterns: Dexie integration with useLiveQuery,
+          utility functions with JSDoc, date handling with date-fns, component props interfaces,
+          responsive layout patterns, loading/empty states, achievement integration, store update patterns,
+          Supabase sync patterns, unit test patterns with edge cases. Key files: session-history.ts,
+          SessionHistoryList component, pagination component.
+        </snippet>
+      </doc>
+
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture Overview</title>
+        <section>Tech Stack and Key Decisions</section>
+        <snippet>
+          Next.js 15 App Router, TypeScript 5, Dexie.js IndexedDB, Zustand state management with persist
+          middleware, Supabase backend (auth + PostgreSQL), Serwist PWA, date-fns for date utilities.
+        </snippet>
+      </doc>
+
+      <doc>
+        <path>docs/ux-design-specification.md</path>
+        <title>UX Design Specification</title>
+        <section>Gamified Experience and Streak Display</section>
+        <snippet>
+          Streak display should use flame icons with intensity based on milestones (7, 30, 100, 365 days).
+          Visual design matches gamification patterns for motivation and celebration.
+        </snippet>
+      </doc>
+    </docs>
+
+    <code>
+      <artifact>
+        <path>src/lib/stores/gamification-store.ts</path>
+        <kind>store</kind>
+        <symbol>useGamificationStore</symbol>
+        <lines>1-195</lines>
+        <reason>
+          Existing Zustand store managing XP, level, streak state. Contains placeholder implementation
+          of updateStreak() with basic timezone logic. Story 6.5 will enhance this with timezone-aware
+          calculations using date-fns-tz, implement sync to Dexie, and add proper streak recalculation
+          logic. Note: persist middleware already configured for localStorage sync.
+        </reason>
+      </artifact>
+
+      <artifact>
+        <path>src/components/gamification/streak-display.tsx</path>
+        <kind>component</kind>
+        <symbol>StreakDisplay</symbol>
+        <lines>1-65</lines>
+        <reason>
+          Existing component for displaying current streak with flame emoji. Placeholder for Story 6.1
+          (Dashboard). Story 6.5 will enhance with: longest streak tooltip, size variants (sm/md/lg),
+          animation on streak increase, improved visual intensity logic, proper ARIA labels, empty state
+          when streak is 0 with "Start your streak today!" message.
+        </reason>
+      </artifact>
+
+      <artifact>
+        <path>src/lib/utils/scoring.ts</path>
+        <kind>utility</kind>
+        <symbol>calculateXPFromScore</symbol>
+        <reason>
+          Related utility for XP calculation from session scores. Story 6.5 will use similar patterns for
+          streak calculation utilities. Reference for JSDoc style and TypeScript interfaces.
+        </reason>
+      </artifact>
+
+      <artifact>
+        <path>src/lib/utils/session-history.ts</path>
+        <kind>utility</kind>
+        <symbol>getSessionHistory</symbol>
+        <reason>
+          From Story 6.4 (Session History). Provides reference patterns for Dexie queries, filtering,
+          pagination, and date range handling. Story 6.5 will use similar patterns in streak-calculator
+          utility for querying sessions by date for streak calculation.
+        </reason>
+      </artifact>
+
+      <artifact>
+        <path>src/lib/db/index.ts</path>
+        <kind>database</kind>
+        <symbol>db</symbol>
+        <reason>
+          Dexie database instance. Story 6.5 will use to sync gamification state and query sessions for
+          streak calculation. Need to verify schema includes users table with gamification fields.
+        </reason>
+      </artifact>
+
+      <artifact>
+        <path>src/app/(main)/dashboard/page.tsx</path>
+        <kind>page</kind>
+        <symbol>DashboardPage</symbol>
+        <reason>
+          Dashboard page from Story 6.1. Story 6.5 will integrate StreakDisplay component into this page.
+          Shows where to place streak display component in responsive layout (desktop header, mobile stats).
+        </reason>
+      </artifact>
+
+      <artifact>
+        <path>src/app/(main)/progress/page.tsx</path>
+        <kind>page</kind>
+        <symbol>ProgressPage</symbol>
+        <reason>
+          Progress analytics page. May show streak trend graph in future. Reference for how to query
+          gamificationStore and display data with tabs and filters.
+        </reason>
+      </artifact>
+    </code>
+
+    <dependencies>
+      <ecosystem name="node">
+        <package name="zustand" version="^5.0.9">State management with persist middleware for localStorage sync</package>
+        <package name="dexie" version="^4.2.1">IndexedDB wrapper for offline-first local storage</package>
+        <package name="date-fns" version="^4.1.0">Date manipulation and formatting</package>
+        <package name="date-fns-tz" version="^3.1.3">Timezone-aware date utilities (for timezone-aware streak calculation)</package>
+        <package name="framer-motion" version="^12.23.26">Animation library for streak increase animations</package>
+        <package name="sonner" version="^2.0.7">Toast notifications for streak achievements</package>
+        <package name="@supabase/supabase-js" version="^2.x">Supabase client for cloud sync</package>
+        <package name="react" version="^19.0.0">React framework</package>
+        <package name="typescript" version="^5.x">TypeScript for type safety</package>
+      </ecosystem>
+      <ecosystem name="testing">
+        <package name="vitest" version="^2.x">Unit test framework</package>
+        <package name="@testing-library/react" version="^14.x">Component testing utilities</package>
+        <package name="@testing-library/jest-dom" version="^6.x">Jest DOM matchers</package>
+        <package name="fake-indexeddb" version="^5.x">Mock IndexedDB for Dexie testing</package>
+        <package name="@playwright/test" version="^1.x">E2E test framework</package>
+      </ecosystem>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint priority="critical">
+      <title>Timezone-Aware Streak Calculation</title>
+      <description>
+        All streak calculations MUST use user's local timezone, not UTC. Use date-fns-tz utilities
+        (zonedTimeToUtc, utcToZonedTime) to ensure consistent calendar day assignment across DST
+        transitions and timezone changes. Test with US Eastern timezone DST boundaries (March 10, Nov 2).
+      </description>
+      <source>AC-6.5.1, AC-6.5.6, Tech Spec lines 708-721</source>
+    </constraint>
+
+    <constraint priority="critical">
+      <title>Idempotent Achievement Unlock</title>
+      <description>
+        Before unlocking streak milestone achievement (7, 30, 100, 365 days), MUST query Dexie
+        achievements table to verify achievement not already unlocked. Cannot earn same achievement twice.
+        Use db.achievements.where() query before db.achievements.add().
+      </description>
+      <source>AC-6.5.3, Dev Notes line 949</source>
+    </constraint>
+
+    <constraint priority="critical">
+      <title>Single Source of Truth for Streak State</title>
+      <description>
+        Zustand gamificationStore is primary source of truth (in-memory). Sync sequence:
+        (1) Update gamificationStore, (2) Save to Dexie via syncToDexie(), (3) Background sync
+        to Supabase. Never override store from Supabase cloud state. Handle race conditions between
+        persist middleware and manual syncToDexie() calls.
+      </description>
+      <source>Dev Notes line 948, architecture.md offline-first patterns</source>
+    </constraint>
+
+    <constraint priority="high">
+      <title>Streak Recalculation on App Load</title>
+      <description>
+        When user logs in or app initializes, recalculate streak from lastTrainingDate:
+        If days since last training > 1, reset streak to 0 (broken).
+        If days === 0 or 1, maintain current value.
+        Show empathetic message if streak was broken ("Your X day streak has ended...").
+        Prevents incorrect streaks after user goes offline for extended period.
+      </description>
+      <source>AC-6.5.5, AC-6.5.6, Task 9, Dev Notes line 950</source>
+    </constraint>
+
+    <constraint priority="high">
+      <title>Same-Day Multiple Sessions Count as 1 Day</title>
+      <description>
+        Group sessions by calendar day in user's timezone. Multiple sessions on same day count as
+        single training day for streak purposes. Use getCalendarDay(date, timezone) helper to group
+        and count unique days. Last training date updates but streak only increments once per day.
+      </description>
+      <source>AC-6.5.1, AC-6.5.6, Tech Spec line 231</source>
+    </constraint>
+
+    <constraint priority="high">
+      <title>Persist Middleware Configuration</title>
+      <description>
+        gamificationStore must use Zustand persist middleware to sync to localStorage automatically.
+        Include currentStreak, longestStreak, lastTrainingDate in persisted fields.
+        Verify persist middleware loaded before store initialization.
+      </description>
+      <source>AC-6.5.5, gamification-store.ts usage</source>
+    </constraint>
+
+    <constraint priority="medium">
+      <title>Performance: Debounce Supabase Sync</title>
+      <description>
+        Debounce background sync to Supabase by 5s to avoid excessive network calls if user completes
+        multiple sessions rapidly. Use setTimeout with debounce pattern or library. Non-blocking
+        (fire-and-forget), catch errors gracefully.
+      </description>
+      <source>Dev Notes line 951, Task 15, Task 8</source>
+    </constraint>
+
+    <constraint priority="medium">
+      <title>Logging for Debugging</title>
+      <description>
+        Add comprehensive console.log() statements in dev mode for streak calculation steps:
+        - lastTrainingDate and calculation
+        - Current vs longest streak comparison
+        - Achievement unlock detection
+        - Timezone conversion steps
+        This aids debugging timezone and calculation edge cases.
+      </description>
+      <source>Task 1.8, Task 1.9, architecture.md observability section</source>
+    </constraint>
+
+    <constraint priority="medium">
+      <title>Test Coverage Targets</title>
+      <description>
+        Unit tests (P0): 100% coverage of streak calculator functions with edge cases.
+        Integration tests (P1): Streak update flow with session completion and Dexie sync.
+        Component tests (P1): StreakDisplay rendering and prop variations.
+        E2E tests (P0): Complete user journeys (session complete → streak increment → dashboard update).
+      </description>
+      <source>Tasks 10-13, Test Strategy Summary lines 819-876</source>
+    </constraint>
+
+    <constraint priority="low">
+      <title>TypeScript Strict Mode</title>
+      <description>
+        All code must pass TypeScript strict mode (no any, all types explicit). Verify with
+        npm run type-check before committing. Path aliases must use @/ import convention.
+      </description>
+      <source>CLAUDE.md, architecture.md</source>
+    </constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>StreakState</name>
+      <kind>TypeScript Interface</kind>
+      <signature>
+        interface StreakState {
+          currentStreak: number;
+          longestStreak: number;
+          lastTrainingDate: Date | null;
+        }
+      </signature>
+      <path>src/lib/utils/streak-calculator.ts (to be created)</path>
+      <description>Return type for calculateStreak() and updateStreakOnSessionComplete() functions</description>
+    </interface>
+
+    <interface>
+      <name>StreakDisplayProps</name>
+      <kind>TypeScript Interface</kind>
+      <signature>
+        interface StreakDisplayProps {
+          currentStreak: number;
+          longestStreak: number;
+          size?: 'sm' | 'md' | 'lg';
+          showLongest?: boolean;
+        }
+      </signature>
+      <path>src/components/gamification/streak-display.tsx</path>
+      <description>Props for enhanced StreakDisplay component with milestone visualization</description>
+    </interface>
+
+    <interface>
+      <name>GamificationState</name>
+      <kind>TypeScript Interface</kind>
+      <signature>
+        interface GamificationState {
+          xp: number;
+          level: number;
+          currentStreak: number;
+          longestStreak: number;
+          lastTrainingDate: Date | null;
+          addXP: (amount: number) => void;
+          updateStreak: () => void;
+          syncToDexie: (userId: string) => Promise&lt;void&gt;;
+          loadFromDexie: (userId: string) => Promise&lt;void&gt;;
+        }
+      </signature>
+      <path>src/lib/stores/gamification-store.ts</path>
+      <description>Zustand store state and actions for gamification including streak tracking</description>
+    </interface>
+
+    <interface>
+      <name>Achievement</name>
+      <kind>TypeScript Interface</kind>
+      <signature>
+        interface Achievement {
+          id: string;
+          name: string;
+          description: string;
+          category: 'streak' | 'score' | 'completion' | 'skill';
+          criteria: Record&lt;string, unknown&gt;;
+          rarity: 'common' | 'rare' | 'epic' | 'legendary';
+          icon: string;
+        }
+      </signature>
+      <path>src/lib/constants/achievements.ts (to reference)</path>
+      <description>Achievement definition for streak milestone unlocks</description>
+    </interface>
+
+    <interface>
+      <name>calculateStreak()</name>
+      <kind>Function Signature</kind>
+      <signature>
+        export function calculateStreak(
+          sessions: Session[],
+          timezone?: string
+        ): StreakState
+      </signature>
+      <path>src/lib/utils/streak-calculator.ts (to be created)</path>
+      <description>Calculate current and longest streak from session history with timezone awareness</description>
+    </interface>
+
+    <interface>
+      <name>updateStreakOnSessionComplete()</name>
+      <kind>Function Signature</kind>
+      <signature>
+        export async function updateStreakOnSessionComplete(
+          userId: string,
+          sessionDate: Date
+        ): Promise&lt;StreakState&gt;
+      </signature>
+      <path>src/lib/utils/streak-calculator.ts (to be created)</path>
+      <description>Update streak state after session completion, handling consecutive day logic</description>
+    </interface>
+
+    <interface>
+      <name>syncGamificationToSupabase()</name>
+      <kind>Function Signature</kind>
+      <signature>
+        export async function syncGamificationToSupabase(userId: string): Promise&lt;void&gt;
+      </signature>
+      <path>src/lib/sync/gamification-sync.ts (to be created)</path>
+      <description>Background sync of gamification state (including streak) to Supabase PostgreSQL</description>
+    </interface>
+
+    <interface>
+      <name>checkAndUnlockStreakAchievement()</name>
+      <kind>Function Signature</kind>
+      <signature>
+        export async function checkAndUnlockStreakAchievement(
+          userId: string,
+          currentStreak: number
+        ): Promise&lt;Achievement | null&gt;
+      </signature>
+      <path>src/lib/constants/achievements.ts (to be enhanced)</path>
+      <description>Unlock achievement if streak reaches milestone threshold (7, 30, 100, 365), idempotent</description>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Unit tests use Vitest with fake-indexeddb for Dexie mocking. Component tests use @testing-library/react with
+      mock data. Integration tests execute real Dexie queries. E2E tests use Playwright with real browser and
+      IndexedDB. Test files follow naming convention: *.test.ts (unit/integration) or *.spec.ts (E2E). P0 tests are
+      critical (must pass before deploy), P1 are high priority (acceptance criteria), P2 are medium priority (edge cases).
+      All tests include comprehensive comments explaining what is being tested and why.
+    </standards>
+
+    <locations>
+      <location>tests/unit/ - Unit tests for utility functions (streak-calculator, achievement unlock logic)</location>
+      <location>tests/integration/ - Integration tests for store updates and Dexie persistence</location>
+      <location>tests/component/ - Component tests for StreakDisplay rendering with various props</location>
+      <location>tests/e2e/ - Playwright E2E tests for complete user journeys (session complete → streak display)</location>
+      <location>tests/support/ - Test fixtures (mockSessions, mockGamificationState, mockAchievements)</location>
+    </locations>
+
+    <ideas>
+      <idea acId="AC-6.5.1">
+        Unit Test: calculateStreak() with consecutive days (3 sessions on Jan 1, 2, 3).
+        Expected: currentStreak = 3, longestStreak = 3. Tests basic consecutive day logic.
+      </idea>
+
+      <idea acId="AC-6.5.1">
+        Unit Test: calculateStreak() with gap > 1 day (sessions on Jan 1, 2, Jan 5).
+        Expected: currentStreak = 1 (gap broke streak), longestStreak = 2 (previous max).
+        Tests streak reset logic.
+      </idea>
+
+      <idea acId="AC-6.5.1">
+        Unit Test: calculateStreak() with same-day multiple sessions (3 sessions on Jan 1).
+        Expected: currentStreak = 1, longestStreak = 1. Tests day grouping logic.
+      </idea>
+
+      <idea acId="AC-6.5.6">
+        Unit Test: calculateStreak() across DST transition (March 9-11, 2024 in US Eastern).
+        Expected: currentStreak = 3 (streak continues despite DST change). Tests timezone edge case.
+      </idea>
+
+      <idea acId="AC-6.5.6">
+        Unit Test: calculateStreak() with midnight session (11:59 PM Jan 1, 12:01 AM Jan 2 UTC in EST).
+        Expected: currentStreak = 2 (different calendar days in timezone). Tests midnight edge case.
+      </idea>
+
+      <idea acId="AC-6.5.2">
+        Unit Test: updateStreakOnSessionComplete() with longest streak update (current 15, longest 12).
+        Expected: longestStreak updated to 15. Tests longest streak tracking.
+      </idea>
+
+      <idea acId="AC-6.5.3">
+        Unit Test: checkAndUnlockStreakAchievement() for 7-day milestone.
+        Expected: "Week Warrior" achievement unlocked, saved to Dexie. Tests achievement unlock.
+      </idea>
+
+      <idea acId="AC-6.5.3">
+        Unit Test: checkAndUnlockStreakAchievement() called twice for same 7-day milestone.
+        Expected: Achievement unlocked once (idempotent), second call returns null. Tests idempotency.
+      </idea>
+
+      <idea acId="AC-6.5.4">
+        Component Test: StreakDisplay with streak = 0.
+        Expected: Renders "Start your streak today!" with muted flame icon. Tests empty state.
+      </idea>
+
+      <idea acId="AC-6.5.4">
+        Component Test: StreakDisplay with streak = 7.
+        Expected: Renders "7 days" with double flame emoji 🔥🔥. Tests milestone visualization.
+      </idea>
+
+      <idea acId="AC-6.5.4">
+        Component Test: StreakDisplay with streak = 100.
+        Expected: Renders triple flame 🔥🔥🔥 with animation. Tests high milestone display.
+      </idea>
+
+      <idea acId="AC-6.5.5">
+        Integration Test: Session complete → updateStreak() → syncToDexie() → load on new app instance.
+        Expected: Streak persisted and loaded from Dexie. Tests persistence chain.
+      </idea>
+
+      <idea acId="AC-6.5.5">
+        Integration Test: gamificationStore updateStreak() → Zustand persist middleware → localStorage.
+        Expected: lastTrainingDate survives app reload. Tests persist middleware integration.
+      </idea>
+
+      <idea acId="AC-6.5.1">
+        E2E Test [@P0]: User with currentStreak = 5, lastTrainingDate = yesterday.
+        Complete session today → verify dashboard shows streak = 6. Tests consecutive day increment.
+      </idea>
+
+      <idea acId="AC-6.5.1">
+        E2E Test [@P0]: User with lastTrainingDate = 3 days ago.
+        Complete session today → verify dashboard shows streak = 1. Tests reset after gap.
+      </idea>
+
+      <idea acId="AC-6.5.3">
+        E2E Test [@P1]: User with currentStreak = 6, complete session to reach 7 days.
+        Expected: Toast notification "Achievement Unlocked: Week Warrior" appears, achievements page shows badge.
+        Tests achievement unlock in user journey.
+      </idea>
+
+      <idea acId="AC-6.5.4">
+        E2E Test [@P1]: Login as user with currentStreak = 10.
+        Navigate to /dashboard → verify "10 days" displayed with flame icon.
+        Tests dashboard integration.
+      </idea>
+
+      <idea acId="AC-6.5.5">
+        E2E Test [@P1]: Complete session → close browser → reopen → navigate to dashboard.
+        Verify streak persists from previous session. Tests offline-first persistence.
+      </idea>
+
+      <idea acId="AC-6.5.6">
+        Performance Test: calculateStreak() with 365+ sessions (year of data).
+        Expected: Calculation completes in &lt;10ms. Tests performance for power users.
+      </idea>
+
+      <idea acId="AC-6.5.6">
+        Accessibility Test: StreakDisplay with screen reader (VoiceOver, NVDA).
+        Expected: "Training streak: X days" announced. ARIA labels and live regions working.
+        Tests a11y compliance.
+      </idea>
+    </ideas>
+  </tests>
+</story-context>

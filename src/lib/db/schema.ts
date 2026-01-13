@@ -10,6 +10,7 @@ import type { TrainingRecommendation } from '@/lib/utils/training-recommendation
  * User
  * Local user profile cache
  * Synced from Supabase auth + profile table
+ * Story 6.5: Extended with gamification fields (XP, level, streaks)
  */
 export interface User {
   id: string; // UUID
@@ -19,6 +20,12 @@ export interface User {
   lastSyncedAt: Date | null; // null for guest users or users never synced
   isGuest?: boolean; // true for guest users (Story 2.5), false/undefined for authenticated
   synced?: boolean; // Has this been synced to Supabase? (false for guest users)
+  // Gamification fields (Story 6.5)
+  xp?: number; // Total XP earned
+  level?: number; // Current level (calculated from XP)
+  currentStreak?: number; // Current consecutive training days
+  longestStreak?: number; // Longest streak ever achieved
+  lastTrainingDate?: Date | null; // Last training session date (for streak calculation)
 }
 
 /**

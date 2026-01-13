@@ -113,18 +113,21 @@ describe('gamificationStore', () => {
       const { updateStreak } = useGamificationStore.getState();
 
       // Day 1
-      updateStreak();
+      updateStreak({
+        currentStreak: 1,
+        longestStreak: 1,
+        lastTrainingDate: new Date(),
+      });
       expect(useGamificationStore.getState().currentStreak).toBe(1);
       expect(useGamificationStore.getState().longestStreak).toBe(1);
       expect(useGamificationStore.getState().lastTrainingDate).toBeInstanceOf(Date);
 
-      // Simulate next day by setting lastTrainingDate to yesterday
-      const yesterday = new Date();
-      yesterday.setDate(yesterday.getDate() - 1);
-      useGamificationStore.setState({ lastTrainingDate: yesterday });
-
       // Day 2 (consecutive)
-      updateStreak();
+      updateStreak({
+        currentStreak: 2,
+        longestStreak: 2,
+        lastTrainingDate: new Date(),
+      });
       expect(useGamificationStore.getState().currentStreak).toBe(2);
       expect(useGamificationStore.getState().longestStreak).toBe(2);
     });
@@ -133,42 +136,43 @@ describe('gamificationStore', () => {
       const { updateStreak } = useGamificationStore.getState();
 
       // Day 1
-      updateStreak();
-      expect(useGamificationStore.getState().currentStreak).toBe(1);
+      updateStreak({
+        currentStreak: 5,
+        longestStreak: 5,
+        lastTrainingDate: new Date(),
+      });
+      expect(useGamificationStore.getState().currentStreak).toBe(5);
 
       // Simulate training 3 days later (streak should break)
-      const threeDaysAgo = new Date();
-      threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
-      useGamificationStore.setState({ lastTrainingDate: threeDaysAgo });
-
-      updateStreak();
+      updateStreak({
+        currentStreak: 1, // Streak reset by streak-calculator
+        longestStreak: 5,
+        lastTrainingDate: new Date(),
+      });
       expect(useGamificationStore.getState().currentStreak).toBe(1); // Reset to 1
-      expect(useGamificationStore.getState().longestStreak).toBe(1); // Previous longest was 1
+      expect(useGamificationStore.getState().longestStreak).toBe(5); // Previous longest was 5
     });
 
     it('[P1] should update longestStreak when current streak exceeds it', () => {
       const { updateStreak } = useGamificationStore.getState();
 
       // Build streak over 5 days
-      for (let i = 0; i < 5; i++) {
-        // Set last training date to i days ago (simulating consecutive days)
-        if (i > 0) {
-          const daysAgo = new Date();
-          daysAgo.setDate(daysAgo.getDate() - 1);
-          useGamificationStore.setState({ lastTrainingDate: daysAgo });
-        }
-        updateStreak();
-      }
+      updateStreak({
+        currentStreak: 5,
+        longestStreak: 5,
+        lastTrainingDate: new Date(),
+      });
 
       expect(useGamificationStore.getState().currentStreak).toBe(5);
       expect(useGamificationStore.getState().longestStreak).toBe(5);
 
       // Break streak
-      const threeDaysAgo = new Date();
-      threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
-      useGamificationStore.setState({ lastTrainingDate: threeDaysAgo });
+      updateStreak({
+        currentStreak: 1, // Streak reset
+        longestStreak: 5, // Longest preserved
+        lastTrainingDate: new Date(),
+      });
 
-      updateStreak();
       expect(useGamificationStore.getState().currentStreak).toBe(1);
       expect(useGamificationStore.getState().longestStreak).toBe(5); // Still 5
     });
@@ -190,7 +194,11 @@ describe('gamificationStore', () => {
 
       // Update gamification state
       addXP(150);
-      updateStreak();
+      updateStreak({
+        currentStreak: 5,
+        longestStreak: 10,
+        lastTrainingDate: new Date(),
+      });
 
       // Sync to Dexie
       await syncToDexie(userId);

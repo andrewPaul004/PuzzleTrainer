@@ -11,6 +11,11 @@ import { db } from '@/lib/db';
 import type { Session, RoundResult } from '@/lib/db/schema';
 import { generateId } from '@/lib/utils/id';
 import { calculateXP, isPersonalBest } from '@/lib/utils/scoring';
+import { updateStreakOnSessionComplete } from '@/lib/utils/streak-calculator';
+import { useGamificationStore } from './gamification-store';
+import { toast } from 'sonner';
+import { checkAndUnlockStreakAchievement } from '@/lib/constants/achievements';
+import { syncGamificationToSupabase } from '@/lib/sync/gamification-sync';
 
 /**
  * ActiveSession Interface
@@ -375,6 +380,67 @@ export const useTrainingStore = create<TrainingState>()((set, get) => ({
           recordedAt: new Date(),
           synced: false,
         });
+      }
+
+      // Update streak state (Story 6.5: Streak Tracking System)
+      const gamificationStore = useGamificationStore.getState();
+      const currentStreakState = gamificationStore.getStreakState();
+      const sessionDate = new Date(); // Session completion time
+
+      try {
+        const newStreakState = await updateStreakOnSessionComplete(
+          userId,
+          sessionDate,
+          currentStreakState
+        );
+
+        // Update gamificationStore with new streak
+        gamificationStore.updateStreak(newStreakState);
+
+        // Sync to Dexie
+        await gamificationStore.syncToDexie(userId);
+
+        // Background sync to Supabase (debounced, non-blocking)
+        syncGamificationToSupabase(userId).catch((error) => {
+          console.error('[Training Store] Supabase sync failed:', error);
+          // Non-blocking - sync will retry on next session or app load
+        });
+
+        // Check for streak milestones and unlock achievements
+        const milestones = [7, 30, 100, 365];
+        const isNewMilestone = milestones.includes(newStreakState.currentStreak);
+
+        if (isNewMilestone) {
+          // Try to unlock achievement (idempotent - won't duplicate)
+          const unlockedAchievement = await checkAndUnlockStreakAchievement(
+            userId,
+            newStreakState.currentStreak
+          );
+
+          // If achievement was newly unlocked, the achievement unlock function already showed toast
+          // If already unlocked, show regular streak toast
+          if (!unlockedAchievement) {
+            const streakIncreased = newStreakState.currentStreak > currentStreakState.currentStreak;
+            if (streakIncreased) {
+              toast.success(`🔥 ${newStreakState.currentStreak} day streak!`, {
+                description: 'You\'re on fire! Keep training every day.',
+              });
+            }
+          }
+        } else {
+          // Show regular streak toast if increased
+          const streakIncreased = newStreakState.currentStreak > currentStreakState.currentStreak;
+
+          if (streakIncreased) {
+            toast.success(`🔥 ${newStreakState.currentStreak} day streak!`);
+          } else if (newStreakState.currentStreak === 1 && currentStreakState.currentStreak > 1) {
+            // Streak was reset
+            toast.info('New streak started! Keep it going.');
+          }
+        }
+      } catch (error) {
+        console.error('Failed to update streak:', error);
+        // Non-blocking error - continue with session completion
       }
     } catch (error) {
       console.error('Failed to update session in Dexie:', error);

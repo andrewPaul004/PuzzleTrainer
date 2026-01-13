@@ -80,12 +80,13 @@ export function DashboardClient({
   );
 
   // Reactive gamification data from store
-  const { xp, level, currentStreak } = useGamificationStore();
+  const { xp, level, currentStreak, longestStreak } = useGamificationStore();
 
   // Use store values if available, otherwise use initial values
   const displayXP = xp || initialXP;
   const displayLevel = level || initialLevel;
   const displayStreak = currentStreak || initialStreak;
+  const displayLongestStreak = longestStreak || initialStreak; // Use initialStreak as fallback
 
   // Calculate XP to next level (level * 100 per architecture)
   const xpToNextLevel = (displayLevel + 1) * 100;
@@ -175,7 +176,14 @@ export function DashboardClient({
           >
             Welcome back, {userName}! Level {displayLevel}
           </h1>
-          <StreakDisplay currentStreak={displayStreak} />
+          {/* Desktop: Streak in header */}
+          <div className="hidden md:block">
+            <StreakDisplay
+              currentStreak={displayStreak}
+              longestStreak={displayLongestStreak}
+              size="md"
+            />
+          </div>
         </div>
 
         <XPBar
@@ -183,6 +191,17 @@ export function DashboardClient({
           xpToNextLevel={xpToNextLevel}
           currentLevel={displayLevel}
         />
+      </div>
+
+      {/* Mobile: Streak in quick stats */}
+      <div className="block md:hidden mb-4">
+        <div className="bg-card rounded-lg border border-border p-4">
+          <StreakDisplay
+            currentStreak={displayStreak}
+            longestStreak={displayLongestStreak}
+            size="md"
+          />
+        </div>
       </div>
 
       {/* Quick Stats */}
