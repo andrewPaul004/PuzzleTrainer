@@ -57,7 +57,7 @@ describe('trend-data utilities', () => {
           moduleId: 'pattern-recognition',
           score: 75,
           xpEarned: 30,
-          completedAt: sessionDate.toISOString(),
+          completedAt: sessionDate,
           durationMs: 120000,
         });
 
@@ -68,7 +68,7 @@ describe('trend-data utilities', () => {
           moduleId: 'pattern-recognition',
           score: 75,
           xpEarned: 30,
-          completedAt: addDays(sessionDate, 0.1).toISOString(), // Same day, slightly later
+          completedAt: addDays(sessionDate, 0.1), // Same day, slightly later
           durationMs: 120000,
         });
       }
@@ -111,7 +111,7 @@ describe('trend-data utilities', () => {
           moduleId: 'pattern-recognition',
           score: 80,
           xpEarned: 40,
-          completedAt: subDays(now, 29 - day).toISOString(),
+          completedAt: subDays(now, 29 - day),
           durationMs: 120000,
         });
       }
@@ -146,7 +146,7 @@ describe('trend-data utilities', () => {
           moduleId: 'color-discrimination',
           score: 70,
           xpEarned: 35,
-          completedAt: subDays(now, 89 - day * 1.8).toISOString(),
+          completedAt: subDays(now, 89 - day * 1.8),
           durationMs: 120000,
         });
       }
@@ -176,7 +176,7 @@ describe('trend-data utilities', () => {
           moduleId: 'pattern-recognition',
           score: 80,
           xpEarned: 40,
-          completedAt: new Date(today.setHours(9, 0, 0)).toISOString(),
+          completedAt: new Date(today.setHours(9, 0, 0)),
           durationMs: 60000,
         },
         {
@@ -186,7 +186,7 @@ describe('trend-data utilities', () => {
           moduleId: 'pattern-recognition',
           score: 90,
           xpEarned: 45,
-          completedAt: new Date(today.setHours(14, 0, 0)).toISOString(),
+          completedAt: new Date(today.setHours(14, 0, 0)),
           durationMs: 60000,
         },
         {
@@ -196,7 +196,7 @@ describe('trend-data utilities', () => {
           moduleId: 'pattern-recognition',
           score: 70,
           xpEarned: 35,
-          completedAt: new Date(today.setHours(20, 0, 0)).toISOString(),
+          completedAt: new Date(today.setHours(20, 0, 0)),
           durationMs: 60000,
         },
       ];
@@ -236,7 +236,7 @@ describe('trend-data utilities', () => {
         moduleId: 'mental-rotation',
         score: 85,
         xpEarned: 42,
-        completedAt: new Date().toISOString(),
+        completedAt: new Date(),
         durationMs: 120000,
       };
 
@@ -267,7 +267,7 @@ describe('trend-data utilities', () => {
           moduleId: 'pattern-recognition',
           score: 70 + i * 5, // Scores: 70, 75, 80, 85, 90, 95, 100, 105 (capped at 100)
           xpEarned: 35,
-          completedAt: subDays(now, 7 - i).toISOString(),
+          completedAt: subDays(now, 7 - i),
           durationMs: 120000,
         });
       }
@@ -303,7 +303,7 @@ describe('trend-data utilities', () => {
           moduleId: 'color-discrimination',
           score: 60 + day * 2,
           xpEarned: 30,
-          completedAt: subDays(now, 59 - day * 3).toISOString(),
+          completedAt: subDays(now, 59 - day * 3),
           durationMs: 120000,
         });
       }
@@ -334,7 +334,7 @@ describe('trend-data utilities', () => {
         moduleId: 'pattern-recognition',
         score: 80,
         xpEarned: 40,
-        completedAt: new Date().toISOString(),
+        completedAt: new Date(),
         durationMs: 120000,
       };
 
@@ -358,7 +358,7 @@ describe('trend-data utilities', () => {
           moduleId: 'mental-rotation',
           score: 70,
           xpEarned: 35,
-          completedAt: new Date(today.setHours(9, 0, 0)).toISOString(),
+          completedAt: new Date(today.setHours(9, 0, 0)),
           durationMs: 60000,
         },
         {
@@ -368,7 +368,7 @@ describe('trend-data utilities', () => {
           moduleId: 'mental-rotation',
           score: 80,
           xpEarned: 40,
-          completedAt: new Date(today.setHours(14, 0, 0)).toISOString(),
+          completedAt: new Date(today.setHours(14, 0, 0)),
           durationMs: 60000,
         },
         {
@@ -378,7 +378,7 @@ describe('trend-data utilities', () => {
           moduleId: 'mental-rotation',
           score: 90,
           xpEarned: 45,
-          completedAt: new Date(today.setHours(20, 0, 0)).toISOString(),
+          completedAt: new Date(today.setHours(20, 0, 0)),
           durationMs: 60000,
         },
       ];
@@ -461,7 +461,7 @@ describe('trend-data utilities', () => {
           moduleId: 'pattern-recognition',
           score: 80,
           xpEarned: 40,
-          completedAt: new Date(today.setHours(9, 0, 0)).toISOString(),
+          completedAt: new Date(today.setHours(9, 0, 0)),
           durationMs: 60000,
         },
         {
@@ -471,7 +471,7 @@ describe('trend-data utilities', () => {
           moduleId: 'color-discrimination',
           score: 90,
           xpEarned: 45,
-          completedAt: new Date(today.setHours(14, 0, 0)).toISOString(),
+          completedAt: new Date(today.setHours(14, 0, 0)),
           durationMs: 60000,
         },
         {
@@ -481,7 +481,7 @@ describe('trend-data utilities', () => {
           moduleId: 'mental-rotation',
           score: 70,
           xpEarned: 35,
-          completedAt: new Date(today.setHours(20, 0, 0)).toISOString(),
+          completedAt: new Date(today.setHours(20, 0, 0)),
           durationMs: 60000,
         },
       ];
@@ -506,7 +506,7 @@ describe('trend-data utilities', () => {
           moduleId: 'pattern-recognition',
           score: 80,
           xpEarned: 40,
-          completedAt: new Date('2025-01-13T10:00:00').toISOString(),
+          completedAt: new Date('2025-01-13T10:00:00'),
           durationMs: 60000,
         },
         {
@@ -516,7 +516,7 @@ describe('trend-data utilities', () => {
           moduleId: 'color-discrimination',
           score: 90,
           xpEarned: 45,
-          completedAt: new Date('2025-01-14T10:00:00').toISOString(),
+          completedAt: new Date('2025-01-14T10:00:00'),
           durationMs: 60000,
         },
         {
@@ -526,7 +526,7 @@ describe('trend-data utilities', () => {
           moduleId: 'mental-rotation',
           score: 70,
           xpEarned: 35,
-          completedAt: new Date('2025-01-15T10:00:00').toISOString(),
+          completedAt: new Date('2025-01-15T10:00:00'),
           durationMs: 60000,
         },
       ];
@@ -564,7 +564,7 @@ describe('trend-data utilities', () => {
           moduleId: 'pattern-recognition',
           score: 85,
           xpEarned: 42,
-          completedAt: new Date('2025-01-15T10:00:00').toISOString(),
+          completedAt: new Date('2025-01-15T10:00:00'),
           durationMs: 120000,
         },
       ];
