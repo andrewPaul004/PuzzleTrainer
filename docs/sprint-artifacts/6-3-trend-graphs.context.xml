@@ -1,0 +1,448 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>6</epicId>
+    <storyId>3</storyId>
+    <title>Trend Graphs</title>
+    <status>ready-for-dev</status>
+    <generatedAt>2026-01-13T00:00:00Z</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/6-3-trend-graphs.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user</asA>
+    <iWant>to see graphs of my progress over time</iWant>
+    <soThat>I can visualize my improvement</soThat>
+    <tasks>
+      <task n="1">Install Recharts Library (AC: all)</task>
+      <task n="2">Create Trend Data Utility (AC: #1, #2, #3)</task>
+      <task n="3">Create Trend Line Calculation Utility (AC: #5)</task>
+      <task n="4">Create TrendGraph Component (AC: all)</task>
+      <task n="5">Create Custom Tooltip Component (AC: #4)</task>
+      <task n="6">Create Time Range Selector Component (AC: #3)</task>
+      <task n="7">Create Skill Selector Component (AC: #2)</task>
+      <task n="8">Integrate Trend Graphs into Progress Page (AC: all)</task>
+      <task n="9">Create Graph Loading Skeleton (AC: all)</task>
+      <task n="10">Styling and Responsive Layout (AC: all)</task>
+      <task n="11">Unit Tests for Trend Data Utility (AC: #1, #2, #3) @P1</task>
+      <task n="12">Unit Tests for Trend Line Utility (AC: #5) @P1</task>
+      <task n="13">Component Tests for TrendGraph (AC: all) @P1</task>
+      <task n="14">E2E Tests for Trend Graphs (AC: all) @P0</task>
+      <task n="15">Accessibility and UX Polish (AC: all)</task>
+      <task n="16">Performance Optimization (AC: all)</task>
+      <task n="17">Documentation and Dev Notes</task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC-6.3.1" status="pending">
+      <name>Overall XP growth chart displays line graph over time</name>
+      <details>
+        <requirement>Line chart showing cumulative XP earned over time</requirement>
+        <requirement>X-axis: dates (formatted based on time range selected)</requirement>
+        <requirement>Y-axis: cumulative XP earned</requirement>
+        <requirement>Each session = data point on the line</requirement>
+        <requirement>Cumulative XP increases with each session chronologically</requirement>
+        <requirement>Smooth line (monotone curve) connecting data points</requirement>
+      </details>
+    </criterion>
+
+    <criterion id="AC-6.3.2" status="pending">
+      <name>Per-skill progress charts with skill selector</name>
+      <details>
+        <requirement>Dropdown skill selector with "Overall XP" (default) + all 4 MVP skills</requirement>
+        <requirement>Chart title reflects selected skill (e.g., "Pattern Recognition Progress")</requirement>
+        <requirement>X-axis: session dates</requirement>
+        <requirement>Y-axis: session scores (0-100%)</requirement>
+        <requirement>Data points for each session of that skill</requirement>
+        <requirement>Line connecting session scores chronologically</requirement>
+        <requirement>Chart updates immediately when skill selection changes</requirement>
+      </details>
+    </criterion>
+
+    <criterion id="AC-6.3.3" status="pending">
+      <name>Time range selector filters graph data</name>
+      <details>
+        <requirement>Time range options: Week (7 days), Month (30 days), All Time</requirement>
+        <requirement>Week: X-axis shows day names (Mon, Tue, Wed...)</requirement>
+        <requirement>Month: X-axis shows dates (Jan 1, Jan 8, Jan 15...)</requirement>
+        <requirement>All Time: X-axis shows months (Jan, Feb, Mar...)</requirement>
+        <requirement>Time range persists when switching between Overall/Skill views</requirement>
+      </details>
+    </criterion>
+
+    <criterion id="AC-6.3.4" status="pending">
+      <name>Interactive hover tooltips show session details</name>
+      <details>
+        <requirement>For Overall XP: Date, XP earned that session, cumulative XP</requirement>
+        <requirement>For Skill chart: Date, module name, score (%), duration</requirement>
+        <requirement>Tooltip follows cursor as user hovers over different points</requirement>
+        <requirement>Keyboard accessible (focus on data point with Tab key)</requirement>
+        <requirement>High contrast colors (WCAG AA)</requirement>
+      </details>
+    </criterion>
+
+    <criterion id="AC-6.3.5" status="pending">
+      <name>Trend line shows direction of improvement</name>
+      <details>
+        <requirement>Requires at least 3 sessions for a skill</requirement>
+        <requirement>Dashed trend line overlaid on graph</requirement>
+        <requirement>Linear regression (best fit line) calculation</requirement>
+        <requirement>Positive slope if improving, negative slope if declining</requirement>
+        <requirement>Visually distinct (gray dashed line vs colored solid line)</requirement>
+        <requirement>NOT shown for Overall XP chart (cumulative only increases)</requirement>
+      </details>
+    </criterion>
+
+    <criterion id="AC-6.3.6" status="pending">
+      <name>Empty state for skills with no data</name>
+      <details>
+        <requirement>Empty state message: "No training data yet for [Skill Name]"</requirement>
+        <requirement>"Start Training" button linking to /train/{moduleId}</requirement>
+        <requirement>No chart axes or grid displayed (clean empty state)</requirement>
+        <requirement>Empty state has icon (chart icon grayed out)</requirement>
+      </details>
+    </criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture Overview</title>
+        <section>Project Structure (lines 55-214)</section>
+        <snippet>Next.js 15 App Router, Tailwind CSS, shadcn/ui components (Card, Progress, Tabs), Dexie.js for local IndexedDB, Zustand for state, Recharts for charts</snippet>
+      </doc>
+
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-6.md</path>
+        <title>Epic 6 Technical Specification</title>
+        <section>Overview &amp; Trend Graphs (lines 1-692)</section>
+        <snippet>Epic 6 delivers progress tracking dashboard. Story 6.3 implements trend graphs with interactive line charts, time range selectors, trend lines using linear regression, and custom tooltips. All data from Dexie offline-first.</snippet>
+      </doc>
+
+      <doc>
+        <path>docs/ux-design-specification.md</path>
+        <title>UX Design System</title>
+        <section>Color System &amp; Theme</section>
+        <snippet>Primary color: #8b5cf6 (violet), Muted: #94a3b8, Dark mode default, Typography: Inter sans-serif, Responsive breakpoints for mobile/tablet/desktop</snippet>
+      </doc>
+
+      <doc>
+        <path>docs/sprint-artifacts/6-2-skill-progress-cards.md</path>
+        <title>Story 6.2: Skill Progress Cards (Prerequisite)</title>
+        <section>Implementation Patterns &amp; Learnings</section>
+        <snippet>Established useLiveQuery reactive pattern, loading skeletons (SkillProgressCardSkeleton), React.memo optimization, Dexie query patterns, useMemo for expensive calculations. Story 6.3 reuses these patterns.</snippet>
+      </doc>
+
+      <doc>
+        <path>docs/sprint-artifacts/epics.md</path>
+        <title>Epic Breakdown</title>
+        <section>Story 6.3 Requirements (lines 1506-1535)</section>
+        <snippet>User story: "As a user, I want to see graphs of my progress over time, so that I can visualize my improvement." Acceptance criteria cover overall XP charts, skill-specific progress, time range filtering, interactive tooltips, trend lines, and empty states.</snippet>
+      </doc>
+    </docs>
+
+    <code>
+      <artifact>
+        <path>src/lib/utils/skill-progress.ts</path>
+        <kind>utility</kind>
+        <symbol>getAllSkillProgress, getSkillProgressWithTrend</symbol>
+        <reason>REUSE: Pattern for querying Dexie skill data with useLiveQuery. Story 6.3 follows same pattern for trend data queries.</reason>
+      </artifact>
+
+      <artifact>
+        <path>src/lib/utils/dashboard-stats.ts</path>
+        <kind>utility</kind>
+        <symbol>getDashboardStats</symbol>
+        <reason>REFERENCE: Shows how to aggregate session data from Dexie. Story 6.3 extends with time range filtering for trend data.</reason>
+      </artifact>
+
+      <artifact>
+        <path>src/components/assessment/trend-chart.tsx</path>
+        <kind>component</kind>
+        <symbol>TrendChart, CustomTooltip</symbol>
+        <reason>REFERENCE: Existing Recharts implementation for assessment history. Provides LineChart pattern, custom tooltip, legend click handling. Story 6.3 adapts for training session trends.</reason>
+      </artifact>
+
+      <artifact>
+        <path>src/app/(main)/progress/client.tsx</path>
+        <kind>page</kind>
+        <symbol>ProgressClient</symbol>
+        <lines>1-166</lines>
+        <reason>MODIFY: Will add "Graphs" tab alongside existing "Skills" and "History" tabs. Integrate TrendGraph, TimeRangeSelector, SkillSelector components.</reason>
+      </artifact>
+
+      <artifact>
+        <path>src/components/progress/skill-progress-card.tsx</path>
+        <kind>component</kind>
+        <symbol>SkillProgressCard</symbol>
+        <reason>REFERENCE: React.memo pattern, Card styling, skill icon + name display. Story 6.3 reuses similar styling approach for skill selector.</reason>
+      </artifact>
+
+      <artifact>
+        <path>src/lib/db/schema.ts</path>
+        <kind>types</kind>
+        <symbol>Session, SkillProgress</symbol>
+        <lines>29-114</lines>
+        <reason>REFERENCE: Session entity defines completedAt, score, xpEarned, skillId. Story 6.3 queries from sessions table for trend data.</reason>
+      </artifact>
+
+      <artifact>
+        <path>src/lib/constants/skills.ts</path>
+        <kind>constants</kind>
+        <symbol>SKILLS, getSkillById, getAvailableSkills</symbol>
+        <lines>76-324</lines>
+        <reason>REFERENCE: 4 MVP skills (pattern-recognition, color-discrimination, mental-rotation, visual-search). Story 6.3 skill selector displays these 4 + "Overall XP" option.</reason>
+      </artifact>
+
+      <artifact>
+        <path>src/components/ui/card.tsx</path>
+        <kind>component</kind>
+        <symbol>Card, CardContent, CardHeader, CardTitle</symbol>
+        <reason>REUSE: shadcn/ui Card component for tooltip, empty state, and graph container.</reason>
+      </artifact>
+
+      <artifact>
+        <path>src/components/ui/select.tsx</path>
+        <kind>component</kind>
+        <symbol>Select, SelectTrigger, SelectValue, SelectContent, SelectItem</symbol>
+        <reason>REUSE: shadcn/ui dropdown for skill selector component.</reason>
+      </artifact>
+
+      <artifact>
+        <path>src/components/ui/toggle-group.tsx</path>
+        <kind>component</kind>
+        <symbol>ToggleGroup, ToggleGroupItem</symbol>
+        <reason>REUSE: shadcn/ui toggle group for time range selector (Week/Month/All Time).</reason>
+      </artifact>
+    </code>
+
+    <dependencies>
+      <dep name="recharts" version="^3.6.0" kind="npm">Chart library (already installed). Provides LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend components.</dep>
+      <dep name="date-fns" version="^4.1.0" kind="npm">Date formatting and manipulation. Used for time range filtering (subDays, subMonths, format).</dep>
+      <dep name="dexie" version="4.x" kind="npm">IndexedDB wrapper. useLiveQuery hook for reactive session queries.</dep>
+      <dep name="zustand" version="5.x" kind="npm">State management. useUserStore for userId context.</dep>
+      <dep name="react" version="19.x" kind="npm">React framework. useMemo, useState, React.memo for optimization.</dep>
+      <dep name="next" version="15.x" kind="npm">Next.js framework with App Router.</dep>
+      <dep name="tailwind-css" version="4.x" kind="npm">Utility CSS for styling components.</dep>
+      <dep name="lucide-react" version="latest" kind="npm">Icons for skill selector and empty state.</dep>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>
+      <category>TypeScript</category>
+      <text>Strict mode enabled. All types must be explicit. No 'any' types without justification.</text>
+    </constraint>
+
+    <constraint>
+      <category>Architecture Pattern</category>
+      <text>Follow offline-first pattern: All data reads from Dexie (IndexedDB), no blocking Supabase calls on client.</text>
+    </constraint>
+
+    <constraint>
+      <category>Component Pattern</category>
+      <text>Use React Server Components by default. Add 'use client' only for interactive components (TrendGraph, SkillSelector, TimeRangeSelector).</text>
+    </constraint>
+
+    <constraint>
+      <category>Styling</category>
+      <text>Use Tailwind utility classes. Color system: primary=--color-primary (#8b5cf6), muted=--color-muted-foreground (#94a3b8). Dark mode enabled by default.</text>
+    </constraint>
+
+    <constraint>
+      <category>Performance</category>
+      <text>React.memo required for TrendGraph and TrendGraphTooltip (prevent unnecessary re-renders). useMemo for expensive calculations (trend line, data aggregation). Debounce time range/skill selector changes (150ms).</text>
+    </constraint>
+
+    <constraint>
+      <category>Accessibility</category>
+      <text>WCAG AA compliance required. ARIA labels on all interactive elements, keyboard navigation (Tab, Arrow keys), focus indicators (2px ring), color contrast 4.5:1.</text>
+    </constraint>
+
+    <constraint>
+      <category>Testing</category>
+      <text>Unit tests required BEFORE marking tasks complete (fake-indexeddb for Dexie mocking). E2E tests cover P0 (critical) and P1 (high) scenarios. Test files must exist and pass: npm run test.</text>
+    </constraint>
+
+    <constraint>
+      <category>Build</category>
+      <text>Production build must succeed: npm run build. TypeScript strict mode must pass: npm run type-check. All tests must pass: npm run test (unit), npm run test:e2e (Playwright).</text>
+    </constraint>
+
+    <constraint>
+      <category>Data Model</category>
+      <text>Session entity from Dexie contains: id, userId, moduleId, skillId, completedAt (Date), score (0-100), xpEarned (number), durationMs (number). Query with useLiveQuery for reactivity.</text>
+    </constraint>
+
+    <constraint>
+      <category>Existing Code</category>
+      <text>Dexie DB instance at src/lib/db/index.ts. Skills constants at src/lib/constants/skills.ts (4 MVP skills: pattern-recognition, color-discrimination, mental-rotation, visual-search). DO NOT modify schema or skill definitions.</text>
+    </constraint>
+
+    <constraint>
+      <category>Library Compatibility</category>
+      <text>Recharts already installed (v3.6.0). Compatible with React 19. LineChart type="monotone" for smooth curves. ResponsiveContainer for responsive sizing. Custom Tooltip component required for detailed data display.</text>
+    </constraint>
+
+    <constraint>
+      <category>File Location</category>
+      <text>Create utilities in src/lib/utils/ (trend-data.ts, trend-line.ts). Components in src/components/shared/ (trend-graph.tsx, trend-graph-tooltip.tsx, trend-graph-skeleton.tsx) and src/components/progress/ (skill-selector.tsx, time-range-selector.tsx). Tests in tests/unit/utils/, tests/component/shared/, tests/e2e/.</text>
+    </constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>TimeRange</name>
+      <kind>TypeScript type</kind>
+      <signature>type TimeRange = 'week' | 'month' | 'all';</signature>
+      <path>src/lib/utils/trend-data.ts</path>
+      <details>Enum for time range filtering. 'week'=last 7 days, 'month'=last 30 days, 'all'=all sessions.</details>
+    </interface>
+
+    <interface>
+      <name>GraphDataPoint</name>
+      <kind>TypeScript interface</kind>
+      <signature>
+interface GraphDataPoint {
+  date: string; // ISO date YYYY-MM-DD
+  dateLabel: string; // Formatted label for X-axis
+  value: number; // XP or score depending on graph type
+  sessionId?: string; // For tooltip lookup
+  sessionCount?: number; // For Overall XP (multiple sessions per day)
+  trendValue?: number; // Linear regression value (optional)
+}
+      </signature>
+      <path>src/lib/utils/trend-data.ts</path>
+      <details>Data point structure for chart rendering. Used by Recharts LineChart component.</details>
+    </interface>
+
+    <interface>
+      <name>TrendGraphProps</name>
+      <kind>React Component Props</kind>
+      <signature>
+interface TrendGraphProps {
+  data: GraphDataPoint[];
+  type: 'xp' | 'score';
+  title: string;
+  showTrendLine?: boolean;
+  height?: number;
+  emptyStateMessage?: string;
+  onEmptyStateCTA?: () => void;
+}
+      </signature>
+      <path>src/components/shared/trend-graph.tsx</path>
+      <details>Props for TrendGraph component. data: array of GraphDataPoint from trend-data utility. type: 'xp' for overall chart, 'score' for skill-specific. showTrendLine: false for XP (cumulative), true for skill charts.</details>
+    </interface>
+
+    <interface>
+      <name>TrendGraphTooltipProps</name>
+      <kind>React Component Props</kind>
+      <signature>
+interface TrendGraphTooltipProps {
+  active?: boolean;
+  payload?: any[];
+  label?: string;
+  type: 'xp' | 'score';
+  sessions: Session[];
+}
+      </signature>
+      <path>src/components/shared/trend-graph-tooltip.tsx</path>
+      <details>Custom Recharts tooltip component props. active: true when tooltip visible. payload: array of data values from chart. sessions: for lookup of session details in tooltip.</details>
+    </interface>
+
+    <interface>
+      <name>getOverallXPGraphData</name>
+      <kind>Async Function</kind>
+      <signature>export async function getOverallXPGraphData(userId: string, timeRange: TimeRange): Promise<GraphDataPoint[]></signature>
+      <path>src/lib/utils/trend-data.ts</path>
+      <details>Query sessions for user, filter by time range, calculate cumulative XP, group by day, return array of GraphDataPoint with dateLabel formatted per timeRange.</details>
+    </interface>
+
+    <interface>
+      <name>getSkillGraphData</name>
+      <kind>Async Function</kind>
+      <signature>export async function getSkillGraphData(userId: string, skillId: string, timeRange: TimeRange): Promise<GraphDataPoint[]></signature>
+      <path>src/lib/utils/trend-data.ts</path>
+      <details>Query sessions for user + skillId, filter by time range, map each session to GraphDataPoint (value = session.score), return array of data points (one per session).</details>
+    </interface>
+
+    <interface>
+      <name>calculateTrendLine</name>
+      <kind>Function</kind>
+      <signature>export function calculateTrendLine(dataPoints: GraphDataPoint[]): GraphDataPoint[]</signature>
+      <path>src/lib/utils/trend-line.ts</path>
+      <details>Linear regression calculation. Input: GraphDataPoint array. Output: Same array with trendValue property added. Requires >= 3 data points for meaningful trend.</details>
+    </interface>
+
+    <interface>
+      <name>linearRegression</name>
+      <kind>Function</kind>
+      <signature>export function linearRegression(xValues: number[], yValues: number[]): { slope: number; intercept: number }</signature>
+      <path>src/lib/utils/trend-line.ts</path>
+      <details>Pure function implementing linear regression. Returns {slope, intercept} for y=mx+b equation. Used by calculateTrendLine.</details>
+    </interface>
+
+    <interface>
+      <name>SkillSelectorProps</name>
+      <kind>React Component Props</kind>
+      <signature>
+interface SkillSelectorProps {
+  selectedSkillId: string | null;
+  onChange: (skillId: string | null) => void;
+  skills?: Skill[];
+}
+      </signature>
+      <path>src/components/progress/skill-selector.tsx</path>
+      <details>Dropdown for selecting skill. null = Overall XP. onChange callback fires when selection changes.</details>
+    </interface>
+
+    <interface>
+      <name>TimeRangeSelectorProps</name>
+      <kind>React Component Props</kind>
+      <signature>
+interface TimeRangeSelectorProps {
+  value: TimeRange;
+  onChange: (timeRange: TimeRange) => void;
+}
+      </signature>
+      <path>src/components/progress/time-range-selector.tsx</path>
+      <details>ToggleGroup for selecting time range. value: 'week' | 'month' | 'all'. onChange fires immediately on selection.</details>
+    </interface>
+
+    <interface>
+      <name>useLiveQuery</name>
+      <kind>React Hook</kind>
+      <signature>const graphData = useLiveQuery(() => queryFunction, [dependencies]): T | undefined</signature>
+      <path>dexie-react-hooks</path>
+      <details>Reactive hook from Dexie. Returns undefined while loading, then data array. Subscribes to database changes and re-fetches on dependency change.</details>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Unit tests (Vitest) for pure functions: trend-data.ts queries, trend-line.ts calculations. Component tests (Vitest + React Testing Library) for TrendGraph, SkillSelector, TimeRangeSelector rendering. E2E tests (Playwright) for full user workflows: skill selection, time range filtering, hover tooltips, empty state navigation. Mock Dexie with fake-indexeddb for unit/component tests. Use P0/P1 priorities for E2E tests (critical + high only required to pass before deploy).
+    </standards>
+
+    <locations>
+      tests/unit/utils/trend-data.test.ts
+      tests/unit/utils/trend-line.test.ts
+      tests/component/shared/trend-graph.test.tsx
+      tests/e2e/6-3-trend-graphs.spec.ts
+    </locations>
+
+    <ideas>
+      [P0] Trend graph displays on progress page with Overall XP selected by default (AC-6.3.1, AC-6.3.2)
+      [P0] Skill selector changes graph to skill-specific view with updated title and data (AC-6.3.2)
+      [P1] Time range selector filters data: Week shows 7 days, Month shows 30 days, All Time shows all (AC-6.3.3)
+      [P1] Hover tooltip displays session details: date, XP/score, cumulative XP/duration (AC-6.3.4)
+      [P1] Empty state appears for skills with no training data, "Start Training" button navigates to training (AC-6.3.6)
+      [P1] Linear regression trend line appears for skill charts, not for overall XP (AC-6.3.5)
+      [P2] Trend line shows positive slope for improving performance, negative slope for declining (AC-6.3.5)
+      [P2] Graph responsive: 250px mobile, 300px tablet, 350px desktop (AC: all)
+      [P2] Keyboard navigation: Tab to controls, Arrow keys in dropdowns, focus visible on data points (AC: all)
+    </ideas>
+  </tests>
+</story-context>
