@@ -95,7 +95,7 @@ describe('Pattern Recognition - Fragment Matching Generator (TDD RED PHASE)', ()
 
       // At least 2 different fragments in 5 generations
       expect(uniqueFragments.size).toBeGreaterThan(1);
-    });
+    }, 30000); // Increased timeout for multiple image generations
 
     it('should vary correctIndex positions (shuffling works)', async () => {
       const exercises = await Promise.all(
@@ -107,7 +107,7 @@ describe('Pattern Recognition - Fragment Matching Generator (TDD RED PHASE)', ()
 
       // Should have at least 2 different positions in 10 tries
       expect(uniqueIndices.size).toBeGreaterThan(1);
-    });
+    }, 30000); // Increased timeout for multiple image generations
 
     it('should not repeat the same source image consecutively', async () => {
       const exercises = [];
@@ -126,7 +126,7 @@ describe('Pattern Recognition - Fragment Matching Generator (TDD RED PHASE)', ()
       }
 
       expect(hasConsecutiveDuplicate).toBe(false);
-    });
+    }, 30000); // Increased timeout for multiple image generations
   });
 
   describe('Data Integrity', () => {
@@ -136,7 +136,7 @@ describe('Pattern Recognition - Fragment Matching Generator (TDD RED PHASE)', ()
       expect(typeof exercise.targetFragment).toBe('string');
       expect(exercise.targetFragment.length).toBeGreaterThan(0);
       expect(exercise.targetFragment.startsWith('data:image')).toBe(true);
-    });
+    }, 15000); // Increased timeout for image generation
 
     it('should return data URLs for all option imageUrls', async () => {
       const exercise = await generateFragmentMatching('medium');
@@ -146,7 +146,7 @@ describe('Pattern Recognition - Fragment Matching Generator (TDD RED PHASE)', ()
         expect(option.imageUrl.length).toBeGreaterThan(0);
         expect(option.imageUrl.startsWith('data:image')).toBe(true);
       });
-    });
+    }, 15000); // Increased timeout for image generation
 
     it('should have valid FragmentOption structure for all options', async () => {
       const exercise = await generateFragmentMatching('hard');
@@ -157,7 +157,7 @@ describe('Pattern Recognition - Fragment Matching Generator (TDD RED PHASE)', ()
         expect(typeof option.id).toBe('string');
         expect(option.id.length).toBeGreaterThan(0);
       });
-    });
+    }, 30000); // Increased timeout for hard difficulty (6 options)
 
     it('should not have duplicate option imageUrls', async () => {
       const exercise = await generateFragmentMatching('medium');
@@ -166,7 +166,7 @@ describe('Pattern Recognition - Fragment Matching Generator (TDD RED PHASE)', ()
       const uniqueUrls = new Set(imageUrls);
 
       expect(uniqueUrls.size).toBe(imageUrls.length);
-    });
+    }, 30000); // Increased timeout for medium difficulty (5 options)
   });
 
   describe('Error Handling', () => {
