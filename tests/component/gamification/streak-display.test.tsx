@@ -166,7 +166,8 @@ describe('StreakDisplay Component', () => {
 
       // THEN: ARIA label describes streak
       const streakDisplay = screen.getByTestId('streak-display');
-      expect(streakDisplay).toHaveAttribute('aria-label', /Training streak:.*10.*days/i);
+      const ariaLabel = streakDisplay.getAttribute('aria-label');
+      expect(ariaLabel).toBe('Training streak: 10 days');
     });
 
     it('should have ARIA label for empty state', () => {
@@ -175,7 +176,8 @@ describe('StreakDisplay Component', () => {
 
       // THEN: ARIA label describes empty state
       const streakDisplay = screen.getByTestId('streak-display');
-      expect(streakDisplay).toHaveAttribute('aria-label', /Training streak:.*0/i);
+      const ariaLabel = streakDisplay.getAttribute('aria-label');
+      expect(ariaLabel).toBe('Training streak: 0 days');
     });
 
     it('should have proper role for tooltip', async () => {

@@ -273,10 +273,10 @@ export async function updateStreakOnSessionComplete(
  * If days === 0 or 1, streak continues (maintain current value).
  *
  * @param currentState - Current streak state from gamificationStore
- * @param timezone - IANA timezone
+ * @param timezone - IANA timezone (defaults to user's system timezone)
  * @returns Updated streak state (may have broken streak)
  *
- * @example
+ * @example Basic usage - Check streak on app initialization
  * ```ts
  * const store = useGamificationStore.getState();
  * const currentState = {
@@ -289,6 +289,80 @@ export async function updateStreakOnSessionComplete(
  * if (newState.currentStreak === 0 && currentState.currentStreak > 0) {
  *   toast.info(`Your ${currentState.currentStreak} day streak has ended. Start a new one today!`);
  * }
+ * ```
+ *
+ * @example Edge Case: Same day training (no change)
+ * ```ts
+ * // User trained earlier today, opens app again same day
+ * const state = {
+ *   currentStreak: 5,
+ *   longestStreak: 10,
+ *   lastTrainingDate: new Date('2026-01-13T09:00:00'), // This morning
+ * };
+ * const result = recalculateStreakOnLoad(state, 'America/New_York');
+ * // result.currentStreak === 5 (unchanged, same calendar day)
+ * ```
+ *
+ * @example Edge Case: Next day (streak continues)
+ * ```ts
+ * // User trained yesterday, opens app today (consecutive days)
+ * const state = {
+ *   currentStreak: 7,
+ *   longestStreak: 15,
+ *   lastTrainingDate: new Date('2026-01-12T23:00:00'), // Yesterday
+ * };
+ * const result = recalculateStreakOnLoad(state, 'America/New_York');
+ * // result.currentStreak === 7 (streak continues, will increment on next session)
+ * ```
+ *
+ * @example Edge Case: Missed a day (streak broken)
+ * ```ts
+ * // User trained 2+ days ago, streak is broken
+ * const state = {
+ *   currentStreak: 30,
+ *   longestStreak: 30,
+ *   lastTrainingDate: new Date('2026-01-10T12:00:00'), // 3 days ago
+ * };
+ * const result = recalculateStreakOnLoad(state, 'America/New_York');
+ * // result.currentStreak === 0 (broken)
+ * // result.longestStreak === 30 (preserved)
+ * ```
+ *
+ * @example Edge Case: DST transition
+ * ```ts
+ * // User trained at 1:00 AM on DST spring-forward day (clock jumped to 3:00 AM)
+ * const state = {
+ *   currentStreak: 10,
+ *   longestStreak: 20,
+ *   lastTrainingDate: new Date('2026-03-08T01:00:00-05:00'), // Before DST
+ * };
+ * // App loads next day after DST transition
+ * const result = recalculateStreakOnLoad(state, 'America/New_York');
+ * // result.currentStreak === 10 (DST handled correctly, uses calendar days not hours)
+ * ```
+ *
+ * @example Edge Case: Midnight boundary
+ * ```ts
+ * // User trained at 11:59 PM, app loads at 12:01 AM (next calendar day)
+ * const state = {
+ *   currentStreak: 5,
+ *   longestStreak: 8,
+ *   lastTrainingDate: new Date('2026-01-12T23:59:00'), // 11:59 PM yesterday
+ * };
+ * const result = recalculateStreakOnLoad(state, 'America/New_York');
+ * // result.currentStreak === 5 (different calendar days but consecutive, streak continues)
+ * ```
+ *
+ * @example Edge Case: No training history
+ * ```ts
+ * // New user or user who never trained
+ * const state = {
+ *   currentStreak: 0,
+ *   longestStreak: 0,
+ *   lastTrainingDate: null,
+ * };
+ * const result = recalculateStreakOnLoad(state);
+ * // result === state (no change, nothing to recalculate)
  * ```
  */
 export function recalculateStreakOnLoad(

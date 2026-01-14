@@ -154,7 +154,12 @@ export const StreakDisplay = React.memo<StreakDisplayProps>(function StreakDispl
   // Render empty state
   if (currentStreak === 0) {
     return (
-      <div data-testid={testId} className={`flex items-center ${styles.gap}`}>
+      <div
+        data-testid={testId}
+        className={`flex items-center ${styles.gap}`}
+        aria-label="Training streak: 0 days"
+        role="status"
+      >
         <span
           className={`${styles.icon} ${flameConfig.color}`}
           role="img"
@@ -219,7 +224,7 @@ export const StreakDisplay = React.memo<StreakDisplayProps>(function StreakDispl
               </span>
             )}
             <div>
-              <div className={`${styles.number}`}>
+              <div className={`${styles.number}`} data-testid="streak-days">
                 {currentStreak} {currentStreak === 1 ? 'day' : 'days'}
               </div>
               {showLongest && (
