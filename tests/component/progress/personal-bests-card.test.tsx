@@ -18,21 +18,21 @@ describe('PersonalBestsCard Component', () => {
       userId: 'user-1',
       moduleId: 'pattern-recognition',
       moduleName: 'Pattern Recognition',
-      bestScore: 95,
+      bestScore: 95, // >=90: text-success (green)
       achievedAt: new Date('2026-01-10T12:00:00Z'),
     },
     {
       userId: 'user-1',
       moduleId: 'color-discrimination',
       moduleName: 'Color Discrimination',
-      bestScore: 88,
+      bestScore: 88, // 70-89: text-primary
       achievedAt: new Date('2026-01-09T15:30:00Z'),
     },
     {
       userId: 'user-1',
       moduleId: 'mental-rotation',
       moduleName: 'Mental Rotation',
-      bestScore: 72,
+      bestScore: 65, // 50-69: text-warning (changed from 72 to match test expectation)
       achievedAt: new Date('2026-01-08T10:00:00Z'),
     },
   ];
@@ -109,7 +109,7 @@ describe('PersonalBestsCard Component', () => {
       expect(screen.getByTestId('best-score-color-discrimination')).toHaveTextContent(
         '88%'
       );
-      expect(screen.getByTestId('best-score-mental-rotation')).toHaveTextContent('72%');
+      expect(screen.getByTestId('best-score-mental-rotation')).toHaveTextContent('65%');
     });
 
     it('[P0] should display achieved dates as relative time (AC-6.6.2)', () => {

@@ -54,6 +54,7 @@ export const TotalTrainingTimeCard = React.memo<TotalTrainingTimeCardProps>(
     size = 'md',
     testId = 'total-training-time-card',
   }) {
+    // CRITICAL: ALL hooks must be called before ANY conditional returns
     // Reactively query total training time from Dexie
     const totalTimeMs = useLiveQuery(async () => {
       const sessions = await db.sessions
@@ -62,6 +63,15 @@ export const TotalTrainingTimeCard = React.memo<TotalTrainingTimeCardProps>(
         .toArray();
 
       return sessions.reduce((sum: number, session) => sum + (session.durationMs || 0), 0);
+    }, [userId]);
+
+    // Calculate session count for additional context
+    const sessionCount = useLiveQuery(async () => {
+      const count = await db.sessions
+        .where('userId')
+        .equals(userId)
+        .count();
+      return count;
     }, [userId]);
 
     // Size variants
@@ -94,8 +104,8 @@ export const TotalTrainingTimeCard = React.memo<TotalTrainingTimeCardProps>(
 
     const styles = sizeStyles[size];
 
-    // Loading state
-    if (totalTimeMs === undefined) {
+    // Loading state - check BOTH queries before rendering
+    if (totalTimeMs === undefined || sessionCount === undefined) {
       return (
         <Card
           className={styles.padding}
@@ -116,15 +126,6 @@ export const TotalTrainingTimeCard = React.memo<TotalTrainingTimeCardProps>(
 
     // Format time
     const formattedTime = formatTrainingTime(totalTimeMs);
-
-    // Calculate session count for additional context
-    const sessionCount = useLiveQuery(async () => {
-      const count = await db.sessions
-        .where('userId')
-        .equals(userId)
-        .count();
-      return count;
-    }, [userId]);
 
     return (
       <Card
