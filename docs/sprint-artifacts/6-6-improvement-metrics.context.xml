@@ -1,0 +1,389 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id="6-6-improvement-metrics-context" v="1.0">
+  <metadata>
+    <epicId>6</epicId>
+    <storyId>6</storyId>
+    <title>Improvement Metrics</title>
+    <status>drafted</status>
+    <generatedAt>2026-01-13</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/6-6-improvement-metrics.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user</asA>
+    <iWant>to see specific improvement metrics</iWant>
+    <soThat>I can quantify my progress</soThat>
+    <tasks>
+      21 tasks total covering:
+      - Task 1: Improvement Metrics Utility (calculateImprovementMetrics function, 10 subtasks)
+      - Task 2: Personal Bests Utility (getPersonalBests, checkNewPersonalBest functions, 10 subtasks)
+      - Task 3: Total Training Time Utility (getTotalTrainingTime, formatTrainingTime functions, 10 subtasks)
+      - Task 4: ImprovementMetricsCard Component (display metrics with color coding, 11 subtasks)
+      - Task 5: PersonalBestsCard Component (display personal bests with badges, 10 subtasks)
+      - Task 6: TotalTrainingTimeCard Component (reactive time display, 8 subtasks)
+      - Task 7: Personal Best Celebration Logic (toast + confetti, 6 subtasks)
+      - Task 8: Integrate Personal Best Check into Session Completion (6 subtasks)
+      - Task 9: Integrate Improvement Metrics into Progress Page (8 subtasks)
+      - Task 10: Integrate Personal Bests into Progress Page (5 subtasks)
+      - Task 11: Integrate Total Training Time into Dashboard (4 subtasks)
+      - Task 12-14: Unit Tests for utilities (improvement-metrics, personal-bests, training-time, 25 subtasks)
+      - Task 15-16: Component Tests (improvement-metrics-card, personal-bests-card, 16 subtasks)
+      - Task 17: Integration Tests (personal-best-celebration, 7 subtasks)
+      - Task 18: E2E Tests (improvement-metrics.spec.ts, 8 subtasks @P1/@P2)
+      - Task 19: Accessibility and UX Polish (8 subtasks)
+      - Task 20: Performance Optimization (5 subtasks)
+      - Task 21: Documentation and Dev Notes (5 subtasks)
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    AC-6.6.1: Percentage improvement per skill displayed (compared to baseline)
+      - Formula: ((currentAvg - baselineAvg) / baselineAvg) * 100
+      - Baseline: first 5 sessions average
+      - Current: last 5 sessions average
+      - Green text if positive, red if negative
+      - "Not enough data" if &lt;5 sessions
+
+    AC-6.6.2: Personal bests per module tracked and displayed
+      - Highest score achieved (0-100 scale)
+      - Date of personal best displayed
+      - Overall module best if multiple skills
+      - Persist in Dexie and sync to Supabase
+
+    AC-6.6.3: Average score trend indicator (improving/stable/declining)
+      - Compare last 5 sessions avg vs previous 5 sessions avg
+      - Improving: last5 &gt; prev5 by &gt;5%
+      - Declining: last5 &lt; prev5 by &gt;5%
+      - Stable: difference between -5% and +5%
+      - "Not enough data" if &lt;10 sessions (reuses Story 6.2 calculation)
+
+    AC-6.6.4: Response time improvements displayed
+      - Average response time per skill
+      - Improvement percentage: ((baseline - current) / baseline) * 100
+      - Faster times (positive) show in green
+      - Sourced from Session.rounds average
+
+    AC-6.6.5: Total training time displayed
+      - Formatted as "Xh Ym" (e.g., "12h 34m")
+      - Sourced from sum of Session.durationMs
+      - Updates reactively with useLiveQuery
+
+    AC-6.6.6: Celebration for new personal bests
+      - Toast notification: "New Personal Best: 95%!"
+      - Confetti animation plays (Framer Motion)
+      - Respects prefers-reduced-motion setting
+      - Highlighted in session completion screen
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      - docs/sprint-artifacts/tech-spec-epic-6.md (sections 1-200): Epic overview, architecture alignment, data models, APIs, improvement metrics interface definition (ImprovementMetrics at line 150-157)
+      - docs/architecture.md (sections 240-400): Technology stack (Dexie, Zustand, date-fns, Framer Motion), data layer patterns, offline-first design
+      - docs/prd.md FR39: Improvement metrics requirement "System displays improvement metrics (% gains, personal bests)"
+      - docs/ux-design-specification.md: Design tokens, color system (green #10b981, red #f43f5e), typography, progress visualization patterns
+      - docs/sprint-artifacts/6-2-skill-progress-cards.md: Trend calculation algorithm (reuse for AC-6.6.3) - "improving"/"stable"/"declining" logic
+      - docs/sprint-artifacts/6-5-streak-tracking-system.md (Dev Notes, Learnings sections): Patterns for Dexie queries, non-blocking error handling, timezone-aware calculations using date-fns-tz
+      - docs/sprint-artifacts/3-4-session-completion-scoring.md: Confetti celebration pattern (reuse for AC-6.6.6)
+    </docs>
+
+    <code>
+      - src/lib/stores/training-store.ts (450+ lines): Session completion integration point
+        Kind: Store
+        Symbol: useTrainingStore, endSession() function
+        Relevance: AC-6.6.6 - Add personal best check after streak update in endSession() around line 350-380
+        Reason: Training store manages session lifecycle; personal best celebration must trigger on session completion
+
+      - src/lib/stores/gamification-store.ts: Zustand store with persist middleware
+        Kind: Store
+        Symbol: useGamificationStore
+        Relevance: Pattern reuse for potential state management of metrics
+        Reason: Understand persist pattern for potential metrics caching
+
+      - src/lib/utils/streak-calculator.ts (328 lines): Timezone-aware date utilities
+        Kind: Utility
+        Symbol: getCalendarDay(), getDaysDifference()
+        Lines: 45-75
+        Relevance: AC-6.6.1, AC-6.6.4 - Reuse timezone-safe date calculations for metric comparisons
+        Reason: Ensures consistent date handling across different user timezones
+
+      - src/lib/sync/gamification-sync.ts (177 lines): Supabase sync pattern
+        Kind: Utility
+        Symbol: syncGamificationToSupabase()
+        Relevance: Create similar syncPersonalBestsToSupabase() if needed
+        Reason: Non-blocking error handling pattern, 5s debounce pattern
+
+      - src/lib/constants/achievements.ts (187 lines): Achievement unlock logic
+        Kind: Utility
+        Symbol: unlockAchievement()
+        Relevance: AC-6.6.6 potential integration (unlock "Perfectionist" for 100% score)
+        Reason: Idempotent pattern prevents duplicate unlocks
+
+      - src/components/gamification/streak-display.tsx (249 lines): Component pattern
+        Kind: Component
+        Symbol: StreakDisplay
+        Relevance: Size variants (sm, md, lg), ARIA labels, React.memo optimization pattern
+        Reason: ImprovementMetricsCard should follow same component architecture
+
+      - src/app/(main)/progress/page.tsx: Progress page container
+        Kind: Page
+        Relevance: AC-6.6.1, AC-6.6.2, AC-6.6.3 - Add "Metrics" tab alongside existing tabs
+        Reason: Primary UI for improvement metrics display
+
+      - src/app/(main)/dashboard/client.tsx (250+ lines): Dashboard client component
+        Kind: Component
+        Symbol: Dashboard, stats card layout
+        Relevance: AC-6.6.5 - Add TotalTrainingTimeCard to quick stats section
+        Reason: Integration point for total training time display
+
+      - src/lib/db/schema.ts: Dexie database schema
+        Kind: Schema
+        Symbol: Session, SkillProgress interfaces
+        Relevance: AC-6.6.1, AC-6.6.2, AC-6.6.4 - Query patterns for sessions grouped by skill
+        Reason: Understand indexed columns: userId, skillId, moduleId, completedAt, score
+
+      - tests/component/progress/skill-progress-card.test.tsx: Component test pattern
+        Kind: Test
+        Relevance: Template for testing ImprovementMetricsCard (Task 15)
+        Reason: Vitest + React Testing Library pattern established
+
+      - tests/unit/utils/streak-calculator.test.ts: Unit test pattern
+        Kind: Test
+        Relevance: Template for testing improvement-metrics utility (Task 12)
+        Reason: Test structure for Dexie-dependent utilities using fake-indexeddb
+    </code>
+
+    <dependencies>
+      Node.js Ecosystem:
+        - dexie@^4.2.1 - IndexedDB wrapper for session/progress queries
+        - dexie-react-hooks@^4.2.0 - useLiveQuery() for reactive metric updates
+        - zustand@^5.0.9 - State management (patterns)
+        - date-fns@^4.1.0 - Date formatting and comparisons
+        - date-fns-tz@^4.1.0 - Timezone handling for consistent date calculations
+        - framer-motion@^12.23.26 - Confetti animation for celebrations
+        - sonner@^2.0.7 - Toast notifications
+        - recharts@^3.6.0 - Chart rendering for trend visualization (if displayed on progress page)
+        - @radix-ui/react-progress@^1.1.8 - Progress bar component (shadcn)
+
+      Testing:
+        - vitest@^2.x - Unit test runner
+        - @testing-library/react@^x - Component testing utilities
+        - fake-indexeddb@^6.x - Mock Dexie for unit tests
+        - @playwright/test@^1.x - E2E testing framework
+
+      Build/DevDependencies:
+        - typescript@^5.x - Type checking
+        - tailwindcss@^4.x - Styling
+        - next@^15.x - Framework
+
+      Installation Note: All dependencies already installed in package.json per tech-spec-epic-6.md:588-590 "New Dependencies Required: None!"
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    Development Constraints:
+      - TypeScript strict mode enforced (no implicit any, strict null checks)
+      - Must follow existing naming conventions (camelCase for utilities/hooks, PascalCase for components, SCREAMING_SNAKE_CASE for constants)
+      - All utility functions must include comprehensive JSDoc with examples (per Story 6.5 learnings)
+      - Component prop interfaces required for all custom components
+      - React.memo optimization for card components to prevent unnecessary re-renders
+      - useMemo for expensive calculations (metric aggregations)
+
+    UI/UX Constraints:
+      - Colors: Green #10b981 (dark: #10b981) for positive improvements, Red #f43f5e (dark: #f43f5e) for negative
+      - Typography: Use Inter font (already configured), shadcn/ui Text component variants
+      - Responsive grid: 1 col mobile, 2 cols tablet (md), 3 cols desktop (lg)
+      - Card padding: p-4 default, p-6 for featured sections (consistent with design system)
+      - Icons: Use lucide-react (Clock icon for training time, TrendingUp/TrendingDown for trends)
+      - Spacing: Use Tailwind utility classes (space-y-6, gap-6 between sections)
+
+    Performance Constraints:
+      - Metric calculations must complete in &lt;50ms for all calculations (per dev notes target)
+      - Dexie queries must use indexes: userId, moduleId, completedAt, score for optimal performance
+      - useLiveQuery dependency arrays must be accurate to prevent unnecessary re-queries
+      - Debounce personal best celebration (prevent multiple triggers on rapid score updates)
+      - Lazy load any heavy dependencies (Recharts if needed on progress page)
+
+    Data & Persistence Constraints:
+      - All metrics calculated from Dexie local store (no blocking Supabase calls)
+      - Session data required: score (0-100), durationMs, rounds array with responseTimeMs per round
+      - Progress records in Dexie indexed by userId + skillId + recordedAt
+      - Personal bests stored in Dexie (sync to Supabase in background, non-blocking)
+      - Offline-first: All queries must work without internet connectivity
+      - Non-blocking errors: Personal best celebration must not break session completion flow (try-catch wrapper)
+
+    Testing Constraints:
+      - Unit tests: Mock Dexie with fake-indexeddb, use vitest fixtures for test data
+      - Component tests: React Testing Library, test accessibility (ARIA labels), responsive layouts
+      - Integration tests: Test personal best check → celebration → Dexie update flow
+      - E2E tests: Use @P0/@P1/@P2 priority tags (P0: critical, P1: high, P2: medium)
+      - Must test edge cases: single session, zero scores, declining metrics, no training history
+      - Test timeouts: Extend if Dexie queries slow (Story 6.5 had this issue)
+
+    Accessibility Constraints:
+      - All metric cards must have ARIA labels describing the metric
+      - Color contrast must meet WCAG AA (4.5:1 for text)
+      - Add tooltips explaining improvement calculation formulas
+      - Respect prefers-reduced-motion for confetti animation
+      - Keyboard navigation must work for all interactive elements
+      - Focus indicators visible on all focusable elements
+      - Test with screen readers (VoiceOver, NVDA)
+
+    Alignment with Story 6.5 (Streak Tracking) Learnings:
+      - Component tests had failures initially (resolved: 23/23 passing) - verify all test targets before marking done
+      - Supabase table schema not verified - sync may fail silently; log sync errors without blocking app
+      - Use established patterns: non-blocking error handling, persist middleware with Date serialization
+      - Follow existing utility file structure and JSDoc pattern (328 lines streak-calculator as reference)
+  </constraints>
+
+  <interfaces>
+    Core Data Models (from tech-spec-epic-6.md):
+      - ImprovementMetrics interface (lines 150-157 in tech-spec):
+        ```typescript
+        interface ImprovementMetrics {
+          skillId: string;
+          percentageImprovement: number; // Compared to first 5 sessions
+          personalBest: number;
+          averageScoreTrend: 'improving' | 'stable' | 'declining';
+          averageResponseTimeMs: number;
+          responseTimeImprovement: number; // Percentage
+        }
+        ```
+      - Session interface from Dexie schema:
+        - id: string; userId: string; moduleId: string; skillId: string;
+        - difficulty: 'easy' | 'medium' | 'hard';
+        - startedAt: Date; completedAt: Date; durationMs: number; score: number;
+        - rounds: RoundResult[]; xpEarned: number; synced: boolean;
+
+    API Function Signatures (from story dev notes and tech-spec):
+      - calculateImprovementMetrics(userId: string, skillId: string): Promise&lt;ImprovementMetrics | null&gt;
+        Returns null if less than 5 sessions
+      - getPersonalBests(userId: string): Promise&lt;PersonalBest[]&gt;
+        Returns array sorted by moduleId
+      - checkNewPersonalBest(userId: string, moduleId: string, score: number): Promise&lt;boolean&gt;
+        Returns true if new score &gt; previous best
+      - getTotalTrainingTime(userId: string): Promise&lt;number&gt;
+        Returns total milliseconds
+      - formatTrainingTime(ms: number): string
+        Returns "Xh Ym" format
+
+    Component Props Interfaces:
+      - ImprovementMetricsCard props: metrics: ImprovementMetrics, trend: 'improving' | 'stable' | 'declining'
+      - PersonalBestsCard props: bests: PersonalBest[] (PersonalBest from dev notes: moduleId, moduleName, bestScore, achievedAt, sessionId)
+      - TotalTrainingTimeCard props: none (uses useLiveQuery internally)
+
+    Dexie Query Patterns (from architecture.md:265-290):
+      - Sessions by userId and skill: db.sessions.where('userId').equals(userId).and(s => s.skillId === skillId).toArray()
+      - Paginated history: db.sessions.where('userId').equals(userId).reverse().offset((page-1)*limit).limit(limit).toArray()
+      - Reactive queries: useLiveQuery(() => db.sessions.where('userId').equals(userId).toArray(), [userId])
+
+    Sonner Toast Signature:
+      - toast.success("New Personal Best: 95%!", { description: "You beat your previous best", duration: 5000 })
+
+    Framer Motion Confetti Pattern:
+      - From Story 3.4: Use existing confetti utility (verify if it exists in confetti module)
+      - Signature: trigger confetti animation after checking prefers-reduced-motion
+  </interfaces>
+
+  <tests>
+    <standards>
+Testing framework: Vitest (unit) + React Testing Library (component) + Playwright (E2E)
+Test file locations: tests/unit/utils/ for utilities, tests/component/progress/ for components, tests/integration/ for flows, tests/e2e/ for end-to-end
+Test data strategy: Use vitest fixtures for consistent test data (5-session baseline, 10-session full history examples)
+Mock Dexie: Use fake-indexeddb package for isolated unit tests
+Component testing: React Testing Library with @testing-library/user-event for interactions
+E2E testing: Playwright with @P0/@P1/@P2 priority tags, page object model for maintainability
+Coverage targets: 100% for utility functions (improvement-metrics, personal-bests, training-time), 80%+ for components
+Edge case testing: Single session, zero scores, declining metrics, no training history, tied scores, new user (first session = automatic personal best)
+Test timeout adjustments: Story 6.5 required increased timeouts for image generation; be prepared for similar issues
+Before committing: npm run type-check (TypeScript), npm run lint (ESLint), npm run test (unit tests), npm run test:e2e (E2E tests)
+    </standards>
+
+    <locations>
+Unit tests:
+  - tests/unit/utils/improvement-metrics.test.ts (Task 12, 9 subtasks) - Test calculateImprovementMetrics with various session counts
+  - tests/unit/utils/personal-bests.test.ts (Task 13, 8 subtasks) - Test getPersonalBests and checkNewPersonalBest
+  - tests/unit/utils/training-time.test.ts (Task 14, 6 subtasks) - Test getTotalTrainingTime and formatTrainingTime
+
+Component tests:
+  - tests/component/progress/improvement-metrics-card.test.tsx (Task 15, 9 subtasks) - Renders, color coding, trend badge, accessibility
+  - tests/component/progress/personal-bests-card.test.tsx (Task 16, 8 subtasks) - List rendering, sorting, badges, empty state, responsive grid
+
+Integration tests:
+  - tests/integration/personal-best-celebration.test.ts (Task 17, 7 subtasks) - Session completion with celebration flow
+
+E2E tests:
+  - tests/e2e/6-6-improvement-metrics.spec.ts (Task 18, 8 subtasks @P1/@P2)
+    - @P1 tests: Improvement metrics display, personal bests display, total training time, new personal best celebration
+    - @P2 tests: "Not enough data" state, metrics update reactively
+    </locations>
+
+    <ideas>
+Test Scenarios Mapped to Acceptance Criteria:
+
+AC-6.6.1 (Percentage Improvement):
+  [Unit] Test with 10 sessions: first 5 avg 70%, last 5 avg 85% → +21.4% improvement
+  [Unit] Test with &lt;5 sessions → returns null or hasEnoughData: false
+  [Unit] Test with exactly 5 sessions → baseline = current (0% improvement)
+  [Unit] Test negative improvement: first 5 avg 80%, last 5 avg 70% → -12.5%
+  [Component] Test positive improvement shows green color
+  [Component] Test negative improvement shows red color
+  [E2E] Navigate to progress → Metrics tab → verify improvement cards render with percentages
+
+AC-6.6.2 (Personal Bests):
+  [Unit] Test getPersonalBests returns array sorted by score DESC
+  [Unit] Test with multiple modules (A: 3 sessions, B: 5 sessions) → returns both with correct bests
+  [Unit] Test checkNewPersonalBest with new high score → returns true
+  [Unit] Test checkNewPersonalBest with lower score → returns false
+  [Unit] Test with no sessions → returns empty array or null
+  [Component] Test renders module name, score, date
+  [Component] Test empty state when no bests
+  [Component] Test gold/silver/bronze badges for top 3
+  [E2E] Verify personal bests display on progress page with correct scores and dates
+
+AC-6.6.3 (Average Score Trend):
+  [Unit] Verify trend calculation reuses Story 6.2 logic (test integration point)
+  [Component] Test trend indicator badge renders (improving/stable/declining icons)
+  [Component] Test "Not enough data" message when &lt;10 sessions
+  [E2E] @P1 Verify trend indicators visible on improvement cards
+
+AC-6.6.4 (Response Time Improvements):
+  [Unit] Test response time calculation from Session.rounds average
+  [Unit] Test improvement percentage: baseline 5000ms, current 3500ms → +30% improvement
+  [Unit] Test negative improvement (slower times)
+  [Component] Test response time displayed with improvement percentage
+  [Component] Test color coding (green for faster, red for slower)
+
+AC-6.6.5 (Total Training Time):
+  [Unit] Test getTotalTrainingTime sums Session.durationMs correctly
+  [Unit] Test formatTrainingTime outputs correct format:
+    - 0ms → "0m"
+    - 60000ms → "1m"
+    - 3600000ms → "1h 0m"
+    - 5430000ms → "1h 30m"
+    - 45000000ms → "12h 30m"
+  [Component] Test TotalTrainingTimeCard renders with large stat display
+  [Component] Test reactive update via useLiveQuery after new session
+  [E2E] @P1 Navigate to dashboard → verify total training time card visible with correct format
+
+AC-6.6.6 (Personal Best Celebration):
+  [Integration] Test session completion with new high score:
+    - Previous best: 85%, new score: 92% → celebration triggers
+  [Integration] Test session completion without new best:
+    - Previous best: 90%, new score: 85% → no celebration
+  [Integration] Test first session for module → always a personal best
+  [Integration] Test prefers-reduced-motion preference → confetti skipped
+  [Unit] Test celebrate-personal-best.ts triggers toast and confetti
+  [E2E] @P1 Complete session with new high score → verify toast notification appears → verify confetti animation plays
+  [E2E] @P2 Check that celebration respects reduced-motion setting
+
+Additional Edge Case Tests:
+  [Unit] Test with user who has never trained → all metrics return null/"Not enough data"
+  [Unit] Test with tied scores → checkNewPersonalBest returns false (not a new best)
+  [Unit] Test with single round sessions → response time calculation doesn't crash
+  [Unit] Test timezone handling: DST transitions, UTC boundary times (leverage date-fns-tz pattern)
+  [Integration] Test that personal best check doesn't block session completion flow (try-catch pattern)
+  [E2E] @P2 Verify metrics update reactively after completing a new session without page reload
+    </ideas>
+  </tests>
+</story-context>

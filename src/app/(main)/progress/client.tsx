@@ -46,6 +46,12 @@ import {
   type SessionHistoryFilters as HistoryFilters,
 } from '@/lib/utils/session-history';
 
+// Story 6.6: Improvement Metrics imports
+import { ImprovementMetricsCard } from '@/components/progress/improvement-metrics-card';
+import { PersonalBestsCard } from '@/components/progress/personal-bests-card';
+import { calculateImprovementMetrics } from '@/lib/utils/improvement-metrics';
+import { getPersonalBests } from '@/lib/utils/personal-bests';
+
 export interface ProgressClientProps {
   userId: string;
 }
@@ -64,6 +70,9 @@ export function ProgressClient({ userId: initialUserId }: ProgressClientProps) {
   const [historyPage, setHistoryPage] = useState(1);
   const [selectedSession, setSelectedSession] = useState<Session | null>(null);
   const [modalOpen, setModalOpen] = useState(false);
+
+  // Story 6.6: Improvement Metrics state
+  const [selectedMetricSkillId, setSelectedMetricSkillId] = useState<string | null>(null);
 
   // Reactive skill progress
   const skillProgress = useLiveQuery(
@@ -110,6 +119,24 @@ export function ProgressClient({ userId: initialUserId }: ProgressClientProps) {
       return getSessionHistory(userId, historyFilters, { page: historyPage, limit: 50 });
     },
     [userId, historyFilters, historyPage]
+  );
+
+  // Story 6.6: Improvement metrics query
+  const improvementMetrics = useLiveQuery(
+    async () => {
+      if (!userId || !selectedMetricSkillId) return null;
+      return calculateImprovementMetrics(userId, selectedMetricSkillId);
+    },
+    [userId, selectedMetricSkillId]
+  );
+
+  // Story 6.6: Personal bests query
+  const personalBests = useLiveQuery(
+    async () => {
+      if (!userId) return [];
+      return getPersonalBests(userId);
+    },
+    [userId]
   );
 
   // Story 6.4: Update URL when filters/page change (optional - for shareable links)
@@ -204,6 +231,7 @@ export function ProgressClient({ userId: initialUserId }: ProgressClientProps) {
         <TabsList>
           <TabsTrigger value="skills">Skills</TabsTrigger>
           <TabsTrigger value="graphs">Graphs</TabsTrigger>
+          <TabsTrigger value="metrics">Metrics</TabsTrigger>
           <TabsTrigger value="history">History</TabsTrigger>
         </TabsList>
 
@@ -281,6 +309,53 @@ export function ProgressClient({ userId: initialUserId }: ProgressClientProps) {
                 }
               />
             )}
+          </div>
+        </TabsContent>
+
+        {/* Metrics Tab - Story 6.6 */}
+        <TabsContent value="metrics" className="space-y-4">
+          <div className="space-y-4">
+            {/* Personal Bests Section */}
+            <div>
+              <h2 className="text-xl font-semibold mb-4">Personal Bests</h2>
+              <PersonalBestsCard
+                personalBests={personalBests || []}
+                isLoading={personalBests === undefined}
+                maxDisplay={10}
+                size="md"
+              />
+            </div>
+
+            {/* Improvement Metrics Section */}
+            <div>
+              <h2 className="text-xl font-semibold mb-4">Improvement Analysis</h2>
+
+              {/* Skill Selector for Metrics */}
+              <div className="mb-4">
+                <p className="text-sm text-muted-foreground mb-2">
+                  Select a skill to view detailed improvement metrics
+                </p>
+                <SkillSelector
+                  selectedSkillId={selectedMetricSkillId}
+                  onChange={setSelectedMetricSkillId}
+                />
+              </div>
+
+              {/* Improvement Metrics Card */}
+              {selectedMetricSkillId ? (
+                <ImprovementMetricsCard
+                  metrics={improvementMetrics || null}
+                  isLoading={improvementMetrics === undefined}
+                  size="md"
+                />
+              ) : (
+                <Card>
+                  <CardContent className="pt-6 text-center text-muted-foreground">
+                    <p>Select a skill above to view improvement metrics</p>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
           </div>
         </TabsContent>
 

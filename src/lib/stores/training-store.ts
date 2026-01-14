@@ -16,6 +16,8 @@ import { useGamificationStore } from './gamification-store';
 import { toast } from 'sonner';
 import { checkAndUnlockStreakAchievement } from '@/lib/constants/achievements';
 import { syncGamificationToSupabase } from '@/lib/sync/gamification-sync';
+import { checkNewPersonalBest } from '@/lib/utils/personal-bests';
+import { celebratePersonalBest, canCelebratePersonalBest } from '@/lib/utils/celebrate-personal-best';
 
 /**
  * ActiveSession Interface
@@ -440,6 +442,48 @@ export const useTrainingStore = create<TrainingState>()((set, get) => ({
         }
       } catch (error) {
         console.error('Failed to update streak:', error);
+        // Non-blocking error - continue with session completion
+      }
+
+      // Story 6.6: Check for personal best and celebrate (AC-6.6.6)
+      try {
+        const isNewBest = await checkNewPersonalBest(
+          userId,
+          activeSession.moduleId,
+          finalScore
+        );
+
+        if (isNewBest && canCelebratePersonalBest()) {
+          // Get previous best for improvement calculation
+          const previousBests = await db.sessions
+            .where(['userId', 'moduleId', 'status'])
+            .equals([userId, activeSession.moduleId, 'completed'])
+            .toArray();
+
+          const previousScores = previousBests
+            .filter(s => s.score && s.score < finalScore)
+            .map(s => s.score as number);
+
+          const previousBest = previousScores.length > 0
+            ? Math.max(...previousScores)
+            : undefined;
+
+          // Format module name from kebab-case to Title Case
+          const moduleName = activeSession.moduleId
+            .split('-')
+            .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+            .join(' ');
+
+          // Celebrate with toast and confetti
+          celebratePersonalBest({
+            moduleName,
+            score: finalScore,
+            previousBest,
+            showConfetti: true,
+          });
+        }
+      } catch (error) {
+        console.error('[Training Store] Failed to check personal best:', error);
         // Non-blocking error - continue with session completion
       }
     } catch (error) {

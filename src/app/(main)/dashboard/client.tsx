@@ -22,6 +22,7 @@ import React, { useMemo } from 'react';
 import { SkillsGrid } from '@/components/progress/skills-grid';
 import { SkillProgressCardSkeleton } from '@/components/progress/skill-progress-card-skeleton';
 import { getAllSkillProgress } from '@/lib/utils/skill-progress';
+import { TotalTrainingTimeCard } from '@/components/progress/total-training-time-card';
 
 /**
  * Dashboard Client Props Interface
@@ -216,10 +217,11 @@ export function DashboardClient({
           value={liveStats?.totalXP || 0}
           testId="stat-total-xp"
         />
-        <StatsCard
-          title="Time Trained"
-          value={formatDuration(liveStats?.totalTimeMs || 0)}
-          testId="stat-time-trained"
+        {/* Story 6.6: Total Training Time Card */}
+        <TotalTrainingTimeCard
+          userId={userId}
+          size="sm"
+          testId="total-training-time"
         />
       </div>
 
