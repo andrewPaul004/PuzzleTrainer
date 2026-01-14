@@ -743,3 +743,252 @@ Completed full implementation with React components, celebration logic, and comp
 - `src/lib/stores/training-store.ts` - Added personal best check and celebration in endSession
 - `src/app/(main)/progress/client.tsx` - Added "Metrics" tab with improvement cards
 - `src/app/(main)/dashboard/client.tsx` - Replaced time stats with TotalTrainingTimeCard
+
+## Senior Developer Review (AI)
+
+**Reviewer:** Andrew
+**Date:** 2026-01-14
+**Outcome:** BLOCKED
+
+### Summary
+
+Story 6.6 implementation is **BLOCKED** due to HIGH severity findings. While the core utilities and most components are well-implemented with good test coverage (83/104 tests passing, 80%), there are critical issues that must be resolved before approval:
+
+1. **[HIGH]** TotalTrainingTimeCard violates React Hooks Rules (conditional hook usage causing 20 test failures)
+2. **[MEDIUM]** PersonalBestsCard score color logic mismatch with test expectations (1 test failure)
+3. **[MEDIUM]** Task completion claims need verification - no E2E tests implemented
+
+The implementation demonstrates strong architecture adherence (offline-first, TypeScript strict mode passes, production build succeeds), comprehensive JSDoc documentation, and excellent utility layer with 100% unit test coverage. However, the React Hooks violation in TotalTrainingTimeCard is a production-blocking defect that will cause runtime crashes.
+
+### Key Findings
+
+#### **HIGH SEVERITY**
+
+**[HIGH-1] React Hooks Rules Violation in TotalTrainingTimeCard**
+- **File:** `src/components/progress/total-training-time-card.tsx:121`
+- **AC:** AC-6.6.5
+- **Issue:** Second `useLiveQuery` call (line 121) occurs AFTER conditional return (line 98-115), violating React's "Don't call Hooks inside conditions" rule
+- **Impact:** 20/25 component tests failing (80% failure rate), will cause "Rendered more hooks than during the previous render" errors in production
+- **Evidence:** Test output shows consistent hook ordering violations across multiple test cases
+- **Root Cause:** `sessionCount` useLiveQuery is called after `totalTimeMs` loading check and return statement
+- **Fix Required:**
+  ```typescript
+  // Move BOTH useLiveQuery calls to top of component
+  const totalTimeMs = useLiveQuery(/* ... */);
+  const sessionCount = useLiveQuery(/* ... */); // Must be here, not after conditional
+
+  if (totalTimeMs === undefined || sessionCount === undefined) {
+    return /* loading state */;
+  }
+  ```
+
+#### **MEDIUM SEVERITY**
+
+**[MED-1] PersonalBestsCard Score Color Test Failure**
+- **File:** `src/components/progress/personal-bests-card.tsx:165-170`
+- **Test:** `tests/component/progress/personal-bests-card.test.tsx:206-213`
+- **AC:** AC-6.6.2
+- **Issue:** Test expects score 65 to have `text-warning` class (50-69 range), but component renders `text-primary` instead
+- **Impact:** 1/29 component tests failing
+- **Evidence:**
+  ```
+  Expected: text-warning
+  Received: text-xl font-bold text-primary
+  ```
+- **Investigation Required:** Code logic appears correct (`if (score >= 50) return 'text-warning'` for 50-69 range). Need to verify:
+  1. Mock data `bestScore` field value
+  2. Component data binding
+  3. Test selector targeting correct element
+
+**[MED-2] Task Completion Claims Without E2E Verification**
+- **Tasks:** Task 4-6 (UI components), Task 9-11 (page integrations)
+- **AC:** All ACs claim completion
+- **Issue:** Tasks 17 (Integration Tests) and 18 (E2E Tests) marked incomplete `[ ]`, no Playwright tests run
+- **Impact:** Cannot verify ACs work end-to-end in real browser:
+  - Progress page Metrics tab displays correctly
+  - Personal best toast appears after session
+  - Confetti animation triggers and respects prefers-reduced-motion
+  - Dashboard total time card renders
+  - Reactive updates work after session completion
+- **Evidence:** Story completion notes claim "Tests: Unit 25/25 (100%), Component 70 tests created" but no E2E execution logs
+
+**[MED-3] AC-6.6.3 Trend Indicator Implementation Unclear**
+- **AC:** "Average score trend indicator (improving/stable/declining)"
+- **Issue:** AC states "Uses same calculation as Story 6.2 (already implemented)" but:
+  1. `ImprovementMetrics` interface (lines 7-28) has NO `trend` field
+  2. No integration code shows trend calculation in Story 6.6 files
+  3. `ImprovementMetricsCard` accepts `metrics` prop but trend data source unclear
+- **Impact:** AC intent may be satisfied elsewhere, but lack of explicit integration creates verification gap
+
+### Acceptance Criteria Coverage
+
+| AC | Status | Evidence |
+|----|--------|----------|
+| AC-6.6.1: Percentage improvement per skill | ✅ IMPLEMENTED | `improvement-metrics.ts:102` - Formula correct, +/- prefix working, 7/7 unit tests + 25/25 component tests passing |
+| AC-6.6.2: Personal bests per module | ✅ IMPLEMENTED | `personal-bests.ts:42-85` - Finds highest score, sorts DESC, 8/8 unit tests passing, 28/29 component tests (MED-1) |
+| AC-6.6.3: Trend indicator | ⚠️ UNCLEAR | Story claims reuses 6.2, but no trend field in ImprovementMetrics interface (MED-3) |
+| AC-6.6.4: Response time improvements | ✅ IMPLEMENTED | `improvement-metrics.ts:105-106` - Faster = positive formula correct, 25/25 tests passing |
+| AC-6.6.5: Total training time | ⚠️ BLOCKED | `training-time.ts` logic correct (10/10 tests), `TotalTrainingTimeCard` blocked by HIGH-1 (5/25 tests) |
+| AC-6.6.6: Personal best celebration | ✅ IMPLEMENTED | `celebrate-personal-best.ts:50-173` - Toast + confetti + prefers-reduced-motion, `training-store.ts:448-488` integration correct |
+
+**Summary:** 3/6 fully verified (50%), 2/6 implemented with issues (33%), 1/6 unclear (17%)
+
+### Task Completion Validation
+
+**Verified Complete (8 tasks):**
+- ✅ Task 1: Improvement Metrics Utility - 134 lines, all 10 subtasks match code
+- ✅ Task 2: Personal Bests Utility - 144 lines, all 10 subtasks match code
+- ✅ Task 3: Training Time Utility - 87 lines, all 10 subtasks match code
+- ✅ Task 7: Personal Best Celebration Logic - 161 lines, all 6 subtasks match code
+- ✅ Task 8: Training Store Integration - Lines 448-488, celebration integrated correctly after streak update
+- ✅ Task 12: Improvement Metrics Tests - 7/7 passing (100%)
+- ✅ Task 13: Personal Bests Tests - 8/8 passing (100%)
+- ✅ Task 14: Training Time Tests - 10/10 passing (100%)
+
+**Complete with Issues (3 tasks):**
+- ⚠️ Task 4: ImprovementMetricsCard - Component exists (221 lines), 25/25 tests pass, BUT no E2E verification (MED-2)
+- ⚠️ Task 5: PersonalBestsCard - Component exists (239 lines), 28/29 tests (MED-1), BUT no E2E verification (MED-2)
+- ❌ Task 6: TotalTrainingTimeCard - Component exists (175 lines), BLOCKED by HIGH-1 (5/25 tests passing)
+
+**Incomplete (10 tasks):**
+- ❌ Task 9-11: UI Integration - Marked `[ ]` incomplete, no E2E tests (MED-2)
+- ❌ Task 15: ImprovementMetricsCard Component Tests - 25/25 passing but incomplete checkbox in story
+- ❌ Task 16: PersonalBestsCard Component Tests - 28/29 passing but incomplete checkbox in story
+- ❌ Task 17: Integration Tests - NOT IMPLEMENTED (marked `[ ]` incomplete)
+- ❌ Task 18: E2E Tests - NOT IMPLEMENTED (marked `[ ]` incomplete)
+- ❌ Task 19-21: Accessibility, Performance, Documentation - Marked `[ ]` incomplete
+
+**Task Status:** 8/21 verified complete (38%), 3/21 complete with issues (14%), 10/21 incomplete (48%)
+
+### Test Coverage and Gaps
+
+| Test Level | Passing | Failing | Total | Coverage |
+|------------|---------|---------|-------|----------|
+| Unit (utilities) | 25 | 0 | 25 | 100% ✅ |
+| Component (cards) | 58 | 21 | 79 | 73% ⚠️ |
+| Integration | 0 | 0 | 0 | 0% ❌ |
+| E2E | 0 | 0 | 0 | 0% ❌ |
+| **TOTAL** | **83** | **21** | **104** | **80%** |
+
+**Missing Test Coverage:**
+1. Integration tests (Task 17) - Personal best celebration flow not tested end-to-end
+2. E2E tests (Task 18) - Zero browser-based verification of user-facing functionality
+3. Component tests blocked by HIGH-1 and MED-1 (21 failures prevent full coverage)
+
+### Architectural Alignment
+
+**✅ Follows Architecture:**
+- Offline-first: All queries use Dexie with `useLiveQuery` for reactive updates
+- React Server Components where appropriate (dashboard/progress pages)
+- Non-blocking error handling pattern (training-store lines 485-488)
+- TypeScript strict mode: 0 errors
+- Production build: SUCCESS
+- Comprehensive JSDoc with examples for all utilities
+- Consistent naming conventions (kebab-case files, PascalCase components)
+
+**❌ Violates Architecture:**
+- **React Hooks Rules:** TotalTrainingTimeCard violates "Don't call Hooks inside conditions" (HIGH-1)
+
+### Security Notes
+
+No security issues identified. All code operates on local Dexie data with no external API calls or user input validation required.
+
+### Best-Practices and References
+
+**Framework Compliance:**
+- React 18+ with strict mode ✅
+- Dexie 4.x for IndexedDB ✅
+- date-fns for date formatting ✅
+- Sonner for toast notifications ✅
+- Tailwind CSS + shadcn/ui components ✅
+- React.memo optimization applied to all components ✅
+
+**Violated Best Practices:**
+- React Hooks Rules: https://react.dev/reference/rules/rules-of-hooks
+  - "Don't call Hooks inside conditions" - violated in TotalTrainingTimeCard
+
+**Code Quality:**
+- All utilities have comprehensive JSDoc with examples
+- Error handling is non-blocking (toast + console.error pattern)
+- Prefers-reduced-motion respected for accessibility (AC-6.6.6)
+- Color contrast follows design system (success/error/warning tokens)
+
+### Action Items
+
+#### **Code Changes Required:**
+
+- [ ] **[HIGH]** Fix TotalTrainingTimeCard React Hooks violation [file: src/components/progress/total-training-time-card.tsx:121]
+  - Move second `useLiveQuery` call (line 121) before all conditional returns
+  - Update loading condition to check `totalTimeMs === undefined || sessionCount === undefined`
+  - Re-run component tests to verify 25/25 passing
+  - Estimated time: 30 minutes
+
+- [ ] **[MEDIUM]** Investigate and fix PersonalBestsCard score color test failure [file: src/components/progress/personal-bests-card.tsx:165-170, tests/component/progress/personal-bests-card.test.tsx:206-213]
+  - Debug why score 65 is colored `text-primary` (>=70) instead of `text-warning` (50-69)
+  - Verify mock data `bestScore: 65` field matches component expectations
+  - Check if test selector is targeting correct element
+  - Fix code or test to align expectations
+  - Re-run test to confirm 29/29 passing
+  - Estimated time: 1-2 hours
+
+- [ ] **[MEDIUM]** Clarify AC-6.6.3 trend indicator implementation [file: src/lib/utils/improvement-metrics.ts:7-28]
+  - Verify if Story 6.2 provides trend data OR if Story 6.6 should calculate it
+  - If Story 6.6 should handle it: Add `trend: 'improving' | 'stable' | 'declining'` field to ImprovementMetrics interface and implement calculation
+  - If Story 6.2 handles it: Document integration point, data flow, and update story notes
+  - Add test coverage for trend display in component tests
+  - Estimated time: 1 hour
+
+- [ ] **[MEDIUM]** Implement E2E tests (Task 18) [file: tests/e2e/6-6-improvement-metrics.spec.ts]
+  - Create Playwright test file with minimum @P0 and @P1 tests
+  - Test scenarios:
+    1. Progress page Metrics tab displays improvement cards
+    2. Personal bests section renders with correct data
+    3. Dashboard total time card shows formatted time
+    4. Personal best celebration appears after high-score session (toast + confetti)
+    5. Metrics update reactively after session completion
+  - Target: Minimum 5 critical path tests to verify ACs in browser
+  - Estimated time: 2-3 hours
+
+#### **Advisory Notes:**
+
+- Note: After HIGH-1 fix, component test coverage should reach 97%+ (58/59 passing, only MED-1 remaining)
+- Note: Integration tests (Task 17) are deferred - consider adding smoke test for personal best celebration flow to catch runtime issues
+- Note: Consider adding prefers-reduced-motion E2E test for accessibility compliance verification (AC-6.6.6)
+- Note: TotalTrainingTimeCard milestone messages are hardcoded (lines 177-193) - consider making configurable in future enhancement
+- Note: Personal best ties (equal scores) do not trigger celebration - this is intentional per `checkNewPersonalBest` logic (line 132: `score > previousBest`)
+
+### Recommendation
+
+**DO NOT MERGE** until HIGH-1 (React Hooks violation) is resolved. This is a P0 production-blocking defect that will cause runtime crashes with error "Rendered more hooks than during the previous render."
+
+**Required for Approval:**
+1. ✅ Fix HIGH-1 (TotalTrainingTimeCard hooks violation) - REQUIRED
+2. ✅ Fix MED-1 (PersonalBestsCard score color test) - REQUIRED
+3. ✅ Implement minimum E2E tests (@P0/@P1 priority) - REQUIRED
+4. ⚠️ Clarify MED-3 (AC-6.6.3 trend indicator) - RECOMMENDED
+
+**After Fixes:**
+1. Re-run all component tests (expect 78/79 passing with only MED-1 if not fixed)
+2. Run E2E tests (expect 5+ scenarios passing)
+3. Verify TypeScript + production build still pass
+4. Re-submit for review
+
+**Estimated Fix Time:** 4-6 hours total
+- HIGH-1 fix: 30 minutes
+- MED-1 investigation + fix: 1-2 hours
+- MED-3 clarification: 1 hour
+- E2E tests: 2-3 hours
+
+**Quality Score:** 65/100 (Needs Work)
+- Implementation quality: 85/100 (excellent utilities, good patterns)
+- Test coverage: 80/100 (good unit coverage, missing integration/E2E)
+- Production readiness: 0/100 (blocked by HIGH-1)
+
+### Change Log
+
+**2026-01-14 - Senior Developer Review Appended**
+- Outcome: BLOCKED due to React Hooks violation in TotalTrainingTimeCard
+- 3 HIGH/MEDIUM issues identified requiring code changes
+- Test results: 83/104 passing (80%), 21 failures (20 from HIGH-1, 1 from MED-1)
+- No E2E tests implemented (Tasks 17-18 incomplete)
+- 4 action items created with file references and estimated fix times
