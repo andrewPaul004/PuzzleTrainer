@@ -187,11 +187,7 @@ export function DashboardClient({
           </div>
         </div>
 
-        <XPBar
-          currentXP={displayXP}
-          xpToNextLevel={xpToNextLevel}
-          currentLevel={displayLevel}
-        />
+        <XPBar variant="profile" showLabel={true} />
       </div>
 
       {/* Mobile: Streak in quick stats */}

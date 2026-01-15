@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id="bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>7</epicId>
+    <storyId>2</storyId>
+    <title>XP Bar Component</title>
+    <status>drafted</status>
+    <generatedAt>2026-01-15</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/7-2-xp-bar-component.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user</asA>
+    <iWant>to see my XP and level progress in the header</iWant>
+    <soThat>I always know how close I am to leveling up</soThat>
+    <tasks>
+      Task 1: Create XPBar Component Structure (AC: #1, #2, #3, #5)
+      Task 2: Implement Progress Bar with Animation (AC: #2, #4)
+      Task 3: Create Level Badge with Milestone Styling (AC: #1, #7)
+      Task 4: Add Tooltip with Numeric XP Values (AC: #3)
+      Task 5: Integrate XPBar into Header (AC: #5)
+      Task 6: Integrate XPBar into Profile Section (AC: #5)
+      Task 7: Ensure Reactive Updates from Store (AC: #6)
+      Task 8: Unit Tests for XPBar Component (AC: all)
+      Task 9: Integration Tests for XPBar Updates (AC: #4, #6)
+      Task 10: E2E Tests for XPBar Display and Updates (AC: all) @P1
+      Task 11: Visual Regression Tests for XPBar (AC: #1, #2, #7)
+      Task 12: Accessibility Testing for XPBar (AC: all)
+      Task 13: Documentation and Dev Notes
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC-7.2.1">
+      <title>XP bar displays current level badge</title>
+      <description>Given I am viewing any page in the main app, when the header loads, then I see my current level displayed as a badge (e.g., "Level 5") with primary color styling and appropriate visual prominence.</description>
+    </criterion>
+    <criterion id="AC-7.2.2">
+      <title>XP bar shows progress toward next level</title>
+      <description>Given I have accumulated XP within a level, when the XP bar renders, then I see a progress bar showing XP progress toward next level, filling from 0-100% based on (current XP in level / 100) with primary color fill and smooth rounded styling.</description>
+    </criterion>
+    <criterion id="AC-7.2.3">
+      <title>XP bar displays numeric XP values</title>
+      <description>Given I am viewing the XP bar, when I hover (desktop) or tap (mobile), then I see numeric values "50 / 100 XP" with readable contrast and smooth tooltip transition.</description>
+    </criterion>
+    <criterion id="AC-7.2.4">
+      <title>XP bar animates on XP gain</title>
+      <description>Given I complete a training session and earn XP, when the XP bar updates, then the progress bar animates smoothly from old to new value using Framer Motion spring animation (~500ms) while respecting prefers-reduced-motion.</description>
+    </criterion>
+    <criterion id="AC-7.2.5">
+      <title>XP bar adapts to different layouts</title>
+      <description>Desktop (1024px+): XP bar in header between navigation and avatar with 200-300px width. Mobile (&lt;1024px): XP bar in profile card spanning full width.</description>
+    </criterion>
+    <criterion id="AC-7.2.6">
+      <title>XP bar reactively updates from store</title>
+      <description>Given gamificationStore totalXP or currentLevel changes, when change occurs via addXP action, then XP bar re-renders immediately with new values and no manual refresh needed.</description>
+    </criterion>
+    <criterion id="AC-7.2.7">
+      <title>Milestone levels have special styling</title>
+      <description>Given I am at a milestone level (5, 10, 25, 50, 100), when the XP bar renders, then the level badge has enhanced styling (gradient or glow effect) and stands out visually from regular levels.</description>
+    </criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-7.md</path>
+        <title>Epic 7 Technical Specification: Gamification System</title>
+        <section>XPBar Component Module (lines 94-95)</section>
+        <snippet>XPBar Component: Display XP progress visually with Current XP, level, XP to next level as animated progress bar UI. Inputs: Current XP, level, XP to next level (from gamificationStore). Outputs: Animated progress bar UI.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-7.md</path>
+        <title>Epic 7 Technical Specification</title>
+        <section>Workflows: Session Completion XP Gain Achievement Check (lines 295-314)</section>
+        <snippet>Workflow: User completes training session → SessionCompleteScreen displays score → Calculate XP → Check for level-up → If level increased, celebrateLevelUp(newLevel) → Check for achievements → Display XP gained, level progress, achievements unlocked.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-7.md</path>
+        <title>Epic 7 Technical Specification</title>
+        <section>Acceptance Criteria AC-E7.4 XP Bar Display Functional (lines 658-663)</section>
+        <snippet>Given user views dashboard or header, when XP bar loads, then displays: current level badge, progress bar (current XP / next level XP), XP numbers. XP bar animates when XP increases (Framer Motion spring animation). Milestone levels (5, 10, 25, 50, 100) have special badge styling.</snippet>
+      </doc>
+      <doc>
+        <path>docs/ux-design-specification.md</path>
+        <title>PuzzleTrainer UX Design Specification</title>
+        <section>Design System: Color System Primary Palette (lines 122-128)</section>
+        <snippet>Primary Violet 500 #8b5cf6 used for buttons, links, active states, progress bars. Primary Light Violet 400 #a78bfa for hover states, accents. Primary Muted Violet 500/15% rgba(139,92,246,0.15) for backgrounds, badges.</snippet>
+      </doc>
+      <doc>
+        <path>docs/ux-design-specification.md</path>
+        <title>PuzzleTrainer UX Design Specification</title>
+        <section>Design System: Spacing System (lines 57-68)</section>
+        <snippet>Base unit 4px: xs=4px (tight gaps), sm=8px (icon gaps), md=16px (card padding/section gaps), lg=24px (major section spacing), xl=32px (page margins), 2xl=48px (hero spacing).</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture: Project Structure - Gamification Components (lines 135-140)</title>
+        <snippet>Gamification components folder contains: xp-bar.tsx (XP progress in header), level-badge.tsx, streak-display.tsx, achievement-badge.tsx, daily-challenge.tsx. Pattern: Reusable components with variants for different contexts.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture: Project Structure - Layout Components (lines 120-123)</title>
+        <snippet>Layout components: header.tsx (Desktop header with XP bar), mobile-nav.tsx (Bottom tab navigation), sidebar.tsx. Integration point: XPBar displays in header between navigation and user avatar (AC-7.2.5).</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture: Animation and Performance Patterns (lines 547-555)</title>
+        <snippet>Framer Motion used for GPU-accelerated transforms targeting 60 FPS. Pattern: Use Framer Motion for smooth animations with prefers-reduced-motion detection for accessibility. Animation library already integrated in Epic 1.</snippet>
+      </doc>
+    </docs>
+
+    <code>
+      <file>
+        <path>src/lib/utils/level-calculator.ts</path>
+        <kind>utility</kind>
+        <symbol>calculateLevel, LevelCalculationResult</symbol>
+        <lines>1-76</lines>
+        <reason>Core utility for XPBar: calculateLevel(totalXP) returns { currentLevel, xpForCurrentLevel, xpForNextLevel, xpToNextLevel, progressPercent }. Used to derive progress bar percentage and tooltip values from store's totalXP.</reason>
+      </file>
+      <file>
+        <path>src/lib/utils/xp-calculator.ts</path>
+        <kind>utility</kind>
+        <symbol>calculateXP, XPCalculationResult</symbol>
+        <lines>1-103</lines>
+        <reason>XP calculation utility created in Story 7.1. Demonstrates JSDoc pattern and input validation that XPBar should follow.</reason>
+      </file>
+      <file>
+        <path>src/lib/stores/gamification-store.ts</path>
+        <kind>store</kind>
+        <symbol>useGamificationStore, GamificationState</symbol>
+        <lines>1-286</lines>
+        <reason>Zustand store with totalXP, currentLevel, addXP action. XPBar reads totalXP and currentLevel from this store. Selector pattern at lines 93-100 shows how to create reactive updates (use Zustand selectors to ensure XPBar only re-renders when totalXP/currentLevel changes).</reason>
+      </file>
+      <file>
+        <path>src/lib/gamification/celebration-orchestrator.ts</path>
+        <kind>utility</kind>
+        <symbol>celebrateLevelUp, prefers-reduced-motion detection</symbol>
+        <lines>30-57</lines>
+        <reason>Animation pattern reference: Shows how to detect prefers-reduced-motion with window.matchMedia. XPBar should follow same accessibility pattern when implementing Framer Motion animations.</reason>
+      </file>
+      <file>
+        <path>src/components/gamification/xp-bar.tsx</path>
+        <kind>component</kind>
+        <symbol>XPBar, XPBarProps</symbol>
+        <lines>1-72</lines>
+        <reason>EXISTING PLACEHOLDER from Story 6.1. Current implementation shows basic Progress component usage and Framer Motion fade-in. Story 7.2 will enhance with: variant props (header/profile), level badge with milestone styling, tooltip with numeric XP, spring animation for progress fill.</reason>
+      </file>
+      <file>
+        <path>src/components/ui/progress.tsx</path>
+        <kind>component</kind>
+        <symbol>Progress</symbol>
+        <reason>shadcn/ui Progress component (Radix UI primitive). Used in current XPBar placeholder. Can be wrapped with Framer Motion for animated fill.</reason>
+      </file>
+      <file>
+        <path>src/components/ui/badge.tsx</path>
+        <kind>component</kind>
+        <symbol>Badge</symbol>
+        <reason>shadcn/ui Badge component for level badge display. Apply base styling (primary color) and enhanced styling (gradient + glow) for milestone levels.</reason>
+      </file>
+      <file>
+        <path>src/components/ui/tooltip.tsx</path>
+        <kind>component</kind>
+        <symbol>Tooltip, TooltipContent, TooltipProvider, TooltipTrigger</symbol>
+        <reason>Radix UI Tooltip component (already installed). Wrap progress bar with Tooltip to show numeric XP values on hover/tap (AC-7.2.3).</reason>
+      </file>
+      <file>
+        <path>src/components/layout/header.tsx</path>
+        <kind>component</kind>
+        <symbol>Header layout</symbol>
+        <reason>INTEGRATION POINT: Insert XPBar between navigation and user avatar for desktop view (AC-7.2.5, Task 5). May need to check current header structure and responsive classes.</reason>
+      </file>
+      <file>
+        <path>src/app/(main)/settings/page.tsx</path>
+        <kind>page</kind>
+        <reason>INTEGRATION POINT: Profile section where XPBar variant="profile" displays on mobile (AC-7.2.5, Task 6). May be alternate location - check Epic 2 Story 2.7 for actual profile page location.</reason>
+      </file>
+    </code>
+
+    <dependencies>
+      <ecosystem name="npm">
+        <package name="framer-motion" version="^12.23.26">Already installed (Epic 1). Used for spring animations with prefers-reduced-motion detection.</package>
+        <package name="zustand" version="^5.0.9">Already installed (Epic 1). useGamificationStore hook for reactive state access.</package>
+        <package name="lucide-react" version="^0.561.0">Already installed (Epic 1). Trophy icon for milestone level badges.</package>
+        <package name="@radix-ui/react-progress" version="^1.1.8">Already installed (Epic 1). Progress bar primitive for XP bar fill.</package>
+        <package name="@radix-ui/react-tooltip" version="^1.1.8">Already installed (Epic 1). Tooltip for numeric XP values on hover/tap.</package>
+        <package name="tailwind-css" version="^4.x">Already installed. Utility classes for responsive layout (lg:flex hidden for header/profile variants).</package>
+        <package name="sonner" version="^2.0.7">Already installed (Epic 3). Toast notifications (already used in celebration-orchestrator, reuse pattern).</package>
+      </ecosystem>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>
+      <title>Must use gamificationStore from Story 7.1</title>
+      <description>Read totalXP and currentLevel from useGamificationStore (DO NOT modify store). Use Zustand selector pattern to ensure XPBar only re-renders when totalXP or currentLevel changes, not on other state changes.</description>
+    </constraint>
+    <constraint>
+      <title>Must use calculateLevel from Story 7.1</title>
+      <description>Use calculateLevel(totalXP) utility to derive xpInCurrentLevel, xpToNextLevel, progressPercent for progress bar and tooltip. Do NOT reimplement level calculation logic.</description>
+    </constraint>
+    <constraint>
+      <title>Accessibility First</title>
+      <description>ARIA labels required: aria-label="XP progress", aria-valuenow={xpInCurrentLevel}, aria-valuemax={100}. Keyboard navigation: Tab to focus, keyboard accessible tooltip. Screen reader: "Level 4, 50 of 100 XP to next level". Color contrast WCAG AA (4.5:1 text, 3:1 UI).</description>
+    </constraint>
+    <constraint>
+      <title>prefers-reduced-motion compliance</title>
+      <description>Spring animation (~500ms) must be replaced with instant transition (duration: 0) if user has prefers-reduced-motion enabled. Use window.matchMedia('(prefers-reduced-motion: reduce)').matches detection pattern from celebration-orchestrator.ts.</description>
+    </constraint>
+    <constraint>
+      <title>Responsive variants required</title>
+      <description>Two layout variants: 'header' (desktop 1024px+, compact horizontal, 200-300px width) and 'profile' (mobile &lt;1024px, full-width card). Use Tailwind responsive classes: lg:flex hidden (header variant), flex lg:hidden (profile variant).</description>
+    </constraint>
+    <constraint>
+      <title>Milestone levels (5, 10, 25, 50, 100)</title>
+      <description>Enhanced visual styling when currentLevel matches [5, 10, 25, 50, 100]: gradient background (from-primary to-blue-500), glow shadow (shadow-lg shadow-primary/50), Trophy icon (lucide-react), subtle pulse animation (scale: [1, 1.05, 1] over 2s).</description>
+    </constraint>
+    <constraint>
+      <title>TypeScript strict mode</title>
+      <description>All code must pass TypeScript strict mode (zero errors). Use proper typing for all props, state, and function returns. Follow JSDoc pattern from xp-calculator.ts and level-calculator.ts.</description>
+    </constraint>
+    <constraint>
+      <title>Existing header/profile layout unchanged</title>
+      <description>Task 5 and 6 integrate XPBar into existing header.tsx and settings/profile page - DO NOT restructure existing layouts, only insert XPBar as additional component with appropriate responsive visibility classes.</description>
+    </constraint>
+    <constraint>
+      <title>Performance target: <10ms for XP bar updates</title>
+      <description>XPBar must render quickly (no expensive calculations, reuse calculateLevel utility). Framer Motion animations use GPU-accelerated transforms for 60 FPS performance. Use React.memo if needed to prevent unnecessary re-renders.</description>
+    </constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>XPBarProps</name>
+      <kind>React Component Props Interface</kind>
+      <signature>interface XPBarProps {
+  variant?: 'header' | 'profile';  // Layout variant (default: 'header')
+  showLabel?: boolean;              // Show "XP:" label (default: false)
+  className?: string;               // Additional Tailwind classes
+}</signature>
+      <path>src/components/gamification/xp-bar.tsx</path>
+    </interface>
+    <interface>
+      <name>LevelCalculationResult</name>
+      <kind>Data Structure from Story 7.1 utility</kind>
+      <signature>interface LevelCalculationResult {
+  currentLevel: number;             // Current level (0-based)
+  xpForCurrentLevel: number;        // Total XP needed to reach current level
+  xpForNextLevel: number;           // Total XP needed to reach next level
+  xpToNextLevel: number;            // XP remaining to reach next level
+  progressPercent: number;          // Progress percentage within current level (0-100)
+}</signature>
+      <path>src/lib/utils/level-calculator.ts</path>
+    </interface>
+    <interface>
+      <name>GamificationState</name>
+      <kind>Zustand Store Interface</kind>
+      <signature>interface GamificationState {
+  xp: number;                       // Total XP earned (aliased as totalXP)
+  totalXP: number;                  // Alias for xp field (Story 7.1)
+  level: number;                    // Current level (calculated from XP)
+  currentLevel: number;             // Alias for level field (Story 7.1)
+  // ... other fields
+  addXP: (amount: number) => void;  // Add XP and recalculate level
+  getCurrentLevel: () => number;    // Get current level from state
+  getXPToNextLevel: () => number;   // Get XP remaining to next level
+}</signature>
+      <path>src/lib/stores/gamification-store.ts</path>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Unit Tests (Vitest): Test component rendering with mocked useGamificationStore, verify props-based styling, test progress percentage calculations, verify milestone detection logic.
+      Integration Tests: Test store updates trigger XPBar re-render, verify animation timing, test responsive variant switching.
+      E2E Tests (Playwright): Test XPBar displays in header/profile, test XP bar updates after session completion, verify tooltip shows correct values, test milestone styling renders correctly. Use @P0/@P1 priority tagging.
+      Accessibility Tests: Verify ARIA labels, keyboard navigation (Tab focus), screen reader announcements, color contrast compliance, prefers-reduced-motion detection.
+    </standards>
+    <locations>
+      tests/component/gamification/xp-bar.test.tsx (Component tests with store mocks)
+      tests/integration/xp-bar-updates.test.ts (Store integration, animation timing)
+      tests/e2e/7-2-xp-bar-component.spec.ts (User workflows with @P0/@P1/@P2 tags)
+      tests/a11y/ (Accessibility validation via axe-core or manual VoiceOver/NVDA testing)
+    </locations>
+    <ideas>
+      AC-7.2.1: Test level badge renders "Level 5" with correct styling. Test milestone detection (currentLevel in [5,10,25,50,100]) triggers gradient + glow styling. Test non-milestone levels use base styling.
+      AC-7.2.2: Test progress bar displays at 50% width when xpToNextLevel=100 and xpInCurrentLevel=50. Test 0% progress (new level). Test 99% progress (almost level up).
+      AC-7.2.3: Test tooltip appears on hover/tap with numeric values "50 / 100 XP". Test tooltip content accuracy for various XP values.
+      AC-7.2.4: Test Framer Motion spring animation triggers on XP increase. Test prefers-reduced-motion disables animation (instant transition).
+      AC-7.2.5: Test variant="header" applies compact styling with lg:flex hidden responsive class. Test variant="profile" applies full-width with flex lg:hidden. Test responsive breakpoint behavior.
+      AC-7.2.6: Test gamificationStore.addXP(50) triggers XPBar re-render with updated progress. Test multiple rapid XP additions animate sequentially.
+      AC-7.2.7: Test milestone level 10 renders Trophy icon, gradient background, glow shadow, pulse animation. Test non-milestone level 7 has no special styling.
+    </ideas>
+  </tests>
+</story-context>

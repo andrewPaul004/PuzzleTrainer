@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 import { useOnlineStatus } from '@/hooks/use-online-status';
 import { useUserStore } from '@/lib/stores/user-store';
 import { toast } from 'sonner';
+import { XPBar } from '@/components/gamification/xp-bar';
 
 /**
  * Desktop header component with navigation, XP bar placeholder, and avatar
@@ -87,10 +88,8 @@ export function Header() {
           </div>
         )}
 
-        {/* XP bar placeholder */}
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <span>XP: 0 / 100</span>
-        </div>
+        {/* XP Bar */}
+        <XPBar variant="header" />
 
         {/* User avatar with guest indicator */}
         <div className="flex items-center gap-2">
