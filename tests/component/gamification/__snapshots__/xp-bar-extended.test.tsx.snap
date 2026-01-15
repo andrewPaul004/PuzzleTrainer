@@ -1,0 +1,223 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`XPBar Extended Tests - Edge Cases & Performance > Snapshot Testing - Visual Regression Detection > should match snapshot for header variant at 50% progress 1`] = `
+<div>
+  <div
+    class="flex flex-col gap-2 w-[200px] lg:w-[280px]"
+    data-testid="xp-bar"
+  >
+    <div
+      animate="[object Object]"
+      transition="[object Object]"
+    >
+      <div
+        aria-label="Level 4"
+        class="inline-flex items-center rounded-md border px-2.5 py-0.5 transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 border-transparent shadow hover:bg-primary/80 text-sm font-semibold bg-primary text-primary-foreground"
+        data-level-badge="true"
+        data-testid="xp-bar-level-badge"
+      >
+        Level 
+        4
+      </div>
+    </div>
+    <div
+      animate="[object Object]"
+      class="w-full"
+      data-state="closed"
+      initial="[object Object]"
+      transition="[object Object]"
+    >
+      <div
+        class="relative"
+        data-progress-indicator="true"
+      >
+        <div
+          aria-label="XP progress"
+          aria-valuemax="100"
+          aria-valuemin="0"
+          aria-valuenow="50"
+          aria-valuetext="50%"
+          class="relative overflow-hidden rounded-full bg-primary/20 w-full h-2"
+          data-max="100"
+          data-state="loading"
+          data-testid="xp-bar-progress"
+          data-value="50"
+          role="progressbar"
+        >
+          <div
+            class="h-full w-full flex-1 bg-primary transition-all"
+            data-max="100"
+            data-state="loading"
+            data-value="50"
+            style="transform: translateX(-50%);"
+          />
+        </div>
+        <div
+          aria-hidden="true"
+          class="hidden"
+          data-testid="xp-bar-progress-fill"
+        />
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`XPBar Extended Tests - Edge Cases & Performance > Snapshot Testing - Visual Regression Detection > should match snapshot for milestone level (Level 10) 1`] = `
+<div>
+  <div
+    class="flex flex-col gap-2 w-[200px] lg:w-[280px]"
+    data-testid="xp-bar"
+  >
+    <div
+      animate="[object Object]"
+      transition="[object Object]"
+    >
+      <div
+        aria-label="Level 10, milestone level"
+        class="inline-flex items-center rounded-md border px-2.5 py-0.5 transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 border-transparent text-primary-foreground hover:bg-primary/80 text-sm font-semibold bg-gradient-to-r from-primary to-blue-500 shadow-lg shadow-primary/50"
+        data-level-badge="true"
+        data-testid="xp-bar-level-badge"
+      >
+        <svg
+          aria-hidden="true"
+          class="lucide lucide-trophy w-4 h-4 mr-1"
+          data-testid="trophy-icon"
+          fill="none"
+          height="24"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="2"
+          viewBox="0 0 24 24"
+          width="24"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M10 14.66v1.626a2 2 0 0 1-.976 1.696A5 5 0 0 0 7 21.978"
+          />
+          <path
+            d="M14 14.66v1.626a2 2 0 0 0 .976 1.696A5 5 0 0 1 17 21.978"
+          />
+          <path
+            d="M18 9h1.5a1 1 0 0 0 0-5H18"
+          />
+          <path
+            d="M4 22h16"
+          />
+          <path
+            d="M6 9a6 6 0 0 0 12 0V3a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1z"
+          />
+          <path
+            d="M6 9H4.5a1 1 0 0 1 0-5H6"
+          />
+        </svg>
+        Level 
+        10
+      </div>
+    </div>
+    <div
+      animate="[object Object]"
+      class="w-full"
+      data-state="closed"
+      initial="[object Object]"
+      transition="[object Object]"
+    >
+      <div
+        class="relative"
+        data-progress-indicator="true"
+      >
+        <div
+          aria-label="XP progress"
+          aria-valuemax="100"
+          aria-valuemin="0"
+          aria-valuenow="0"
+          aria-valuetext="0%"
+          class="relative overflow-hidden rounded-full bg-primary/20 w-full h-2"
+          data-max="100"
+          data-state="loading"
+          data-testid="xp-bar-progress"
+          data-value="0"
+          role="progressbar"
+        >
+          <div
+            class="h-full w-full flex-1 bg-primary transition-all"
+            data-max="100"
+            data-state="loading"
+            data-value="0"
+            style="transform: translateX(-100%);"
+          />
+        </div>
+        <div
+          aria-hidden="true"
+          class="hidden"
+          data-testid="xp-bar-progress-fill"
+        />
+      </div>
+    </div>
+  </div>
+</div>
+`;
+
+exports[`XPBar Extended Tests - Edge Cases & Performance > Snapshot Testing - Visual Regression Detection > should match snapshot for profile variant 1`] = `
+<div>
+  <div
+    class="flex flex-col gap-2 w-full"
+    data-testid="xp-bar"
+  >
+    <div
+      animate="[object Object]"
+      transition="[object Object]"
+    >
+      <div
+        aria-label="Level 4"
+        class="inline-flex items-center rounded-md border px-2.5 py-0.5 transition-colors focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 border-transparent shadow hover:bg-primary/80 text-sm font-semibold bg-primary text-primary-foreground"
+        data-level-badge="true"
+        data-testid="xp-bar-level-badge"
+      >
+        Level 
+        4
+      </div>
+    </div>
+    <div
+      animate="[object Object]"
+      class="w-full"
+      data-state="closed"
+      initial="[object Object]"
+      transition="[object Object]"
+    >
+      <div
+        class="relative"
+        data-progress-indicator="true"
+      >
+        <div
+          aria-label="XP progress"
+          aria-valuemax="100"
+          aria-valuemin="0"
+          aria-valuenow="50"
+          aria-valuetext="50%"
+          class="relative overflow-hidden rounded-full bg-primary/20 w-full h-3"
+          data-max="100"
+          data-state="loading"
+          data-testid="xp-bar-progress"
+          data-value="50"
+          role="progressbar"
+        >
+          <div
+            class="h-full w-full flex-1 bg-primary transition-all"
+            data-max="100"
+            data-state="loading"
+            data-value="50"
+            style="transform: translateX(-50%);"
+          />
+        </div>
+        <div
+          aria-hidden="true"
+          class="hidden"
+          data-testid="xp-bar-progress-fill"
+        />
+      </div>
+    </div>
+  </div>
+</div>
+`;
