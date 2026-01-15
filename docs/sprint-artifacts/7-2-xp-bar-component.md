@@ -161,24 +161,23 @@ So that **I always know how close I am to leveling up**.
   - [x] Subtask 5.5: Ensure header has adequate height to accommodate XP bar (h-16)
   - [x] Subtask 5.6: Test XP bar does not overflow or break header layout
 
-- [ ] Task 6: Integrate XPBar into Profile Section (AC: #5)
-  - [ ] Subtask 6.1: Identify profile section location (likely `src/app/(main)/settings/page.tsx` or dedicated profile page)
-  - [ ] Subtask 6.2: Import XPBar component
-  - [ ] Subtask 6.3: Add XPBar to profile card layout:
+- [x] Task 6: Integrate XPBar into Profile Section (AC: #5)
+  - [x] Subtask 6.1: Identify profile section location (dedicated profile page at `src/app/(main)/profile/page.tsx`)
+  - [x] Subtask 6.2: Import XPBar component
+  - [x] Subtask 6.3: Add XPBar to profile card layout:
     ```typescript
     <Card>
       <CardHeader>
-        <CardTitle>Profile</CardTitle>
+        <CardTitle>XP Progress</CardTitle>
       </CardHeader>
       <CardContent>
         <XPBar variant="profile" showLabel={true} />
-        {/* Other profile info */}
       </CardContent>
     </Card>
     ```
-  - [ ] Subtask 6.4: Show XPBar on mobile only (lg:hidden flex)
-  - [ ] Subtask 6.5: Apply full-width styling for profile variant
-  - [ ] Subtask 6.6: Test XP bar renders correctly in profile context
+  - [x] Subtask 6.4: Show XPBar on mobile only (lg:hidden flex)
+  - [x] Subtask 6.5: Apply full-width styling for profile variant
+  - [x] Subtask 6.6: Test XP bar renders correctly in profile context
 
 - [x] Task 7: Ensure Reactive Updates from Store (AC: #6)
   - [x] Subtask 7.1: Verify XPBar uses Zustand selector for reactive updates
@@ -723,17 +722,45 @@ None - implementation completed without blocking issues.
 - Type safety: All props and state properly typed with TypeScript
 - Consistent naming: XPBarProps interface, MILESTONE_LEVELS constant
 
+#### Review Iteration 1 - Task 6 Complete (2026-01-15)
+
+**Profile Integration Completed:**
+- ✅ Integrated XPBar into dedicated profile page (`src/app/(main)/profile/page.tsx`)
+- ✅ XP Progress card with CardHeader ("XP Progress" title) and CardContent
+- ✅ XPBar uses profile variant with full-width styling
+- ✅ showLabel={true} displays "XP:" label as specified
+- ✅ Mobile-only visibility with `flex lg:hidden` responsive class
+- ✅ Proper accessibility with role="region" and aria-label="XP Progress"
+- ✅ TDD approach: RED-GREEN-REFACTOR cycle completed
+- ✅ 8/8 component tests passing for profile integration
+- ✅ TypeScript strict mode: 0 errors
+- ✅ AC-7.2.5 now FULLY implemented (desktop header + mobile profile)
+
+**Code Review Findings Addressed:**
+- [MED-1] AC-7.2.5 Partial Implementation → RESOLVED
+  - Desktop header: ✅ (already complete)
+  - Dashboard profile: ✅ (already complete)
+  - Dedicated /profile page: ✅ (NOW COMPLETE)
+- Task 6 all 6 subtasks marked complete
+- Profile page converted from placeholder to functional with XPBar
+
+**Test Coverage:**
+- New test file: `tests/component/profile-xp-bar-integration.test.tsx` (8 tests)
+- Tests validate: XPBar presence, profile variant, label display, level badge, Card structure, progress bar, mobile visibility, width constraints
+
 ### File List
 
 #### New Files Created
 - `src/components/gamification/xp-bar.tsx` (176 lines) - XPBar component with variants, animations, milestone styling
 - `tests/integration/xp-bar-updates.test.ts` (174 lines) - Integration tests for store updates and level-ups
+- `tests/component/profile-xp-bar-integration.test.tsx` (121 lines) - Profile page XPBar integration tests (Task 6)
 
 #### Modified Files
 - `src/components/layout/header.tsx` - Replaced XP placeholder with XPBar component
 - `src/app/(main)/dashboard/client.tsx` - Updated to use new XPBar API (removed props)
+- `src/app/(main)/profile/page.tsx` - Integrated XPBar with Card layout (Task 6, converted from placeholder)
 - `tests/component/gamification/xp-bar.test.tsx` - Pre-existing test file (all 30 tests passing)
-- `tests/e2e/7-2-xp-bar-component.spec.ts` - Pre-existing E2E tests with @P0/@P1/@P2 tags
+- `tests/e2e/7-2-xp-bar-component.spec.ts` - Updated profile test route from /settings to /profile (line 268)
 
 #### Dependencies Used (No New Installs Required)
 - `framer-motion` - Spring animations and motion effects

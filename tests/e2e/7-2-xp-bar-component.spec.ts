@@ -264,8 +264,8 @@ test.describe('Story 7.2: XP Bar Component - Responsive Layout @P1', () => {
     });
     page = await context.newPage();
 
-    // WHEN: User navigates to profile/settings
-    await page.goto('/settings');
+    // WHEN: User navigates to profile page
+    await page.goto('/profile');
 
     // THEN: XP bar is visible in profile section
     const profileXPBar = page.locator('[data-testid="xp-bar"]');
