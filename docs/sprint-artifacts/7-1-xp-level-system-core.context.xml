@@ -1,0 +1,508 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>7</epicId>
+    <storyId>1</storyId>
+    <title>XP & Level System Core</title>
+    <status>ready-for-dev</status>
+    <generatedAt>2026-01-15</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/7-1-xp-level-system-core.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user</asA>
+    <iWant>to earn XP and level up from training</iWant>
+    <soThat>I have a sense of progression</soThat>
+    <tasks>
+      <task n="1" title="Create XP Calculator Utility">
+        <subtasks>
+          <subtask n="1.1">Create src/lib/utils/xp-calculator.ts</subtask>
+          <subtask n="1.2">Define XPCalculationResult interface with baseXP, performanceBonus, streakBonus, totalXP</subtask>
+          <subtask n="1.3">Define XPCalculationParams interface with score (0-100) and currentStreak (days)</subtask>
+          <subtask n="1.4">Export calculateXP function with pure implementation</subtask>
+          <subtask n="1.5">Implement baseXP = 10 constant</subtask>
+          <subtask n="1.6">Implement performanceBonus = Math.round((score / 100) * 40)</subtask>
+          <subtask n="1.7">Implement streakBonus logic: 30+ days = 25%, 7-29 = 10%, else 0%</subtask>
+          <subtask n="1.8">Calculate totalXP = baseXP + performanceBonus + streakBonus</subtask>
+          <subtask n="1.9">Return XPCalculationResult object</subtask>
+          <subtask n="1.10">Add comprehensive JSDoc with formula explanation and examples</subtask>
+          <subtask n="1.11">Add input validation (score 0-100, currentStreak >= 0)</subtask>
+          <subtask n="1.12">Ensure pure function with no side effects</subtask>
+          <subtask n="1.13">Export constants: BASE_XP, MAX_PERFORMANCE_BONUS, STREAK_THRESHOLD_MEDIUM, STREAK_THRESHOLD_HIGH</subtask>
+        </subtasks>
+      </task>
+
+      <task n="2" title="Create Level Calculator Utility">
+        <subtasks>
+          <subtask n="2.1">Create src/lib/utils/level-calculator.ts</subtask>
+          <subtask n="2.2">Define LevelCalculationResult interface</subtask>
+          <subtask n="2.3">Export calculateLevel(totalXP) function</subtask>
+          <subtask n="2.4">Implement currentLevel = Math.floor(totalXP / 100)</subtask>
+          <subtask n="2.5">Calculate xpForCurrentLevel = currentLevel * 100</subtask>
+          <subtask n="2.6">Calculate xpForNextLevel = (currentLevel + 1) * 100</subtask>
+          <subtask n="2.7">Calculate xpToNextLevel = xpForNextLevel - totalXP</subtask>
+          <subtask n="2.8">Calculate xpInCurrentLevel = totalXP - xpForCurrentLevel</subtask>
+          <subtask n="2.9">Calculate progressPercent = (xpInCurrentLevel / 100) * 100</subtask>
+          <subtask n="2.10">Return LevelCalculationResult object</subtask>
+          <subtask n="2.11">Add comprehensive JSDoc with examples</subtask>
+          <subtask n="2.12">Add input validation (totalXP >= 0)</subtask>
+          <subtask n="2.13">Ensure pure function with no side effects</subtask>
+          <subtask n="2.14">Export XP_PER_LEVEL = 100 constant</subtask>
+        </subtasks>
+      </task>
+
+      <task n="3" title="Extend gamificationStore with XP and Level">
+        <subtasks>
+          <subtask n="3.1">Open src/lib/stores/gamification-store.ts (from Epic 1 Story 1.5)</subtask>
+          <subtask n="3.2">Add state fields: totalXP, currentLevel, lastCelebratedLevel</subtask>
+          <subtask n="3.3">Import calculateLevel from level-calculator.ts</subtask>
+          <subtask n="3.4">Create addXP(amount) action</subtask>
+          <subtask n="3.5">In addXP: Get current totalXP and currentLevel from state</subtask>
+          <subtask n="3.6">In addXP: Calculate new totalXP = old totalXP + amount</subtask>
+          <subtask n="3.7">In addXP: Call calculateLevel(newTotalXP) to get new level</subtask>
+          <subtask n="3.8">In addXP: Detect level-up (newLevel > oldLevel)</subtask>
+          <subtask n="3.9">In addXP: If level-up detected AND newLevel > lastCelebratedLevel, trigger celebration</subtask>
+          <subtask n="3.10">In addXP: Update state with new totalXP, currentLevel</subtask>
+          <subtask n="3.11">In addXP: If level-up celebrated, update lastCelebratedLevel</subtask>
+          <subtask n="3.12">Create getCurrentLevel() getter</subtask>
+          <subtask n="3.13">Create getXPToNextLevel() getter</subtask>
+          <subtask n="3.14">Add persist middleware configuration to sync state to localStorage</subtask>
+          <subtask n="3.15">Add JSDoc to all actions and getters</subtask>
+        </subtasks>
+      </task>
+
+      <task n="4" title="Create Level-Up Celebration Logic">
+        <subtasks>
+          <subtask n="4.1">Create src/lib/gamification/celebration-orchestrator.ts</subtask>
+          <subtask n="4.2">Import toast from sonner</subtask>
+          <subtask n="4.3">Export celebrateLevelUp(newLevel) function</subtask>
+          <subtask n="4.4">Show toast notification with level-up message</subtask>
+          <subtask n="4.5">Add confetti animation trigger (Framer Motion)</subtask>
+          <subtask n="4.6">Detect prefers-reduced-motion and skip animations if enabled</subtask>
+          <subtask n="4.7">Play success sound if soundEnabled in settingsStore</subtask>
+          <subtask n="4.8">Add JSDoc with usage example</subtask>
+          <subtask n="4.9">Export placeholder functions for future celebration types</subtask>
+        </subtasks>
+      </task>
+
+      <task n="5" title="Integrate XP Calculation into Session Complete Flow">
+        <subtasks>
+          <subtask n="5.1">Open src/components/training/session-complete.tsx (from Epic 3 Story 3.4)</subtask>
+          <subtask n="5.2">Import calculateXP from xp-calculator.ts</subtask>
+          <subtask n="5.3">Import useGamificationStore from gamification-store.ts</subtask>
+          <subtask n="5.4">Get current streak from gamificationStore</subtask>
+          <subtask n="5.5">After session score calculated, call calculateXP with score and streak</subtask>
+          <subtask n="5.6">Store XP result in component state for display</subtask>
+          <subtask n="5.7">Call addXP(xpResult.totalXP) to update store</subtask>
+          <subtask n="5.8">Display XP earned on session complete screen with breakdown</subtask>
+          <subtask n="5.9">Save XP earned to Session entity in Dexie</subtask>
+          <subtask n="5.10">Test with various scores (0%, 50%, 80%, 100%) and streaks</subtask>
+        </subtasks>
+      </task>
+
+      <task n="6" title="Persist XP Data to Dexie">
+        <subtasks>
+          <subtask n="6.1">Verify gamificationStore has persist middleware from Epic 1</subtask>
+          <subtask n="6.2">Ensure totalXP, currentLevel, lastCelebratedLevel persist to localStorage</subtask>
+          <subtask n="6.3">Verify gamificationStore hydrates from localStorage on app load</subtask>
+          <subtask n="6.4">Add sync queue entry for XP updates to sync to Supabase (queue for now)</subtask>
+        </subtasks>
+      </task>
+
+      <task n="7" title="Unit Tests for XP Calculator">
+        <subtasks>
+          <subtask n="7.1">Create tests/unit/utils/xp-calculator.test.ts</subtask>
+          <subtask n="7.2">Test base XP calculation (score 0, streak 0)</subtask>
+          <subtask n="7.3">Test performance bonus calculation with various scores</subtask>
+          <subtask n="7.4">Test streak bonus for 7+ days</subtask>
+          <subtask n="7.5">Test streak bonus for 30+ days</subtask>
+          <subtask n="7.6">Test edge cases (min/max values)</subtask>
+          <subtask n="7.7">Test determinism of results</subtask>
+          <subtask n="7.8">Test input validation</subtask>
+          <subtask n="7.9">Test performance (should complete in &lt;1ms)</subtask>
+          <subtask n="7.10">Run tests with npm run test</subtask>
+        </subtasks>
+      </task>
+
+      <task n="8" title="Unit Tests for Level Calculator">
+        <subtasks>
+          <subtask n="8.1">Create tests/unit/utils/level-calculator.test.ts</subtask>
+          <subtask n="8.2">Test level 0 (new user at 0 XP)</subtask>
+          <subtask n="8.3">Test mid-level progress</subtask>
+          <subtask n="8.4">Test level threshold (exactly on level boundary)</subtask>
+          <subtask n="8.5">Test high level calculation</subtask>
+          <subtask n="8.6">Test edge case (totalXP 1)</subtask>
+          <subtask n="8.7">Test input validation</subtask>
+          <subtask n="8.8">Test determinism</subtask>
+          <subtask n="8.9">Test performance (should complete in &lt;1ms)</subtask>
+          <subtask n="8.10">Run tests with npm run test</subtask>
+        </subtasks>
+      </task>
+
+      <task n="9" title="Unit Tests for gamificationStore XP Actions">
+        <subtasks>
+          <subtask n="9.1">Create tests/unit/stores/gamification-store-xp.test.ts</subtask>
+          <subtask n="9.2">Test addXP action with various amounts</subtask>
+          <subtask n="9.3">Test level-up detection</subtask>
+          <subtask n="9.4">Test lastCelebratedLevel prevents duplicate celebrations</subtask>
+          <subtask n="9.5">Test getCurrentLevel() getter</subtask>
+          <subtask n="9.6">Test getXPToNextLevel() getter</subtask>
+          <subtask n="9.7">Mock celebrateLevelUp and verify it's called on level-up</subtask>
+          <subtask n="9.8">Run tests with npm run test</subtask>
+        </subtasks>
+      </task>
+
+      <task n="10" title="Integration Tests for XP Flow">
+        <subtasks>
+          <subtask n="10.1">Create tests/integration/xp-level-flow.test.ts</subtask>
+          <subtask n="10.2">Test complete session → XP calculation → store update flow</subtask>
+          <subtask n="10.3">Test level-up flow with celebration</subtask>
+          <subtask n="10.4">Test persistence to localStorage</subtask>
+          <subtask n="10.5">Mock Dexie, toast, gamificationStore</subtask>
+          <subtask n="10.6">Run tests with npm run test</subtask>
+        </subtasks>
+      </task>
+
+      <task n="11" title="E2E Tests for XP and Level-Up">
+        <subtasks>
+          <subtask n="11.1">Create tests/e2e/7-1-xp-level-system.spec.ts</subtask>
+          <subtask n="11.2">Test [@P0] XP awarded after training session</subtask>
+          <subtask n="11.3">Test [@P1] Level-up celebration</subtask>
+          <subtask n="11.4">Test [@P1] XP persists across sessions</subtask>
+          <subtask n="11.5">Test [@P2] Streak bonus applies correctly</subtask>
+          <subtask n="11.6">Test [@P2] Reduced motion respected</subtask>
+          <subtask n="11.7">Run E2E tests with npx playwright test</subtask>
+        </subtasks>
+      </task>
+
+      <task n="12" title="Performance Testing for XP Calculation">
+        <subtasks>
+          <subtask n="12.1">Create tests/unit/utils/xp-calculator-performance.test.ts</subtask>
+          <subtask n="12.2">Test calculateXP performance (target &lt;10ms)</subtask>
+          <subtask n="12.3">Test calculateLevel performance (target &lt;10ms)</subtask>
+          <subtask n="12.4">Test addXP action performance</subtask>
+          <subtask n="12.5">Run performance tests with npm run test</subtask>
+        </subtasks>
+      </task>
+
+      <task n="13" title="Documentation and Dev Notes">
+        <subtasks>
+          <subtask n="13.1">Update story markdown with implementation notes</subtask>
+          <subtask n="13.2">Document XP calculation formula with examples</subtask>
+          <subtask n="13.3">Document level progression formula</subtask>
+          <subtask n="13.4">Add JSDoc to all exported functions</subtask>
+          <subtask n="13.5">Update file list with created/modified files</subtask>
+          <subtask n="13.6">Document test results</subtask>
+          <subtask n="13.7">Add README note about XP system</subtask>
+        </subtasks>
+      </task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC-7.1.1">
+      <title>Base XP awarded for completing training session</title>
+      <scenario>
+        <given>I complete a training session</given>
+        <when>XP is calculated</when>
+        <then>I receive base 10 XP regardless of performance</then>
+      </scenario>
+      <details>
+        <item>Base XP is added to total XP in gamificationStore</item>
+        <item>Base XP is persisted to Dexie for sync</item>
+      </details>
+    </criterion>
+
+    <criterion id="AC-7.1.2">
+      <title>Performance bonus XP based on score percentage</title>
+      <scenario>
+        <given>I complete a training session with specific score</given>
+        <when>XP is calculated</when>
+        <then>I receive performance bonus = (score% / 100) * 40 XP</then>
+      </scenario>
+      <details>
+        <item>Performance bonus is capped at 40 XP (for 100% score)</item>
+        <item>0% score yields 0 bonus, 50% yields 20 bonus, 80% yields 32 bonus</item>
+        <item>Performance bonus is added to base XP</item>
+      </details>
+    </criterion>
+
+    <criterion id="AC-7.1.3">
+      <title>Streak bonus XP for consistent training</title>
+      <scenario>
+        <given>I have a training streak of N days</given>
+        <when>XP is calculated</when>
+        <then>Streak bonus is calculated with tiered thresholds</then>
+      </scenario>
+      <details>
+        <item>7-29 days: +10% of (base + performance bonus)</item>
+        <item>30+ days: +25% of (base + performance bonus)</item>
+        <item>0-6 days: no bonus</item>
+        <item>Streak bonus is rounded to nearest integer</item>
+        <item>Streak bonus is added to (base + performance) XP</item>
+      </details>
+    </criterion>
+
+    <criterion id="AC-7.1.4">
+      <title>Total XP calculation formula is accurate</title>
+      <scenario>
+        <given>session score and current streak</given>
+        <when>calculateXP() is called</when>
+        <then>totalXP = baseXP + performanceBonus + streakBonus</then>
+      </scenario>
+      <details>
+        <item>Calculation is deterministic (same inputs always produce same output)</item>
+        <item>Returned object includes breakdown: { baseXP, performanceBonus, streakBonus, totalXP }</item>
+        <item>All XP values are integers (no decimals)</item>
+      </details>
+    </criterion>
+
+    <criterion id="AC-7.1.5">
+      <title>Level calculation from total XP</title>
+      <scenario>
+        <given>user has accumulated total XP</given>
+        <when>level is calculated</when>
+        <then>currentLevel = Math.floor(totalXP / 100)</then>
+      </scenario>
+      <details>
+        <item>xpForNextLevel = (currentLevel + 1) * 100</item>
+        <item>xpToNextLevel = xpForNextLevel - totalXP</item>
+        <item>progressPercent = ((totalXP % 100) / 100) * 100</item>
+        <item>Calculation returns: { currentLevel, xpForCurrentLevel, xpForNextLevel, xpToNextLevel, progressPercent }</item>
+      </details>
+    </criterion>
+
+    <criterion id="AC-7.1.6">
+      <title>XP and level stored in gamificationStore</title>
+      <scenario>
+        <given>XP is earned from a session</given>
+        <when>gamificationStore.addXP(amount) is called</when>
+        <then>totalXP is incremented by amount in store state</then>
+      </scenario>
+      <details>
+        <item>currentLevel is recalculated automatically</item>
+        <item>Store state updates trigger reactive UI updates</item>
+        <item>Store persists to Dexie via middleware</item>
+      </details>
+    </criterion>
+
+    <criterion id="AC-7.1.7">
+      <title>Level-up detection triggers celebration</title>
+      <scenario>
+        <given>user at 490 total XP (level 4) earns 15 XP</given>
+        <when>XP is added (totalXP becomes 505)</when>
+        <then>level increases from 4 to 5 (crosses 500 threshold)</then>
+      </scenario>
+      <details>
+        <item>Level-up event triggers celebration (toast notification)</item>
+        <item>Celebration respects prefers-reduced-motion setting</item>
+        <item>Level badge in header updates immediately</item>
+      </details>
+    </criterion>
+
+    <criterion id="AC-7.1.8">
+      <title>XP calculation performance meets target</title>
+      <scenario>
+        <given>XP calculation is triggered after session</given>
+        <when>performance is measured</when>
+        <then>calculation completes in &lt;10ms (per tech spec)</then>
+      </scenario>
+      <details>
+        <item>No UI blocking or lag occurs</item>
+        <item>Calculation is synchronous (no async overhead)</item>
+      </details>
+    </criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-7.md</path>
+        <title>Epic 7 Technical Specification</title>
+        <section>Story 7.1 XP & Level System Core (lines 82-93)</section>
+        <snippet>Story 7.1 implements the core XP earning and level progression system as the foundation of Epic 7's gamification layer. Users earn XP after every training session based on a transparent calculation formula: base 10 XP + (score% * 40) performance bonus + streak bonus (10% for 7+ days, 25% for 30+ days). Level progression is linear: level N requires N * 100 total XP.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-7.md</path>
+        <title>Epic 7 Technical Specification</title>
+        <section>XP Calculation Formula (lines 170-189)</section>
+        <snippet>Base XP = 10 constant. Performance bonus = Math.round((scorePercentage / 100) * 40). Streak bonus: if currentStreak >= 30 then 25% of (baseXP + performanceBonus), else if currentStreak >= 7 then 10%, else 0. Total XP = baseXP + performanceBonus + streakBonus.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-7.md</path>
+        <title>Epic 7 Technical Specification</title>
+        <section>Level Progression Formula (lines 191-199)</section>
+        <snippet>Level = floor(totalXP / 100). XP needed for next level = (currentLevel + 1) * 100. XP remaining to next level = xpForNextLevel - totalXP.</snippet>
+      </doc>
+      <doc>
+        <path>docs/prd.md</path>
+        <title>Product Requirements Document</title>
+        <section>FR43-44: Gamification Foundation (lines 82-86)</section>
+        <snippet>Users earn XP for completing training sessions. Users level up based on accumulated XP. Users can view their current level and progress toward next level.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture Document</title>
+        <section>Zustand Store Patterns (lines 285-347)</section>
+        <snippet>Zustand stores manage reactive state with optional persist middleware for offline-first capability. gamificationStore manages XP, level, current streak, longest streak. All state updates trigger reactive UI re-renders.</snippet>
+      </doc>
+    </docs>
+
+    <code>
+      <codeArtifact>
+        <path>src/lib/stores/gamification-store.ts</path>
+        <kind>store</kind>
+        <symbol>useGamificationStore</symbol>
+        <lines>78-230</lines>
+        <reason>Existing Zustand store (Epic 1 Story 1.5) that must be extended with totalXP, currentLevel, lastCelebratedLevel state fields and addXP action. Currently manages streaks and XP/level (lines 21-23), needs extension to AC-7.1.6 requirements.</reason>
+      </codeArtifact>
+      <codeArtifact>
+        <path>src/components/training/session-complete.tsx</path>
+        <kind>component</kind>
+        <symbol>SessionComplete</symbol>
+        <lines>96-162</lines>
+        <reason>Session results screen (Epic 3 Story 3.4) that displays score and XP earned. Must be integrated with calculateXP function to show XP breakdown (base, performance, streak bonus) per AC-7.1.1, AC-7.1.2, AC-7.1.3. Currently shows xpEarned prop but doesn't calculate it.</reason>
+      </codeArtifact>
+      <codeArtifact>
+        <path>tests/support/test-data-factory.ts</path>
+        <kind>test-helper</kind>
+        <symbol>createTestSession, createTestRound</symbol>
+        <lines>1-55</lines>
+        <reason>Test data factory (Story 6.6) with helpers for creating valid test sessions and rounds. Can be extended with XP-related test data creation (e.g., createTestSessionWithXP) for testing XP calculations consistently with TypeScript strict mode.</reason>
+      </codeArtifact>
+    </code>
+
+    <dependencies>
+      <nodejs>
+        <package name="zustand" version="^5.x">Core state management, already installed. Story extends gamificationStore with persist middleware.</package>
+        <package name="framer-motion" version="^11.x">Animation library already installed. Used in celebration-orchestrator for confetti animations.</package>
+        <package name="sonner" version="latest">Toast notifications already installed. Used in celebrateLevelUp for toast UI.</package>
+        <package name="dexie" version="^4.x">Local IndexedDB already installed. XP and level state persisted via gamificationStore persist middleware.</package>
+      </nodejs>
+      <dev>
+        <package name="vitest" version="^2.x">Unit testing framework already configured. Used for XP and level calculator tests.</package>
+        <package name="playwright" version="^1.x">E2E testing framework already configured. Used for XP system integration tests.</package>
+      </dev>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint type="pattern">
+      <title>Pure Functions for Calculations</title>
+      <description>XP and level calculations must be pure functions with no side effects. calculateXP and calculateLevel must return deterministic results given same inputs. No async operations, no state mutations.</description>
+      <impact>Enables thorough unit testing, simplifies debugging, improves performance</impact>
+    </constraint>
+    <constraint type="pattern">
+      <title>Zustand Store Extension Pattern</title>
+      <description>Extend existing gamificationStore from Epic 1 Story 1.5 with new fields (totalXP, currentLevel, lastCelebratedLevel) and actions (addXP). Do NOT recreate the store. Maintain persist middleware for offline-first.</description>
+      <impact>Preserves existing streak tracking, ensures state persists to localStorage, maintains consistency with established patterns</impact>
+    </constraint>
+    <constraint type="pattern">
+      <title>Level-Up Celebration Detection</title>
+      <description>Track lastCelebratedLevel to prevent duplicate celebrations when multiple XP additions occur in same level. Only celebrate when newLevel > lastCelebratedLevel (idempotent).</description>
+      <impact>Prevents UI spam from multiple XP updates in quick succession, improves UX</impact>
+    </constraint>
+    <constraint type="accessibility">
+      <title>Respect prefers-reduced-motion</title>
+      <description>All celebration animations (confetti, level-up fanfare) must respect user's prefers-reduced-motion media query. Check with window.matchMedia('(prefers-reduced-motion: reduce)') and skip animations if enabled. Toast notifications should still display.</description>
+      <impact>Accessibility compliance, prevents animation-related motion sickness for users with vestibular disorders</impact>
+    </constraint>
+    <constraint type="performance">
+      <title>XP Calculation Performance Target</title>
+      <description>calculateXP and calculateLevel must complete in &lt;10ms per tech spec. Synchronous operations only, no async overhead, pure arithmetic operations. Performance test with 1000+ iterations.</description>
+      <impact>Ensures no UI blocking when displaying session results, smooth user experience</impact>
+    </constraint>
+    <constraint type="testing">
+      <title>Comprehensive Test Coverage</title>
+      <description>Unit tests for pure calculators (xp-calculator, level-calculator): 10+ tests each covering edge cases, examples, input validation, determinism. Integration tests for store flow. E2E tests with @P0/@P1/@P2 priority tags.</description>
+      <impact>Confidence in formula correctness, early detection of edge case bugs, maintainability</impact>
+    </constraint>
+    <constraint type="data">
+      <title>Integer XP Values</title>
+      <description>All XP values (baseXP, performanceBonus, streakBonus, totalXP) must be integers with no decimals. Use Math.round() for streak bonus calculation to ensure integer result.</description>
+      <impact>Simplifies display, avoids fractional XP confusion for users</impact>
+    </constraint>
+    <constraint type="naming">
+      <title>Naming Conventions</title>
+      <description>Utilities in src/lib/utils/ with kebab-case filenames (xp-calculator.ts, level-calculator.ts). Gamification services in src/lib/gamification/. Stores in src/lib/stores/. Components in src/components/gamification/.</description>
+      <impact>Consistency with established project structure, easier code navigation</impact>
+    </constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>XPCalculationResult</name>
+      <kind>TypeScript Interface</kind>
+      <signature>interface XPCalculationResult { baseXP: number; performanceBonus: number; streakBonus: number; totalXP: number; }</signature>
+      <path>src/lib/utils/xp-calculator.ts</path>
+      <usage>Return value of calculateXP function. Used in session-complete component and gamificationStore.addXP to display breakdown and update state.</usage>
+    </interface>
+    <interface>
+      <name>XPCalculationParams</name>
+      <kind>TypeScript Interface</kind>
+      <signature>interface XPCalculationParams { score: number; currentStreak: number; }</signature>
+      <path>src/lib/utils/xp-calculator.ts</path>
+      <usage>Input to calculateXP function, passed from session-complete component with session score and current streak from gamificationStore.</usage>
+    </interface>
+    <interface>
+      <name>LevelCalculationResult</name>
+      <kind>TypeScript Interface</kind>
+      <signature>interface LevelCalculationResult { currentLevel: number; xpForCurrentLevel: number; xpForNextLevel: number; xpToNextLevel: number; progressPercent: number; }</signature>
+      <path>src/lib/utils/level-calculator.ts</path>
+      <usage>Return value of calculateLevel function. Used in gamificationStore to update level and in UI components to display progress bar.</usage>
+    </interface>
+    <interface>
+      <name>GamificationState.addXP</name>
+      <kind>Zustand Store Action</kind>
+      <signature>addXP: (amount: number) =&gt; void</signature>
+      <path>src/lib/stores/gamification-store.ts</path>
+      <usage>Called from session-complete component after XP calculation. Updates totalXP, recalculates level, detects level-up, triggers celebration if level increased.</usage>
+    </interface>
+    <interface>
+      <name>GamificationState.getCurrentLevel</name>
+      <kind>Zustand Store Getter</kind>
+      <signature>getCurrentLevel: () =&gt; number</signature>
+      <path>src/lib/stores/gamification-store.ts</path>
+      <usage>Returns current level from state. Used in header component to display level badge.</usage>
+    </interface>
+    <interface>
+      <name>GamificationState.getXPToNextLevel</name>
+      <kind>Zustand Store Getter</kind>
+      <signature>getXPToNextLevel: () =&gt; number</signature>
+      <path>src/lib/stores/gamification-store.ts</path>
+      <usage>Returns XP remaining to next level. Used in XP bar component to calculate progress percentage.</usage>
+    </interface>
+    <interface>
+      <name>celebrateLevelUp</name>
+      <kind>Function</kind>
+      <signature>celebrateLevelUp: (newLevel: number) =&gt; void</signature>
+      <path>src/lib/gamification/celebration-orchestrator.ts</path>
+      <usage>Called from gamificationStore.addXP when level-up detected. Shows toast notification and confetti animation (if not reduced motion).</usage>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Unit tests use Vitest with createTestSession and createTestRound from test-data-factory for consistent test data. Pure utility functions (calculateXP, calculateLevel) tested with comprehensive test cases covering base cases, examples from AC, edge cases, input validation, determinism, and performance benchmarks. Integration tests cover full flow (session complete → XP calc → store update → celebration). E2E tests use Playwright with @P0/@P1/@P2 priority tags. All tests run before commit via npm run test. TypeScript strict mode enabled, no type errors allowed.
+    </standards>
+    <locations>
+      <location>tests/unit/utils/xp-calculator.test.ts - XP calculation formula validation</location>
+      <location>tests/unit/utils/level-calculator.test.ts - Level progression formula validation</location>
+      <location>tests/unit/utils/xp-calculator-performance.test.ts - Performance benchmarks (&lt;10ms target)</location>
+      <location>tests/unit/stores/gamification-store-xp.test.ts - Store actions and getters (addXP, level-up detection)</location>
+      <location>tests/integration/xp-level-flow.test.ts - End-to-end flow from session complete to celebration</location>
+      <location>tests/e2e/7-1-xp-level-system.spec.ts - User journeys with @P0/@P1/@P2 priorities</location>
+    </locations>
+    <ideas>
+      <idea acId="AC-7.1.1" title="Base XP awarded">Unit test: calculateXP({score: 0, currentStreak: 0}) returns baseXP: 10. Integration test: Session with 0% score awards minimum 10 XP.</idea>
+      <idea acId="AC-7.1.2" title="Performance bonus">Unit tests: score 0 → bonus 0, score 50 → bonus 20, score 80 → bonus 32, score 100 → bonus 40. Edge case: score 99 → bonus 40 (rounding).</idea>
+      <idea acId="AC-7.1.3" title="Streak bonus">Unit tests: streak 6 → 0% bonus, streak 7 → 10%, streak 29 → 10%, streak 30 → 25%. Integration: Complete session with streak 7, verify XP breakdown shows streak bonus.</idea>
+      <idea acId="AC-7.1.4" title="Total XP formula">Unit test: Verify totalXP = baseXP + performanceBonus + streakBonus with various combinations. Determinism: 1000 iterations with same input produce identical output.</idea>
+      <idea acId="AC-7.1.5" title="Level calculation">Unit tests: 0 XP → level 0, 100 XP → level 1, 450 XP → level 4 (50% progress), 500 XP → level 5. Edge case: 1 XP → level 0 with 1% progress.</idea>
+      <idea acId="AC-7.1.6" title="Store persistence">Integration test: Add XP to store, verify state updated. Reload store from localStorage, verify XP and level persisted. E2E: Complete session, refresh page, verify XP still present.</idea>
+      <idea acId="AC-7.1.7" title="Level-up celebration">Integration: Start with 490 XP, add 15 XP → level increases to 5, celebrateLevelUp called. Unit test: lastCelebratedLevel prevents duplicate celebration on same level.</idea>
+      <idea acId="AC-7.1.8" title="Performance target">Performance test: 1000 iterations of calculateXP with random inputs, measure average time. Assert &lt;10ms. Profile with devtools to identify any bottlenecks.</idea>
+    </ideas>
+  </tests>
+</story-context>

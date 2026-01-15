@@ -10,7 +10,8 @@ import { create } from 'zustand';
 import { db } from '@/lib/db';
 import type { Session, RoundResult } from '@/lib/db/schema';
 import { generateId } from '@/lib/utils/id';
-import { calculateXP, isPersonalBest } from '@/lib/utils/scoring';
+import { isPersonalBest } from '@/lib/utils/scoring';
+import { calculateXP } from '@/lib/utils/xp-calculator'; // Story 7.1: New XP calculator with streak bonus
 import { updateStreakOnSessionComplete } from '@/lib/utils/streak-calculator';
 import { useGamificationStore } from './gamification-store';
 import { toast } from 'sonner';
@@ -321,8 +322,11 @@ export const useTrainingStore = create<TrainingState>()((set, get) => ({
     const totalRounds = activeSession.rounds.length;
     const finalScore = totalRounds > 0 ? Math.round((correctCount / totalRounds) * 100) : 0;
 
-    // Calculate XP using utility function
-    const xpEarned = calculateXP(finalScore);
+    // Story 7.1: Calculate XP with streak bonus
+    const gamificationStore = useGamificationStore.getState();
+    const currentStreak = gamificationStore.currentStreak;
+    const xpResult = calculateXP({ score: finalScore, currentStreak });
+    const xpEarned = xpResult.totalXP;
 
     // Calculate accuracy breakdown
     const accuracy = {
@@ -398,6 +402,9 @@ export const useTrainingStore = create<TrainingState>()((set, get) => ({
 
         // Update gamificationStore with new streak
         gamificationStore.updateStreak(newStreakState);
+
+        // Story 7.1: Add XP to gamificationStore (triggers level-up celebration if needed)
+        gamificationStore.addXP(xpEarned);
 
         // Sync to Dexie
         await gamificationStore.syncToDexie(userId);

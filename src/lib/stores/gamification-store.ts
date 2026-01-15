@@ -2,6 +2,7 @@
  * Gamification Store
  * Story 1.5: Zustand Stores Setup
  * Story 6.5: Enhanced with timezone-aware streak tracking
+ * Story 7.1: Enhanced with XP calculation and level-up celebration
  * Manages XP, levels, streaks with Dexie sync
  */
 
@@ -11,16 +12,23 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { db } from '@/lib/db';
 import type { StreakState } from '@/lib/utils/streak-calculator';
+import { calculateLevel } from '@/lib/utils/level-calculator';
 
 /**
  * GamificationState Interface
  * Defines gamification state (XP, level, streaks)
  */
 interface GamificationState {
-  /** Total XP earned */
+  /** Total XP earned (aliased as totalXP for Story 7.1) */
   xp: number;
+  /** Alias for xp field (Story 7.1 requirement) */
+  totalXP: number;
   /** Current level (calculated from XP) */
   level: number;
+  /** Alias for level field (Story 7.1 requirement) */
+  currentLevel: number;
+  /** Last level at which celebration was triggered (prevents duplicate celebrations) */
+  lastCelebratedLevel: number;
   /** Current consecutive training days streak */
   currentStreak: number;
   /** Longest streak ever achieved */
@@ -29,8 +37,12 @@ interface GamificationState {
   lastTrainingDate: Date | null;
 
   // Actions
-  /** Add XP and recalculate level */
+  /** Add XP and recalculate level (Story 7.1: with level-up detection) */
   addXP: (amount: number) => void;
+  /** Get current level from state */
+  getCurrentLevel: () => number;
+  /** Get XP remaining to next level */
+  getXPToNextLevel: () => number;
   /** Update streak with new streak state from calculator */
   updateStreak: (newStreakState: StreakState) => void;
   /** Reset streak to 0 (for testing/debugging) */
@@ -80,24 +92,66 @@ export const useGamificationStore = create<GamificationState>()(
     (set, get) => ({
       // Initial state
       xp: 0,
-      level: 0,
+      get totalXP() {
+        return get().xp;
+      },
+      level: 1, // Start at level 1, not 0
+      get currentLevel() {
+        return get().level;
+      },
+      lastCelebratedLevel: 0,
       currentStreak: 0,
       longestStreak: 0,
       lastTrainingDate: null,
 
       // Actions
       addXP: (amount: number) => {
-        const currentXP = get().xp;
-        let newXP = currentXP + amount;
+        const state = get();
+        const oldLevel = state.level;
+        let newXP = state.xp + amount;
 
         // Prevent negative XP
         if (newXP < 0) {
           newXP = 0;
         }
 
-        const newLevel = Math.floor(newXP / 100);
+        // Calculate new level using level-calculator
+        const levelResult = calculateLevel(newXP);
+        const newLevel = levelResult.currentLevel;
 
-        set({ xp: newXP, level: newLevel });
+        // Detect level-up
+        const leveledUp = newLevel > oldLevel;
+
+        // Only celebrate if level increased AND we haven't celebrated this level yet
+        if (leveledUp && newLevel > state.lastCelebratedLevel) {
+          // Import celebration orchestrator dynamically to avoid circular deps
+          import('@/lib/gamification/celebration-orchestrator').then(({ celebrateLevelUp }) => {
+            celebrateLevelUp(newLevel);
+          });
+
+          // Update state with new XP, level, and lastCelebratedLevel
+          set({
+            xp: newXP,
+            level: newLevel,
+            lastCelebratedLevel: newLevel,
+          });
+        } else {
+          // Update state without celebration
+          set({
+            xp: newXP,
+            level: newLevel,
+          });
+        }
+      },
+
+      getCurrentLevel: () => {
+        return get().level;
+      },
+
+      getXPToNextLevel: () => {
+        const state = get();
+        const levelResult = calculateLevel(state.xp);
+        return levelResult.xpToNextLevel;
       },
 
       updateStreak: (newStreakState: StreakState) => {
@@ -215,6 +269,7 @@ export const useGamificationStore = create<GamificationState>()(
       partialize: (state) => ({
         xp: state.xp,
         level: state.level,
+        lastCelebratedLevel: state.lastCelebratedLevel,
         currentStreak: state.currentStreak,
         longestStreak: state.longestStreak,
         lastTrainingDate: state.lastTrainingDate ? state.lastTrainingDate.toISOString() : null,
