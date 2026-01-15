@@ -4,6 +4,7 @@ import { useState, useCallback, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { formatDistanceToNow } from 'date-fns';
 import { toast } from 'sonner';
+import { Download } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -18,11 +19,20 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 import { useUserStore } from '@/lib/stores/user-store';
 import { signOut } from '@/lib/auth/helpers';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { db } from '@/lib/db';
 import { triggerSync } from '@/lib/db/sync';
+import { exportUserData } from '@/lib/utils/data-export';
+import { downloadAsJson } from '@/lib/utils/download-file';
+import { format } from 'date-fns';
 
 // Debounce utility
 function debounce<T extends (...args: any[]) => any>(
@@ -44,6 +54,7 @@ export default function SettingsPage() {
 
   const [displayName, setDisplayName] = useState(user?.displayName || '');
   const [isSaving, setIsSaving] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false);
@@ -220,54 +231,29 @@ export default function SettingsPage() {
   };
 
   const handleExportData = async () => {
+    if (!user) return;
+
+    setIsExporting(true);
+
     try {
-      if (!user) return;
+      // 1. Export all user data using our utility (queries Dexie, builds UserDataExport)
+      const exportData = await exportUserData(user.id);
 
-      // Gather all user data from Dexie
-      const sessions = await db.sessions.where('userId').equals(user.id).toArray();
-      const assessments = db.assessments
-        ? await db.assessments.where('userId').equals(user.id).toArray()
-        : [];
-      const progress = db.progress ? await db.progress.where('userId').equals(user.id).toArray() : [];
-      const achievements = db.achievements
-        ? await db.achievements.where('userId').equals(user.id).toArray()
-        : [];
+      // 2. Generate filename with current date
+      const filename = `puzzletrainer-export-${format(new Date(), 'yyyy-MM-dd')}.json`;
 
-      // Create export object
-      const exportData = {
-        metadata: {
-          exportDate: new Date().toISOString(),
-          appName: 'PuzzleTrainer',
-          version: '1.0.0',
-        },
-        profile: {
-          email: user.email,
-          displayName: user.displayName,
-          createdAt: user.createdAt,
-          isGuest: user.isGuest,
-        },
-        sessions,
-        assessments,
-        progress,
-        achievements,
-      };
+      // 3. Download as JSON file
+      downloadAsJson(exportData, filename);
 
-      // Create blob and download
-      const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      const today = new Date().toISOString().split('T')[0];
-      link.download = `puzzletrainer-export-${today}.json`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-
+      // 4. Show success toast
       toast.success('Data exported successfully');
     } catch (error) {
+      // 5. Handle errors with toast and console logging
       console.error('Export error:', error);
-      toast.error('Failed to export data');
+      toast.error('Export failed. Please try again.');
+    } finally {
+      // 6. Reset loading state
+      setIsExporting(false);
     }
   };
 
@@ -447,14 +433,26 @@ export default function SettingsPage() {
 
               {/* Export Data - Hidden for guests */}
               {!user.isGuest && (
-                <Button
-                  variant="outline"
-                  className="w-full"
-                  onClick={handleExportData}
-                  data-testid="export-data-button"
-                >
-                  Export My Data
-                </Button>
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className="w-full"
+                        onClick={handleExportData}
+                        disabled={isExporting}
+                        data-testid="export-data-button"
+                        aria-label="Export my data"
+                      >
+                        <Download className="h-4 w-4 mr-2" />
+                        {isExporting ? 'Exporting...' : 'Export My Data'}
+                      </Button>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>Download all your training data as JSON</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
               )}
 
               {/* Delete Account */}
