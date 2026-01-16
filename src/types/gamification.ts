@@ -1,8 +1,20 @@
 /**
  * Gamification Types
- * Story 7.3: Achievement System Core
+ * Story 7.4: Achievement Definitions (extended from Story 7.3)
  * TypeScript interfaces for achievement system
  */
+
+/**
+ * Achievement Category
+ * Organizes achievements into logical groups
+ */
+export type AchievementCategory = 'training' | 'streak' | 'skill' | 'performance' | 'level';
+
+/**
+ * Achievement Rarity
+ * Indicates difficulty and value of achievements
+ */
+export type AchievementRarity = 'common' | 'rare' | 'epic' | 'legendary';
 
 /**
  * AchievementDefinition (Static)
@@ -16,6 +28,8 @@ export interface AchievementDefinition {
   name: string;
   /** Short description of what unlocks this achievement */
   description: string;
+  /** Category of achievement (training, streak, skill, performance, level) */
+  category: AchievementCategory;
   /** Icon identifier (lucide-react icon name or emoji) */
   iconName: string;
   /** Achievement criteria */
@@ -30,7 +44,7 @@ export interface AchievementDefinition {
     skillId?: string;
   };
   /** Rarity tier of the achievement */
-  rarity: 'common' | 'rare' | 'epic' | 'legendary';
+  rarity: AchievementRarity;
   /** Secret achievements are hidden until earned */
   hidden: boolean;
 }

@@ -1,0 +1,314 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>7</epicId>
+    <storyId>4</storyId>
+    <title>Achievement Definitions</title>
+    <status>drafted</status>
+    <generatedAt>2026-01-15T00:00:00Z</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/7-4-achievement-definitions.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>a user</asA>
+    <iWant>a variety of meaningful achievements to earn</iWant>
+    <soThat>I have diverse goals to pursue</soThat>
+    <tasks>
+      <taskSummary>14 major tasks: Validate/enhance existing achievement definitions from Story 7.3, define achievement categories (training, streak, skill, performance, level), add hidden achievements, create helper functions, validate criteria consistency, add documentation, and create comprehensive unit/integration/component tests.</taskSummary>
+      <keyTasks>
+        <task name="Task 1: Review Story 7.3 achievement definitions and extend (AC: #1-8)" scope="Validation, metadata compliance, distribution verification, hidden achievements marking" subtasks="6"/>
+        <task name="Task 2-6: Define achievement sets (AC: #1-5, #7)" scope="Training, Streak, Skill, Performance, Level achievements with metadata and icons" subtasks="6 per task"/>
+        <task name="Task 8: Add achievement helper functions (AC: #6)" scope="getAchievementsByCategory, getAchievementsByRarity, getVisibleAchievements" subtasks="5"/>
+        <task name="Task 9: Validate achievement criteria consistency (AC: #1-5)" scope="Criteria structure validation, realism checks" subtasks="5"/>
+        <task name="Task 10: Update achievement catalog documentation (AC: all)" scope="JSDoc, inline comments, extension templates" subtasks="5"/>
+        <task name="Task 11-13: Comprehensive testing (AC: all)" scope="Unit tests (21 test cases), integration tests (9 test cases), component tests (8 test cases)" subtasks="50+ total"/>
+      </keyTasks>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC-7.4.1">
+      <description>Training achievements exist covering session milestones</description>
+      <givenWhen>The achievement system is active, when I review training achievements</givenWhen>
+      <then>I see achievements for: 1 session (First Steps), 10 sessions (Dedicated Trainer), 50 sessions (Training Veteran), 100 sessions (Training Master). Each has appropriate rarity: common, rare, epic, legendary. Criteria.type is 'session_count' with appropriate target values</then>
+    </criterion>
+    <criterion id="AC-7.4.2">
+      <description>Streak achievements exist covering consecutive training days</description>
+      <givenWhen>The achievement system is active, when I review streak achievements</givenWhen>
+      <then>I see achievements for: 7 days (Week Warrior), 30 days (Monthly Dedication), 100 days (Unstoppable). Criteria.type is 'streak' with appropriate target values. Rarity scales with difficulty (7 days = common, 100 days = legendary)</then>
+    </criterion>
+    <criterion id="AC-7.4.3">
+      <description>Skill achievements exist for all four training modules</description>
+      <givenWhen>The achievement system is active, when I review skill achievements</givenWhen>
+      <then>I see achievements for: Pattern Recognition level 25 (Pattern Pro), Color Discrimination level 25 (Color Connoisseur), Mental Rotation level 25 (Rotation Ruler), Visual Search level 25 (Search Specialist), All four skills at level 10 (Well-Rounded). Criteria includes skillId for skill-specific achievements. Well-Rounded achievement checks all four skills</then>
+    </criterion>
+    <criterion id="AC-7.4.4">
+      <description>Performance achievements exist for exceptional session results</description>
+      <givenWhen>The achievement system is active, when I review performance achievements</givenWhen>
+      <then>I see achievements for: Perfect Session (100% score on a training session), Speed Demon (Average response time under 1 second), Consistency King (5 sessions in a row with 80%+ score). Criteria include score thresholds or response time limits. Rarity reflects difficulty (perfect score = epic)</then>
+    </criterion>
+    <criterion id="AC-7.4.5">
+      <description>Level achievements exist for XP-based progression</description>
+      <givenWhen>The achievement system is active, when I review level achievements</givenWhen>
+      <then>I see achievements for: Level 5 (Rising Star), Level 10 (Intermediate), Level 25 (Advanced), Level 50 (Expert), Level 100 (Master). Criteria.type is 'level' with appropriate target values. Rarity increases with level requirement</then>
+    </criterion>
+    <criterion id="AC-7.4.6">
+      <description>Each achievement has complete metadata</description>
+      <givenWhen>I inspect any achievement definition</givenWhen>
+      <then>It has: id (unique string, kebab-case), name (display name), description (clear, motivating text), category ('training' | 'streak' | 'skill' | 'performance' | 'level'), rarity ('common' | 'rare' | 'epic' | 'legendary'), iconName (lucide-react icon identifier), criteria (type, target, optional skillId), hidden (boolean for secret achievements)</then>
+    </criterion>
+    <criterion id="AC-7.4.7">
+      <description>Achievement catalog totals 20+ achievements</description>
+      <givenWhen>The complete achievement system is reviewed</givenWhen>
+      <then>There are at least 20 achievements, distributed across all 5 categories, and each category has at least 3 achievements</then>
+    </criterion>
+    <criterion id="AC-7.4.8">
+      <description>Some achievements are marked as hidden (secret)</description>
+      <givenWhen>I review hidden achievements in the catalog</givenWhen>
+      <then>2-5 achievements have hidden: true, are surprise achievements (e.g., discovering Easter eggs, unusual performance), and are revealed only after earning</then>
+    </criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <docItem>
+        <path>docs/sprint-artifacts/tech-spec-epic-7.md</path>
+        <title>Epic 7 Technical Specification: Gamification System</title>
+        <section>Achievement Definitions Schema (lines 123-139), Achievement Definition Specifications (lines 679-713), Acceptance Criteria for AC-E7.7 (lines 679-689)</section>
+        <snippet>Achievement Definition Schema includes: id (e.g., "first-steps"), name, description, category ('training' | 'streak' | 'skill' | 'performance' | 'level'), rarity ('common' | 'rare' | 'epic' | 'legendary'), iconUrl, criteria with type and target, hidden boolean. Epic-level AC-E7.7 specifies comprehensive catalog: 4 Training achievements (1, 10, 50, 100 sessions), 3 Streak achievements (7, 30, 100 days), 5 Skill achievements (4 skills at level 25 + Well-Rounded), 3 Performance achievements, 5 Level achievements (5, 10, 25, 50, 100)</snippet>
+      </docItem>
+      <docItem>
+        <path>docs/epics.md</path>
+        <title>Epics and Stories Documentation</title>
+        <section>Story 7.4 Achievement Definitions specification (lines 1763-1813), Achievement Definitions List (lines 1774-1805)</section>
+        <snippet>Complete achievement definitions breakdown: Training (First Steps, Dedicated Trainer, Training Veteran, Training Master), Streaks (Week Warrior, Monthly Dedication, Unstoppable), Skills (Pattern Pro, Color Connoisseur, Rotation Ruler, Search Specialist, Well-Rounded), Performance (Perfect Session, Speed Demon, Consistency King), Levels (Rising Star, Intermediate, Advanced, Expert, Master)</snippet>
+      </docItem>
+      <docItem>
+        <path>docs/ux-design-specification.md</path>
+        <title>UX Design Specification</title>
+        <section>AchievementBadge component display patterns (lines 286-289)</section>
+        <snippet>AchievementBadge component displays earned/locked states. Hidden achievements show as "???" until earned. Rarity affects visual styling (color, particle effects, sizing)</snippet>
+      </docItem>
+      <docItem>
+        <path>docs/architecture.md</path>
+        <title>Technical Architecture</title>
+        <section>Gamification Constants and Achievement Definitions (lines 180-184), Data Model for achievements (lines 622-630)</section>
+        <snippet>Achievement definitions are static constants in src/lib/constants/achievements.ts. Each references a lucide-react icon (footprints, target, trophy, flame, eye, palette, rotate, search, star, zap, sparkles, crown, etc.). AchievementDefinition interface with id, name, description, category, rarity, iconName, criteria structure, hidden flag</snippet>
+      </docItem>
+      <docItem>
+        <path>docs/sprint-artifacts/7-3-achievement-system-core.md</path>
+        <title>Story 7.3: Achievement System Core (Prerequisite Story - Status: done)</title>
+        <section>Achievement Definitions Already Created (lines 305-327), Existing Achievement Structure, Key Patterns from Story 7.3, Focus Summary for Story 7.4 (lines 335-350)</section>
+        <snippet>Story 7.3 created initial 20 achievement definitions in src/lib/constants/achievements.ts. Story 7.4 focuses on: Validation (ensuring all 20 meet AC requirements), Enhancement (adding missing achievements if needed to reach 20+), Documentation (comprehensive JSDoc), Testing (unit and integration tests). DO NOT recreate definitions - validate and extend them. Existing patterns: AchievementDefinition interface defined, idempotent checking via achievement-checker.ts, helper function getAchievementDefinition(id) exists</snippet>
+      </docItem>
+    </docs>
+    <code>
+      <codeItem>
+        <path>src/lib/constants/achievements.ts</path>
+        <kind>constants</kind>
+        <symbol>ACHIEVEMENT_DEFINITIONS, TRAINING_ACHIEVEMENTS, STREAK_ACHIEVEMENTS, SKILL_ACHIEVEMENTS, PERFORMANCE_ACHIEVEMENTS, LEVEL_ACHIEVEMENTS, getAchievementDefinition</symbol>
+        <lines>1-310+</lines>
+        <reason>PRIMARY SOURCE: This file contains all 20 achievement definitions organized by category. Story 7.3 created this file; Story 7.4 validates it meets all AC requirements, marks hidden achievements, and adds helper functions. File structure: 5 category arrays + combined ACHIEVEMENT_DEFINITIONS array + helper function exports</reason>
+      </codeItem>
+      <codeItem>
+        <path>src/types/gamification.ts</path>
+        <kind>types</kind>
+        <symbol>AchievementDefinition interface</symbol>
+        <lines>entire file</lines>
+        <reason>INTERFACE DEFINITION: Defines the AchievementDefinition interface with id, name, description, category, rarity, iconName, criteria, hidden fields. Story 7.4 validates that all definitions conform to this interface and have all required fields</reason>
+      </codeItem>
+      <codeItem>
+        <path>src/lib/gamification/achievement-checker.ts</path>
+        <kind>service</kind>
+        <symbol>checkAchievements, evaluateCriteria</symbol>
+        <lines>entire file</lines>
+        <reason>INTEGRATION POINT: Uses achievement definitions to evaluate criteria and detect unlocks. Story 7.4 validates that criteria types match definitions (session_count, streak, level, skill_level, perfect_score, custom) and that checker handles all defined achievement types</reason>
+      </codeItem>
+      <codeItem>
+        <path>src/lib/gamification/achievement-unlocker.ts</path>
+        <kind>service</kind>
+        <symbol>unlockAchievement, getAchievementDefinition</symbol>
+        <lines>entire file</lines>
+        <reason>INTEGRATION POINT: Unlocks achievements using definitions and triggers celebrations. Story 7.4 verifies that this service works with all defined achievement types</reason>
+      </codeItem>
+      <codeItem>
+        <path>src/lib/gamification/celebration-orchestrator.ts</path>
+        <kind>service</kind>
+        <symbol>celebrateAchievement</symbol>
+        <lines>entire file</lines>
+        <reason>INTEGRATION POINT: Handles achievement unlock celebrations (toast, confetti). Story 7.4 validates that celebration orchestrator properly uses achievement definitions (icon name, rarity for visual styling)</reason>
+      </codeItem>
+      <codeItem>
+        <path>src/lib/db/schema.ts</path>
+        <kind>database</kind>
+        <symbol>achievements table definition</symbol>
+        <lines>entire file</lines>
+        <reason>PERSISTENCE: Defines Dexie achievements table created in Story 7.3. Story 7.4 validates that earned achievements integrate properly with definitions</reason>
+      </codeItem>
+      <codeItem>
+        <path>src/components/gamification/achievement-badge.tsx</path>
+        <kind>component</kind>
+        <symbol>AchievementBadge component</symbol>
+        <lines>entire file</lines>
+        <reason>UI INTEGRATION (Story 7.5 prep): Component that displays achievement badges using definition data (icon, name, rarity, hidden state). Story 7.4 tests that definitions work with this component</reason>
+      </codeItem>
+    </code>
+    <dependencies>
+      <npm>
+        <package name="zustand" version="^5.0.9">State management for gamificationStore with persistent unlockedAchievementIds array</package>
+        <package name="dexie" version="^4.2.1">IndexedDB persistence of earned achievements via achievements table</package>
+        <package name="dexie-react-hooks" version="^4.2.0">useLiveQuery hook for reactive achievement gallery updates</package>
+        <package name="framer-motion" version="^12.23.26">Celebration animations (confetti) on achievement unlock</package>
+        <package name="sonner" version="^2.0.7">Toast notifications when achievements unlock</package>
+        <package name="lucide-react" version="^0.561.0">Achievement icons (all iconName values reference lucide icons)</package>
+        <package name="date-fns" version="^4.1.0">Date formatting for achievement timestamps</package>
+      </npm>
+      <typeScript>
+        <type name="AchievementDefinition">Defined in src/types/gamification.ts; describes schema for static achievement definitions</type>
+        <type name="Achievement">Defined in src/types/gamification.ts; describes earned achievement records in Dexie</type>
+        <type name="AchievementCategory">Literal union: 'training' | 'streak' | 'skill' | 'performance' | 'level'</type>
+        <type name="AchievementRarity">Literal union: 'common' | 'rare' | 'epic' | 'legendary'</type>
+      </typeScript>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint type="architecture">All achievement definitions must be static constants in src/lib/constants/achievements.ts (no runtime generation)</constraint>
+    <constraint type="architecture">Achievement IDs must be unique, lowercase, kebab-case strings (e.g., 'first-steps', 'pattern-pro')</constraint>
+    <constraint type="architecture">All achievements must use lucide-react icon names (iconName field references valid lucide icon)</constraint>
+    <constraint type="pattern">Achievement checking must be idempotent: same achievement never unlocks twice, even with race conditions</constraint>
+    <constraint type="naming">Categories must exactly match: 'training' | 'streak' | 'skill' | 'performance' | 'level' (lowercase, no variations)</constraint>
+    <constraint type="naming">Rarities must exactly match: 'common' | 'rare' | 'epic' | 'legendary' (lowercase, no variations)</constraint>
+    <constraint type="criteria">Criteria type must be one of: 'session_count' | 'streak' | 'level' | 'skill_level' | 'perfect_score' | 'custom'</constraint>
+    <constraint type="criteria">Skill achievements must include skillId in criteria (matching defined skill IDs: pattern-recognition, color-discrimination, mental-rotation, visual-search)</constraint>
+    <constraint type="distribution">Minimum 20 achievements across 5 categories; minimum 3 per category</constraint>
+    <constraint type="distribution">Rarity distribution target: Common 20-25%, Rare 40-50%, Epic 25-30%, Legendary 10-15%</constraint>
+    <constraint type="hidden">Hidden achievements (2-5 total) marked with hidden: true; descriptions must work for both locked (???) and unlocked states</constraint>
+    <constraint type="testing">All achievements must pass criteria validation tests; targets must be realistic but challenging</constraint>
+    <constraint type="testing">Offline-first: All achievement checking logic must work without network access</constraint>
+    <constraint type="accessibility">Achievement icon names must match lucide-react v0.561.0+ available icons</constraint>
+  </constraints>
+
+  <interfaces>
+    <interface name="AchievementDefinition">
+      <kind>TypeScript interface</kind>
+      <signature>
+interface AchievementDefinition {
+  id: string;                    // Unique ID (kebab-case, e.g., 'first-steps')
+  name: string;                  // Display name (e.g., 'First Steps')
+  description: string;           // Short description (1 sentence, motivating)
+  category: AchievementCategory; // 'training' | 'streak' | 'skill' | 'performance' | 'level'
+  rarity: AchievementRarity;     // 'common' | 'rare' | 'epic' | 'legendary'
+  iconName: string;              // lucide-react icon ID (e.g., 'Footprints', 'Flame')
+  criteria: {
+    type: string;               // 'session_count' | 'streak' | 'level' | 'skill_level' | 'perfect_score' | 'custom'
+    target?: number;            // Numeric target (10, 25, 100, etc.) for simple criteria
+    skillId?: string;           // For skill_level achievements
+    condition?: string;         // For custom criteria (e.g., 'response_time_under_1000ms')
+  };
+  hidden: boolean;               // True for secret achievements shown as "???" until earned
+}
+      </signature>
+      <path>src/types/gamification.ts</path>
+    </interface>
+    <interface name="Achievement">
+      <kind>TypeScript interface (Dexie entity)</kind>
+      <signature>
+interface Achievement {
+  id: string;          // UUID primary key
+  userId: string;      // User who earned it
+  achievementId: string; // References AchievementDefinition.id
+  earnedAt: Date;      // ISO 8601 timestamp when earned
+  synced: boolean;     // For offline sync queue
+}
+      </signature>
+      <path>src/types/gamification.ts</path>
+    </interface>
+    <interface name="getAchievementsByCategory">
+      <kind>Function</kind>
+      <signature>
+export function getAchievementsByCategory(
+  category: AchievementCategory
+): AchievementDefinition[]
+
+// Returns all achievement definitions matching the given category
+// Example: getAchievementsByCategory('training') returns [First Steps, Dedicated Trainer, ...]
+      </signature>
+      <path>src/lib/constants/achievements.ts</path>
+      <note>Helper function to be added in Task 8</note>
+    </interface>
+    <interface name="getAchievementsByRarity">
+      <kind>Function</kind>
+      <signature>
+export function getAchievementsByRarity(
+  rarity: AchievementRarity
+): AchievementDefinition[]
+
+// Returns all achievement definitions matching the given rarity
+// Example: getAchievementsByRarity('legendary') returns [Training Master, Unstoppable, Master]
+      </signature>
+      <path>src/lib/constants/achievements.ts</path>
+      <note>Helper function to be added in Task 8</note>
+    </interface>
+    <interface name="getVisibleAchievements">
+      <kind>Function</kind>
+      <signature>
+export function getVisibleAchievements(): AchievementDefinition[]
+
+// Returns all non-hidden achievements
+// Hidden achievements (with hidden: true) are excluded
+// Used for gallery display and public achievement list
+      </signature>
+      <path>src/lib/constants/achievements.ts</path>
+      <note>Helper function to be added in Task 8</note>
+    </interface>
+    <interface name="checkAchievements">
+      <kind>Function (from Story 7.3)</kind>
+      <signature>
+export async function checkAchievements(params: {
+  userId: string;
+  triggerEvent: 'session_complete' | 'streak_update' | 'level_up';
+  context: {
+    sessionCount?: number;
+    currentStreak?: number;
+    skillLevels?: Record&lt;string, number&gt;;
+    currentLevel?: number;
+    latestScore?: number;
+  };
+}): Promise&lt;string[]&gt;
+
+// Returns array of newly unlocked achievement IDs
+// Evaluates achievement criteria against current user state
+// Ensures idempotency: same achievement never unlocks twice
+      </signature>
+      <path>src/lib/gamification/achievement-checker.ts</path>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+PuzzleTrainer uses Vitest for unit tests, Playwright for E2E tests, and follows ATDD (Acceptance Test Driven Development) workflow. Tests are organized by priority: P0 (critical, must pass before deploy), P1 (high priority, core functionality), P2 (medium, helpers), P3 (low, edge cases). Test files follow naming convention: *.test.ts. All tests must use TypeScript strict mode (zero type errors). Components use React Testing Library patterns with Dexie mocking for database queries. Mocking strategy: Mock Dexie queries, use useStore hooks directly in tests, mock sonner toast notifications, use @testing-library/react-hooks for custom hook testing.
+    </standards>
+    <locations>
+tests/unit/constants/
+tests/unit/gamification/
+tests/integration/
+tests/component/
+    </locations>
+    <ideas>
+      <idea acId="AC-7.4.1">Unit test: Training achievements (First Steps, Dedicated Trainer, Training Veteran, Training Master) exist with correct metadata, rarity progression (common→rare→epic→legendary), criteria.type all 'session_count', targets [1, 10, 50, 100]</idea>
+      <idea acId="AC-7.4.2">Unit test: Streak achievements (Week Warrior, Monthly Dedication, Unstoppable) exist with correct metadata, rarity progression, criteria.type all 'streak', targets [7, 30, 100]</idea>
+      <idea acId="AC-7.4.3">Unit test: Skill achievements (Pattern Pro, Color Connoisseur, Rotation Ruler, Search Specialist, Well-Rounded) exist with correct metadata, skill IDs, criteria types (skill_level, custom), rarity (rare, rare, rare, rare, epic)</idea>
+      <idea acId="AC-7.4.4">Unit test: Performance achievements (Perfect Session, Speed Demon, Consistency King) exist with correct metadata, criteria types (perfect_score, custom, custom), rarity (rare, epic, epic)</idea>
+      <idea acId="AC-7.4.5">Unit test: Level achievements (Rising Star, Intermediate, Advanced, Expert, Master) exist with correct metadata, rarity progression (common→rare→epic→epic→legendary), targets [5, 10, 25, 50, 100]</idea>
+      <idea acId="AC-7.4.6">Unit test: All achievements have required fields (id, name, description, category, rarity, iconName, criteria, hidden) with no undefined values; ID format kebab-case</idea>
+      <idea acId="AC-7.4.7">Unit test: Catalog has 20+ achievements, distributed across 5 categories, each category has 3+ achievements; test ACHIEVEMENT_DEFINITIONS array length and category distribution</idea>
+      <idea acId="AC-7.4.8">Unit test: Exactly 2-5 achievements have hidden: true (e.g., Speed Demon, Training Master, Unstoppable); test that hidden count is in valid range; hidden descriptions support both locked/unlocked display</idea>
+      <idea acId="AC-7.4.1-5">Integration test: achievement-checker.ts can evaluate all achievement types (session_count, streak, level, skill_level, perfect_score, custom) using ACHIEVEMENT_DEFINITIONS; mock Dexie and store with test data</idea>
+      <idea acId="AC-7.4.6">Helper function test: getAchievementsByCategory filters correctly; getAchievementsByRarity filters correctly; getVisibleAchievements excludes hidden=true achievements</idea>
+      <idea acId="AC-7.4.1-8">Component test: AchievementBadge displays achievement definitions correctly (icon, name, rarity styling) for both earned and locked states; hidden achievements render as "???" when locked</idea>
+      <idea acId="AC-7.4.7">Property-based test: All achievement IDs are unique; all categories valid; all rarities valid; all criteria types valid; all icon names exist in lucide-react</idea>
+    </ideas>
+  </tests>
+</story-context>
