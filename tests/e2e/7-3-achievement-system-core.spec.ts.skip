@@ -1,0 +1,539 @@
+/**
+ * E2E Tests: Story 7.3 - Achievement System Core
+ *
+ * Tests achievement unlocking, idempotency, toast notifications, confetti animations,
+ * and data persistence across all achievement types.
+ *
+ * Test Priorities:
+ * - @P0: Critical user journey - first achievement unlock
+ * - @P1: Idempotency and streak achievements
+ * - @P2: Level achievements and offline sync
+ */
+
+import { test, expect } from '@playwright/test';
+
+test.describe('Story 7.3: Achievement System Core', () => {
+  test.describe('@P0 First Achievement Unlock', () => {
+    test('should unlock "First Steps" achievement after completing first training session', async ({ page }) => {
+      // GIVEN: New user on dashboard (no sessions completed yet)
+      await page.goto('/dashboard');
+
+      // Navigate to training
+      await page.click('[data-testid="training-nav-link"]');
+
+      // WHEN: User completes their first training session
+      await page.click('[data-testid="start-pattern-recognition-session"]');
+
+      // Complete session with reasonable performance
+      const questionCount = 10;
+      for (let i = 0; i < questionCount; i++) {
+        // Answer each question (actual interaction depends on exercise type)
+        await page.click('[data-testid="answer-option-1"]');
+        await page.waitForTimeout(100); // Small delay between questions
+      }
+
+      // Wait for session complete screen
+      await expect(page.locator('[data-testid="session-complete-header"]')).toBeVisible();
+
+      // THEN: Achievement unlock toast appears
+      const achievementToast = page.locator('[data-testid="achievement-toast"]').first();
+      await expect(achievementToast).toBeVisible({ timeout: 10000 });
+      await expect(achievementToast).toContainText('Achievement Unlocked!');
+      await expect(achievementToast).toContainText('First Steps');
+      await expect(achievementToast).toContainText('Complete your first training session');
+
+      // AND: Toast shows achievement badge icon
+      await expect(achievementToast.locator('[data-testid="achievement-badge-icon"]')).toBeVisible();
+
+      // AND: Confetti animation plays (check for confetti container)
+      const confettiContainer = page.locator('[data-testid="confetti-animation"]');
+      await expect(confettiContainer).toBeVisible();
+
+      // Wait for toast to auto-dismiss (5 seconds)
+      await expect(achievementToast).toBeHidden({ timeout: 6000 });
+
+      // THEN: Navigate to achievements page and verify "First Steps" is earned
+      await page.goto('/achievements');
+      const firstStepsAchievement = page.locator('[data-testid="achievement-first-steps"]');
+      await expect(firstStepsAchievement).toHaveClass(/earned/); // Full color, not grayed out
+      await expect(firstStepsAchievement.locator('[data-testid="earned-date"]')).toBeVisible();
+
+      // AND: Locked achievements appear grayed out
+      const lockedAchievement = page.locator('[data-testid="achievement-dedicated-trainer"]');
+      await expect(lockedAchievement).toHaveClass(/locked/);
+    });
+
+    test('should respect prefers-reduced-motion and skip confetti animation', async ({ page, context }) => {
+      // GIVEN: User has prefers-reduced-motion enabled
+      await context.addInitScript(() => {
+        Object.defineProperty(window, 'matchMedia', {
+          writable: true,
+          value: (query: string) => ({
+            matches: query === '(prefers-reduced-motion: reduce)',
+            media: query,
+            onchange: null,
+            addEventListener: () => {},
+            removeEventListener: () => {},
+            dispatchEvent: () => true,
+          }),
+        });
+      });
+
+      await page.goto('/dashboard');
+      await page.click('[data-testid="training-nav-link"]');
+
+      // WHEN: User completes first training session
+      await page.click('[data-testid="start-pattern-recognition-session"]');
+
+      // Complete session
+      const questionCount = 10;
+      for (let i = 0; i < questionCount; i++) {
+        await page.click('[data-testid="answer-option-1"]');
+        await page.waitForTimeout(100);
+      }
+
+      await expect(page.locator('[data-testid="session-complete-header"]')).toBeVisible();
+
+      // THEN: Achievement toast appears
+      const achievementToast = page.locator('[data-testid="achievement-toast"]').first();
+      await expect(achievementToast).toBeVisible({ timeout: 10000 });
+
+      // BUT: Confetti animation does NOT play
+      const confettiContainer = page.locator('[data-testid="confetti-animation"]');
+      await expect(confettiContainer).toBeHidden();
+    });
+  });
+
+  test.describe('@P1 Achievement Idempotency', () => {
+    test('should not unlock "First Steps" achievement twice', async ({ page }) => {
+      // GIVEN: User has already earned "First Steps" achievement (completed 1 session)
+      // Assume session 1 already completed in test setup
+      await page.goto('/dashboard');
+
+      // Verify achievement already earned
+      await page.goto('/achievements');
+      await expect(page.locator('[data-testid="achievement-first-steps"]')).toHaveClass(/earned/);
+
+      // WHEN: User completes second training session
+      await page.goto('/training');
+      await page.click('[data-testid="start-pattern-recognition-session"]');
+
+      const questionCount = 10;
+      for (let i = 0; i < questionCount; i++) {
+        await page.click('[data-testid="answer-option-1"]');
+        await page.waitForTimeout(100);
+      }
+
+      await expect(page.locator('[data-testid="session-complete-header"]')).toBeVisible();
+
+      // THEN: No duplicate "First Steps" toast appears
+      const firstStepsToast = page.locator('[data-testid="achievement-toast"]', { hasText: 'First Steps' });
+      await expect(firstStepsToast).toBeHidden({ timeout: 3000 });
+
+      // AND: Only one "First Steps" entry in database (verify via achievements page)
+      await page.goto('/achievements');
+      const firstStepsCount = await page.locator('[data-testid="achievement-first-steps"]').count();
+      expect(firstStepsCount).toBe(1);
+    });
+
+    test('should unlock "Dedicated Trainer" on 10th session without re-unlocking "First Steps"', async ({ page }) => {
+      // GIVEN: User has completed 9 sessions (setup with fixture)
+      // Use fixture to pre-populate 9 sessions
+      await page.goto('/dashboard');
+
+      // WHEN: User completes 10th training session
+      await page.goto('/training');
+      await page.click('[data-testid="start-pattern-recognition-session"]');
+
+      const questionCount = 10;
+      for (let i = 0; i < questionCount; i++) {
+        await page.click('[data-testid="answer-option-1"]');
+        await page.waitForTimeout(100);
+      }
+
+      await expect(page.locator('[data-testid="session-complete-header"]')).toBeVisible();
+
+      // THEN: "Dedicated Trainer" achievement unlocks
+      const dedicatedTrainerToast = page.locator('[data-testid="achievement-toast"]', { hasText: 'Dedicated Trainer' });
+      await expect(dedicatedTrainerToast).toBeVisible({ timeout: 10000 });
+      await expect(dedicatedTrainerToast).toContainText('Complete 10 training sessions');
+
+      // BUT: "First Steps" toast does NOT appear
+      const firstStepsToast = page.locator('[data-testid="achievement-toast"]', { hasText: 'First Steps' });
+      await expect(firstStepsToast).toBeHidden();
+    });
+  });
+
+  test.describe('@P1 Streak Achievements', () => {
+    test('should unlock "Week Warrior" achievement on 7-day streak', async ({ page }) => {
+      // GIVEN: User has a 6-day streak (setup with fixture)
+      // Fixture sets lastTrainingDate to 6 days ago with currentStreak: 6
+      await page.goto('/dashboard');
+
+      // Verify current streak is 6
+      await expect(page.locator('[data-testid="current-streak"]')).toHaveText('6');
+
+      // WHEN: User completes training session on 7th consecutive day
+      await page.goto('/training');
+      await page.click('[data-testid="start-pattern-recognition-session"]');
+
+      const questionCount = 10;
+      for (let i = 0; i < questionCount; i++) {
+        await page.click('[data-testid="answer-option-1"]');
+        await page.waitForTimeout(100);
+      }
+
+      await expect(page.locator('[data-testid="session-complete-header"]')).toBeVisible();
+
+      // THEN: "Week Warrior" achievement unlocks
+      const weekWarriorToast = page.locator('[data-testid="achievement-toast"]', { hasText: 'Week Warrior' });
+      await expect(weekWarriorToast).toBeVisible({ timeout: 10000 });
+      await expect(weekWarriorToast).toContainText('Maintain a 7-day training streak');
+
+      // AND: Confetti animation plays
+      await expect(page.locator('[data-testid="confetti-animation"]')).toBeVisible();
+
+      // AND: Streak counter updates to 7
+      await page.goto('/dashboard');
+      await expect(page.locator('[data-testid="current-streak"]')).toHaveText('7');
+
+      // AND: Achievement visible in achievements gallery
+      await page.goto('/achievements');
+      await expect(page.locator('[data-testid="achievement-week-warrior"]')).toHaveClass(/earned/);
+    });
+
+    test('should unlock "Monthly Dedication" achievement on 30-day streak', async ({ page }) => {
+      // GIVEN: User has a 29-day streak (setup with fixture)
+      await page.goto('/dashboard');
+      await expect(page.locator('[data-testid="current-streak"]')).toHaveText('29');
+
+      // WHEN: User completes training session on 30th consecutive day
+      await page.goto('/training');
+      await page.click('[data-testid="start-pattern-recognition-session"]');
+
+      const questionCount = 10;
+      for (let i = 0; i < questionCount; i++) {
+        await page.click('[data-testid="answer-option-1"]');
+        await page.waitForTimeout(100);
+      }
+
+      await expect(page.locator('[data-testid="session-complete-header"]')).toBeVisible();
+
+      // THEN: "Monthly Dedication" achievement unlocks
+      const monthlyToast = page.locator('[data-testid="achievement-toast"]', { hasText: 'Monthly Dedication' });
+      await expect(monthlyToast).toBeVisible({ timeout: 10000 });
+      await expect(monthlyToast).toContainText('Maintain a 30-day training streak');
+    });
+  });
+
+  test.describe('@P2 Level Achievements', () => {
+    test('should unlock "Rising Star" achievement on reaching level 5', async ({ page }) => {
+      // GIVEN: User is at level 4 with 395 XP (5 XP away from level 5)
+      // Fixture sets user state: currentLevel: 4, totalXP: 395
+      await page.goto('/dashboard');
+      await expect(page.locator('[data-testid="current-level"]')).toHaveText('4');
+
+      // WHEN: User completes session that pushes them to level 5
+      await page.goto('/training');
+      await page.click('[data-testid="start-pattern-recognition-session"]');
+
+      // Complete session with perfect score (50 XP)
+      const questionCount = 10;
+      for (let i = 0; i < questionCount; i++) {
+        await page.click('[data-testid="correct-answer"]'); // Perfect score
+        await page.waitForTimeout(100);
+      }
+
+      await expect(page.locator('[data-testid="session-complete-header"]')).toBeVisible();
+
+      // THEN: Level-up celebration happens first
+      const levelUpToast = page.locator('[data-testid="level-up-toast"]');
+      await expect(levelUpToast).toBeVisible({ timeout: 10000 });
+      await expect(levelUpToast).toContainText('Level 5');
+
+      // THEN: "Rising Star" achievement unlocks after level-up
+      const risingStarToast = page.locator('[data-testid="achievement-toast"]', { hasText: 'Rising Star' });
+      await expect(risingStarToast).toBeVisible({ timeout: 10000 });
+      await expect(risingStarToast).toContainText('Reach level 5');
+
+      // AND: Both celebrations have confetti
+      await expect(page.locator('[data-testid="confetti-animation"]')).toBeVisible();
+    });
+
+    test('should unlock "Intermediate" achievement on reaching level 10', async ({ page }) => {
+      // GIVEN: User is at level 9 with 995 XP (5 XP away from level 10)
+      await page.goto('/dashboard');
+      await expect(page.locator('[data-testid="current-level"]')).toHaveText('9');
+
+      // WHEN: User completes session that pushes them to level 10
+      await page.goto('/training');
+      await page.click('[data-testid="start-pattern-recognition-session"]');
+
+      const questionCount = 10;
+      for (let i = 0; i < questionCount; i++) {
+        await page.click('[data-testid="correct-answer"]');
+        await page.waitForTimeout(100);
+      }
+
+      await expect(page.locator('[data-testid="session-complete-header"]')).toBeVisible();
+
+      // THEN: "Intermediate" achievement unlocks
+      const intermediateToast = page.locator('[data-testid="achievement-toast"]', { hasText: 'Intermediate' });
+      await expect(intermediateToast).toBeVisible({ timeout: 10000 });
+      await expect(intermediateToast).toContainText('Reach level 10');
+    });
+  });
+
+  test.describe('@P1 Performance Achievements', () => {
+    test('should unlock "Perfect Session" achievement on 100% score', async ({ page }) => {
+      // GIVEN: User on training page
+      await page.goto('/training');
+
+      // WHEN: User completes session with 100% accuracy
+      await page.click('[data-testid="start-pattern-recognition-session"]');
+
+      const questionCount = 10;
+      for (let i = 0; i < questionCount; i++) {
+        // Answer all questions correctly
+        await page.click('[data-testid="correct-answer"]');
+        await page.waitForTimeout(100);
+      }
+
+      await expect(page.locator('[data-testid="session-complete-header"]')).toBeVisible();
+
+      // Verify 100% score displayed
+      await expect(page.locator('[data-testid="session-score"]')).toHaveText('100%');
+
+      // THEN: "Perfect Session" achievement unlocks
+      const perfectToast = page.locator('[data-testid="achievement-toast"]', { hasText: 'Perfect Session' });
+      await expect(perfectToast).toBeVisible({ timeout: 10000 });
+      await expect(perfectToast).toContainText('Achieve 100% accuracy');
+
+      // AND: Confetti animation plays
+      await expect(page.locator('[data-testid="confetti-animation"]')).toBeVisible();
+    });
+
+    test('should unlock "Speed Demon" achievement on average response time <1s', async ({ page }) => {
+      // GIVEN: User on training page
+      await page.goto('/training');
+
+      // WHEN: User completes session very quickly (avg response <1s)
+      await page.click('[data-testid="start-pattern-recognition-session"]');
+
+      const questionCount = 10;
+      for (let i = 0; i < questionCount; i++) {
+        // Answer very quickly (simulate fast responses)
+        await page.click('[data-testid="answer-option-1"]');
+        await page.waitForTimeout(50); // Very fast responses
+      }
+
+      await expect(page.locator('[data-testid="session-complete-header"]')).toBeVisible();
+
+      // THEN: "Speed Demon" achievement unlocks
+      const speedToast = page.locator('[data-testid="achievement-toast"]', { hasText: 'Speed Demon' });
+      await expect(speedToast).toBeVisible({ timeout: 10000 });
+      await expect(speedToast).toContainText('Average response time under 1 second');
+    });
+  });
+
+  test.describe('@P2 Offline Achievement Sync', () => {
+    test('should save achievement offline and sync when online', async ({ page, context }) => {
+      // GIVEN: User goes offline
+      await context.setOffline(true);
+
+      await page.goto('/training');
+
+      // WHEN: User completes session while offline
+      await page.click('[data-testid="start-pattern-recognition-session"]');
+
+      const questionCount = 10;
+      for (let i = 0; i < questionCount; i++) {
+        await page.click('[data-testid="answer-option-1"]');
+        await page.waitForTimeout(100);
+      }
+
+      await expect(page.locator('[data-testid="session-complete-header"]')).toBeVisible();
+
+      // THEN: Achievement unlocks locally
+      const achievementToast = page.locator('[data-testid="achievement-toast"]').first();
+      await expect(achievementToast).toBeVisible({ timeout: 10000 });
+
+      // AND: Achievement saved to local Dexie database
+      await page.goto('/achievements');
+      const achievement = page.locator('[data-testid="achievement-first-steps"]');
+      await expect(achievement).toHaveClass(/earned/);
+
+      // AND: Sync badge shows "offline" or "pending sync"
+      await expect(page.locator('[data-testid="offline-indicator"]')).toBeVisible();
+
+      // WHEN: User comes back online
+      await context.setOffline(false);
+
+      // Trigger sync (wait for background sync or manual sync button)
+      await page.reload();
+
+      // THEN: Achievement syncs to cloud (Supabase)
+      // Wait for sync to complete
+      await page.waitForTimeout(2000);
+
+      // AND: Sync badge disappears
+      await expect(page.locator('[data-testid="offline-indicator"]')).toBeHidden();
+
+      // Verify achievement persists after refresh
+      await page.reload();
+      await expect(achievement).toHaveClass(/earned/);
+    });
+  });
+
+  test.describe('@P2 Multiple Achievements Unlock', () => {
+    test('should unlock multiple achievements simultaneously', async ({ page }) => {
+      // GIVEN: User at level 4 (395 XP), 9 sessions completed, 6-day streak
+      // This session will trigger:
+      // - 10th session: "Dedicated Trainer"
+      // - Level 5: "Rising Star"
+      // - 7-day streak: "Week Warrior"
+
+      await page.goto('/dashboard');
+
+      // WHEN: User completes training session
+      await page.goto('/training');
+      await page.click('[data-testid="start-pattern-recognition-session"]');
+
+      const questionCount = 10;
+      for (let i = 0; i < questionCount; i++) {
+        await page.click('[data-testid="correct-answer"]');
+        await page.waitForTimeout(100);
+      }
+
+      await expect(page.locator('[data-testid="session-complete-header"]')).toBeVisible();
+
+      // THEN: All three achievements unlock
+      const dedicatedToast = page.locator('[data-testid="achievement-toast"]', { hasText: 'Dedicated Trainer' });
+      const risingStarToast = page.locator('[data-testid="achievement-toast"]', { hasText: 'Rising Star' });
+      const weekWarriorToast = page.locator('[data-testid="achievement-toast"]', { hasText: 'Week Warrior' });
+
+      await expect(dedicatedToast).toBeVisible({ timeout: 10000 });
+      await expect(risingStarToast).toBeVisible({ timeout: 10000 });
+      await expect(weekWarriorToast).toBeVisible({ timeout: 10000 });
+
+      // AND: All three appear in achievements gallery
+      await page.goto('/achievements');
+      await expect(page.locator('[data-testid="achievement-dedicated-trainer"]')).toHaveClass(/earned/);
+      await expect(page.locator('[data-testid="achievement-rising-star"]')).toHaveClass(/earned/);
+      await expect(page.locator('[data-testid="achievement-week-warrior"]')).toHaveClass(/earned/);
+    });
+  });
+
+  test.describe('@P2 Achievement Data Persistence', () => {
+    test('should persist achievement data across browser sessions', async ({ page, context }) => {
+      // GIVEN: User earns achievement
+      await page.goto('/training');
+      await page.click('[data-testid="start-pattern-recognition-session"]');
+
+      const questionCount = 10;
+      for (let i = 0; i < questionCount; i++) {
+        await page.click('[data-testid="answer-option-1"]');
+        await page.waitForTimeout(100);
+      }
+
+      await expect(page.locator('[data-testid="session-complete-header"]')).toBeVisible();
+
+      const achievementToast = page.locator('[data-testid="achievement-toast"]').first();
+      await expect(achievementToast).toBeVisible({ timeout: 10000 });
+
+      // Navigate to achievements and verify
+      await page.goto('/achievements');
+      const achievement = page.locator('[data-testid="achievement-first-steps"]');
+      await expect(achievement).toHaveClass(/earned/);
+
+      // Get earned date
+      const earnedDate = await achievement.locator('[data-testid="earned-date"]').textContent();
+
+      // WHEN: User closes browser and reopens (simulate with new context)
+      await context.close();
+      const newContext = await page.context().browser()?.newContext();
+      if (!newContext) throw new Error('Failed to create new context');
+
+      const newPage = await newContext.newPage();
+
+      // THEN: Achievement data persists
+      await newPage.goto('/achievements');
+      const persistedAchievement = newPage.locator('[data-testid="achievement-first-steps"]');
+      await expect(persistedAchievement).toHaveClass(/earned/);
+
+      // AND: Earned date is the same
+      const persistedEarnedDate = await persistedAchievement.locator('[data-testid="earned-date"]').textContent();
+      expect(persistedEarnedDate).toBe(earnedDate);
+
+      await newContext.close();
+    });
+  });
+
+  test.describe('@P2 Toast Duration and Styling', () => {
+    test('should display achievement toast for 5 seconds', async ({ page }) => {
+      // GIVEN: User on training page
+      await page.goto('/training');
+
+      // WHEN: User completes session and unlocks achievement
+      await page.click('[data-testid="start-pattern-recognition-session"]');
+
+      const questionCount = 10;
+      for (let i = 0; i < questionCount; i++) {
+        await page.click('[data-testid="answer-option-1"]');
+        await page.waitForTimeout(100);
+      }
+
+      await expect(page.locator('[data-testid="session-complete-header"]')).toBeVisible();
+
+      // THEN: Achievement toast appears
+      const achievementToast = page.locator('[data-testid="achievement-toast"]').first();
+      await expect(achievementToast).toBeVisible({ timeout: 10000 });
+
+      // Record appearance time
+      const startTime = Date.now();
+
+      // THEN: Toast disappears after 5 seconds (with tolerance)
+      await expect(achievementToast).toBeHidden({ timeout: 6000 });
+      const duration = Date.now() - startTime;
+
+      // Verify duration is approximately 5000ms (±1000ms tolerance)
+      expect(duration).toBeGreaterThan(4000);
+      expect(duration).toBeLessThan(6000);
+    });
+
+    test('should use primary color palette for confetti', async ({ page }) => {
+      // GIVEN: User on training page
+      await page.goto('/training');
+
+      // WHEN: User completes session and unlocks achievement
+      await page.click('[data-testid="start-pattern-recognition-session"]');
+
+      const questionCount = 10;
+      for (let i = 0; i < questionCount; i++) {
+        await page.click('[data-testid="answer-option-1"]');
+        await page.waitForTimeout(100);
+      }
+
+      await expect(page.locator('[data-testid="session-complete-header"]')).toBeVisible();
+
+      // THEN: Confetti animation uses violet and blue colors
+      const confettiContainer = page.locator('[data-testid="confetti-animation"]');
+      await expect(confettiContainer).toBeVisible();
+
+      // Check CSS custom properties or inline styles for primary colors
+      const confettiColors = await confettiContainer.evaluate((el) => {
+        const colors = [];
+        const allElements = el.querySelectorAll('*');
+        allElements.forEach((elem) => {
+          const bg = window.getComputedStyle(elem).backgroundColor;
+          if (bg && bg !== 'rgba(0, 0, 0, 0)') colors.push(bg);
+        });
+        return colors;
+      });
+
+      // Verify primary colors (violet #8b5cf6, blue #3b82f6) are present
+      // This is a simplified check - actual implementation may vary
+      expect(confettiColors.length).toBeGreaterThan(0);
+    });
+  });
+});

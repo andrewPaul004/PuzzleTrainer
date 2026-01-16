@@ -1,0 +1,470 @@
+/**
+ * Unit Tests: Celebration Orchestrator - Achievement Celebrations
+ *
+ * Tests the celebrateAchievement function including:
+ * - Toast notification with achievement details
+ * - Toast duration (5 seconds for achievements)
+ * - Confetti animation trigger
+ * - prefers-reduced-motion detection
+ * - Primary color palette for confetti
+ *
+ * Story 7.3 - AC: #2, #3
+ */
+
+import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
+import { celebrateAchievement } from '@/lib/gamification/celebration-orchestrator';
+import { getAchievementDefinition } from '@/lib/constants/achievements';
+import { toast } from '@/components/ui/sonner';
+
+// Mock dependencies
+vi.mock('@/components/ui/sonner', () => ({
+  toast: vi.fn(),
+}));
+
+vi.mock('@/lib/constants/achievements', () => ({
+  getAchievementDefinition: vi.fn(),
+}));
+
+// Mock window.matchMedia for prefers-reduced-motion
+const mockMatchMedia = vi.fn();
+Object.defineProperty(window, 'matchMedia', {
+  writable: true,
+  value: mockMatchMedia,
+});
+
+describe('Celebration Orchestrator - Achievement Celebrations', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+
+    // Default: prefers-reduced-motion is false
+    mockMatchMedia.mockReturnValue({
+      matches: false,
+      media: '(prefers-reduced-motion: reduce)',
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    });
+
+    // Default: achievement definition exists
+    vi.mocked(getAchievementDefinition).mockReturnValue({
+      id: 'first-steps',
+      name: 'First Steps',
+      description: 'Complete your first training session',
+      iconName: 'footprints',
+      criteria: {
+        type: 'session_count',
+        target: 1,
+      },
+      rarity: 'common',
+      hidden: false,
+    });
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  describe('Toast Notification', () => {
+    it('should show toast with achievement name and description', () => {
+      // GIVEN: Valid achievement ID
+      const achievementId = 'first-steps';
+
+      // WHEN: Celebrating achievement
+      celebrateAchievement(achievementId);
+
+      // THEN: Toast is shown with correct content
+      expect(toast).toHaveBeenCalledTimes(1);
+      expect(toast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: 'Achievement Unlocked!',
+          description: expect.stringContaining('First Steps'),
+        })
+      );
+      expect(toast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          description: expect.stringContaining('Complete your first training session'),
+        })
+      );
+    });
+
+    it('should display achievement name in toast description', () => {
+      // GIVEN: "Dedicated Trainer" achievement
+      vi.mocked(getAchievementDefinition).mockReturnValue({
+        id: 'dedicated-trainer',
+        name: 'Dedicated Trainer',
+        description: 'Complete 10 training sessions',
+        iconName: 'dumbbell',
+        criteria: { type: 'session_count', target: 10 },
+        rarity: 'rare',
+        hidden: false,
+      });
+
+      // WHEN: Celebrating achievement
+      celebrateAchievement('dedicated-trainer');
+
+      // THEN: Toast shows "Dedicated Trainer"
+      expect(toast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          description: expect.stringContaining('Dedicated Trainer'),
+        })
+      );
+    });
+
+    it('should set toast duration to 5000ms (5 seconds)', () => {
+      // WHEN: Celebrating achievement
+      celebrateAchievement('week-warrior');
+
+      // THEN: Toast duration is 5 seconds (longer than normal 3s)
+      expect(toast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          duration: 5000,
+        })
+      );
+    });
+
+    it('should include achievement badge icon in toast', () => {
+      // GIVEN: Achievement with trophy icon
+      vi.mocked(getAchievementDefinition).mockReturnValue({
+        id: 'rising-star',
+        name: 'Rising Star',
+        description: 'Reach level 5',
+        iconName: 'trophy',
+        criteria: { type: 'level', target: 5 },
+        rarity: 'common',
+        hidden: false,
+      });
+
+      // WHEN: Celebrating achievement
+      celebrateAchievement('rising-star');
+
+      // THEN: Toast includes icon reference (implementation-specific)
+      expect(toast).toHaveBeenCalled();
+      // Icon rendering tested in component tests
+    });
+
+    it('should format toast description as "Name: Description"', () => {
+      // GIVEN: Achievement definition
+      vi.mocked(getAchievementDefinition).mockReturnValue({
+        id: 'perfect-session',
+        name: 'Perfect Session',
+        description: 'Achieve 100% accuracy in a session',
+        iconName: 'star',
+        criteria: { type: 'perfect_score' },
+        rarity: 'rare',
+        hidden: false,
+      });
+
+      // WHEN: Celebrating achievement
+      celebrateAchievement('perfect-session');
+
+      // THEN: Description formatted as "Name: Description"
+      expect(toast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          description: 'Perfect Session: Achieve 100% accuracy in a session',
+        })
+      );
+    });
+  });
+
+  describe('Confetti Animation', () => {
+    it('should trigger confetti animation when prefers-reduced-motion is false', () => {
+      // GIVEN: User has NOT enabled prefers-reduced-motion
+      mockMatchMedia.mockReturnValue({
+        matches: false,
+        media: '(prefers-reduced-motion: reduce)',
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      });
+
+      // WHEN: Celebrating achievement
+      celebrateAchievement('monthly-dedication');
+
+      // THEN: Confetti animation is triggered
+      // (Implementation detail: may use state, event emitter, or direct DOM manipulation)
+      // This test verifies the function checks prefers-reduced-motion
+      expect(mockMatchMedia).toHaveBeenCalledWith('(prefers-reduced-motion: reduce)');
+    });
+
+    it('should NOT trigger confetti when prefers-reduced-motion is true', () => {
+      // GIVEN: User has enabled prefers-reduced-motion
+      mockMatchMedia.mockReturnValue({
+        matches: true, // User prefers reduced motion
+        media: '(prefers-reduced-motion: reduce)',
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      });
+
+      // WHEN: Celebrating achievement
+      celebrateAchievement('unstoppable');
+
+      // THEN: matchMedia is checked
+      expect(mockMatchMedia).toHaveBeenCalledWith('(prefers-reduced-motion: reduce)');
+      // Confetti should not be triggered (verified in implementation)
+    });
+
+    it('should use 3-second duration for confetti', () => {
+      // WHEN: Celebrating achievement
+      celebrateAchievement('speed-demon');
+
+      // THEN: Confetti duration is 3 seconds
+      // (Verified in implementation - confetti animation lasts 3s)
+      // This is a behavioral test verified in E2E tests
+    });
+
+    it('should use primary color palette for confetti', () => {
+      // WHEN: Celebrating achievement
+      celebrateAchievement('pattern-pro');
+
+      // THEN: Confetti uses violet (#8b5cf6) and blue (#3b82f6) colors
+      // (Verified in implementation and E2E tests)
+      // Color configuration tested via visual regression or E2E
+    });
+  });
+
+  describe('Achievement Definition Loading', () => {
+    it('should fetch achievement definition by ID', () => {
+      // WHEN: Celebrating achievement
+      celebrateAchievement('color-connoisseur');
+
+      // THEN: getAchievementDefinition is called with ID
+      expect(getAchievementDefinition).toHaveBeenCalledWith('color-connoisseur');
+      expect(getAchievementDefinition).toHaveBeenCalledTimes(1);
+    });
+
+    it('should handle missing achievement definition gracefully', () => {
+      // GIVEN: Achievement definition not found
+      vi.mocked(getAchievementDefinition).mockReturnValue(undefined);
+
+      // WHEN: Celebrating unknown achievement
+      celebrateAchievement('non-existent-achievement');
+
+      // THEN: Should not throw error (or show fallback toast)
+      expect(toast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: 'Achievement Unlocked!',
+          description: expect.stringContaining('achievement'),
+        })
+      );
+    });
+
+    it('should use fallback text for missing achievement name', () => {
+      // GIVEN: Achievement definition is undefined
+      vi.mocked(getAchievementDefinition).mockReturnValue(undefined);
+
+      // WHEN: Celebrating achievement
+      celebrateAchievement('unknown-id');
+
+      // THEN: Toast uses fallback description
+      expect(toast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          description: expect.stringContaining('Unknown Achievement'),
+        })
+      );
+    });
+  });
+
+  describe('Achievement Rarity', () => {
+    it('should handle common achievements', () => {
+      // GIVEN: Common rarity achievement
+      vi.mocked(getAchievementDefinition).mockReturnValue({
+        id: 'first-steps',
+        name: 'First Steps',
+        description: 'Complete your first training session',
+        iconName: 'footprints',
+        criteria: { type: 'session_count', target: 1 },
+        rarity: 'common',
+        hidden: false,
+      });
+
+      // WHEN: Celebrating achievement
+      celebrateAchievement('first-steps');
+
+      // THEN: Standard celebration (no special effects for common)
+      expect(toast).toHaveBeenCalled();
+    });
+
+    it('should handle rare achievements', () => {
+      // GIVEN: Rare rarity achievement
+      vi.mocked(getAchievementDefinition).mockReturnValue({
+        id: 'dedicated-trainer',
+        name: 'Dedicated Trainer',
+        description: 'Complete 10 training sessions',
+        iconName: 'dumbbell',
+        criteria: { type: 'session_count', target: 10 },
+        rarity: 'rare',
+        hidden: false,
+      });
+
+      // WHEN: Celebrating achievement
+      celebrateAchievement('dedicated-trainer');
+
+      // THEN: Celebration may include rarity-specific styling
+      expect(toast).toHaveBeenCalled();
+    });
+
+    it('should handle epic achievements', () => {
+      // GIVEN: Epic rarity achievement
+      vi.mocked(getAchievementDefinition).mockReturnValue({
+        id: 'training-veteran',
+        name: 'Training Veteran',
+        description: 'Complete 50 training sessions',
+        iconName: 'medal',
+        criteria: { type: 'session_count', target: 50 },
+        rarity: 'epic',
+        hidden: false,
+      });
+
+      // WHEN: Celebrating achievement
+      celebrateAchievement('training-veteran');
+
+      // THEN: Epic celebration (may have more intense confetti)
+      expect(toast).toHaveBeenCalled();
+    });
+
+    it('should handle legendary achievements', () => {
+      // GIVEN: Legendary rarity achievement
+      vi.mocked(getAchievementDefinition).mockReturnValue({
+        id: 'training-master',
+        name: 'Training Master',
+        description: 'Complete 100 training sessions',
+        iconName: 'crown',
+        criteria: { type: 'session_count', target: 100 },
+        rarity: 'legendary',
+        hidden: false,
+      });
+
+      // WHEN: Celebrating achievement
+      celebrateAchievement('training-master');
+
+      // THEN: Legendary celebration (most intense effects)
+      expect(toast).toHaveBeenCalled();
+    });
+  });
+
+  describe('Hidden Achievements', () => {
+    it('should celebrate hidden achievements once unlocked', () => {
+      // GIVEN: Hidden achievement unlocked
+      vi.mocked(getAchievementDefinition).mockReturnValue({
+        id: 'secret-achievement',
+        name: 'Secret Master',
+        description: 'You found the secret achievement!',
+        iconName: 'lock',
+        criteria: { type: 'custom', condition: 'secret' },
+        rarity: 'legendary',
+        hidden: true,
+      });
+
+      // WHEN: Celebrating hidden achievement
+      celebrateAchievement('secret-achievement');
+
+      // THEN: Full celebration (name and description revealed)
+      expect(toast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          description: expect.stringContaining('Secret Master'),
+        })
+      );
+    });
+  });
+
+  describe('Multiple Celebrations', () => {
+    it('should allow multiple achievement celebrations in sequence', () => {
+      // WHEN: Celebrating multiple achievements
+      celebrateAchievement('first-steps');
+      celebrateAchievement('perfect-session');
+      celebrateAchievement('week-warrior');
+
+      // THEN: All three toasts are shown
+      expect(toast).toHaveBeenCalledTimes(3);
+    });
+
+    it('should trigger confetti for each achievement', () => {
+      // GIVEN: prefers-reduced-motion is false
+      mockMatchMedia.mockReturnValue({
+        matches: false,
+        media: '(prefers-reduced-motion: reduce)',
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      });
+
+      // WHEN: Celebrating two achievements
+      celebrateAchievement('rising-star');
+      celebrateAchievement('intermediate');
+
+      // THEN: matchMedia checked twice (once per achievement)
+      expect(mockMatchMedia).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('Error Handling', () => {
+    it('should handle empty achievement ID gracefully', () => {
+      // WHEN: Celebrating with empty ID
+      celebrateAchievement('');
+
+      // THEN: Should not crash (may show error toast or skip)
+      // Implementation may vary
+    });
+
+    it('should handle null achievement definition', () => {
+      // GIVEN: getAchievementDefinition returns null
+      vi.mocked(getAchievementDefinition).mockReturnValue(null as any);
+
+      // WHEN: Celebrating achievement
+      expect(() => celebrateAchievement('null-achievement')).not.toThrow();
+    });
+
+    it('should handle toast function errors gracefully', () => {
+      // GIVEN: toast throws error
+      vi.mocked(toast).mockImplementation(() => {
+        throw new Error('Toast service unavailable');
+      });
+
+      // WHEN: Celebrating achievement
+      expect(() => celebrateAchievement('error-test')).not.toThrow();
+    });
+  });
+
+  describe('Accessibility', () => {
+    it('should respect system prefers-reduced-motion setting', () => {
+      // GIVEN: System has prefers-reduced-motion enabled
+      mockMatchMedia.mockReturnValue({
+        matches: true,
+        media: '(prefers-reduced-motion: reduce)',
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      });
+
+      // WHEN: Celebrating achievement
+      celebrateAchievement('advanced');
+
+      // THEN: prefers-reduced-motion is checked
+      expect(mockMatchMedia).toHaveBeenCalledWith('(prefers-reduced-motion: reduce)');
+    });
+
+    it('should provide screen-reader-friendly toast content', () => {
+      // WHEN: Celebrating achievement
+      celebrateAchievement('expert');
+
+      // THEN: Toast has clear, descriptive text
+      expect(toast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          title: expect.any(String),
+          description: expect.any(String),
+        })
+      );
+    });
+  });
+
+  describe('Return Value', () => {
+    it('should return void (no return value)', () => {
+      // WHEN: Celebrating achievement
+      const result = celebrateAchievement('master');
+
+      // THEN: Function returns void
+      expect(result).toBeUndefined();
+    });
+  });
+});

@@ -1,0 +1,412 @@
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>7</epicId>
+    <storyId>7.3</storyId>
+    <title>Achievement System Core</title>
+    <status>drafted</status>
+    <generatedAt>2026-01-15</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/7-3-achievement-system-core.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user</asA>
+    <iWant>to earn achievement badges for reaching milestones</iWant>
+    <soThat>I have goals to work toward beyond levels</soThat>
+    <tasks>
+      - Task 1: Define Achievement Data Model and Types (AC: #1, #5, #6)
+      - Task 2: Create Dexie Achievements Table (AC: #1, #5, #7)
+      - Task 3: Define Static Achievement Definitions (AC: #1)
+      - Task 4: Create Achievement Check Logic (AC: #1, #4)
+      - Task 5: Create Achievement Unlock Action (AC: #1, #2, #3, #5)
+      - Task 6: Create Achievement Celebration Orchestrator (AC: #2, #3)
+      - Task 7: Integrate Achievement Checks into Session Complete Flow (AC: #1)
+      - Task 8: Integrate Achievement Checks into Streak Update Flow (AC: #1)
+      - Task 9: Integrate Achievement Checks into Level-Up Flow (AC: #1)
+      - Task 10: Create Achievement Sync Logic (AC: #7)
+      - Task 11: Unit Tests for Achievement Checker (AC: #1, #4)
+      - Task 12: Unit Tests for Achievement Unlocker (AC: #1, #5, #7)
+      - Task 13: Unit Tests for Celebration Orchestrator (AC: #2, #3)
+      - Task 14: Integration Tests for Achievement Flow (AC: #1, #2, #3, #4)
+      - Task 15: E2E Tests for Achievement Unlock (AC: all) @P1
+      - Task 16: Documentation and Dev Notes
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <ac id="AC-7.3.1">Achievement is unlocked when criteria are met
+      - Given I perform various actions (complete session, maintain streak, reach level)
+      - When achievement criteria are met (e.g., "Complete your first training session")
+      - Then the achievement is unlocked
+      - And achievement data is stored in Dexie achievements table
+      - And achievement is queued for sync to Supabase (synced: false initially)
+    </ac>
+    <ac id="AC-7.3.2">Toast notification appears with badge when achievement is unlocked
+      - Given an achievement is unlocked
+      - When the unlock occurs
+      - Then a toast notification appears
+      - And the toast shows the achievement badge icon
+      - And the toast displays achievement name and description
+      - And the toast appears for 5 seconds (longer than normal 3s)
+    </ac>
+    <ac id="AC-7.3.3">Confetti animation plays on achievement unlock
+      - Given an achievement is unlocked
+      - When the toast notification displays
+      - Then confetti animation plays using Framer Motion
+      - And confetti respects prefers-reduced-motion (no animation if enabled)
+      - And confetti duration is 3 seconds
+      - And confetti uses primary color palette (violet, blue)
+    </ac>
+    <ac id="AC-7.3.4">Achievements are idempotent (cannot earn twice)
+      - Given I have already earned an achievement
+      - When I meet the achievement criteria again
+      - Then no duplicate achievement is created
+      - And no duplicate toast/confetti is triggered
+      - And Dexie achievements table has only one entry per achievementId per user
+    </ac>
+    <ac id="AC-7.3.5">Achievement stored in Dexie with metadata
+      - Given an achievement is unlocked
+      - When the achievement is saved
+      - Then Dexie achievements table has a new record with:
+        - id (UUID)
+        - userId (current user ID)
+        - achievementId (references static achievement definition)
+        - earnedAt (ISO 8601 timestamp)
+        - synced (boolean, false initially)
+      - And the record persists across browser sessions
+    </ac>
+    <ac id="AC-7.3.6">Achievement visible in achievements gallery
+      - Given I have earned an achievement
+      - When I navigate to /achievements page (future story)
+      - Then the achievement appears as "earned" (full color)
+      - And the earnedAt date is displayed
+      - And locked achievements appear grayed out
+      - Note: Full gallery UI is Story 7.5, this AC validates data structure supports future display
+    </ac>
+    <ac id="AC-7.3.7">Achievements sync to cloud
+      - Given I earn an achievement while online
+      - When the achievement is unlocked
+      - Then the achievement is added to syncQueue table
+      - And background sync attempts to push to Supabase
+      - And after successful sync, synced: true is set
+      - Given I earn an achievement while offline
+      - When I come back online
+      - Then pending achievements are synced to Supabase
+    </ac>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/prd.md</path>
+        <title>Product Requirements Document</title>
+        <section>Core Capability 4: Gamification Foundation</section>
+        <snippet>Achievement badges for milestones, XP/level progression system, Daily challenge feature, Cross-Platform Access with progress synced across devices</snippet>
+      </doc>
+      <doc>
+        <path>docs/epics.md</path>
+        <title>Epic 7: Gamification System - Story 7.3 Achievement System Core</title>
+        <section>Story 7.3: Achievement System Core description and acceptance criteria</section>
+        <snippet>Defines achievement unlock behavior, toast notifications, confetti animations, idempotency, Dexie storage, sync logic, and 20+ achievement definitions across 5 categories</snippet>
+      </doc>
+      <doc>
+        <path>docs/epics.md</path>
+        <title>Story 7.4: Achievement Definitions</title>
+        <section>Complete achievement definitions list with categories and rarity levels</section>
+        <snippet>Training Achievements (First Steps, Dedicated Trainer, Training Veteran, Training Master), Streak Achievements (Week Warrior, Monthly Dedication, Unstoppable), Skill Achievements, Performance Achievements, Level Achievements</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Technical Architecture - Gamification & Data Model</title>
+        <section>Achievement interface and Dexie schema design</section>
+        <snippet>Achievement interface includes id (UUID), userId, achievementId (static ref), earnedAt (ISO 8601), synced (boolean). Dexie table with indexes on userId, achievementId, synced for efficient queries</snippet>
+      </doc>
+      <doc>
+        <path>docs/ux-design-specification.md</path>
+        <title>UX Design Specification - Gamification and Feedback Patterns</title>
+        <section>Achievement unlock animation and toast notification patterns</section>
+        <snippet>Achievement unlock triggers: confetti animation (3s, Framer Motion), toast notification (5s duration, bottom-center), respects prefers-reduced-motion, uses primary color palette (violet #8b5cf6, blue #3b82f6)</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/7-1-xp-level-system-core.md</path>
+        <title>Story 7.1: XP & Level System Core (Status: done)</title>
+        <section>Celebration orchestrator patterns and gamificationStore implementation</section>
+        <snippet>celebrateLevelUp function in celebration-orchestrator.ts, addXP action in gamificationStore, XP formula (base 10 + score% * 40), level calculation logic, prefers-reduced-motion handling</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/7-2-xp-bar-component.md</path>
+        <title>Story 7.2: XP Bar Component (Status: done, Quality: 100/100)</title>
+        <section>Gamification UI patterns and component reuse</section>
+        <snippet>XP bar component, gamificationStore integration, responsive design, mobile visibility, Card layout patterns, React.memo optimization patterns</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/6-5-streak-tracking-system.md</path>
+        <title>Story 6.5: Streak Tracking System (Status: done, Quality: 95/100)</title>
+        <section>Streak calculator and gamificationStore state management</section>
+        <snippet>streak-calculator utility (328 lines, timezone-aware with DST handling), gamificationStore persist middleware, StreakDisplay component, achievement unlocking integration pattern</snippet>
+      </doc>
+      <doc>
+        <path>tests/README.md</path>
+        <title>Test Architecture and ATDD Workflow</title>
+        <section>Testing standards, frameworks, and test priorities</section>
+        <snippet>Unit tests (Vitest), component tests (React Testing Library), integration tests (Dexie + stores), E2E tests (Playwright) with @P0/@P1/@P2 priority tags. Pure functions + fixtures pattern</snippet>
+      </doc>
+    </docs>
+
+    <code>
+      <file>
+        <path>src/lib/constants/achievements.ts</path>
+        <kind>constants</kind>
+        <symbol>STREAK_ACHIEVEMENTS, ACHIEVEMENTS, checkAndUnlockStreakAchievement</symbol>
+        <lines>1-100+</lines>
+        <reason>Existing achievement definitions (streak only in Story 6.5, needs extension for Story 7.3 with training, skill, performance, level achievements). Contains Achievement interface and initial definitions</reason>
+      </file>
+      <file>
+        <path>src/lib/stores/gamification-store.ts</path>
+        <kind>store</kind>
+        <symbol>useGamificationStore, addXP, updateStreak</symbol>
+        <lines>1-200+</lines>
+        <reason>Zustand store managing XP, level, streaks. Story 7.3 needs to integrate achievement checks in addXP (level-up detection) and streak update logic. Provides currentLevel and currentStreak for achievement criteria</reason>
+      </file>
+      <file>
+        <path>src/lib/gamification/celebration-orchestrator.ts</path>
+        <kind>utility</kind>
+        <symbol>celebrateLevelUp, celebrateAchievement, celebrateStreakMilestone</symbol>
+        <lines>1-94</lines>
+        <reason>Handles celebrations (toast + confetti). celebrateAchievement already exists as placeholder. Story 7.3 needs to extend with full implementation: achievement-specific toast (5s), confetti with colors, prefers-reduced-motion support</reason>
+      </file>
+      <file>
+        <path>src/lib/db/schema.ts</path>
+        <kind>types</kind>
+        <symbol>User, Session, Assessment, Achievement interfaces</symbol>
+        <lines>1-150+</lines>
+        <reason>TypeScript interfaces for Dexie schema. Story 7.3 needs to verify Achievement interface (id, userId, achievementId, earnedAt, synced) and ensure it's properly exported for use in achievement-checker.ts</reason>
+      </file>
+      <file>
+        <path>src/lib/db/index.ts</path>
+        <kind>database</kind>
+        <symbol>PuzzleTrainerDB, db</symbol>
+        <lines>N/A</lines>
+        <reason>Dexie database instance. Story 7.3 needs to verify achievements table is registered with proper indexes (++id, userId, achievementId, earnedAt, synced). Check version number and schema definition</reason>
+      </file>
+      <file>
+        <path>src/lib/db/sync.ts</path>
+        <kind>service</kind>
+        <symbol>triggerSync, SyncResult</symbol>
+        <lines>1-150+</lines>
+        <reason>Offline-first sync service. Story 7.3 needs to integrate achievement sync: query syncQueue for achievements, POST to Supabase /achievements table, update synced flag on success, handle offline mode</reason>
+      </file>
+      <file>
+        <path>src/components/training/session-complete.tsx</path>
+        <kind>component</kind>
+        <symbol>SessionComplete, Confetti</symbol>
+        <lines>1-150+</lines>
+        <reason>Session completion screen. Story 7.3 needs to integrate: after session saved to Dexie, call checkAchievements(userId, 'session_complete', {...}), then unlockAchievement for each returned ID. Sequence: XP → Level-up → Achievements</reason>
+      </file>
+      <file>
+        <path>src/lib/stores/user-store.ts</path>
+        <kind>store</kind>
+        <symbol>useUserStore, currentUser</symbol>
+        <lines>N/A</lines>
+        <reason>User store providing current userId. Story 7.3 achievement-checker and achievement-unlocker need to access userId for idempotency checks and record creation</reason>
+      </file>
+      <file>
+        <path>src/components/ui/use-toast.ts or sonner</path>
+        <kind>library</kind>
+        <symbol>toast</symbol>
+        <lines>N/A</lines>
+        <reason>Toast notification library (sonner). Story 7.3 uses for achievement unlock notifications (5s duration vs standard 3s). Import: import { toast } from 'sonner'</reason>
+      </file>
+    </code>
+
+    <dependencies>
+      <node>
+        <package name="dexie" version="^4.x">Used for IndexedDB achievements table with indexes and offline-first capability</package>
+        <package name="zustand" version="^4.x">gamificationStore for XP, level, streak state with persist middleware</package>
+        <package name="framer-motion" version="^10.x">Confetti animation for achievement celebrations with prefers-reduced-motion support</package>
+        <package name="sonner" version="^1.x">Toast notifications for achievement unlock feedback (5s duration)</package>
+        <package name="lucide-react" version="^latest">Achievement badge icons for toast and gallery (future Story 7.5)</package>
+        <package name="@supabase/supabase-js" version="^2.x">Cloud sync for achievements to Supabase PostgreSQL achievements table</package>
+        <package name="typescript" version="^5.x">TypeScript strict mode for Achievement, AchievementDefinition types</package>
+        <package name="vitest" version="^1.x">Unit test framework for achievement-checker, achievement-unlocker, celebration-orchestrator tests</package>
+        <package name="@testing-library/react" version="^14.x">Component testing for achievement celebrations (mocking toast, confetti)</package>
+        <package name="@playwright/test" version="^1.x">E2E testing for achievement unlock flows with @P0/@P1/@P2 priority tags</package>
+      </node>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>
+      <name>Idempotency Pattern</name>
+      <description>Achievement must not be earned twice. Before unlocking, query Dexie: achievements where userId === current AND achievementId === target. Skip if already exists</description>
+      <source>Story 7.3 AC-7.3.4, Story 7.1 level-up celebration pattern</source>
+    </constraint>
+    <constraint>
+      <name>Sequence of Celebrations</name>
+      <description>After session complete or gamification event: XP display → Level-up celebration → Achievement celebration. Each celebration waits for previous to complete to avoid overlapping toasts</description>
+      <source>Story 7.3 dev notes, Story 7.1 celebration pattern</source>
+    </constraint>
+    <constraint>
+      <name>Offline-First Pattern</name>
+      <description>All writes go to Dexie first (synced: false), added to syncQueue with operation: 'insert', table: 'achievements'. Background sync pushes to Supabase. Skip sync if navigator.onLine === false</description>
+      <source>Story 7.3 AC-7.3.7, architecture.md offline-first pattern</source>
+    </constraint>
+    <constraint>
+      <name>prefers-reduced-motion Compliance</name>
+      <description>Check window.matchMedia('(prefers-reduced-motion: reduce)').matches before playing confetti. If true, skip animation entirely. Reuse pattern from celebration-orchestrator.ts</description>
+      <source>Story 7.3 AC-7.3.3, UX design accessibility requirements</source>
+    </constraint>
+    <constraint>
+      <name>Toast Duration</name>
+      <description>Achievement unlock toast: 5000ms (5 seconds), longer than standard 3s to allow reading description. Standard toast pattern applies (bottom-center positioning)</description>
+      <source>Story 7.3 AC-7.3.2, UX design specification</source>
+    </constraint>
+    <constraint>
+      <name>Color Palette for Confetti</name>
+      <description>Use primary colors only: violet #8b5cf6, blue #3b82f6. Match style.css CSS variables (--color-primary, --color-info). Avoid secondary or semantic colors</description>
+      <source>Story 7.3 AC-7.3.3, design system globals.css</source>
+    </constraint>
+    <constraint>
+      <name>TypeScript Strict Mode</name>
+      <description>All new code must pass npm run type-check with zero errors. No 'any' types without explicit // @ts-ignore and justification</description>
+      <source>CLAUDE.md TypeScript Strict Mode requirement, Story 7.1 lesson learned</source>
+    </constraint>
+    <constraint>
+      <name>Path Aliases</name>
+      <description>Always use @/ path aliases for imports (e.g., import { db } from '@/lib/db'). Never use relative imports</description>
+      <source>CLAUDE.md Path Aliases requirement</source>
+    </constraint>
+    <constraint>
+      <name>Achievement Definition Structure</name>
+      <description>Each AchievementDefinition must include: id, name, description, criteria (type + target/condition), rarity, icon (lucide-react icon name or emoji). Criteria types: session_count, streak, level, skill_level, perfect_score, custom</description>
+      <source>Story 7.3 task 3, epics.md achievement definitions (20+ achievements)</source>
+    </constraint>
+    <constraint>
+      <name>Achievement Integration Points</name>
+      <description>Check achievements after: (1) session complete (session_complete event), (2) streak update (streak_update event), (3) level-up in addXP (level_up event). Each point must call checkAchievements, then unlockAchievement for each result</description>
+      <source>Story 7.3 tasks 7-9, dev notes integration points</source>
+    </constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>Achievement (User-earned record)</name>
+      <kind>TypeScript Interface</kind>
+      <signature>
+        interface Achievement {
+          id: string;                  // UUID
+          userId: string;              // Current user ID
+          achievementId: string;       // References AchievementDefinition.id
+          earnedAt: Date;              // ISO 8601 timestamp
+          synced: boolean;             // false initially, true after Supabase sync
+        }
+      </signature>
+      <path>src/lib/db/schema.ts</path>
+    </interface>
+    <interface>
+      <name>AchievementDefinition (Static definition)</name>
+      <kind>TypeScript Interface</kind>
+      <signature>
+        interface AchievementDefinition {
+          id: string;                  // 'first-steps', 'week-warrior', etc
+          name: string;                // Display name
+          description: string;         // Short description
+          iconName: string;            // lucide-react icon or emoji
+          criteria: {
+            type: 'session_count' | 'streak' | 'level' | 'skill_level' | 'perfect_score' | 'custom';
+            target?: number;           // e.g., 10 for "10 sessions"
+            condition?: string;        // Custom condition
+          };
+          rarity: 'common' | 'rare' | 'epic' | 'legendary';
+          hidden: boolean;             // Secret until earned
+        }
+      </signature>
+      <path>src/lib/constants/achievements.ts (to be created/extended)</path>
+    </interface>
+    <interface>
+      <name>checkAchievements function</name>
+      <kind>Function Signature</kind>
+      <signature>
+        async function checkAchievements(
+          userId: string,
+          eventType: 'session_complete' | 'streak_update' | 'level_up',
+          data: {
+            sessionCount?: number;
+            score?: number;
+            responseTime?: number;
+            currentStreak?: number;
+            longestStreak?: number;
+            currentLevel?: number;
+          }
+        ): Promise&lt;string[]&gt;  // Returns array of unlocked achievementIds
+      </signature>
+      <path>src/lib/gamification/achievement-checker.ts (to be created)</path>
+    </interface>
+    <interface>
+      <name>unlockAchievement function</name>
+      <kind>Function Signature</kind>
+      <signature>
+        async function unlockAchievement(achievementId: string): Promise&lt;void&gt;
+        // Steps: (1) Create Achievement record with UUID, userId, achievementId, earnedAt, synced=false
+        //        (2) Save to db.achievements
+        //        (3) Add to db.syncQueue with operation: 'insert'
+        //        (4) Call celebrateAchievement(achievementId)
+      </signature>
+      <path>src/lib/gamification/achievement-unlocker.ts (to be created)</path>
+    </interface>
+    <interface>
+      <name>celebrateAchievement function (extended)</name>
+      <kind>Function Signature</kind>
+      <signature>
+        function celebrateAchievement(achievementId: string): void
+        // Steps: (1) Get AchievementDefinition from achievementId
+        //        (2) Show toast: title="Achievement Unlocked!", description="{name}: {description}", duration=5000
+        //        (3) If !prefers-reduced-motion: trigger Framer Motion confetti (3s, colors: violet + blue)
+      </signature>
+      <path>src/lib/gamification/celebration-orchestrator.ts (exists, needs extension)</path>
+    </interface>
+    <interface>
+      <name>Dexie achievements table</name>
+      <kind>Dexie Table Definition</kind>
+      <signature>
+        achievements!: Table&lt;Achievement&gt;;
+        // In schema definition:
+        // achievements: '++id, userId, achievementId, earnedAt, synced'
+        // Indexes: id (primary), userId (for user-specific queries), achievementId (for dedup checks), synced (for sync queue)
+      </signature>
+      <path>src/lib/db/index.ts (Dexie database instance) and src/lib/db/schema.ts (TypeScript interface)</path>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Test Architecture: Unit tests (Vitest, pure functions), Component tests (React Testing Library with Dexie mocks), Integration tests (Dexie + stores + achievementChecker flow), E2E tests (Playwright with @P0/@P1/@P2 tags). Pure functions + fixtures pattern for data setup. Mock Dexie queries with in-memory store. Mock gamificationStore with specific state overrides. Mock celebration functions to verify calls. Test idempotency (verify no duplicates after multiple triggers). Test offline mode (navigator.onLine simulation). Test prefers-reduced-motion compliance.
+    </standards>
+    <locations>
+      - tests/unit/gamification/achievement-checker.test.ts
+      - tests/unit/gamification/achievement-unlocker.test.ts
+      - tests/unit/gamification/celebration-orchestrator.test.ts (extend existing from Story 7.1)
+      - tests/integration/achievement-flow.test.ts
+      - tests/e2e/7-3-achievement-system-core.spec.ts
+    </locations>
+    <ideas>
+      1. Unit: Test idempotency - earning "First Steps" twice returns [] on second call (no duplicate)
+      2. Unit: Test session_count criteria - 1st session unlocks "First Steps", 10th unlocks "Dedicated Trainer"
+      3. Unit: Test streak criteria - 7-day streak unlocks "Week Warrior"
+      4. Unit: Test level criteria - Reaching level 5 unlocks "Rising Star"
+      5. Unit: Test perfect_score criteria - 100% session score unlocks "Perfect Session"
+      6. Unit: Test multiple unlocks - 10th session + level 5 reached simultaneously unlocks 2 achievements
+      7. Unit: Toast shows achievement name and description with 5s duration
+      8. Unit: Confetti skipped if prefers-reduced-motion === true
+      9. Integration: End-to-end: Complete session → checkAchievements → unlockAchievement → toast + confetti
+      10. Integration: Streak update triggers achievement check
+      11. Integration: Level-up triggers achievement check
+      12. Integration: Offline achievement unlocked, still queued in syncQueue, synced after reconnect
+      13. E2E [@P0]: First achievement unlock - new user completes session, "First Steps" appears
+      14. E2E [@P1]: Idempotency - second session doesn't re-unlock "First Steps"
+      15. E2E [@P1]: Streak achievement - user with 6-day streak completes session (7th), "Week Warrior" unlocked
+      16. E2E [@P2]: Level achievement - user near level 10, completes high-score session, "Intermediate" unlocked
+      17. E2E [@P2]: Offline sync - go offline, earn achievement, come online, verify Supabase sync
+    </ideas>
+  </tests>
+</story-context>

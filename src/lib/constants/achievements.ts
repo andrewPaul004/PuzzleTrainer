@@ -1,187 +1,317 @@
 /**
- * Achievements Constants
- * Story 6.5: Streak Tracking System
- * Defines achievement definitions including streak milestones
+ * Achievement Definitions
+ * Story 7.3: Achievement System Core
+ * Defines all static achievement definitions across categories
  */
 
-import { db } from '@/lib/db';
-import { generateId } from '@/lib/utils/id';
-import { toast } from 'sonner';
+import type { AchievementDefinition } from '@/types/gamification';
 
-/**
- * Achievement Interface
- * Defines structure of achievement definition
- */
-export interface Achievement {
-  id: string;
-  name: string;
-  description: string;
-  category: 'streak' | 'score' | 'completion' | 'skill';
-  criteria: Record<string, unknown>;
-  rarity: 'common' | 'rare' | 'epic' | 'legendary';
-  icon: string;
-}
+// Re-export AchievementDefinition for convenience
+export type { AchievementDefinition } from '@/types/gamification';
 
 /**
- * Streak Achievement Definitions
- * Milestone achievements for consecutive training days
+ * Training Achievements
+ * Based on total training sessions completed
  */
-export const STREAK_ACHIEVEMENTS: Achievement[] = [
+export const TRAINING_ACHIEVEMENTS: AchievementDefinition[] = [
+  {
+    id: 'first-steps',
+    name: 'First Steps',
+    description: 'Complete your first training session',
+    iconName: 'Footprints',
+    criteria: {
+      type: 'session_count',
+      target: 1,
+    },
+    rarity: 'common',
+    hidden: false,
+  },
+  {
+    id: 'dedicated-trainer',
+    name: 'Dedicated Trainer',
+    description: 'Complete 10 training sessions',
+    iconName: 'Dumbbell',
+    criteria: {
+      type: 'session_count',
+      target: 10,
+    },
+    rarity: 'rare',
+    hidden: false,
+  },
+  {
+    id: 'training-veteran',
+    name: 'Training Veteran',
+    description: 'Complete 50 training sessions',
+    iconName: 'Medal',
+    criteria: {
+      type: 'session_count',
+      target: 50,
+    },
+    rarity: 'epic',
+    hidden: false,
+  },
+  {
+    id: 'training-master',
+    name: 'Training Master',
+    description: 'Complete 100 training sessions',
+    iconName: 'Crown',
+    criteria: {
+      type: 'session_count',
+      target: 100,
+    },
+    rarity: 'legendary',
+    hidden: false,
+  },
+];
+
+/**
+ * Streak Achievements
+ * Based on consecutive training days
+ */
+export const STREAK_ACHIEVEMENTS: AchievementDefinition[] = [
   {
     id: 'week-warrior',
     name: 'Week Warrior',
     description: 'Maintain a 7-day training streak',
-    category: 'streak',
-    criteria: { streakDays: 7 },
+    iconName: 'Flame',
+    criteria: {
+      type: 'streak',
+      target: 7,
+    },
     rarity: 'common',
-    icon: '🔥',
+    hidden: false,
   },
   {
     id: 'monthly-dedication',
     name: 'Monthly Dedication',
     description: 'Maintain a 30-day training streak',
-    category: 'streak',
-    criteria: { streakDays: 30 },
+    iconName: 'Flame',
+    criteria: {
+      type: 'streak',
+      target: 30,
+    },
     rarity: 'rare',
-    icon: '🔥🔥',
+    hidden: false,
   },
   {
     id: 'unstoppable',
     name: 'Unstoppable',
     description: 'Maintain a 100-day training streak',
-    category: 'streak',
-    criteria: { streakDays: 100 },
+    iconName: 'Flame',
+    criteria: {
+      type: 'streak',
+      target: 100,
+    },
     rarity: 'epic',
-    icon: '🔥🔥🔥',
+    hidden: false,
+  },
+];
+
+/**
+ * Skill Achievements
+ * Based on skill-specific level milestones
+ */
+export const SKILL_ACHIEVEMENTS: AchievementDefinition[] = [
+  {
+    id: 'pattern-pro',
+    name: 'Pattern Pro',
+    description: 'Reach level 25 in Pattern Recognition',
+    iconName: 'Puzzle',
+    criteria: {
+      type: 'skill_level',
+      target: 25,
+      skillId: 'pattern-recognition',
+    },
+    rarity: 'rare',
+    hidden: false,
   },
   {
-    id: 'year-of-excellence',
-    name: 'Year of Excellence',
-    description: 'Maintain a 365-day training streak',
-    category: 'streak',
-    criteria: { streakDays: 365 },
-    rarity: 'legendary',
-    icon: '👑🔥',
+    id: 'color-connoisseur',
+    name: 'Color Connoisseur',
+    description: 'Reach level 25 in Color Discrimination',
+    iconName: 'Palette',
+    criteria: {
+      type: 'skill_level',
+      target: 25,
+      skillId: 'color-discrimination',
+    },
+    rarity: 'rare',
+    hidden: false,
+  },
+  {
+    id: 'rotation-ruler',
+    name: 'Rotation Ruler',
+    description: 'Reach level 25 in Mental Rotation',
+    iconName: 'RotateCw',
+    criteria: {
+      type: 'skill_level',
+      target: 25,
+      skillId: 'mental-rotation',
+    },
+    rarity: 'rare',
+    hidden: false,
+  },
+  {
+    id: 'search-specialist',
+    name: 'Search Specialist',
+    description: 'Reach level 25 in Visual Search',
+    iconName: 'Search',
+    criteria: {
+      type: 'skill_level',
+      target: 25,
+      skillId: 'visual-search',
+    },
+    rarity: 'rare',
+    hidden: false,
+  },
+  {
+    id: 'well-rounded',
+    name: 'Well-Rounded',
+    description: 'Reach level 10 in all 4 skills',
+    iconName: 'Target',
+    criteria: {
+      type: 'custom',
+      condition: 'all_skills_level_10',
+    },
+    rarity: 'epic',
+    hidden: false,
   },
 ];
 
 /**
- * All Achievements
- * Combined list of all achievement definitions
+ * Performance Achievements
+ * Based on session performance metrics
  */
-export const ACHIEVEMENTS: Achievement[] = [
-  ...STREAK_ACHIEVEMENTS,
-  // Additional achievements will be added in future stories
+export const PERFORMANCE_ACHIEVEMENTS: AchievementDefinition[] = [
+  {
+    id: 'perfect-session',
+    name: 'Perfect Session',
+    description: 'Achieve 100% score on a training session',
+    iconName: 'Star',
+    criteria: {
+      type: 'perfect_score',
+      target: 100,
+    },
+    rarity: 'rare',
+    hidden: false,
+  },
+  {
+    id: 'speed-demon',
+    name: 'Speed Demon',
+    description: 'Average response time under 1 second',
+    iconName: 'Zap',
+    criteria: {
+      type: 'custom',
+      condition: 'response_time_under_1000ms',
+    },
+    rarity: 'epic',
+    hidden: false,
+  },
+  {
+    id: 'consistency-king',
+    name: 'Consistency King',
+    description: 'Score 80% or higher on 5 sessions in a row',
+    iconName: 'TrendingUp',
+    criteria: {
+      type: 'custom',
+      condition: '5_consecutive_sessions_80_percent',
+    },
+    rarity: 'epic',
+    hidden: false,
+  },
 ];
 
 /**
- * Check and unlock streak achievement if milestone reached
- * Idempotent - won't unlock same achievement twice
+ * Level Achievements
+ * Based on overall XP level milestones
+ */
+export const LEVEL_ACHIEVEMENTS: AchievementDefinition[] = [
+  {
+    id: 'rising-star',
+    name: 'Rising Star',
+    description: 'Reach level 5',
+    iconName: 'Sparkles',
+    criteria: {
+      type: 'level',
+      target: 5,
+    },
+    rarity: 'common',
+    hidden: false,
+  },
+  {
+    id: 'intermediate',
+    name: 'Intermediate',
+    description: 'Reach level 10',
+    iconName: 'Award',
+    criteria: {
+      type: 'level',
+      target: 10,
+    },
+    rarity: 'rare',
+    hidden: false,
+  },
+  {
+    id: 'advanced',
+    name: 'Advanced',
+    description: 'Reach level 25',
+    iconName: 'Trophy',
+    criteria: {
+      type: 'level',
+      target: 25,
+    },
+    rarity: 'epic',
+    hidden: false,
+  },
+  {
+    id: 'expert',
+    name: 'Expert',
+    description: 'Reach level 50',
+    iconName: 'Gem',
+    criteria: {
+      type: 'level',
+      target: 50,
+    },
+    rarity: 'epic',
+    hidden: false,
+  },
+  {
+    id: 'master',
+    name: 'Master',
+    description: 'Reach level 100',
+    iconName: 'Crown',
+    criteria: {
+      type: 'level',
+      target: 100,
+    },
+    rarity: 'legendary',
+    hidden: false,
+  },
+];
+
+/**
+ * All Achievement Definitions
+ * Combined array of all achievements (20 total)
+ */
+export const ACHIEVEMENT_DEFINITIONS: AchievementDefinition[] = [
+  ...TRAINING_ACHIEVEMENTS,
+  ...STREAK_ACHIEVEMENTS,
+  ...SKILL_ACHIEVEMENTS,
+  ...PERFORMANCE_ACHIEVEMENTS,
+  ...LEVEL_ACHIEVEMENTS,
+];
+
+/**
+ * Get achievement definition by ID
  *
- * @param userId - User ID
- * @param currentStreak - Current streak days
- * @returns Unlocked achievement or null if already unlocked or no milestone
+ * @param id - Achievement ID (e.g., 'first-steps')
+ * @returns Achievement definition or undefined if not found
  *
  * @example
  * ```ts
- * const achievement = await checkAndUnlockStreakAchievement('user-123', 7);
- * if (achievement) {
- *   console.log('Unlocked:', achievement.name);
- * }
+ * const achievement = getAchievementDefinition('first-steps');
+ * console.log(achievement?.name); // 'First Steps'
  * ```
  */
-export async function checkAndUnlockStreakAchievement(
-  userId: string,
-  currentStreak: number
-): Promise<Achievement | null> {
-  // Find achievement for this streak threshold
-  const achievement = STREAK_ACHIEVEMENTS.find(
-    (a) => (a.criteria as { streakDays: number }).streakDays === currentStreak
-  );
-
-  if (!achievement) {
-    // No achievement for this streak level
-    return null;
-  }
-
-  try {
-    // Check if already unlocked (idempotent)
-    const existing = await db.achievements
-      .where('userId')
-      .equals(userId)
-      .and((a) => a.achievementId === achievement.id)
-      .first();
-
-    if (existing) {
-      // Already unlocked, return null
-      if (process.env.NODE_ENV === 'development') {
-        console.log('[Achievements] Already unlocked:', achievement.name);
-      }
-      return null;
-    }
-
-    // Unlock achievement - save to Dexie
-    await db.achievements.add({
-      id: generateId(),
-      userId,
-      achievementId: achievement.id,
-      earnedAt: new Date(),
-      synced: false,
-    });
-
-    // Show achievement toast notification
-    toast.success(`Achievement Unlocked: ${achievement.name}`, {
-      description: achievement.description,
-      icon: achievement.icon,
-      duration: 5000,
-    });
-
-    // TODO: Trigger confetti animation (future enhancement)
-    // confetti();
-
-    if (process.env.NODE_ENV === 'development') {
-      console.log('[Achievements] Unlocked:', achievement);
-    }
-
-    return achievement;
-  } catch (error) {
-    console.error('Failed to unlock achievement:', error);
-    return null;
-  }
-}
-
-/**
- * Get user's unlocked achievements
- * @param userId - User ID
- * @returns Array of unlocked achievement IDs
- */
-export async function getUserAchievements(userId: string): Promise<string[]> {
-  try {
-    const achievements = await db.achievements.where('userId').equals(userId).toArray();
-    return achievements.map((a) => a.achievementId);
-  } catch (error) {
-    console.error('Failed to get user achievements:', error);
-    return [];
-  }
-}
-
-/**
- * Check if user has unlocked specific achievement
- * @param userId - User ID
- * @param achievementId - Achievement ID to check
- * @returns True if unlocked
- */
-export async function hasAchievement(userId: string, achievementId: string): Promise<boolean> {
-  try {
-    const achievement = await db.achievements
-      .where('userId')
-      .equals(userId)
-      .and((a) => a.achievementId === achievementId)
-      .first();
-
-    return !!achievement;
-  } catch (error) {
-    console.error('Failed to check achievement:', error);
-    return false;
-  }
+export function getAchievementDefinition(id: string): AchievementDefinition | undefined {
+  return ACHIEVEMENT_DEFINITIONS.find((a) => a.id === id);
 }

@@ -129,6 +129,19 @@ export const useGamificationStore = create<GamificationState>()(
             celebrateLevelUp(newLevel);
           });
 
+          // Check for level achievements (Story 7.3)
+          // Note: This is fire-and-forget to avoid blocking the sync addXP action
+          import('@/lib/gamification/achievement-checker').then(({ checkAchievements }) => {
+            import('@/lib/gamification/achievement-unlocker').then(({ unlockAchievements }) => {
+              // Need to get userId from somewhere - this will be passed from context
+              // For now, we'll handle this in the session completion flow
+              // Future: Consider adding userId to gamificationStore state
+              if (process.env.NODE_ENV === 'development') {
+                console.log('[Gamification Store] Level-up detected, achievement checking handled by session complete flow');
+              }
+            });
+          });
+
           // Update state with new XP, level, and lastCelebratedLevel
           set({
             xp: newXP,

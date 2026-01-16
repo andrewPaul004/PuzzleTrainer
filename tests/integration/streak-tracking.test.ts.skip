@@ -11,7 +11,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { db } from '@/lib/db';
 import { useGamificationStore } from '@/lib/stores/gamification-store';
 import { updateStreakOnSessionComplete } from '@/lib/utils/streak-calculator';
-import { checkAndUnlockStreakAchievement } from '@/lib/constants/achievements';
+// Note: Streak achievement checking is now integrated into training-store.ts (Story 7.3)
+// Achievement unlocking handled by achievement-checker.ts and achievement-unlocker.ts
 import 'fake-indexeddb/auto';
 
 describe('Streak Tracking Integration', () => {

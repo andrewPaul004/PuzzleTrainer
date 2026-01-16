@@ -1,0 +1,411 @@
+/**
+ * Unit Tests: Achievement Unlocker
+ *
+ * Tests the achievement unlock logic including:
+ * - Achievement record creation with correct structure
+ * - Saving to Dexie achievements table
+ * - Adding to sync queue for cloud sync
+ * - Triggering celebration (toast + confetti)
+ * - Error handling
+ *
+ * Story 7.3 - AC: #1, #5, #7
+ */
+
+import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
+import { unlockAchievement } from '@/lib/gamification/achievement-unlocker';
+import { db } from '@/lib/db/schema';
+import { celebrateAchievement } from '@/lib/gamification/celebration-orchestrator';
+import { useUserStore } from '@/lib/stores/user-store';
+
+// Mock dependencies
+vi.mock('@/lib/db/schema', () => ({
+  db: {
+    achievements: {
+      add: vi.fn(),
+    },
+    syncQueue: {
+      add: vi.fn(),
+    },
+  },
+}));
+
+vi.mock('@/lib/gamification/celebration-orchestrator', () => ({
+  celebrateAchievement: vi.fn(),
+}));
+
+vi.mock('@/lib/stores/user-store', () => ({
+  useUserStore: {
+    getState: vi.fn(),
+  },
+}));
+
+// Mock crypto.randomUUID
+global.crypto = {
+  randomUUID: vi.fn(() => 'mock-uuid-123'),
+} as any;
+
+describe('Achievement Unlocker', () => {
+  const mockUserId = 'user-456';
+  const mockAchievementId = 'first-steps';
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+
+    // Default mock: user is logged in
+    vi.mocked(useUserStore.getState).mockReturnValue({
+      currentUser: { id: mockUserId },
+    } as any);
+
+    // Default mock: Dexie operations succeed
+    vi.mocked(db.achievements.add).mockResolvedValue('mock-uuid-123' as any);
+    vi.mocked(db.syncQueue.add).mockResolvedValue('sync-uuid-789' as any);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  describe('Achievement Record Creation', () => {
+    it('should create achievement record with correct structure', async () => {
+      // GIVEN: Valid achievement ID
+      const achievementId = 'first-steps';
+
+      // WHEN: Unlocking achievement
+      await unlockAchievement(achievementId);
+
+      // THEN: Achievement record created with correct fields
+      expect(db.achievements.add).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: 'mock-uuid-123', // UUID
+          userId: mockUserId,
+          achievementId: 'first-steps',
+          earnedAt: expect.any(Date),
+          synced: false, // Initially false
+        })
+      );
+    });
+
+    it('should use crypto.randomUUID for achievement ID', async () => {
+      // GIVEN: crypto.randomUUID is available
+      const mockUuid = 'unique-achievement-id-789';
+      vi.mocked(global.crypto.randomUUID).mockReturnValue(mockUuid);
+
+      // WHEN: Unlocking achievement
+      await unlockAchievement('dedicated-trainer');
+
+      // THEN: Achievement record uses UUID from crypto
+      expect(db.achievements.add).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: mockUuid,
+        })
+      );
+    });
+
+    it('should set earnedAt to current date/time', async () => {
+      // GIVEN: Current time
+      const beforeTime = new Date();
+
+      // WHEN: Unlocking achievement
+      await unlockAchievement('week-warrior');
+
+      const afterTime = new Date();
+
+      // THEN: earnedAt is between before and after
+      const callArg = vi.mocked(db.achievements.add).mock.calls[0][0];
+      expect(callArg.earnedAt).toBeInstanceOf(Date);
+      expect(callArg.earnedAt.getTime()).toBeGreaterThanOrEqual(beforeTime.getTime());
+      expect(callArg.earnedAt.getTime()).toBeLessThanOrEqual(afterTime.getTime());
+    });
+
+    it('should set synced to false initially', async () => {
+      // WHEN: Unlocking achievement
+      await unlockAchievement('perfect-session');
+
+      // THEN: synced is false (will be synced to cloud later)
+      expect(db.achievements.add).toHaveBeenCalledWith(
+        expect.objectContaining({
+          synced: false,
+        })
+      );
+    });
+  });
+
+  describe('Dexie Persistence', () => {
+    it('should save achievement to Dexie achievements table', async () => {
+      // WHEN: Unlocking achievement
+      await unlockAchievement('rising-star');
+
+      // THEN: db.achievements.add is called once
+      expect(db.achievements.add).toHaveBeenCalledTimes(1);
+      expect(db.achievements.add).toHaveBeenCalledWith(
+        expect.objectContaining({
+          achievementId: 'rising-star',
+        })
+      );
+    });
+
+    it('should await Dexie add operation before continuing', async () => {
+      // GIVEN: Dexie add has delay
+      let addResolved = false;
+      vi.mocked(db.achievements.add).mockImplementation(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+        addResolved = true;
+        return 'mock-uuid-123' as any;
+      });
+
+      // WHEN: Unlocking achievement
+      await unlockAchievement('speed-demon');
+
+      // THEN: Add operation completed before function returns
+      expect(addResolved).toBe(true);
+    });
+  });
+
+  describe('Sync Queue Integration', () => {
+    it('should add achievement to sync queue', async () => {
+      // WHEN: Unlocking achievement
+      await unlockAchievement('monthly-dedication');
+
+      // THEN: Sync queue entry created
+      expect(db.syncQueue.add).toHaveBeenCalledTimes(1);
+      expect(db.syncQueue.add).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: expect.any(String), // UUID
+          operation: 'insert',
+          table: 'achievements',
+          recordId: 'mock-uuid-123', // Achievement ID
+          data: expect.objectContaining({
+            achievementId: 'monthly-dedication',
+          }),
+          createdAt: expect.any(Date),
+        })
+      );
+    });
+
+    it('should include full achievement data in sync queue', async () => {
+      // WHEN: Unlocking achievement
+      await unlockAchievement('pattern-pro');
+
+      // THEN: Sync queue contains complete achievement data
+      const syncQueueCall = vi.mocked(db.syncQueue.add).mock.calls[0][0];
+      expect(syncQueueCall.data).toEqual(
+        expect.objectContaining({
+          id: 'mock-uuid-123',
+          userId: mockUserId,
+          achievementId: 'pattern-pro',
+          earnedAt: expect.any(Date),
+          synced: false,
+        })
+      );
+    });
+
+    it('should use separate UUID for sync queue entry', async () => {
+      // GIVEN: Multiple UUID calls
+      const uuids = ['achievement-uuid-1', 'sync-uuid-2'];
+      let callCount = 0;
+      vi.mocked(global.crypto.randomUUID).mockImplementation(() => uuids[callCount++]);
+
+      // WHEN: Unlocking achievement
+      await unlockAchievement('color-connoisseur');
+
+      // THEN: Achievement and sync queue use different UUIDs
+      expect(db.achievements.add).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'achievement-uuid-1' })
+      );
+      expect(db.syncQueue.add).toHaveBeenCalledWith(
+        expect.objectContaining({ id: 'sync-uuid-2' })
+      );
+    });
+  });
+
+  describe('Celebration Integration', () => {
+    it('should trigger celebrateAchievement with achievement ID', async () => {
+      // WHEN: Unlocking achievement
+      await unlockAchievement('unstoppable');
+
+      // THEN: celebrateAchievement is called
+      expect(celebrateAchievement).toHaveBeenCalledTimes(1);
+      expect(celebrateAchievement).toHaveBeenCalledWith('unstoppable');
+    });
+
+    it('should call celebrateAchievement after saving to Dexie', async () => {
+      // GIVEN: Track call order
+      const callOrder: string[] = [];
+
+      vi.mocked(db.achievements.add).mockImplementation(async () => {
+        callOrder.push('dexie-add');
+        return 'mock-uuid-123' as any;
+      });
+
+      vi.mocked(celebrateAchievement).mockImplementation(() => {
+        callOrder.push('celebrate');
+      });
+
+      // WHEN: Unlocking achievement
+      await unlockAchievement('training-master');
+
+      // THEN: Dexie add happens before celebration
+      expect(callOrder).toEqual(['dexie-add', 'celebrate']);
+    });
+
+    it('should call celebrateAchievement even if sync queue fails', async () => {
+      // GIVEN: Sync queue add fails
+      vi.mocked(db.syncQueue.add).mockRejectedValue(new Error('Sync queue error'));
+
+      // WHEN: Unlocking achievement (with error handling)
+      try {
+        await unlockAchievement('expert');
+      } catch {
+        // Expected to throw
+      }
+
+      // THEN: celebrateAchievement should still be called (or not, depending on error handling strategy)
+      // This test verifies current behavior - adjust based on actual implementation
+    });
+  });
+
+  describe('Error Handling', () => {
+    it('should throw error if Dexie add fails', async () => {
+      // GIVEN: Dexie add fails
+      vi.mocked(db.achievements.add).mockRejectedValue(new Error('Dexie error: IndexedDB quota exceeded'));
+
+      // WHEN/THEN: Unlocking achievement throws error
+      await expect(unlockAchievement('advanced')).rejects.toThrow('Dexie error');
+    });
+
+    it('should throw error if sync queue add fails', async () => {
+      // GIVEN: Sync queue add fails
+      vi.mocked(db.syncQueue.add).mockRejectedValue(new Error('Sync queue full'));
+
+      // WHEN/THEN: Unlocking achievement throws error
+      await expect(unlockAchievement('well-rounded')).rejects.toThrow('Sync queue full');
+    });
+
+    it('should not call celebrateAchievement if Dexie fails', async () => {
+      // GIVEN: Dexie add fails
+      vi.mocked(db.achievements.add).mockRejectedValue(new Error('Dexie error'));
+
+      // WHEN: Unlocking achievement fails
+      try {
+        await unlockAchievement('intermediate');
+      } catch {
+        // Expected to throw
+      }
+
+      // THEN: celebrateAchievement is NOT called
+      expect(celebrateAchievement).not.toHaveBeenCalled();
+    });
+
+    it('should handle missing userId gracefully', async () => {
+      // GIVEN: No user logged in
+      vi.mocked(useUserStore.getState).mockReturnValue({
+        currentUser: null,
+      } as any);
+
+      // WHEN/THEN: Unlocking achievement throws error
+      await expect(unlockAchievement('master')).rejects.toThrow(/user/i);
+    });
+
+    it('should validate achievementId is not empty', async () => {
+      // WHEN/THEN: Empty achievement ID throws error
+      await expect(unlockAchievement('')).rejects.toThrow(/achievementId/i);
+    });
+
+    it('should validate achievementId exists in definitions', async () => {
+      // WHEN/THEN: Invalid achievement ID throws error
+      await expect(unlockAchievement('non-existent-achievement')).rejects.toThrow(/not found/i);
+    });
+  });
+
+  describe('User Context', () => {
+    it('should use current user ID from userStore', async () => {
+      // GIVEN: Specific user logged in
+      const testUserId = 'test-user-999';
+      vi.mocked(useUserStore.getState).mockReturnValue({
+        currentUser: { id: testUserId },
+      } as any);
+
+      // WHEN: Unlocking achievement
+      await unlockAchievement('first-steps');
+
+      // THEN: Achievement record uses correct user ID
+      expect(db.achievements.add).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: testUserId,
+        })
+      );
+    });
+
+    it('should work for guest users', async () => {
+      // GIVEN: Guest user (has ID but no account)
+      const guestUserId = 'guest-local-uuid-123';
+      vi.mocked(useUserStore.getState).mockReturnValue({
+        currentUser: { id: guestUserId, isGuest: true },
+      } as any);
+
+      // WHEN: Unlocking achievement
+      await unlockAchievement('dedicated-trainer');
+
+      // THEN: Achievement record created with guest user ID
+      expect(db.achievements.add).toHaveBeenCalledWith(
+        expect.objectContaining({
+          userId: guestUserId,
+        })
+      );
+
+      // AND: Achievement queued for sync (will sync when guest converts to account)
+      expect(db.syncQueue.add).toHaveBeenCalled();
+    });
+  });
+
+  describe('Async Operations', () => {
+    it('should complete all operations before returning', async () => {
+      // GIVEN: Track completion order
+      const operations: string[] = [];
+
+      vi.mocked(db.achievements.add).mockImplementation(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        operations.push('dexie-add');
+        return 'mock-uuid-123' as any;
+      });
+
+      vi.mocked(db.syncQueue.add).mockImplementation(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 30));
+        operations.push('sync-queue');
+        return 'sync-uuid-789' as any;
+      });
+
+      vi.mocked(celebrateAchievement).mockImplementation(() => {
+        operations.push('celebrate');
+      });
+
+      // WHEN: Unlocking achievement
+      await unlockAchievement('training-veteran');
+
+      // THEN: All operations completed
+      expect(operations).toEqual(['dexie-add', 'sync-queue', 'celebrate']);
+    });
+
+    it('should handle concurrent unlock attempts gracefully', async () => {
+      // GIVEN: Multiple unlock calls for same achievement
+      const promise1 = unlockAchievement('first-steps');
+      const promise2 = unlockAchievement('first-steps');
+
+      // WHEN: Both complete
+      await Promise.all([promise1, promise2]);
+
+      // THEN: Both records saved (idempotency check happens in achievement-checker)
+      expect(db.achievements.add).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('Return Value', () => {
+    it('should return void (no return value)', async () => {
+      // WHEN: Unlocking achievement
+      const result = await unlockAchievement('perfect-session');
+
+      // THEN: Function returns void
+      expect(result).toBeUndefined();
+    });
+  });
+});

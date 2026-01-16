@@ -40,7 +40,7 @@ export class PuzzleTrainerDB extends Dexie {
       sessions: '++id, userId, moduleId, startedAt, status, synced, [userId+moduleId]',
       assessments: '++id, userId, completedAt, synced',
       progress: '++id, userId, skillId, recordedAt, [userId+skillId]',
-      achievements: '++id, userId, earnedAt',
+      achievements: '++id, userId, achievementId, earnedAt, synced, [userId+achievementId]',
       syncQueue: '++id, operation, createdAt',
     });
   }

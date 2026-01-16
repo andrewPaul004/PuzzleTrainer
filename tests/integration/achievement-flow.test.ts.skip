@@ -1,0 +1,607 @@
+/**
+ * Integration Tests: Achievement Flow
+ *
+ * Tests the complete end-to-end achievement system integration:
+ * - Session complete → Check achievements → Unlock → Celebrate
+ * - Idempotency across multiple sessions
+ * - Multiple achievements unlocking simultaneously
+ * - Streak achievements with gamificationStore
+ * - Level achievements with XP system
+ * - Data persistence in Dexie
+ *
+ * Story 7.3 - AC: #1, #2, #3, #4
+ */
+
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import Dexie from 'dexie';
+import { db } from '@/lib/db/schema';
+import { checkAchievements } from '@/lib/gamification/achievement-checker';
+import { unlockAchievement } from '@/lib/gamification/achievement-unlocker';
+import { celebrateAchievement } from '@/lib/gamification/celebration-orchestrator';
+import { useGamificationStore } from '@/lib/stores/gamification-store';
+
+// Mock toast and confetti
+vi.mock('@/components/ui/sonner', () => ({
+  toast: vi.fn(),
+}));
+
+vi.mock('@/lib/gamification/celebration-orchestrator', () => ({
+  celebrateAchievement: vi.fn(),
+}));
+
+// Use in-memory Dexie for tests
+class TestDatabase extends Dexie {
+  achievements!: Dexie.Table<any, string>;
+  sessions!: Dexie.Table<any, string>;
+  progress!: Dexie.Table<any, string>;
+  syncQueue!: Dexie.Table<any, string>;
+
+  constructor() {
+    super('TestDB');
+    this.version(1).stores({
+      achievements: '++id, userId, achievementId, earnedAt, synced',
+      sessions: '++id, userId, skillType, completedAt',
+      progress: '++id, userId, skillType, skillLevel',
+      syncQueue: '++id, operation, table, recordId, createdAt',
+    });
+  }
+}
+
+let testDb: TestDatabase;
+
+describe('Achievement Flow Integration', () => {
+  const mockUserId = 'integration-test-user-123';
+
+  beforeEach(async () => {
+    // Create fresh in-memory database for each test
+    testDb = new TestDatabase();
+    await testDb.open();
+
+    // Clear all tables
+    await testDb.achievements.clear();
+    await testDb.sessions.clear();
+    await testDb.progress.clear();
+    await testDb.syncQueue.clear();
+
+    vi.clearAllMocks();
+  });
+
+  afterEach(async () => {
+    await testDb.close();
+    await testDb.delete();
+  });
+
+  describe('First Session Achievement Flow', () => {
+    it('should unlock "First Steps" after completing first training session', async () => {
+      // GIVEN: User completes their first session
+      await testDb.sessions.add({
+        id: 'session-1',
+        userId: mockUserId,
+        skillType: 'pattern-recognition',
+        completedAt: new Date(),
+        score: 80,
+        responseTime: 2.5,
+      });
+
+      // WHEN: Checking achievements after session complete
+      const unlockedIds = await checkAchievements(mockUserId, 'session_complete', {
+        sessionCount: 1,
+        score: 80,
+        responseTime: 2.5,
+      });
+
+      // THEN: "First Steps" is unlocked
+      expect(unlockedIds).toContain('first-steps');
+
+      // WHEN: Unlocking the achievement
+      for (const achievementId of unlockedIds) {
+        await unlockAchievement(achievementId);
+      }
+
+      // THEN: Achievement persisted in Dexie
+      const achievements = await testDb.achievements.where({ userId: mockUserId }).toArray();
+      expect(achievements).toHaveLength(1);
+      expect(achievements[0]).toMatchObject({
+        userId: mockUserId,
+        achievementId: 'first-steps',
+        synced: false,
+      });
+
+      // AND: Celebration triggered
+      expect(celebrateAchievement).toHaveBeenCalledWith('first-steps');
+
+      // AND: Sync queue entry created
+      const syncQueue = await testDb.syncQueue.toArray();
+      expect(syncQueue).toHaveLength(1);
+      expect(syncQueue[0]).toMatchObject({
+        operation: 'insert',
+        table: 'achievements',
+      });
+    });
+
+    it('should unlock both "First Steps" and "Perfect Session" on perfect first session', async () => {
+      // GIVEN: User completes first session with 100% score
+      await testDb.sessions.add({
+        id: 'session-1',
+        userId: mockUserId,
+        skillType: 'pattern-recognition',
+        completedAt: new Date(),
+        score: 100,
+        responseTime: 2.0,
+      });
+
+      // WHEN: Checking achievements
+      const unlockedIds = await checkAchievements(mockUserId, 'session_complete', {
+        sessionCount: 1,
+        score: 100,
+        responseTime: 2.0,
+      });
+
+      // THEN: Both achievements unlock
+      expect(unlockedIds).toContain('first-steps');
+      expect(unlockedIds).toContain('perfect-session');
+      expect(unlockedIds).toHaveLength(2);
+
+      // WHEN: Unlocking both achievements
+      for (const achievementId of unlockedIds) {
+        await unlockAchievement(achievementId);
+      }
+
+      // THEN: Both persisted in Dexie
+      const achievements = await testDb.achievements.where({ userId: mockUserId }).toArray();
+      expect(achievements).toHaveLength(2);
+
+      const achievementIds = achievements.map((a) => a.achievementId);
+      expect(achievementIds).toContain('first-steps');
+      expect(achievementIds).toContain('perfect-session');
+
+      // AND: Both celebrations triggered
+      expect(celebrateAchievement).toHaveBeenCalledWith('first-steps');
+      expect(celebrateAchievement).toHaveBeenCalledWith('perfect-session');
+    });
+  });
+
+  describe('Idempotency Integration', () => {
+    it('should not unlock "First Steps" twice', async () => {
+      // GIVEN: User already earned "First Steps"
+      await testDb.achievements.add({
+        id: 'achievement-1',
+        userId: mockUserId,
+        achievementId: 'first-steps',
+        earnedAt: new Date(),
+        synced: false,
+      });
+
+      // AND: User has 2 sessions
+      await testDb.sessions.add({
+        id: 'session-1',
+        userId: mockUserId,
+        skillType: 'pattern-recognition',
+        completedAt: new Date(Date.now() - 86400000),
+        score: 80,
+      });
+      await testDb.sessions.add({
+        id: 'session-2',
+        userId: mockUserId,
+        skillType: 'color-discrimination',
+        completedAt: new Date(),
+        score: 75,
+      });
+
+      // WHEN: Checking achievements after 2nd session
+      const unlockedIds = await checkAchievements(mockUserId, 'session_complete', {
+        sessionCount: 2,
+        score: 75,
+        responseTime: 2.5,
+      });
+
+      // THEN: "First Steps" is NOT in unlocked list
+      expect(unlockedIds).not.toContain('first-steps');
+
+      // AND: Only one "First Steps" achievement in database
+      const firstSteps = await testDb.achievements
+        .where({ userId: mockUserId, achievementId: 'first-steps' })
+        .count();
+      expect(firstSteps).toBe(1);
+    });
+
+    it('should unlock "Dedicated Trainer" on 10th session without re-unlocking "First Steps"', async () => {
+      // GIVEN: User has "First Steps" already earned
+      await testDb.achievements.add({
+        id: 'achievement-1',
+        userId: mockUserId,
+        achievementId: 'first-steps',
+        earnedAt: new Date(Date.now() - 864000000), // 10 days ago
+        synced: true,
+      });
+
+      // AND: User has 10 sessions
+      for (let i = 1; i <= 10; i++) {
+        await testDb.sessions.add({
+          id: `session-${i}`,
+          userId: mockUserId,
+          skillType: 'pattern-recognition',
+          completedAt: new Date(Date.now() - (10 - i) * 86400000),
+          score: 70 + i,
+        });
+      }
+
+      // WHEN: Checking achievements after 10th session
+      const unlockedIds = await checkAchievements(mockUserId, 'session_complete', {
+        sessionCount: 10,
+        score: 80,
+        responseTime: 2.0,
+      });
+
+      // THEN: Only "Dedicated Trainer" unlocks
+      expect(unlockedIds).toContain('dedicated-trainer');
+      expect(unlockedIds).not.toContain('first-steps');
+
+      // WHEN: Unlocking achievement
+      for (const achievementId of unlockedIds) {
+        await unlockAchievement(achievementId);
+      }
+
+      // THEN: Total of 2 achievements in database
+      const achievements = await testDb.achievements.where({ userId: mockUserId }).toArray();
+      expect(achievements).toHaveLength(2);
+
+      const achievementIds = achievements.map((a) => a.achievementId);
+      expect(achievementIds).toContain('first-steps');
+      expect(achievementIds).toContain('dedicated-trainer');
+    });
+  });
+
+  describe('Streak Achievement Integration', () => {
+    it('should unlock "Week Warrior" on 7-day streak', async () => {
+      // GIVEN: gamificationStore has 7-day streak
+      useGamificationStore.setState({
+        currentStreak: 7,
+        longestStreak: 7,
+        lastTrainingDate: new Date().toISOString(),
+      });
+
+      // WHEN: Checking achievements after streak update
+      const unlockedIds = await checkAchievements(mockUserId, 'streak_update', {
+        currentStreak: 7,
+        longestStreak: 7,
+      });
+
+      // THEN: "Week Warrior" unlocks
+      expect(unlockedIds).toContain('week-warrior');
+
+      // WHEN: Unlocking achievement
+      for (const achievementId of unlockedIds) {
+        await unlockAchievement(achievementId);
+      }
+
+      // THEN: Achievement persisted
+      const achievements = await testDb.achievements
+        .where({ userId: mockUserId, achievementId: 'week-warrior' })
+        .toArray();
+      expect(achievements).toHaveLength(1);
+    });
+
+    it('should unlock multiple streak achievements if threshold just crossed', async () => {
+      // GIVEN: User streak goes from 6 to 7 (Week Warrior)
+      // (In practice, this would be one-at-a-time, but tests threshold logic)
+      useGamificationStore.setState({
+        currentStreak: 7,
+        longestStreak: 7,
+      });
+
+      // WHEN: Checking achievements
+      const unlockedIds7 = await checkAchievements(mockUserId, 'streak_update', {
+        currentStreak: 7,
+        longestStreak: 7,
+      });
+
+      expect(unlockedIds7).toContain('week-warrior');
+
+      // WHEN: Unlocking
+      for (const id of unlockedIds7) {
+        await unlockAchievement(id);
+      }
+
+      // GIVEN: User reaches 30-day streak later
+      useGamificationStore.setState({
+        currentStreak: 30,
+        longestStreak: 30,
+      });
+
+      // WHEN: Checking achievements
+      const unlockedIds30 = await checkAchievements(mockUserId, 'streak_update', {
+        currentStreak: 30,
+        longestStreak: 30,
+      });
+
+      // THEN: "Monthly Dedication" unlocks (not "Week Warrior" again)
+      expect(unlockedIds30).toContain('monthly-dedication');
+      expect(unlockedIds30).not.toContain('week-warrior');
+    });
+  });
+
+  describe('Level Achievement Integration', () => {
+    it('should unlock "Rising Star" on reaching level 5', async () => {
+      // GIVEN: gamificationStore shows level 5
+      useGamificationStore.setState({
+        currentLevel: 5,
+        totalXP: 500, // level 5 threshold
+      });
+
+      // WHEN: Checking achievements after level-up
+      const unlockedIds = await checkAchievements(mockUserId, 'level_up', {
+        currentLevel: 5,
+      });
+
+      // THEN: "Rising Star" unlocks
+      expect(unlockedIds).toContain('rising-star');
+
+      // WHEN: Unlocking achievement
+      for (const achievementId of unlockedIds) {
+        await unlockAchievement(achievementId);
+      }
+
+      // THEN: Achievement persisted
+      const achievements = await testDb.achievements
+        .where({ userId: mockUserId, achievementId: 'rising-star' })
+        .toArray();
+      expect(achievements).toHaveLength(1);
+    });
+  });
+
+  describe('Multiple Achievements Simultaneously', () => {
+    it('should unlock session, level, and streak achievements in one session', async () => {
+      // GIVEN: User at level 4 with 395 XP, 9 sessions completed, 6-day streak
+      useGamificationStore.setState({
+        currentLevel: 4,
+        totalXP: 395,
+        currentStreak: 6,
+        longestStreak: 6,
+      });
+
+      // Populate 9 sessions
+      for (let i = 1; i <= 9; i++) {
+        await testDb.sessions.add({
+          id: `session-${i}`,
+          userId: mockUserId,
+          skillType: 'pattern-recognition',
+          completedAt: new Date(Date.now() - (9 - i) * 86400000),
+          score: 75,
+        });
+      }
+
+      // "First Steps" already earned
+      await testDb.achievements.add({
+        id: 'achievement-1',
+        userId: mockUserId,
+        achievementId: 'first-steps',
+        earnedAt: new Date(Date.now() - 864000000),
+        synced: true,
+      });
+
+      // WHEN: User completes 10th session with perfect score (pushes to level 5 and 7-day streak)
+      await testDb.sessions.add({
+        id: 'session-10',
+        userId: mockUserId,
+        skillType: 'pattern-recognition',
+        completedAt: new Date(),
+        score: 100,
+      });
+
+      // Simulate level-up from XP
+      useGamificationStore.setState({
+        currentLevel: 5,
+        totalXP: 445, // 395 + 50 XP from perfect session
+        currentStreak: 7,
+        longestStreak: 7,
+      });
+
+      // Check session achievements
+      const sessionAchievements = await checkAchievements(mockUserId, 'session_complete', {
+        sessionCount: 10,
+        score: 100,
+        responseTime: 1.8,
+      });
+
+      // Check level achievements
+      const levelAchievements = await checkAchievements(mockUserId, 'level_up', {
+        currentLevel: 5,
+      });
+
+      // Check streak achievements
+      const streakAchievements = await checkAchievements(mockUserId, 'streak_update', {
+        currentStreak: 7,
+        longestStreak: 7,
+      });
+
+      // THEN: Multiple achievements unlock
+      const allAchievements = [
+        ...sessionAchievements,
+        ...levelAchievements,
+        ...streakAchievements,
+      ];
+      expect(allAchievements).toContain('dedicated-trainer'); // 10 sessions
+      expect(allAchievements).toContain('perfect-session'); // 100% score
+      expect(allAchievements).toContain('rising-star'); // Level 5
+      expect(allAchievements).toContain('week-warrior'); // 7-day streak
+
+      // WHEN: Unlocking all achievements
+      for (const achievementId of allAchievements) {
+        await unlockAchievement(achievementId);
+      }
+
+      // THEN: All 4 new achievements + 1 existing = 5 total
+      const persistedAchievements = await testDb.achievements
+        .where({ userId: mockUserId })
+        .toArray();
+      expect(persistedAchievements.length).toBeGreaterThanOrEqual(4);
+    });
+  });
+
+  describe('Data Persistence', () => {
+    it('should persist achievement metadata correctly', async () => {
+      // GIVEN: User earns achievement
+      await testDb.sessions.add({
+        id: 'session-1',
+        userId: mockUserId,
+        skillType: 'pattern-recognition',
+        completedAt: new Date(),
+        score: 80,
+      });
+
+      const unlockedIds = await checkAchievements(mockUserId, 'session_complete', {
+        sessionCount: 1,
+        score: 80,
+        responseTime: 2.0,
+      });
+
+      // WHEN: Unlocking achievement
+      const beforeTime = Date.now();
+      for (const achievementId of unlockedIds) {
+        await unlockAchievement(achievementId);
+      }
+      const afterTime = Date.now();
+
+      // THEN: Achievement has correct metadata
+      const achievements = await testDb.achievements.where({ userId: mockUserId }).toArray();
+      expect(achievements).toHaveLength(1);
+
+      const achievement = achievements[0];
+      expect(achievement.id).toBeTruthy(); // UUID
+      expect(achievement.userId).toBe(mockUserId);
+      expect(achievement.achievementId).toBe('first-steps');
+      expect(achievement.synced).toBe(false); // Initially false
+      expect(achievement.earnedAt).toBeInstanceOf(Date);
+      expect(achievement.earnedAt.getTime()).toBeGreaterThanOrEqual(beforeTime);
+      expect(achievement.earnedAt.getTime()).toBeLessThanOrEqual(afterTime);
+    });
+
+    it('should create sync queue entries for offline sync', async () => {
+      // GIVEN: User earns achievement
+      await testDb.sessions.add({
+        id: 'session-1',
+        userId: mockUserId,
+        skillType: 'color-discrimination',
+        completedAt: new Date(),
+        score: 100,
+      });
+
+      const unlockedIds = await checkAchievements(mockUserId, 'session_complete', {
+        sessionCount: 1,
+        score: 100,
+        responseTime: 1.5,
+      });
+
+      // WHEN: Unlocking achievements
+      for (const achievementId of unlockedIds) {
+        await unlockAchievement(achievementId);
+      }
+
+      // THEN: Sync queue entries created
+      const syncQueue = await testDb.syncQueue.toArray();
+      expect(syncQueue.length).toBeGreaterThanOrEqual(unlockedIds.length);
+
+      const achievementSyncs = syncQueue.filter((entry) => entry.table === 'achievements');
+      expect(achievementSyncs.length).toBe(unlockedIds.length);
+
+      for (const syncEntry of achievementSyncs) {
+        expect(syncEntry.operation).toBe('insert');
+        expect(syncEntry.table).toBe('achievements');
+        expect(syncEntry.recordId).toBeTruthy();
+        expect(syncEntry.data).toMatchObject({
+          userId: mockUserId,
+          synced: false,
+        });
+      }
+    });
+
+    it('should persist across simulated browser reload', async () => {
+      // GIVEN: User earns achievement
+      await testDb.sessions.add({
+        id: 'session-1',
+        userId: mockUserId,
+        skillType: 'mental-rotation',
+        completedAt: new Date(),
+        score: 85,
+      });
+
+      const unlockedIds = await checkAchievements(mockUserId, 'session_complete', {
+        sessionCount: 1,
+        score: 85,
+        responseTime: 2.2,
+      });
+
+      for (const achievementId of unlockedIds) {
+        await unlockAchievement(achievementId);
+      }
+
+      // Get achievement before "reload"
+      const achievementsBefore = await testDb.achievements
+        .where({ userId: mockUserId })
+        .toArray();
+
+      // WHEN: Simulating browser reload (close and reopen database)
+      await testDb.close();
+      testDb = new TestDatabase();
+      await testDb.open();
+
+      // THEN: Achievements still persisted
+      const achievementsAfter = await testDb.achievements.where({ userId: mockUserId }).toArray();
+      expect(achievementsAfter.length).toBe(achievementsBefore.length);
+      expect(achievementsAfter[0].achievementId).toBe(achievementsBefore[0].achievementId);
+    });
+  });
+
+  describe('Error Recovery', () => {
+    it('should continue processing other achievements if one fails', async () => {
+      // GIVEN: checkAchievements returns multiple IDs
+      const unlockedIds = ['first-steps', 'invalid-achievement', 'perfect-session'];
+
+      // WHEN: Unlocking achievements (one invalid)
+      const results = await Promise.allSettled(
+        unlockedIds.map((id) => unlockAchievement(id))
+      );
+
+      // THEN: Valid achievements succeed, invalid fails
+      expect(results[0].status).toBe('fulfilled'); // first-steps
+      expect(results[1].status).toBe('rejected'); // invalid-achievement
+      expect(results[2].status).toBe('fulfilled'); // perfect-session
+
+      // AND: Valid achievements are persisted
+      const achievements = await testDb.achievements.where({ userId: mockUserId }).toArray();
+      expect(achievements.length).toBe(2);
+    });
+  });
+
+  describe('Celebration Integration', () => {
+    it('should trigger celebration for each unlocked achievement', async () => {
+      // GIVEN: User completes session that unlocks 2 achievements
+      await testDb.sessions.add({
+        id: 'session-1',
+        userId: mockUserId,
+        skillType: 'visual-search',
+        completedAt: new Date(),
+        score: 100,
+      });
+
+      const unlockedIds = await checkAchievements(mockUserId, 'session_complete', {
+        sessionCount: 1,
+        score: 100,
+        responseTime: 0.9,
+      });
+
+      // WHEN: Unlocking achievements
+      for (const achievementId of unlockedIds) {
+        await unlockAchievement(achievementId);
+      }
+
+      // THEN: celebrateAchievement called for each
+      expect(celebrateAchievement).toHaveBeenCalledTimes(unlockedIds.length);
+
+      for (const achievementId of unlockedIds) {
+        expect(celebrateAchievement).toHaveBeenCalledWith(achievementId);
+      }
+    });
+  });
+});

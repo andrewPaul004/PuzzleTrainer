@@ -58,18 +58,57 @@ export function celebrateLevelUp(newLevel: number): void {
 
 /**
  * Celebrate an achievement unlock
- * 
- * @param achievement - The achievement that was unlocked
+ *
+ * Triggers:
+ * - Toast notification with achievement name and description (5s duration)
+ * - Confetti animation (if prefers-reduced-motion is not enabled)
+ * - Success sound (if soundEnabled in settingsStore) - TODO Story 7.3+
+ *
+ * @example
+ * celebrateAchievement('first-steps');
+ * // Shows: "Achievement Unlocked! First Steps" toast with description
+ * // Plays confetti animation (unless reduced motion)
+ *
+ * @param achievementId - The ID of the achievement that was unlocked
  */
-export function celebrateAchievement(achievement: { id: string; name: string }): void {
-  // Placeholder for Story 7.3
-  toast.success(`Achievement Unlocked: ${achievement.name}`, {
-    duration: 5000,
-  });
+export function celebrateAchievement(achievementId: string): void {
+  // Dynamically import achievement definitions to avoid circular deps
+  import('@/lib/constants/achievements').then(({ getAchievementDefinition }) => {
+    const def = getAchievementDefinition(achievementId);
 
-  if (process.env.NODE_ENV === 'development') {
-    console.log(`[Celebration] Achievement unlocked: ${achievement.id}`);
-  }
+    if (!def) {
+      console.warn(`[Celebration] Achievement definition not found: ${achievementId}`);
+      return;
+    }
+
+    // Show toast notification (5 seconds for achievements, longer than standard 3s)
+    toast.success('Achievement Unlocked!', {
+      description: `${def.name}: ${def.description}`,
+      duration: 5000,
+    });
+
+    // Check for prefers-reduced-motion (with fallback for test environments)
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (!prefersReducedMotion) {
+      // TODO Story 7.3: Add confetti animation using Framer Motion or canvas-confetti
+      // Primary color palette: violet #8b5cf6, blue #3b82f6
+      // Duration: 3 seconds
+      if (process.env.NODE_ENV === 'development') {
+        console.log(`[Celebration] Would trigger confetti for achievement ${achievementId}`);
+      }
+    }
+
+    // TODO Story 7.3+: Check settingsStore.soundEnabled and play success sound
+    // For now, skip sound playback
+
+    if (process.env.NODE_ENV === 'development') {
+      console.log(`[Celebration] Achievement celebrated: ${def.name} (${achievementId})`);
+    }
+  });
 }
 
 /**

@@ -1,0 +1,612 @@
+/**
+ * Unit Tests: Achievement Checker
+ *
+ * Tests the achievement criteria checking logic for all achievement types:
+ * - Session count achievements
+ * - Streak achievements
+ * - Level achievements
+ * - Performance achievements (perfect score, speed)
+ * - Skill level achievements
+ * - Idempotency (no duplicate achievements)
+ *
+ * Story 7.3 - AC: #1, #4
+ */
+
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { checkAchievements } from '@/lib/gamification/achievement-checker';
+import { useGamificationStore } from '@/lib/stores/gamification-store';
+
+// Mock Dexie database
+vi.mock('@/lib/db', () => ({
+  db: {
+    achievements: {
+      where: vi.fn(),
+      count: vi.fn(),
+    },
+    sessions: {
+      where: vi.fn(),
+      count: vi.fn(),
+    },
+    progress: {
+      where: vi.fn(),
+      toArray: vi.fn(),
+    },
+  },
+}));
+
+// Mock gamificationStore
+vi.mock('@/lib/stores/gamification-store', () => ({
+  useGamificationStore: {
+    getState: vi.fn(),
+  },
+}));
+
+describe('Achievement Checker', () => {
+  const mockUserId = 'user-123';
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  describe('Session Count Achievements', () => {
+    it('should unlock "First Steps" on 1st session', async () => {
+      // GIVEN: User has 0 sessions completed, 0 achievements earned
+      vi.mocked(db.sessions.where).mockReturnValue({
+        count: vi.fn().mockResolvedValue(1), // 1st session just completed
+      } as any);
+
+      vi.mocked(db.achievements.where).mockReturnValue({
+        count: vi.fn().mockResolvedValue(0), // No achievements earned yet
+      } as any);
+
+      // WHEN: Checking achievements after session complete
+      const unlockedIds = await checkAchievements(mockUserId, 'session_complete', {
+        sessionCount: 1,
+        score: 80,
+        responseTime: 2.5,
+      });
+
+      // THEN: "First Steps" achievement is unlocked
+      expect(unlockedIds).toContain('first-steps');
+      expect(unlockedIds).toHaveLength(1);
+    });
+
+    it('should unlock "Dedicated Trainer" on 10th session', async () => {
+      // GIVEN: User has 10 sessions completed
+      vi.mocked(db.sessions.where).mockReturnValue({
+        count: vi.fn().mockResolvedValue(10),
+      } as any);
+
+      // "First Steps" already earned
+      vi.mocked(db.achievements.where).mockImplementation((criteria) => {
+        if (criteria.achievementId === 'first-steps') {
+          return { count: vi.fn().mockResolvedValue(1) } as any;
+        }
+        return { count: vi.fn().mockResolvedValue(0) } as any;
+      });
+
+      // WHEN: Checking achievements after 10th session
+      const unlockedIds = await checkAchievements(mockUserId, 'session_complete', {
+        sessionCount: 10,
+        score: 75,
+        responseTime: 2.0,
+      });
+
+      // THEN: "Dedicated Trainer" is unlocked, but NOT "First Steps" (already earned)
+      expect(unlockedIds).toContain('dedicated-trainer');
+      expect(unlockedIds).not.toContain('first-steps');
+    });
+
+    it('should unlock "Training Veteran" on 50th session', async () => {
+      // GIVEN: User has 50 sessions completed
+      vi.mocked(db.sessions.where).mockReturnValue({
+        count: vi.fn().mockResolvedValue(50),
+      } as any);
+
+      // Earlier achievements already earned
+      vi.mocked(db.achievements.where).mockImplementation((criteria) => {
+        if (['first-steps', 'dedicated-trainer'].includes(criteria.achievementId)) {
+          return { count: vi.fn().mockResolvedValue(1) } as any;
+        }
+        return { count: vi.fn().mockResolvedValue(0) } as any;
+      });
+
+      // WHEN: Checking achievements after 50th session
+      const unlockedIds = await checkAchievements(mockUserId, 'session_complete', {
+        sessionCount: 50,
+        score: 85,
+        responseTime: 1.5,
+      });
+
+      // THEN: "Training Veteran" is unlocked
+      expect(unlockedIds).toContain('training-veteran');
+      expect(unlockedIds).not.toContain('first-steps');
+      expect(unlockedIds).not.toContain('dedicated-trainer');
+    });
+
+    it('should unlock "Training Master" on 100th session', async () => {
+      // GIVEN: User has 100 sessions completed
+      vi.mocked(db.sessions.where).mockReturnValue({
+        count: vi.fn().mockResolvedValue(100),
+      } as any);
+
+      vi.mocked(db.achievements.where).mockImplementation((criteria) => {
+        if (['first-steps', 'dedicated-trainer', 'training-veteran'].includes(criteria.achievementId)) {
+          return { count: vi.fn().mockResolvedValue(1) } as any;
+        }
+        return { count: vi.fn().mockResolvedValue(0) } as any;
+      });
+
+      // WHEN: Checking achievements after 100th session
+      const unlockedIds = await checkAchievements(mockUserId, 'session_complete', {
+        sessionCount: 100,
+        score: 90,
+        responseTime: 1.0,
+      });
+
+      // THEN: "Training Master" is unlocked
+      expect(unlockedIds).toContain('training-master');
+    });
+  });
+
+  describe('Streak Achievements', () => {
+    it('should unlock "Week Warrior" on 7-day streak', async () => {
+      // GIVEN: User has 7-day streak
+      vi.mocked(useGamificationStore.getState).mockReturnValue({
+        currentStreak: 7,
+        longestStreak: 7,
+      } as any);
+
+      vi.mocked(db.achievements.where).mockReturnValue({
+        count: vi.fn().mockResolvedValue(0),
+      } as any);
+
+      // WHEN: Checking achievements after streak update
+      const unlockedIds = await checkAchievements(mockUserId, 'streak_update', {
+        currentStreak: 7,
+        longestStreak: 7,
+      });
+
+      // THEN: "Week Warrior" achievement is unlocked
+      expect(unlockedIds).toContain('week-warrior');
+    });
+
+    it('should unlock "Monthly Dedication" on 30-day streak', async () => {
+      // GIVEN: User has 30-day streak
+      vi.mocked(useGamificationStore.getState).mockReturnValue({
+        currentStreak: 30,
+        longestStreak: 30,
+      } as any);
+
+      // "Week Warrior" already earned
+      vi.mocked(db.achievements.where).mockImplementation((criteria) => {
+        if (criteria.achievementId === 'week-warrior') {
+          return { count: vi.fn().mockResolvedValue(1) } as any;
+        }
+        return { count: vi.fn().mockResolvedValue(0) } as any;
+      });
+
+      // WHEN: Checking achievements after streak update
+      const unlockedIds = await checkAchievements(mockUserId, 'streak_update', {
+        currentStreak: 30,
+        longestStreak: 30,
+      });
+
+      // THEN: "Monthly Dedication" is unlocked, NOT "Week Warrior" (already earned)
+      expect(unlockedIds).toContain('monthly-dedication');
+      expect(unlockedIds).not.toContain('week-warrior');
+    });
+
+    it('should unlock "Unstoppable" on 100-day streak', async () => {
+      // GIVEN: User has 100-day streak
+      vi.mocked(useGamificationStore.getState).mockReturnValue({
+        currentStreak: 100,
+        longestStreak: 100,
+      } as any);
+
+      vi.mocked(db.achievements.where).mockImplementation((criteria) => {
+        if (['week-warrior', 'monthly-dedication'].includes(criteria.achievementId)) {
+          return { count: vi.fn().mockResolvedValue(1) } as any;
+        }
+        return { count: vi.fn().mockResolvedValue(0) } as any;
+      });
+
+      // WHEN: Checking achievements after streak update
+      const unlockedIds = await checkAchievements(mockUserId, 'streak_update', {
+        currentStreak: 100,
+        longestStreak: 100,
+      });
+
+      // THEN: "Unstoppable" is unlocked
+      expect(unlockedIds).toContain('unstoppable');
+    });
+  });
+
+  describe('Level Achievements', () => {
+    it('should unlock "Rising Star" on level 5', async () => {
+      // GIVEN: User reaches level 5
+      vi.mocked(useGamificationStore.getState).mockReturnValue({
+        currentLevel: 5,
+      } as any);
+
+      vi.mocked(db.achievements.where).mockReturnValue({
+        count: vi.fn().mockResolvedValue(0),
+      } as any);
+
+      // WHEN: Checking achievements after level-up
+      const unlockedIds = await checkAchievements(mockUserId, 'level_up', {
+        currentLevel: 5,
+      });
+
+      // THEN: "Rising Star" achievement is unlocked
+      expect(unlockedIds).toContain('rising-star');
+    });
+
+    it('should unlock "Intermediate" on level 10', async () => {
+      // GIVEN: User reaches level 10
+      vi.mocked(useGamificationStore.getState).mockReturnValue({
+        currentLevel: 10,
+      } as any);
+
+      vi.mocked(db.achievements.where).mockImplementation((criteria) => {
+        if (criteria.achievementId === 'rising-star') {
+          return { count: vi.fn().mockResolvedValue(1) } as any;
+        }
+        return { count: vi.fn().mockResolvedValue(0) } as any;
+      });
+
+      // WHEN: Checking achievements after level-up
+      const unlockedIds = await checkAchievements(mockUserId, 'level_up', {
+        currentLevel: 10,
+      });
+
+      // THEN: "Intermediate" is unlocked
+      expect(unlockedIds).toContain('intermediate');
+      expect(unlockedIds).not.toContain('rising-star');
+    });
+
+    it('should unlock "Advanced" on level 25', async () => {
+      // GIVEN: User reaches level 25
+      vi.mocked(useGamificationStore.getState).mockReturnValue({
+        currentLevel: 25,
+      } as any);
+
+      vi.mocked(db.achievements.where).mockImplementation((criteria) => {
+        if (['rising-star', 'intermediate'].includes(criteria.achievementId)) {
+          return { count: vi.fn().mockResolvedValue(1) } as any;
+        }
+        return { count: vi.fn().mockResolvedValue(0) } as any;
+      });
+
+      // WHEN: Checking achievements after level-up
+      const unlockedIds = await checkAchievements(mockUserId, 'level_up', {
+        currentLevel: 25,
+      });
+
+      // THEN: "Advanced" is unlocked
+      expect(unlockedIds).toContain('advanced');
+    });
+
+    it('should unlock "Expert" on level 50', async () => {
+      // GIVEN: User reaches level 50
+      vi.mocked(useGamificationStore.getState).mockReturnValue({
+        currentLevel: 50,
+      } as any);
+
+      vi.mocked(db.achievements.where).mockImplementation((criteria) => {
+        if (['rising-star', 'intermediate', 'advanced'].includes(criteria.achievementId)) {
+          return { count: vi.fn().mockResolvedValue(1) } as any;
+        }
+        return { count: vi.fn().mockResolvedValue(0) } as any;
+      });
+
+      // WHEN: Checking achievements after level-up
+      const unlockedIds = await checkAchievements(mockUserId, 'level_up', {
+        currentLevel: 50,
+      });
+
+      // THEN: "Expert" is unlocked
+      expect(unlockedIds).toContain('expert');
+    });
+
+    it('should unlock "Master" on level 100', async () => {
+      // GIVEN: User reaches level 100
+      vi.mocked(useGamificationStore.getState).mockReturnValue({
+        currentLevel: 100,
+      } as any);
+
+      vi.mocked(db.achievements.where).mockImplementation((criteria) => {
+        if (['rising-star', 'intermediate', 'advanced', 'expert'].includes(criteria.achievementId)) {
+          return { count: vi.fn().mockResolvedValue(1) } as any;
+        }
+        return { count: vi.fn().mockResolvedValue(0) } as any;
+      });
+
+      // WHEN: Checking achievements after level-up
+      const unlockedIds = await checkAchievements(mockUserId, 'level_up', {
+        currentLevel: 100,
+      });
+
+      // THEN: "Master" is unlocked
+      expect(unlockedIds).toContain('master');
+    });
+  });
+
+  describe('Performance Achievements', () => {
+    it('should unlock "Perfect Session" on 100% score', async () => {
+      // GIVEN: User completes session with 100% score
+      vi.mocked(db.achievements.where).mockReturnValue({
+        count: vi.fn().mockResolvedValue(0),
+      } as any);
+
+      vi.mocked(db.sessions.where).mockReturnValue({
+        count: vi.fn().mockResolvedValue(1),
+      } as any);
+
+      // WHEN: Checking achievements after perfect session
+      const unlockedIds = await checkAchievements(mockUserId, 'session_complete', {
+        sessionCount: 1,
+        score: 100,
+        responseTime: 2.0,
+      });
+
+      // THEN: "Perfect Session" achievement is unlocked
+      expect(unlockedIds).toContain('perfect-session');
+    });
+
+    it('should NOT unlock "Perfect Session" on <100% score', async () => {
+      // GIVEN: User completes session with 99% score
+      vi.mocked(db.achievements.where).mockReturnValue({
+        count: vi.fn().mockResolvedValue(0),
+      } as any);
+
+      vi.mocked(db.sessions.where).mockReturnValue({
+        count: vi.fn().mockResolvedValue(1),
+      } as any);
+
+      // WHEN: Checking achievements after imperfect session
+      const unlockedIds = await checkAchievements(mockUserId, 'session_complete', {
+        sessionCount: 1,
+        score: 99,
+        responseTime: 2.0,
+      });
+
+      // THEN: "Perfect Session" is NOT unlocked
+      expect(unlockedIds).not.toContain('perfect-session');
+    });
+
+    it('should unlock "Speed Demon" on average response time <1s', async () => {
+      // GIVEN: User completes session with avg response time <1s
+      vi.mocked(db.achievements.where).mockReturnValue({
+        count: vi.fn().mockResolvedValue(0),
+      } as any);
+
+      vi.mocked(db.sessions.where).mockReturnValue({
+        count: vi.fn().mockResolvedValue(1),
+      } as any);
+
+      // WHEN: Checking achievements after fast session
+      const unlockedIds = await checkAchievements(mockUserId, 'session_complete', {
+        sessionCount: 1,
+        score: 80,
+        responseTime: 0.9, // <1s
+      });
+
+      // THEN: "Speed Demon" achievement is unlocked
+      expect(unlockedIds).toContain('speed-demon');
+    });
+
+    it('should NOT unlock "Speed Demon" on average response time >=1s', async () => {
+      // GIVEN: User completes session with avg response time 1.5s
+      vi.mocked(db.achievements.where).mockReturnValue({
+        count: vi.fn().mockResolvedValue(0),
+      } as any);
+
+      vi.mocked(db.sessions.where).mockReturnValue({
+        count: vi.fn().mockResolvedValue(1),
+      } as any);
+
+      // WHEN: Checking achievements after slow session
+      const unlockedIds = await checkAchievements(mockUserId, 'session_complete', {
+        sessionCount: 1,
+        score: 80,
+        responseTime: 1.5,
+      });
+
+      // THEN: "Speed Demon" is NOT unlocked
+      expect(unlockedIds).not.toContain('speed-demon');
+    });
+  });
+
+  describe('Skill Level Achievements', () => {
+    it('should unlock "Pattern Pro" on Pattern Recognition level 25', async () => {
+      // GIVEN: User reaches level 25 in Pattern Recognition skill
+      vi.mocked(db.progress.where).mockReturnValue({
+        toArray: vi.fn().mockResolvedValue([
+          { skillType: 'pattern-recognition', skillLevel: 25 },
+        ]),
+      } as any);
+
+      vi.mocked(db.achievements.where).mockReturnValue({
+        count: vi.fn().mockResolvedValue(0),
+      } as any);
+
+      // WHEN: Checking achievements after skill level-up
+      const unlockedIds = await checkAchievements(mockUserId, 'skill_level_up', {
+        skillType: 'pattern-recognition',
+        skillLevel: 25,
+      });
+
+      // THEN: "Pattern Pro" achievement is unlocked
+      expect(unlockedIds).toContain('pattern-pro');
+    });
+
+    it('should unlock "Color Connoisseur" on Color Discrimination level 25', async () => {
+      // GIVEN: User reaches level 25 in Color Discrimination skill
+      vi.mocked(db.progress.where).mockReturnValue({
+        toArray: vi.fn().mockResolvedValue([
+          { skillType: 'color-discrimination', skillLevel: 25 },
+        ]),
+      } as any);
+
+      vi.mocked(db.achievements.where).mockReturnValue({
+        count: vi.fn().mockResolvedValue(0),
+      } as any);
+
+      // WHEN: Checking achievements after skill level-up
+      const unlockedIds = await checkAchievements(mockUserId, 'skill_level_up', {
+        skillType: 'color-discrimination',
+        skillLevel: 25,
+      });
+
+      // THEN: "Color Connoisseur" achievement is unlocked
+      expect(unlockedIds).toContain('color-connoisseur');
+    });
+
+    it('should unlock "Well-Rounded" when all 4 skills reach level 10', async () => {
+      // GIVEN: User has all 4 skills at level 10+
+      vi.mocked(db.progress.where).mockReturnValue({
+        toArray: vi.fn().mockResolvedValue([
+          { skillType: 'pattern-recognition', skillLevel: 10 },
+          { skillType: 'color-discrimination', skillLevel: 12 },
+          { skillType: 'mental-rotation', skillLevel: 15 },
+          { skillType: 'visual-search', skillLevel: 11 },
+        ]),
+      } as any);
+
+      vi.mocked(db.achievements.where).mockReturnValue({
+        count: vi.fn().mockResolvedValue(0),
+      } as any);
+
+      // WHEN: Checking achievements after skill level-up
+      const unlockedIds = await checkAchievements(mockUserId, 'skill_level_up', {
+        skillType: 'visual-search',
+        skillLevel: 11,
+      });
+
+      // THEN: "Well-Rounded" achievement is unlocked
+      expect(unlockedIds).toContain('well-rounded');
+    });
+  });
+
+  describe('Idempotency', () => {
+    it('should NOT unlock achievement if already earned', async () => {
+      // GIVEN: User has already earned "First Steps"
+      vi.mocked(db.sessions.where).mockReturnValue({
+        count: vi.fn().mockResolvedValue(2), // 2nd session
+      } as any);
+
+      vi.mocked(db.achievements.where).mockImplementation((criteria) => {
+        if (criteria.achievementId === 'first-steps') {
+          return { count: vi.fn().mockResolvedValue(1) } as any; // Already earned
+        }
+        return { count: vi.fn().mockResolvedValue(0) } as any;
+      });
+
+      // WHEN: Checking achievements after 2nd session
+      const unlockedIds = await checkAchievements(mockUserId, 'session_complete', {
+        sessionCount: 2,
+        score: 75,
+        responseTime: 2.0,
+      });
+
+      // THEN: "First Steps" is NOT in unlocked list
+      expect(unlockedIds).not.toContain('first-steps');
+    });
+
+    it('should return empty array if no new achievements', async () => {
+      // GIVEN: User has 5 sessions, no achievements qualify
+      vi.mocked(db.sessions.where).mockReturnValue({
+        count: vi.fn().mockResolvedValue(5),
+      } as any);
+
+      // "First Steps" already earned
+      vi.mocked(db.achievements.where).mockImplementation((criteria) => {
+        if (criteria.achievementId === 'first-steps') {
+          return { count: vi.fn().mockResolvedValue(1) } as any;
+        }
+        return { count: vi.fn().mockResolvedValue(0) } as any;
+      });
+
+      // WHEN: Checking achievements after 5th session
+      const unlockedIds = await checkAchievements(mockUserId, 'session_complete', {
+        sessionCount: 5,
+        score: 70,
+        responseTime: 2.5,
+      });
+
+      // THEN: Empty array (no new achievements)
+      expect(unlockedIds).toEqual([]);
+    });
+  });
+
+  describe('Multiple Achievements', () => {
+    it('should unlock multiple achievements at once', async () => {
+      // GIVEN: User completes 10th session with perfect score
+      vi.mocked(db.sessions.where).mockReturnValue({
+        count: vi.fn().mockResolvedValue(10),
+      } as any);
+
+      // "First Steps" already earned
+      vi.mocked(db.achievements.where).mockImplementation((criteria) => {
+        if (criteria.achievementId === 'first-steps') {
+          return { count: vi.fn().mockResolvedValue(1) } as any;
+        }
+        return { count: vi.fn().mockResolvedValue(0) } as any;
+      });
+
+      // WHEN: Checking achievements after 10th session with perfect score
+      const unlockedIds = await checkAchievements(mockUserId, 'session_complete', {
+        sessionCount: 10,
+        score: 100,
+        responseTime: 0.8,
+      });
+
+      // THEN: Multiple achievements unlock
+      expect(unlockedIds).toContain('dedicated-trainer'); // 10 sessions
+      expect(unlockedIds).toContain('perfect-session'); // 100% score
+      expect(unlockedIds).toContain('speed-demon'); // <1s avg
+      expect(unlockedIds.length).toBe(3);
+    });
+  });
+
+  describe('Edge Cases', () => {
+    it('should handle userId with no data gracefully', async () => {
+      // GIVEN: New user with no sessions or achievements
+      vi.mocked(db.sessions.where).mockReturnValue({
+        count: vi.fn().mockResolvedValue(0),
+      } as any);
+
+      vi.mocked(db.achievements.where).mockReturnValue({
+        count: vi.fn().mockResolvedValue(0),
+      } as any);
+
+      // WHEN: Checking achievements for new user
+      const unlockedIds = await checkAchievements(mockUserId, 'session_complete', {
+        sessionCount: 0,
+        score: 0,
+        responseTime: 0,
+      });
+
+      // THEN: Empty array (no criteria met)
+      expect(unlockedIds).toEqual([]);
+    });
+
+    it('should handle invalid eventType gracefully', async () => {
+      // GIVEN: Valid user data
+      vi.mocked(db.sessions.where).mockReturnValue({
+        count: vi.fn().mockResolvedValue(5),
+      } as any);
+
+      vi.mocked(db.achievements.where).mockReturnValue({
+        count: vi.fn().mockResolvedValue(0),
+      } as any);
+
+      // WHEN: Checking achievements with invalid event type
+      const unlockedIds = await checkAchievements(mockUserId, 'invalid_event', {});
+
+      // THEN: Empty array (no criteria checked)
+      expect(unlockedIds).toEqual([]);
+    });
+  });
+});

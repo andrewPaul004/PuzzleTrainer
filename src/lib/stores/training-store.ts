@@ -15,7 +15,8 @@ import { calculateXP } from '@/lib/utils/xp-calculator'; // Story 7.1: New XP ca
 import { updateStreakOnSessionComplete } from '@/lib/utils/streak-calculator';
 import { useGamificationStore } from './gamification-store';
 import { toast } from 'sonner';
-import { checkAndUnlockStreakAchievement } from '@/lib/constants/achievements';
+import { checkAchievements } from '@/lib/gamification/achievement-checker';
+import { unlockAchievements } from '@/lib/gamification/achievement-unlocker';
 import { syncGamificationToSupabase } from '@/lib/sync/gamification-sync';
 import { checkNewPersonalBest } from '@/lib/utils/personal-bests';
 import { celebratePersonalBest, canCelebratePersonalBest } from '@/lib/utils/celebrate-personal-best';
@@ -404,7 +405,10 @@ export const useTrainingStore = create<TrainingState>()((set, get) => ({
         gamificationStore.updateStreak(newStreakState);
 
         // Story 7.1: Add XP to gamificationStore (triggers level-up celebration if needed)
+        const oldLevel = gamificationStore.currentLevel;
         gamificationStore.addXP(xpEarned);
+        const newLevel = gamificationStore.currentLevel;
+        const leveledUp = newLevel > oldLevel;
 
         // Sync to Dexie
         await gamificationStore.syncToDexie(userId);
@@ -420,15 +424,17 @@ export const useTrainingStore = create<TrainingState>()((set, get) => ({
         const isNewMilestone = milestones.includes(newStreakState.currentStreak);
 
         if (isNewMilestone) {
-          // Try to unlock achievement (idempotent - won't duplicate)
-          const unlockedAchievement = await checkAndUnlockStreakAchievement(
-            userId,
-            newStreakState.currentStreak
-          );
+          // Check for streak achievements (Story 7.3)
+          const unlockedIds = await checkAchievements(userId, 'streak_update', {
+            currentStreak: newStreakState.currentStreak,
+            longestStreak: newStreakState.longestStreak,
+          });
 
-          // If achievement was newly unlocked, the achievement unlock function already showed toast
-          // If already unlocked, show regular streak toast
-          if (!unlockedAchievement) {
+          // Unlock any newly earned achievements
+          if (unlockedIds.length > 0) {
+            await unlockAchievements(userId, unlockedIds);
+          } else {
+            // If no achievement was unlocked, show regular streak toast
             const streakIncreased = newStreakState.currentStreak > currentStreakState.currentStreak;
             if (streakIncreased) {
               toast.success(`🔥 ${newStreakState.currentStreak} day streak!`, {
@@ -446,6 +452,40 @@ export const useTrainingStore = create<TrainingState>()((set, get) => ({
             // Streak was reset
             toast.info('New streak started! Keep it going.');
           }
+        }
+
+        // Story 7.3: Check for session-complete and level achievements
+        try {
+          // Get total session count for this user
+          const totalSessions = await db.sessions
+            .where('userId')
+            .equals(userId)
+            .and((s) => s.status === 'completed')
+            .count();
+
+          // Check for achievements (session count, perfect score, level milestones)
+          const unlockedIds = await checkAchievements(userId, 'session_complete', {
+            sessionCount: totalSessions,
+            score: finalScore,
+            currentStreak: newStreakState.currentStreak,
+            currentLevel: newLevel,
+          });
+
+          // Also check for level-up achievements if level increased
+          if (leveledUp) {
+            const levelAchievements = await checkAchievements(userId, 'level_up', {
+              currentLevel: newLevel,
+            });
+            unlockedIds.push(...levelAchievements);
+          }
+
+          // Unlock all newly earned achievements
+          if (unlockedIds.length > 0) {
+            await unlockAchievements(userId, unlockedIds);
+          }
+        } catch (achievementError) {
+          console.error('[Training Store] Failed to check achievements:', achievementError);
+          // Non-blocking error - continue with session completion
         }
       } catch (error) {
         console.error('Failed to update streak:', error);
