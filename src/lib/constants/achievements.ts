@@ -88,7 +88,7 @@ export const TRAINING_ACHIEVEMENTS: AchievementDefinition[] = [
       target: 100,
     },
     rarity: 'legendary',
-    hidden: true, // Secret: distant goal, aspirational
+    hidden: true, // Secret: 100 sessions is a distant aspirational goal that feels like a major milestone when discovered. Kept hidden to create surprise and delight when earned, reinforcing long-term engagement.
   },
 ];
 
@@ -135,7 +135,7 @@ export const STREAK_ACHIEVEMENTS: AchievementDefinition[] = [
       target: 100,
     },
     rarity: 'legendary', // Fixed: was 'epic', should be 'legendary' per AC-7.4.2
-    hidden: true, // Secret: extremely challenging, legendary achievement
+    hidden: true, // Secret: 100-day streak is an extraordinary achievement that few will reach. Hidden to create a legendary "wow" moment when unlocked, rewarding exceptional dedication without creating pressure.
   },
 ];
 
@@ -248,7 +248,7 @@ export const PERFORMANCE_ACHIEVEMENTS: AchievementDefinition[] = [
       condition: 'response_time_under_1000ms',
     },
     rarity: 'epic',
-    hidden: true, // Secret: surprise for naturally fast players
+    hidden: true, // Secret: Average response time <1s is rare and happens organically for naturally fast players. Hidden to create a pleasant surprise rather than a target to chase, since rushing can hurt accuracy.
   },
   {
     id: 'consistency-king',
