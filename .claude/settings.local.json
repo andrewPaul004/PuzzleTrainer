@@ -103,9 +103,15 @@
       "Bash(timeout 300 tail:*)",
       "Bash([P1]\"  # Critical + High\n\nView HTML report:\n  npx playwright show-report\n\n## References\n\n- Automation Summary: docs/tests/automation-summary-6-1.md\n- Healing Report: docs/tests/test-healing-report-6-1.md\n- Test Infrastructure: docs/tests/story-6-1-test-infrastructure.md\n- Completion Report: docs/tests/test-automation-complete-6-1.md\n\nCo-Authored-By: Claude Sonnet 4.5 <noreply@anthropic.com>\nEOF\n\\)\")",
       "Bash(xmllint:*)",
-      "WebFetch(domain:ui.shadcn.com)"
+      "WebFetch(domain:ui.shadcn.com)",
+      "Bash(\"C:\\\\Users\\\\AndrewPaul\\\\source\\\\repos\\\\PuzzleTrainer\\\\src\\\\app\\\\\\(main\\)\\\\challenges\\\\page.tsx\")",
+      "Bash(\"C:\\\\Users\\\\AndrewPaul\\\\source\\\\repos\\\\PuzzleTrainer\\\\src\\\\app\\\\\\(main\\)\\\\challenges\\\\client.tsx\")"
     ],
     "deny": [],
     "ask": []
-  }
+  },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "azure-devops"
+  ]
 }

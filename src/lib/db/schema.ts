@@ -148,3 +148,24 @@ export interface SyncOperation {
   synced: boolean; // Has this operation been synced?
   attempts?: number; // Number of sync attempts (for retry logic)
 }
+
+/**
+ * DailyChallenge (Dexie Entity)
+ * Story 7.6: Daily Challenges
+ * Daily challenge record with deterministic generation
+ * One challenge per user per day
+ */
+export interface DailyChallengeEntity {
+  id: string; // UUID (generated from hash of date + userId)
+  userId: string; // Reference to User.id
+  date: string; // YYYY-MM-DD format (user's local date)
+  type: 'complete_sessions' | 'score_threshold' | 'train_skill' | 'streak_maintain';
+  targetModuleId?: string; // For train_skill challenges
+  targetCount?: number; // For complete_sessions challenges
+  targetScorePercent?: number; // For score_threshold challenges
+  bonusXP: number; // 25-50 XP based on difficulty
+  completed: boolean; // Whether challenge is completed
+  progress: number; // Current progress toward target
+  completedAt?: Date; // Timestamp when completed
+  synced: boolean; // Has this been synced to Supabase?
+}

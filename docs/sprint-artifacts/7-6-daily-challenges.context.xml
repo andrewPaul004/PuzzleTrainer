@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id="bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>7</epicId>
+    <storyId>6</storyId>
+    <title>Daily Challenges</title>
+    <status>drafted</status>
+    <generatedAt>2026-01-30</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/7-6-daily-challenges.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user</asA>
+    <iWant>daily challenges with bonus rewards</iWant>
+    <soThat>I have specific goals each day</soThat>
+    <tasks>
+      <taskList>
+        - [ ] Task 1: Create daily challenge data model and Dexie table (AC: #1, #5)
+        - [ ] Task 2: Implement deterministic challenge generator (AC: #1, #2, #6)
+        - [ ] Task 3: Implement challenge initialization on app load (AC: #1, #5)
+        - [ ] Task 4: Implement DailyChallenge component (AC: #3)
+        - [ ] Task 5: Integrate DailyChallenge card into dashboard (AC: #3)
+        - [ ] Task 6: Create challenges page route (AC: #3)
+        - [ ] Task 7: Implement challenge completion detection (AC: #4)
+        - [ ] Task 8: Implement challenge completion celebration (AC: #4)
+        - [ ] Task 9: Implement midnight reset logic (AC: #5)
+        - [ ] Task 10: Implement difficulty scaling algorithm (AC: #6)
+        - [ ] Task 11: Unit tests for challenge generator (AC: #1, #2, #6)
+        - [ ] Task 12: Integration tests for challenge completion (AC: #4)
+        - [ ] Task 13: Component tests for DailyChallenge component (AC: #3)
+        - [ ] Task 14: E2E tests for daily challenges (AC: all)
+      </taskList>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC-7.6.1">Daily challenge generation is deterministic
+      - Given it's a new day (e.g., 2026-01-30)
+      - When the app loads
+      - Then a daily challenge is generated based on date + userId seed
+      - And the same challenge is generated every time the app loads that day
+      - And the challenge is stored in Dexie dailyChallenges table with date as key
+      - And challenge generation completes in &lt;5ms (performance requirement)</criterion>
+
+    <criterion id="AC-7.6.2">Challenge types are implemented
+      - Given the daily challenge system is functional
+      - When challenges are generated over multiple days
+      - Then challenge types include:
+        - complete_sessions: "Complete X training sessions today" (1-3 sessions based on user level)
+        - score_threshold: "Score Y% or higher on a session" (70-90% based on user skill)
+        - train_skill: "Complete a [specific module] session" (targets user's weak skills)
+        - streak_maintain: "Maintain your training streak" (only if user has active streak)
+      - And each challenge type has appropriate bonus XP reward (25-50 XP range)</criterion>
+
+    <criterion id="AC-7.6.3">Challenge displayed on dashboard and challenges section
+      - Given I am logged in
+      - When I view the dashboard or navigate to /challenges
+      - Then I see today's daily challenge card showing:
+        - Challenge description (e.g., "Complete 3 Pattern Recognition sessions")
+        - Progress toward completion (e.g., "2/3 sessions")
+        - Bonus XP reward (e.g., "+30 XP")
+        - Time remaining until challenge resets (e.g., "Resets in 8h 23m")
+        - "Start Challenge" CTA button that navigates to relevant module
+      - And the challenge card is visually prominent (featured card styling)</criterion>
+
+    <criterion id="AC-7.6.4">Challenge completion is detected automatically
+      - Given today's challenge is "Complete 3 training sessions"
+      - When I complete my 3rd training session today
+      - Then the challenge is automatically marked as completed
+      - And bonus XP is awarded via gamificationStore.addXP()
+      - And toast notification appears: "Daily Challenge Complete! +30 Bonus XP"
+      - And the challenge card shows "Completed" status with checkmark
+      - And completion is saved to Dexie with timestamp</criterion>
+
+    <criterion id="AC-7.6.5">Challenge resets at midnight (user's local timezone)
+      - Given yesterday's challenge is completed or incomplete
+      - When the date changes to a new day (midnight in user's timezone)
+      - Then a new challenge is generated for today
+      - And yesterday's challenge is archived in challenge history
+      - And the dashboard displays the new challenge
+      - And progress resets to 0/target for the new challenge</criterion>
+
+    <criterion id="AC-7.6.6">Challenge difficulty scales with user skill level
+      - Given a new user with low skill levels
+      - When a challenge is generated
+      - Then the challenge target is easier (e.g., "Complete 1 session", "Score 70%+")
+      - And given an experienced user with high skill levels
+      - When a challenge is generated
+      - Then the challenge target is more difficult (e.g., "Complete 3 sessions", "Score 90%+")
+      - And difficulty scaling is transparent (user understands why challenge is harder)</criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-7.md</path>
+        <title>Epic 7 Technical Specification: Gamification System</title>
+        <section>Daily Challenge Generator Interface (lines 245-258), Daily Challenge Schema (lines 152-167), Difficulty Scaling Algorithm (lines 454-495), Midnight Reset Implementation (lines 497-545), Challenge Completion Detection (lines 547-611)</section>
+        <snippet>Daily Challenge Schema defines: id, date (YYYY-MM-DD), userId, type (complete_sessions|score_threshold|train_skill|streak_maintain), target (moduleId/count/scorePercent), bonusXP (25-50), completed, progress. Generator function creates deterministic challenges using date+userId seed with difficulty scaling based on user level and avg scores (Beginner: level 1-5, Intermediate: level 6-15, Advanced: level 16+).</snippet>
+      </doc>
+      <doc>
+        <path>docs/epics.md</path>
+        <title>Epic Breakdown and Story Planning</title>
+        <section>Story 7.6: Daily Challenges (lines 1848-1877)</section>
+        <snippet>Daily challenges with bonus rewards (FR47), deterministic generation based on date + userId, time remaining until reset displayed, "Start Challenge" CTA navigates to relevant module, challenges vary in type and difficulty</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>System Architecture and Technical Decisions</title>
+        <section>Project Structure (src/hooks, src/components/gamification, src/lib/gamification), Data Architecture (Dexie offline-first pattern), Integration Points (Session Completion Flow, Dashboard)</section>
+        <snippet>Offline-first architecture: all writes go to Dexie IndexedDB first, operations queued for sync when online. Daily challenges generate client-side deterministically. Dashboard integration via gamification components. Streak tracking infrastructure already in place (Story 6.5).</snippet>
+      </doc>
+      <doc>
+        <path>docs/prd.md</path>
+        <title>Product Requirements Document</title>
+        <section>FR47: Daily Challenges with Bonus Rewards, FR43: Earn XP per session, FR44: Level up with XP progression</section>
+        <snippet>FR47 defines daily challenges as specific goals each day with deterministic generation, bonus XP rewards (25-50), midnight reset, and difficulty scaling. Challenges encourage consistent training habits. Integration with XP/level system (FR43, FR44).</snippet>
+      </doc>
+    </docs>
+
+    <code>
+      <codeFile>
+        <path>src/lib/stores/gamification-store.ts</path>
+        <kind>store</kind>
+        <symbol>useGamificationStore</symbol>
+        <lines>90-150</lines>
+        <reason>Existing Zustand store managing XP, levels, streaks. Challenge completion will call store.addXP() to award bonus XP. Store state needs extension for daily challenge tracking (optional: lastChallengeDate, currentChallenge).</reason>
+      </codeFile>
+      <codeFile>
+        <path>src/lib/gamification/achievement-checker.ts</path>
+        <kind>utility</kind>
+        <symbol>checkAchievements</symbol>
+        <lines>1-50</lines>
+        <reason>Reference pattern for checking completion criteria asynchronously. Daily challenge completion detection will follow similar pattern: check if challenge criteria met after session completes.</reason>
+      </codeFile>
+      <codeFile>
+        <path>src/lib/gamification/celebration-orchestrator.ts</path>
+        <kind>utility</kind>
+        <symbol>celebrateAchievement, celebrateLevelUp</symbol>
+        <lines>1-100</lines>
+        <reason>Existing celebration triggers (toast, confetti, sound). Challenge completion celebration will reuse this pattern for consistency: "Daily Challenge Complete! +{bonusXP} Bonus XP" toast + optional confetti.</reason>
+      </codeFile>
+      <codeFile>
+        <path>src/components/gamification/xp-bar.tsx</path>
+        <kind>component</kind>
+        <symbol>XPBar</symbol>
+        <reason>Reference pattern for displaying gamification progress with animations. DailyChallenge component will reuse card styling patterns and progress bar components from this component.</reason>
+      </codeFile>
+      <codeFile>
+        <path>src/components/gamification/achievement-card.tsx</path>
+        <kind>component</kind>
+        <symbol>AchievementCard</symbol>
+        <reason>Reference component pattern for achievement display (earned/locked states, progress bars, responsive layout). DailyChallenge component will follow similar Card-based layout with progress visualization.</reason>
+      </codeFile>
+      <codeFile>
+        <path>src/components/gamification/streak-display.tsx</path>
+        <kind>component</kind>
+        <symbol>StreakDisplay</symbol>
+        <reason>Reference implementation for streak-related gamification display. Daily challenge type "streak_maintain" will interact with existing streak system and StreakDisplay component for visual consistency.</reason>
+      </codeFile>
+      <codeFile>
+        <path>src/lib/utils/streak-calculator.ts</path>
+        <kind>utility</kind>
+        <symbol>calculateStreak, checkStreakMilestone</symbol>
+        <reason>Existing streak calculation logic. Challenge type "streak_maintain" will check currentStreak > 0 before generating this challenge type. Reuse calculateStreak for timezone-aware date comparison in challenge reset logic.</reason>
+      </codeFile>
+      <codeFile>
+        <path>src/lib/db/schema.ts</path>
+        <kind>schema</kind>
+        <symbol>User, Session, Achievement, SyncOperation interfaces</symbol>
+        <lines>1-150</lines>
+        <reason>Existing Dexie schema. Must extend with new DailyChallenge interface (id, date, userId, type, target, bonusXP, completed, progress, completedAt). Add dailyChallenges table with compound index [userId+date].</reason>
+      </codeFile>
+      <codeFile>
+        <path>src/app/(main)/dashboard/page.tsx</path>
+        <kind>page</kind>
+        <symbol>Dashboard</symbol>
+        <reason>Integration point for DailyChallenge card. Dashboard already displays gamification components (XP bar, recent activity). Add DailyChallenge card below quick stats, above recent activity section.</reason>
+      </codeFile>
+      <codeFile>
+        <path>src/components/training/session-complete.tsx</path>
+        <kind>component</kind>
+        <symbol>SessionCompleteScreen</symbol>
+        <reason>Integration point for challenge completion detection. After session completion, call checkChallengeCompletion() before returning to dashboard. Award bonus XP if challenge completed, show toast notification.</reason>
+      </codeFile>
+      <codeFile>
+        <path>src/lib/utils/level-calculator.ts</path>
+        <kind>utility</kind>
+        <symbol>calculateLevel</symbol>
+        <reason>Reference implementation for level calculation from XP. Challenge difficulty scaling reads currentLevel and uses it to determine target. Reuse for consistency.</reason>
+      </codeFile>
+    </code>
+
+    <dependencies>
+      <nodejs>
+        <package name="date-fns" version="^4.1.0">Date formatting, challenge date calculations</package>
+        <package name="date-fns-tz" version="^3.2.0">Timezone-aware challenge reset logic (user's local midnight)</package>
+        <package name="seedrandom" version="^3.0.5" optional="true">Deterministic random for daily challenges (install: npm install seedrandom @types/seedrandom)</package>
+        <package name="dexie" version="^4.2.1">IndexedDB persistence for dailyChallenges table (already installed)</package>
+        <package name="dexie-react-hooks" version="^4.2.0">useLiveQuery for reactive challenge updates (already installed)</package>
+        <package name="zustand" version="^5.0.9">gamificationStore for XP/level state, challenge completion awards (already installed)</package>
+        <package name="sonner" version="^2.0.7">Toast notifications for challenge completion (already installed)</package>
+        <package name="framer-motion" version="^12.23.26">Challenge card animations, optional confetti (already installed)</package>
+        <package name="lucide-react" version="^0.561.0">Challenge type icons (trophy, target, flame) (already installed)</package>
+      </nodejs>
+    </dependencies>
+
+    <constraints>
+      <constraint>Challenge generation must complete in &lt;5ms for performance (AC-7.6.1). Use deterministic seeded random (seedrandom library or HMAC) to ensure reproducibility. Precompute challenge templates to minimize computation.</constraint>
+      <constraint>Challenge reset must be timezone-aware using date-fns-tz to get user's local date (YYYY-MM-DD). Store lastChallengeDate in localStorage for persistence. Check on app load for date change.</constraint>
+      <constraint>Daily challenges must work offline-first: generation runs client-side, stored in Dexie, completion detection in session flow. Sync to Supabase when online (future implementation).</constraint>
+      <constraint>Difficulty scaling must be transparent: user understands why challenge is harder/easier based on level and avg session scores. Document scaling tiers in challenge description or tooltip.</constraint>
+      <constraint>Challenge completion detection must be idempotent: multiple session completion triggers should not double-count progress. Track which sessions contributed to challenge completion.</constraint>
+      <constraint>Bonus XP from challenge completion must integrate with existing gamificationStore.addXP() flow. Award triggers celebration orchestrator (toast, optional confetti, sound if enabled).</constraint>
+      <constraint>Challenge types must support all four variants: complete_sessions, score_threshold, train_skill, streak_maintain. streak_maintain only generates if currentStreak > 0 (query from gamificationStore).</constraint>
+      <constraint>Component styling must follow existing gamification card patterns from Story 7.5 (AchievementCard). Use Card component from shadcn/ui with violet (primary color) accents. Support responsive layout (mobile: full-width, desktop: featured card).</constraint>
+      <constraint>Testing must cover: unit tests for generator (determinism, distribution, scaling), integration tests for completion detection, component tests for rendering states, E2E tests for user journeys (@P0/@P1 critical scenarios).</constraint>
+    </constraints>
+
+    <interfaces>
+      <interface>
+        <name>DailyChallenge</name>
+        <kind>TypeScript Interface</kind>
+        <signature>interface DailyChallenge {
+  id: string;
+  date: string; // YYYY-MM-DD
+  userId: string;
+  type: 'complete_sessions' | 'score_threshold' | 'train_skill' | 'streak_maintain';
+  target: {
+    moduleId?: string; // For train_skill
+    count?: number; // For complete_sessions
+    scorePercent?: number; // For score_threshold
+  };
+  bonusXP: number; // 25-50
+  completed: boolean;
+  progress: number;
+  completedAt?: string; // ISO timestamp when completed
+}</signature>
+        <path>src/types/gamification.ts (new or extend)</path>
+      </interface>
+      <interface>
+        <name>generateDailyChallenge</name>
+        <kind>Function</kind>
+        <signature>export function generateDailyChallenge(params: {
+  date: string; // YYYY-MM-DD
+  userId: string;
+  userStats: {
+    currentLevel: number;
+    avgScore: number; // 0-100 from last 10 sessions
+    currentStreak: number;
+    weakestSkillId?: string; // From assessment results
+  };
+}): DailyChallenge</signature>
+        <path>src/lib/gamification/challenge-generator.ts (new)</path>
+      </interface>
+      <interface>
+        <name>checkChallengeCompletion</name>
+        <kind>Function</kind>
+        <signature>export async function checkChallengeCompletion(
+  challenge: DailyChallenge,
+  latestSession: Session,
+  userId: string
+): Promise&lt;boolean&gt;</signature>
+        <path>src/lib/gamification/challenge-generator.ts (new)</path>
+      </interface>
+      <interface>
+        <name>useDailyChallenge</name>
+        <kind>Custom Hook</kind>
+        <signature>export function useDailyChallenge(userId: string): {
+  challenge: DailyChallenge | null;
+  isLoading: boolean;
+  isComplete: boolean;
+  progress: number;
+  timeUntilReset: string; // Human-readable (e.g., "8h 23m")
+}</signature>
+        <path>src/hooks/use-daily-challenge.ts (new)</path>
+      </interface>
+      <interface>
+        <name>DailyChallenge Component</name>
+        <kind>React Component</kind>
+        <signature>export function DailyChallenge({
+  challenge: DailyChallenge | null;
+  onStartChallenge?: () => void;
+}): JSX.Element</signature>
+        <path>src/components/gamification/daily-challenge.tsx (new)</path>
+      </interface>
+      <interface>
+        <name>gamificationStore.addXP</name>
+        <kind>Store Action</kind>
+        <signature>addXP: (amount: number) =&gt; void</signature>
+        <path>src/lib/stores/gamification-store.ts (existing)</path>
+      </interface>
+    </interfaces>
+  </artifacts>
+
+  <tests>
+    <standards>Unit tests (Vitest) verify pure functions with 100% coverage: challenge generator determinism (same seed → same challenge), difficulty scaling (beginner/intermediate/advanced tier targets), bonus XP assignment. Integration tests verify challenge completion detection flow: session completion triggers check, Dexie update, gamificationStore.addXP call. Component tests verify DailyChallenge rendering (incomplete/completed states, progress bar, time until reset, CTA button). E2E tests (Playwright) verify critical user journeys: dashboard displays challenge card, completing sessions updates progress, challenge reset at midnight (simulated date change).</standards>
+    <locations>tests/unit/gamification/challenge-generator.test.ts, tests/integration/daily-challenge.test.ts, tests/component/daily-challenge.test.tsx, tests/e2e/7-6-daily-challenges.spec.ts</locations>
+    <ideas>
+      <idea acId="AC-7.6.1">Unit Test: Deterministic generation - generate challenge twice with same date/userId, verify identical output</idea>
+      <idea acId="AC-7.6.1">Unit Test: Performance - measure generateDailyChallenge execution time with performance.now(), assert &lt;5ms</idea>
+      <idea acId="AC-7.6.2">Unit Test: Challenge type distribution - generate 1000 challenges, verify roughly 25% each type (±10%)</idea>
+      <idea acId="AC-7.6.2">Unit Test: Difficulty scaling - test beginner/intermediate/advanced users, verify target counts (1/2/3 for complete_sessions, 70/80/90 for score_threshold)</idea>
+      <idea acId="AC-7.6.3">Component Test: Challenge card rendering - verify description, progress bar, bonus XP badge, countdown timer display</idea>
+      <idea acId="AC-7.6.3">Component Test: CTA button routing - verify button navigates to /train for complete_sessions, /train/[moduleId] for train_skill</idea>
+      <idea acId="AC-7.6.4">Integration Test: Session completion triggers challenge check - complete session, verify checkChallengeCompletion called, Dexie updated, gamificationStore.addXP called</idea>
+      <idea acId="AC-7.6.4">Integration Test: Partial progress tracking - complete 2/3 session challenge, verify progress = 2, not marked completed</idea>
+      <idea acId="AC-7.6.5">Integration Test: Midnight reset - set localStorage.lastChallengeDate to yesterday, mock date change, verify new challenge generated, yesterday archived</idea>
+      <idea acId="AC-7.6.6">Unit Test: Difficulty scaling transparency - verify challenge description explains why (e.g., "Based on your level 8 performance")</idea>
+      <idea acId="AC-7.6.1,AC-7.6.2">E2E Test [@P0]: Load dashboard, verify daily challenge card displays with type and target</idea>
+      <idea acId="AC-7.6.4">E2E Test [@P1]: Complete challenge requirements, verify "Daily Challenge Complete! +X Bonus XP" toast appears</idea>
+      <idea acId="AC-7.6.5">E2E Test [@P2]: Simulate midnight (mock date), verify challenge resets to new one</idea>
+      <idea acId="AC-7.6.3">E2E Test [@P2]: Navigate to /challenges page, verify today's challenge displays, history visible</idea>
+    </ideas>
+  </tests>
+
+</story-context>

@@ -12,6 +12,7 @@ import type {
   SkillProgress,
   Achievement,
   SyncOperation,
+  DailyChallengeEntity,
 } from './schema';
 
 /**
@@ -27,6 +28,7 @@ export class PuzzleTrainerDB extends Dexie {
   progress!: Table<SkillProgress>;
   achievements!: Table<Achievement>;
   syncQueue!: Table<SyncOperation>;
+  dailyChallenges!: Table<DailyChallengeEntity>;
 
   constructor() {
     super('puzzletrainer');
@@ -42,6 +44,18 @@ export class PuzzleTrainerDB extends Dexie {
       progress: '++id, userId, skillId, recordedAt, [userId+skillId]',
       achievements: '++id, userId, achievementId, earnedAt, synced, [userId+achievementId]',
       syncQueue: '++id, operation, createdAt',
+    });
+
+    // Version 2: Add dailyChallenges table (Story 7.6)
+    // Compound index [userId+date] for efficient lookup of user's challenge for specific date
+    this.version(2).stores({
+      users: '++id, email',
+      sessions: '++id, userId, moduleId, startedAt, status, synced, [userId+moduleId]',
+      assessments: '++id, userId, completedAt, synced',
+      progress: '++id, userId, skillId, recordedAt, [userId+skillId]',
+      achievements: '++id, userId, achievementId, earnedAt, synced, [userId+achievementId]',
+      syncQueue: '++id, operation, createdAt',
+      dailyChallenges: '++id, userId, date, completed, synced, [userId+date]',
     });
   }
 }
@@ -59,4 +73,5 @@ export type {
   SkillProgress,
   Achievement,
   SyncOperation,
+  DailyChallengeEntity,
 } from './schema';

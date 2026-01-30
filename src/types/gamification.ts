@@ -84,3 +84,57 @@ export interface AchievementCheckContext {
   /** Skill-specific levels (skillId -> level) */
   skillLevels?: Record<string, number>;
 }
+
+/**
+ * Challenge Type
+ * Story 7.6: Daily Challenges
+ * Four types of daily challenges with different objectives
+ */
+export type ChallengeType =
+  | 'complete_sessions'  // Complete X training sessions today
+  | 'score_threshold'    // Score Y% or higher on a session
+  | 'train_skill'        // Complete a specific module session
+  | 'streak_maintain';   // Maintain your training streak (any session)
+
+/**
+ * Difficulty Tier
+ * Story 7.6: Daily Challenges
+ * Three tiers based on user level and average score
+ */
+export type DifficultyTier = 'beginner' | 'intermediate' | 'advanced';
+
+/**
+ * DailyChallenge
+ * Story 7.6: Daily Challenges
+ * Represents a daily challenge for a specific user and date
+ * Stored in Dexie dailyChallenges table
+ */
+export interface DailyChallenge {
+  /** Unique identifier (generated from date + userId hash) */
+  id: string;
+  /** Challenge date in YYYY-MM-DD format (user's local timezone) */
+  date: string;
+  /** User ID this challenge belongs to */
+  userId: string;
+  /** Type of challenge */
+  type: ChallengeType;
+  /** Challenge target (varies by type) */
+  target: {
+    /** For train_skill: module to train */
+    moduleId?: string;
+    /** For complete_sessions: number of sessions to complete */
+    count?: number;
+    /** For score_threshold: minimum score percentage (70-90) */
+    scorePercent?: number;
+  };
+  /** Bonus XP awarded on completion (25-50 based on difficulty) */
+  bonusXP: number;
+  /** Whether challenge has been completed */
+  completed: boolean;
+  /** Current progress (0-target for count-based, 0/100 for others) */
+  progress: number;
+  /** Timestamp when challenge was completed */
+  completedAt?: Date;
+  /** Synced to Supabase */
+  synced?: boolean;
+}

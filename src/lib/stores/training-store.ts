@@ -20,6 +20,8 @@ import { unlockAchievements } from '@/lib/gamification/achievement-unlocker';
 import { syncGamificationToSupabase } from '@/lib/sync/gamification-sync';
 import { checkNewPersonalBest } from '@/lib/utils/personal-bests';
 import { celebratePersonalBest, canCelebratePersonalBest } from '@/lib/utils/celebrate-personal-best';
+import { checkChallengeCompletion } from '@/lib/gamification/challenge-generator';
+import { format } from 'date-fns';
 
 /**
  * ActiveSession Interface
@@ -531,6 +533,66 @@ export const useTrainingStore = create<TrainingState>()((set, get) => ({
         }
       } catch (error) {
         console.error('[Training Store] Failed to check personal best:', error);
+        // Non-blocking error - continue with session completion
+      }
+
+      // Story 7.6: Check daily challenge completion
+      try {
+        const currentDate = format(new Date(), 'yyyy-MM-dd');
+
+        // Get today's challenge
+        const todaysChallenge = await db.dailyChallenges
+          .where('[userId+date]')
+          .equals([userId, currentDate])
+          .first();
+
+        if (todaysChallenge && !todaysChallenge.completed) {
+          // Check if challenge is completed
+          const isCompleted = await checkChallengeCompletion(
+            {
+              id: todaysChallenge.id,
+              date: todaysChallenge.date,
+              userId: todaysChallenge.userId,
+              type: todaysChallenge.type,
+              target: {
+                moduleId: todaysChallenge.targetModuleId,
+                count: todaysChallenge.targetCount,
+                scorePercent: todaysChallenge.targetScorePercent,
+              },
+              bonusXP: todaysChallenge.bonusXP,
+              completed: todaysChallenge.completed,
+              progress: todaysChallenge.progress,
+            },
+            {
+              id: sessionId,
+              userId,
+              moduleId: activeSession.moduleId,
+              score: finalScore,
+              completedAt: new Date(),
+            },
+            userId
+          );
+
+          if (isCompleted) {
+            // Mark challenge as completed
+            await db.dailyChallenges.update(todaysChallenge.id!, {
+              completed: true,
+              completedAt: new Date(),
+              progress: todaysChallenge.targetCount || 1, // Update progress to target
+            });
+
+            // Award bonus XP
+            gamificationStore.addXP(todaysChallenge.bonusXP);
+
+            // Show celebration toast (Task 5)
+            toast.success(`Daily Challenge Complete! +${todaysChallenge.bonusXP} Bonus XP`, {
+              description: 'You\'ve completed today\'s challenge!',
+              duration: 5000,
+            });
+          }
+        }
+      } catch (error) {
+        console.error('[Training Store] Failed to check daily challenge:', error);
         // Non-blocking error - continue with session completion
       }
     } catch (error) {

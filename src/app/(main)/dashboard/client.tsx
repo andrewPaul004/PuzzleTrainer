@@ -14,7 +14,7 @@ import { getDashboardStats, formatDuration, type DashboardStats } from '@/lib/ut
 import { StatsCard } from '@/components/shared/stats-card';
 import { XPBar } from '@/components/gamification/xp-bar';
 import { StreakDisplay } from '@/components/gamification/streak-display';
-import { DailyChallenge, type DailyChallengeData } from '@/components/gamification/daily-challenge';
+import { DailyChallenge } from '@/components/gamification/daily-challenge';
 import { RecentActivity, type RecentActivitySession } from '@/components/dashboard/recent-activity';
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
@@ -23,6 +23,7 @@ import { SkillsGrid } from '@/components/progress/skills-grid';
 import { SkillProgressCardSkeleton } from '@/components/progress/skill-progress-card-skeleton';
 import { getAllSkillProgress } from '@/lib/utils/skill-progress';
 import { TotalTrainingTimeCard } from '@/components/progress/total-training-time-card';
+import { useDailyChallenge } from '@/hooks/use-daily-challenge';
 
 /**
  * Dashboard Client Props Interface
@@ -122,8 +123,8 @@ export function DashboardClient({
       }));
   }, [recentSessions]);
 
-  // Daily challenge data (placeholder - will be implemented in Epic 7)
-  const dailyChallenge: DailyChallengeData | null = null;
+  // Daily challenge data (Story 7.6)
+  const { challenge, timeUntilReset } = useDailyChallenge(userId);
 
   // Reactive skill progress data
   const skillProgress = useLiveQuery(
@@ -234,7 +235,7 @@ export function DashboardClient({
 
       {/* Daily Challenge + Recent Activity */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {dailyChallenge && <DailyChallenge challenge={dailyChallenge} />}
+        <DailyChallenge challenge={challenge || null} timeUntilReset={timeUntilReset} />
         <RecentActivity sessions={recentActivitySessions} />
       </div>
 
