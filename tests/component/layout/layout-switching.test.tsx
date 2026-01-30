@@ -29,6 +29,20 @@ vi.mock('@/hooks/use-online-status', () => ({
   useOnlineStatus: () => true, // Default to online in tests
 }));
 
+// Mock stores (Story 7.5: Header and MobileNav now use stores)
+vi.mock('@/lib/stores/user-store', () => ({
+  useUserStore: () => ({
+    currentUser: { id: 'test-user', name: 'Test User', isGuest: false },
+  }),
+}));
+
+vi.mock('@/lib/stores/gamification-store', () => ({
+  useGamificationStore: () => ({
+    totalXP: 250,
+    currentLevel: 2,
+  }),
+}));
+
 describe('Layout Switching Component Tests', () => {
   beforeEach(() => {
     // Reset any previous renders
@@ -54,11 +68,15 @@ describe('Layout Switching Component Tests', () => {
       // Logo
       expect(screen.getByText(/PuzzleTrainer/i)).toBeInTheDocument();
 
-      // All 4 nav links
+      // All 5 nav text links (Story 7.5: Added Assessment)
       expect(screen.getByRole('link', { name: 'Dashboard' })).toBeInTheDocument();
       expect(screen.getByRole('link', { name: 'Train' })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Assessment' })).toBeInTheDocument();
       expect(screen.getByRole('link', { name: 'Progress' })).toBeInTheDocument();
       expect(screen.getByRole('link', { name: 'Profile' })).toBeInTheDocument();
+
+      // Story 7.5: Achievements icon link
+      expect(screen.getByRole('link', { name: 'Achievements' })).toBeInTheDocument();
 
       // XP placeholder
       expect(screen.getByText(/XP:/i)).toBeInTheDocument();
@@ -91,12 +109,14 @@ describe('Layout Switching Component Tests', () => {
       expect(nav.className).toMatch(/fixed.*bottom-0/);
     });
 
-    it('should contain all 4 tab items', () => {
+    it('should contain all 6 tab items', () => {
       render(<MobileNav />);
 
       expect(screen.getByRole('link', { name: /Dashboard/i })).toBeInTheDocument();
       expect(screen.getByRole('link', { name: /Train/i })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /Assessment/i })).toBeInTheDocument();
       expect(screen.getByRole('link', { name: /Progress/i })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /Achievements/i })).toBeInTheDocument();
       expect(screen.getByRole('link', { name: /Profile/i })).toBeInTheDocument();
     });
 
@@ -129,7 +149,7 @@ describe('Layout Switching Component Tests', () => {
       render(<Header />);
       const headerLinks = screen.getAllByRole('link');
       const headerNavItems = headerLinks.filter(link =>
-        ['Dashboard', 'Train', 'Progress', 'Profile'].includes(link.textContent || '')
+        ['Dashboard', 'Train', 'Assessment', 'Progress', 'Profile'].includes(link.textContent || '')
       );
 
       cleanup();
@@ -138,16 +158,16 @@ describe('Layout Switching Component Tests', () => {
       render(<MobileNav />);
       const navLinks = screen.getAllByRole('link');
 
-      // Both should have 4 navigation items
-      expect(headerNavItems).toHaveLength(4);
-      expect(navLinks).toHaveLength(4);
+      // Header has 5 text nav items, MobileNav has 6 items (Story 7.5: Added Achievements to mobile)
+      expect(headerNavItems).toHaveLength(5);
+      expect(navLinks).toHaveLength(6);
 
-      // Both should have same item names
+      // Both should have same core item names (plus Achievements icon in header, Achievements tab in mobile)
       const headerNames = headerNavItems.map(link => link.textContent);
       const navNames = navLinks.map(link => link.getAttribute('aria-label'));
 
-      expect(headerNames).toEqual(['Dashboard', 'Train', 'Progress', 'Profile']);
-      expect(navNames).toEqual(['Dashboard', 'Train', 'Progress', 'Profile']);
+      expect(headerNames).toEqual(['Dashboard', 'Train', 'Assessment', 'Progress', 'Profile']);
+      expect(navNames).toEqual(['Dashboard', 'Train', 'Assessment', 'Progress', 'Achievements', 'Profile']);
     });
   });
 

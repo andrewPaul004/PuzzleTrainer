@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { WifiOff } from 'lucide-react';
+import { WifiOff, Trophy } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { useOnlineStatus } from '@/hooks/use-online-status';
@@ -16,6 +16,8 @@ import { XPBar } from '@/components/gamification/xp-bar';
  * AC1: Desktop (1024px+) displays top header with logo, navigation links, XP bar placeholder, and user avatar placeholder
  * AC4: Active navigation state clearly indicated with primary color highlight (#8b5cf6)
  * AC8: Navigation items match specification: Dashboard, Train, Progress, Profile
+ *
+ * Story 7.5: Added Achievements link (AC-7.5.1)
  */
 
 const navigationItems = [
@@ -74,7 +76,7 @@ export function Header() {
         </nav>
       </div>
 
-      {/* Right side: Offline indicator, XP bar placeholder and avatar */}
+      {/* Right side: Offline indicator, Achievements link, XP bar placeholder and avatar */}
       <div className="flex items-center gap-4">
         {/* Offline indicator */}
         {!isOnline && (
@@ -87,6 +89,19 @@ export function Header() {
             <span>Offline</span>
           </div>
         )}
+
+        {/* Achievements Link (AC-7.5.1) */}
+        <Link
+          href="/achievements"
+          className={cn(
+            'flex items-center gap-2 px-3 py-1.5 rounded-lg transition-colors hover:bg-primary/10',
+            pathname === '/achievements' ? 'text-primary bg-primary/10' : 'text-muted-foreground'
+          )}
+          aria-label="Achievements"
+          data-testid="achievements-link"
+        >
+          <Trophy className="h-5 w-5" />
+        </Link>
 
         {/* XP Bar */}
         <XPBar variant="header" />

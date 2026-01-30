@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Dumbbell, TrendingUp, User, ClipboardCheck } from 'lucide-react';
+import { Home, Dumbbell, TrendingUp, User, ClipboardCheck, Trophy } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useUserStore } from '@/lib/stores/user-store';
 
@@ -13,6 +13,8 @@ import { useUserStore } from '@/lib/stores/user-store';
  * AC4: Active navigation state clearly indicated with primary color highlight (#8b5cf6)
  * AC7: Touch targets minimum 44x44px on mobile for accessibility
  * AC8: Navigation items match specification: Dashboard, Train, Progress, Profile
+ *
+ * Story 7.5: Added Achievements link (AC-7.5.1)
  */
 
 const navigationItems = [
@@ -20,6 +22,7 @@ const navigationItems = [
   { name: 'Train', href: '/train', icon: Dumbbell },
   { name: 'Assessment', href: '/assessment', icon: ClipboardCheck },
   { name: 'Progress', href: '/progress', icon: TrendingUp },
+  { name: 'Achievements', href: '/achievements', icon: Trophy },
   { name: 'Profile', href: '/profile', icon: User },
 ];
 

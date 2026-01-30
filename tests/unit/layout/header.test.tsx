@@ -3,7 +3,9 @@
  * Story: 1-3-core-layout-components
  * AC1: Desktop (1024px+) displays top header with logo, navigation links, XP bar placeholder, and user avatar placeholder
  * AC4: Active navigation state clearly indicated with primary color highlight (#8b5cf6)
- * AC8: Navigation items match specification: Dashboard, Train, Progress, Profile
+ * AC8: Navigation items match specification: Dashboard, Train, Assessment, Progress, Profile
+ *
+ * Story 7.5: Added Achievements link (Trophy icon, not in main nav text links)
  */
 
 import { describe, it, expect, vi } from 'vitest';
@@ -14,6 +16,33 @@ import { Header } from '@/components/layout/header';
 // Mock Next.js navigation
 vi.mock('next/navigation', () => ({
   usePathname: () => '/dashboard',
+}));
+
+// Mock stores (Story 7.5: Header now uses stores)
+vi.mock('@/lib/stores/user-store', () => ({
+  useUserStore: () => ({
+    currentUser: { id: 'test-user', name: 'Test User', isGuest: false },
+  }),
+}));
+
+vi.mock('@/lib/stores/gamification-store', () => ({
+  useGamificationStore: () => ({
+    totalXP: 250,
+    currentLevel: 2,
+  }),
+}));
+
+// Mock hooks
+vi.mock('@/hooks/use-online-status', () => ({
+  useOnlineStatus: () => true,
+}));
+
+// Mock sonner toast
+vi.mock('sonner', () => ({
+  toast: {
+    success: vi.fn(),
+    error: vi.fn(),
+  },
 }));
 
 describe('Header Component', () => {
@@ -28,8 +57,11 @@ describe('Header Component', () => {
       render(<Header />);
       expect(screen.getByRole('link', { name: 'Dashboard' })).toBeInTheDocument();
       expect(screen.getByRole('link', { name: 'Train' })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Assessment' })).toBeInTheDocument();
       expect(screen.getByRole('link', { name: 'Progress' })).toBeInTheDocument();
       expect(screen.getByRole('link', { name: 'Profile' })).toBeInTheDocument();
+      // Story 7.5: Achievements link (Trophy icon with aria-label)
+      expect(screen.getByRole('link', { name: 'Achievements' })).toBeInTheDocument();
     });
 
     it('[P1] should render XP bar placeholder', () => {
@@ -56,18 +88,19 @@ describe('Header Component', () => {
   });
 
   describe('AC8: Navigation items specification', () => {
-    it('[P1] should have exactly 4 navigation items in correct order', () => {
+    it('[P1] should have exactly 5 navigation text items in correct order', () => {
       render(<Header />);
       const navLinks = screen.getAllByRole('link');
       const navItems = navLinks.filter(link =>
-        ['Dashboard', 'Train', 'Progress', 'Profile'].includes(link.textContent || '')
+        ['Dashboard', 'Train', 'Assessment', 'Progress', 'Profile'].includes(link.textContent || '')
       );
 
-      expect(navItems).toHaveLength(4);
+      expect(navItems).toHaveLength(5);
       expect(navItems[0]).toHaveTextContent('Dashboard');
       expect(navItems[1]).toHaveTextContent('Train');
-      expect(navItems[2]).toHaveTextContent('Progress');
-      expect(navItems[3]).toHaveTextContent('Profile');
+      expect(navItems[2]).toHaveTextContent('Assessment');
+      expect(navItems[3]).toHaveTextContent('Progress');
+      expect(navItems[4]).toHaveTextContent('Profile');
     });
   });
 

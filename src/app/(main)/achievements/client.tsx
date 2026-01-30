@@ -31,6 +31,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { AchievementCard } from '@/components/gamification/achievement-card';
+import { AchievementDetailModal } from '@/components/gamification/achievement-detail-modal';
 import { ACHIEVEMENT_DEFINITIONS } from '@/lib/constants/achievements';
 import { getAchievementProgress } from '@/lib/gamification/achievement-progress';
 import { db } from '@/lib/db';
@@ -228,31 +229,12 @@ export default function AchievementsClient() {
         </div>
       </Tabs>
 
-      {/* Achievement detail modal placeholder (AC-7.5.9) */}
-      {/* TODO: Implement AchievementDetailModal component */}
-      {selectedAchievement && (
-        <div
-          className="fixed inset-0 bg-black/50 flex items-center justify-center z-50"
-          onClick={() => setSelectedAchievement(null)}
-          data-testid="achievement-modal-backdrop"
-        >
-          <div
-            className="bg-card p-6 rounded-lg max-w-md"
-            onClick={(e) => e.stopPropagation()}
-            data-testid="achievement-modal"
-          >
-            <h2 className="text-2xl font-bold mb-4">{selectedAchievement.name}</h2>
-            <p className="text-muted-foreground mb-4">{selectedAchievement.description}</p>
-            <button
-              onClick={() => setSelectedAchievement(null)}
-              className="bg-primary text-primary-foreground px-4 py-2 rounded"
-              data-testid="modal-close-button"
-            >
-              Close
-            </button>
-          </div>
-        </div>
-      )}
+      {/* Achievement detail modal (AC-7.5.9) */}
+      <AchievementDetailModal
+        achievement={selectedAchievement}
+        open={!!selectedAchievement}
+        onOpenChange={(open) => !open && setSelectedAchievement(null)}
+      />
     </div>
   );
 }

@@ -1,10 +1,12 @@
 /**
  * Unit tests for MobileNav component
  * Story: 1-3-core-layout-components
- * AC2: Mobile (<1024px) displays bottom tab navigation with 4 items (Dashboard, Train, Progress, Profile)
+ * AC2: Mobile (<1024px) displays bottom tab navigation with items (Dashboard, Train, Assessment, Progress, Profile)
  * AC4: Active navigation state clearly indicated with primary color highlight (#8b5cf6)
  * AC7: Touch targets minimum 44x44px on mobile for accessibility
- * AC8: Navigation items match specification: Dashboard, Train, Progress, Profile
+ * AC8: Navigation items match specification: Dashboard, Train, Assessment, Progress, Achievements, Profile
+ *
+ * Story 7.5: Added Achievements tab
  */
 
 import { describe, it, expect, vi } from 'vitest';
@@ -17,22 +19,31 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/train',
 }));
 
+// Mock stores (Story 7.5: MobileNav uses stores)
+vi.mock('@/lib/stores/user-store', () => ({
+  useUserStore: () => ({
+    currentUser: { id: 'test-user', name: 'Test User', isGuest: false },
+  }),
+}));
+
 describe('MobileNav Component', () => {
   describe('AC2: Mobile bottom navigation structure', () => {
-    it('[P1] should render all 4 navigation items', () => {
+    it('[P1] should render all 6 navigation items', () => {
       render(<MobileNav />);
       expect(screen.getByRole('link', { name: /Dashboard/i })).toBeInTheDocument();
       expect(screen.getByRole('link', { name: /Train/i })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /Assessment/i })).toBeInTheDocument();
       expect(screen.getByRole('link', { name: /Progress/i })).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /Achievements/i })).toBeInTheDocument();
       expect(screen.getByRole('link', { name: /Profile/i })).toBeInTheDocument();
     });
 
     it('[P1] should render icons for each navigation item', () => {
       render(<MobileNav />);
       const nav = screen.getByRole('navigation');
-      // Should have 4 icons (one per tab)
+      // Should have 6 icons (one per tab) - Story 7.5: Added Achievements
       const icons = nav.querySelectorAll('svg');
-      expect(icons).toHaveLength(4);
+      expect(icons).toHaveLength(6);
     });
 
     it('[P1] should be fixed at bottom of viewport', () => {
@@ -73,15 +84,17 @@ describe('MobileNav Component', () => {
   });
 
   describe('AC8: Navigation items specification', () => {
-    it('[P1] should have exactly 4 navigation items in correct order', () => {
+    it('[P1] should have exactly 6 navigation items in correct order', () => {
       render(<MobileNav />);
       const navLinks = screen.getAllByRole('link');
 
-      expect(navLinks).toHaveLength(4);
+      expect(navLinks).toHaveLength(6);
       expect(navLinks[0]).toHaveAccessibleName(/Dashboard/i);
       expect(navLinks[1]).toHaveAccessibleName(/Train/i);
-      expect(navLinks[2]).toHaveAccessibleName(/Progress/i);
-      expect(navLinks[3]).toHaveAccessibleName(/Profile/i);
+      expect(navLinks[2]).toHaveAccessibleName(/Assessment/i);
+      expect(navLinks[3]).toHaveAccessibleName(/Progress/i);
+      expect(navLinks[4]).toHaveAccessibleName(/Achievements/i);
+      expect(navLinks[5]).toHaveAccessibleName(/Profile/i);
     });
   });
 
