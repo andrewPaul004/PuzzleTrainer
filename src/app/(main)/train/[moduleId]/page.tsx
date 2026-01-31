@@ -37,7 +37,9 @@ import { ColorHunt } from '@/components/training/exercises/color-hunt';
 import { getSkillById, type Skill } from '@/lib/constants/skills';
 import { useTrainingStore, type SessionSummary } from '@/lib/stores/training-store';
 import { useSettingsStore } from '@/lib/stores/settings-store';
+import { useGamificationStore } from '@/lib/stores/gamification-store';
 import { useAudio } from '@/hooks/use-audio';
+import { useDailyChallenge } from '@/hooks/use-daily-challenge';
 import { generateFragmentMatching, generateFindThePiece } from '@/lib/exercises/pattern-recognition/generator';
 import type { FragmentMatchingExercise, FindThePieceExercise } from '@/lib/exercises/pattern-recognition/types';
 import { generateColorExercise } from '@/lib/exercises/color-discrimination/generator';
@@ -49,6 +51,8 @@ import type { RotationExercise } from '@/lib/exercises/mental-rotation/types';
 import { generateVisualSearchExercise } from '@/lib/exercises/visual-search/generator';
 import { scoreVisualSearchResponse } from '@/lib/exercises/visual-search/scorer';
 import type { VisualSearchExercise } from '@/lib/exercises/visual-search/types';
+import { checkChallengeCompletion } from '@/lib/gamification/challenge-generator';
+import { db } from '@/lib/db';
 import { toast } from 'sonner';
 
 type SessionState = 'intro' | 'countdown' | 'exercise' | 'feedback' | 'complete';
@@ -73,6 +77,11 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
   // Zustand stores
   const { activeSession, startSession, completeRound, endSession, abandonSession } = useTrainingStore();
   const { defaultDifficulty, setDefaultDifficulty } = useSettingsStore();
+  const { addXP } = useGamificationStore();
+
+  // Daily challenge hook (Story 7.6: Challenge completion detection)
+  const userId = 'guest-temp'; // TODO: Get from userStore when auth is implemented
+  const { challenge } = useDailyChallenge(userId);
 
   // Audio feedback
   const { playCorrect, playIncorrect } = useAudio();
@@ -547,6 +556,51 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
         const summary = await endSession();
         if (summary) {
           setSessionSummary(summary);
+
+          // Story 7.6: Check daily challenge completion after session ends
+          if (challenge && !challenge.completed) {
+            try {
+              // Get the completed session from Dexie for challenge check
+              const completedSession = await db.sessions
+                .where('userId')
+                .equals(userId)
+                .reverse()
+                .first();
+
+              if (completedSession) {
+                const isCompleted = await checkChallengeCompletion(
+                  challenge,
+                  {
+                    id: completedSession.id,
+                    userId: completedSession.userId,
+                    moduleId: completedSession.moduleId,
+                    score: completedSession.score,
+                    completedAt: completedSession.completedAt!,
+                  },
+                  userId
+                );
+
+                if (isCompleted) {
+                  // Update challenge in Dexie
+                  await db.dailyChallenges.update(challenge.id, {
+                    completed: true,
+                    completedAt: new Date(),
+                    progress: challenge.target.count || challenge.target.scorePercent || 1,
+                  });
+
+                  // Award bonus XP
+                  addXP(challenge.bonusXP);
+
+                  // Show toast notification
+                  toast.success(`Daily Challenge Complete! +${challenge.bonusXP} Bonus XP`, {
+                    duration: 5000,
+                  });
+                }
+              }
+            } catch (error) {
+              console.error('Failed to check challenge completion:', error);
+            }
+          }
         }
         setSessionState('complete');
       } else {
@@ -554,7 +608,7 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
         setSessionState('exercise');
       }
     }, 500);
-  }, [activeSession, endSession]);
+  }, [activeSession, endSession, challenge, userId, addXP]);
 
   // Render function
   // BLOCKER #1 FIX: Resume dialog moved to app-level IncompleteSessionProvider
