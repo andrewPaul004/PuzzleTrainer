@@ -16,6 +16,15 @@ export interface SessionCompleteProps {
     timedOut: number;
   };
   personalBest: boolean;
+  /** Current streak in days (for streak bonus display) */
+  currentStreak?: number;
+  /** XP breakdown (optional, for detailed display) */
+  xpBreakdown?: {
+    baseXP: number;
+    performanceBonus: number;
+    streakBonus: number;
+    totalXP: number;
+  };
   onTrainAgain: () => void;
   onBackToModules: () => void;
 }
@@ -99,6 +108,8 @@ export function SessionComplete({
   durationMs,
   accuracy,
   personalBest,
+  currentStreak = 0,
+  xpBreakdown,
   onTrainAgain,
   onBackToModules,
 }: SessionCompleteProps) {
@@ -127,10 +138,31 @@ export function SessionComplete({
           )}
         </div>
 
-        <div className="text-center">
-          <div className="text-2xl font-semibold text-foreground">
-            +{xpEarned} XP Earned
-          </div>
+        <div className="text-center space-y-3">
+          {xpBreakdown ? (
+            <div className="space-y-1">
+              <div className="text-sm text-muted-foreground">Base XP: +{xpBreakdown.baseXP}</div>
+              <div className="text-sm text-muted-foreground">
+                Performance Bonus: +{xpBreakdown.performanceBonus}
+              </div>
+              {xpBreakdown.streakBonus > 0 && (
+                <div
+                  className="text-sm text-warning font-semibold"
+                  title={`You earn +10% XP for 7+ day streaks, +25% for 30+ day streaks`}
+                >
+                  Streak Bonus: +{xpBreakdown.streakBonus} XP (🔥 {currentStreak}-day streak)
+                </div>
+              )}
+              <div className="border-t border-border my-2"></div>
+              <div className="text-2xl font-bold text-foreground">
+                Total: +{xpBreakdown.totalXP} XP
+              </div>
+            </div>
+          ) : (
+            <div className="text-2xl font-semibold text-foreground">
+              +{xpEarned} XP Earned
+            </div>
+          )}
         </div>
 
         <div className="grid grid-cols-2 gap-4 p-4 bg-card rounded-lg border border-border">

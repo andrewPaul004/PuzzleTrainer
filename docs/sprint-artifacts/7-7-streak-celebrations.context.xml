@@ -1,0 +1,254 @@
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>7</epicId>
+    <storyId>7</storyId>
+    <title>Streak Celebrations</title>
+    <status>ready-for-dev</status>
+    <generatedAt>2026-02-02</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/7-7-streak-celebrations.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user</asA>
+    <iWant>visual celebration when I maintain my streak</iWant>
+    <soThat>I feel rewarded for consistency</soThat>
+    <tasks>
+- Task 1: Implement streak counter animation (AC: #1)
+- Task 2: Implement milestone flame icon variants (AC: #2)
+- Task 3: Implement milestone celebration trigger (AC: #3)
+- Task 4: Implement streak bonus XP display (AC: #4)
+- Task 5: Implement milestone celebration deduplication (AC: #5)
+- Task 6: Implement graceful streak break messaging (AC: #6)
+- Task 7: Integrate milestone checks into existing streak flow (AC: #3, #5)
+- Task 8: Unit tests for streak celebration logic (AC: all)
+- Task 9: Integration tests for streak celebrations (AC: #3, #5)
+- Task 10: Component tests for StreakDisplay enhancements (AC: #1, #2)
+- Task 11: E2E tests for streak celebrations (AC: all)
+- Task 12: Update session complete flow with streak milestone checks (AC: #3, #4)
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+AC-7.7.1: Streak counter animates when streak increases
+- Streak number animates with Framer Motion spring animation
+- Flame icon pulses briefly to draw attention
+- Animation respects prefers-reduced-motion (uses fade instead of spring)
+
+AC-7.7.2: Flame icon intensity increases at milestones
+- Milestones: 7, 14, 30, 60, 100 days
+- Visual intensity levels:
+  - 7 days: Single flame 🔥 with yellow glow
+  - 14 days: Single flame 🔥 with orange glow (larger)
+  - 30 days: Double flame 🔥🔥 with orange-red glow
+  - 60 days: Triple flame 🔥🔥🔥 with red glow
+  - 100 days: Epic flame animation with rainbow gradient glow
+- Glow effect uses CSS box-shadow with theme colors
+
+AC-7.7.3: Special celebration triggers at milestones
+- Toast notification: "🔥 {days}-Day Streak! You're on fire!"
+- Confetti animation with intensity scaled to milestone
+- Success sound effect (if sound enabled)
+- Celebration suppressed if prefers-reduced-motion enabled (toast only)
+
+AC-7.7.4: Streak bonus XP shown separately
+- Separate line item: "Streak Bonus: +{bonusXP} XP (🔥 {days}-day streak)"
+- Bonus XP uses accent color (orange/yellow)
+- Tooltip explains streak bonus formula
+
+AC-7.7.5: Milestone celebrations are not repeated
+- No celebration for maintaining same milestone level
+- Celebration triggers again after breaking and rebuilding streak
+- Milestone celebration state stored in gamificationStore
+
+AC-7.7.6: Streak break handled gracefully
+- Empathetic message: "Your {longestStreak}-day streak ended. Ready to start fresh?"
+- Dashboard shows "Current Streak: 0 days" with encouragement
+- Display "Best Streak: {longestStreak} days"
+- Flame icon returns to level 0 (gray/dimmed)
+- No negative feedback or punishment messaging
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-7.md</path>
+        <title>Epic Technical Specification: Gamification System</title>
+        <section>Workflow 4: Streak Milestone Celebration</section>
+        <snippet>User completes session → streak increments → Check if milestone (7, 14, 30, 60, 100 days) → celebrateStreakMilestone() with toast, confetti, flame icon intensity update, optional achievement unlock</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-7.md</path>
+        <title>Epic Technical Specification: Gamification System</title>
+        <section>AC-E7.14: Streak Milestone Celebrations Enhanced</section>
+        <snippet>7-day streak triggers toast "🔥 7-Day Streak! You're on fire!", confetti with intensity scaling, StreakDisplay flame icon updates (🔥 → 🔥🔥), milestones at 7, 14, 30, 60, 100 days</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-7.md</path>
+        <title>Epic Technical Specification: Gamification System</title>
+        <section>AC-E7.15: Streak Milestone Scaling</section>
+        <snippet>Celebration intensity scales: 7 days (single flame, 50 particles), 30 days (double flame, 100 particles), 100 days (triple flame, 200 particles, rainbow colors, 4s duration)</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/7-6-daily-challenges.md</path>
+        <title>Story 7.6: Daily Challenges</title>
+        <section>Session Completion Integration (lines 560-603)</section>
+        <snippet>Pattern for session completion integration: After endSession(), check condition, update Dexie, award XP, show toast, reactive UI update via useLiveQuery. Location: src/app/(main)/train/[moduleId]/page.tsx handleFeedbackComplete callback</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/6-5-streak-tracking-system.md</path>
+        <title>Story 6.5: Streak Tracking System</title>
+        <section>Existing Streak System</section>
+        <snippet>Timezone-aware streak calculation with consecutive day logic, gamificationStore with currentStreak/longestStreak/lastTrainingDate, StreakDisplay component with milestone visual intensity (0-6 days muted, 7-29 primary, 30-99 double flame, 100+ triple flame animated)</snippet>
+      </doc>
+    </docs>
+    <code>
+      <file>
+        <path>src/lib/utils/streak-calculator.ts</path>
+        <kind>utility</kind>
+        <symbol>calculateStreak, updateStreakOnSessionComplete, recalculateStreakOnLoad</symbol>
+        <lines>1-402</lines>
+        <reason>Existing streak calculation logic with timezone-aware handling. Story 7.7 enhances updateStreakOnSessionComplete to track previousStreak for milestone detection</reason>
+      </file>
+      <file>
+        <path>src/components/gamification/streak-display.tsx</path>
+        <kind>component</kind>
+        <symbol>StreakDisplay</symbol>
+        <lines>1-250</lines>
+        <reason>Existing streak display component with milestone-based flame variants (lines 98-138). Story 7.7 adds Framer Motion animations for counter and pulse effects, plus glow box-shadow styling</reason>
+      </file>
+      <file>
+        <path>src/lib/gamification/celebration-orchestrator.ts</path>
+        <kind>service</kind>
+        <symbol>celebrateLevelUp, celebrateAchievement, celebrateStreakMilestone</symbol>
+        <lines>1-133</lines>
+        <reason>Celebration orchestrator with placeholder celebrateStreakMilestone (lines 114-132). Story 7.7 implements full celebration with confetti intensity scaling, prefers-reduced-motion detection, sound effects</reason>
+      </file>
+      <file>
+        <path>src/lib/stores/gamification-store.ts</path>
+        <kind>store</kind>
+        <symbol>useGamificationStore</symbol>
+        <lines>1-150</lines>
+        <reason>Gamification store managing currentStreak, longestStreak, lastTrainingDate. Story 7.7 adds celebratedMilestones Set and previousStreak tracking for deduplication (AC-7.7.5)</reason>
+      </file>
+      <file>
+        <path>src/lib/utils/xp-calculator.ts</path>
+        <kind>utility</kind>
+        <symbol>calculateXP</symbol>
+        <lines>1-103</lines>
+        <reason>XP calculation with streakBonus breakdown (lines 40-44, 80-90). Story 7.7 uses this for displaying streak bonus separately on session complete screen (AC-7.7.4)</reason>
+      </file>
+      <file>
+        <path>src/components/training/session-complete.tsx</path>
+        <kind>component</kind>
+        <symbol>SessionComplete</symbol>
+        <reason>Session complete screen. Story 7.7 updates to display streak bonus XP as separate line item with accent color and tooltip (AC-7.7.4)</reason>
+      </file>
+      <file>
+        <path>src/app/(main)/train/[moduleId]/page.tsx</path>
+        <kind>page</kind>
+        <symbol>TrainingPage</symbol>
+        <reason>Training page with session completion integration point. Story 7.7 adds streak milestone check after gamificationStore.updateStreak() completes (similar to Story 7.6 pattern lines 560-603)</reason>
+      </file>
+    </code>
+    <dependencies>
+      <framework>Next.js 16.0.10 (App Router, React Server Components)</framework>
+      <framework>React 19.2.3</framework>
+      <framework>TypeScript 5.9.3 (strict mode)</framework>
+      <animation>framer-motion 12.23.26 (GPU-accelerated animations, useReducedMotion hook)</animation>
+      <state>zustand 5.0.9 (with persist middleware)</state>
+      <db>dexie 4.2.1, dexie-react-hooks 4.2.0 (offline-first IndexedDB)</db>
+      <ui>@radix-ui/react-tooltip 1.2.8, sonner 2.0.7 (toast notifications)</ui>
+      <date>date-fns 4.1.0, date-fns-tz 3.2.0 (timezone-aware date handling)</date>
+      <styling>tailwindcss 4.1.18, tailwind-merge 3.4.0</styling>
+      <testing>vitest 4.0.15 (unit), @playwright/test 1.57.0 (E2E)</testing>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>Offline-first pattern: All streak logic must function without network, Dexie-first then sync to Supabase</constraint>
+    <constraint>Performance: Milestone checks must complete &lt;5ms, animations must maintain 60 FPS (use transform and opacity only)</constraint>
+    <constraint>Accessibility: Respect prefers-reduced-motion (suppress confetti, use fade instead of spring), toast notifications remain for screen readers</constraint>
+    <constraint>Idempotency: Milestone celebrations must not repeat for same level (use celebratedMilestones Set), clear on streak break</constraint>
+    <constraint>Timezone-aware: Use date-fns-tz for all date comparisons to handle DST and midnight boundaries correctly</constraint>
+    <constraint>Component patterns: Default to React Server Components, add 'use client' only when needed (state, effects, browser APIs like matchMedia)</constraint>
+    <constraint>TypeScript strict mode: Zero type errors allowed, all functions must have explicit return types</constraint>
+    <constraint>Testing: ATDD workflow - write tests first (RED), implement to pass (GREEN), refactor while keeping green. Priority tags @P0 (critical), @P1 (high), @P2 (medium)</constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>getStreakMilestoneLevel(streakDays: number): 0 | 1 | 2 | 3 | 4 | 5</name>
+      <kind>utility function</kind>
+      <signature>export function getStreakMilestoneLevel(streakDays: number): 0 | 1 | 2 | 3 | 4 | 5</signature>
+      <path>src/lib/utils/streak-milestone.ts (new file)</path>
+    </interface>
+    <interface>
+      <name>checkStreakMilestone(currentStreak: number, previousStreak: number): 7 | 14 | 30 | 60 | 100 | null</name>
+      <kind>utility function</kind>
+      <signature>export function checkStreakMilestone(currentStreak: number, previousStreak: number): 7 | 14 | 30 | 60 | 100 | null</signature>
+      <path>src/lib/gamification/celebration-orchestrator.ts (enhanced)</path>
+    </interface>
+    <interface>
+      <name>celebrateStreakMilestone(streakDays: number): void</name>
+      <kind>service function</kind>
+      <signature>export function celebrateStreakMilestone(streakDays: number): void</signature>
+      <path>src/lib/gamification/celebration-orchestrator.ts (enhanced)</path>
+      <description>Triggers toast, confetti with intensity scaling, sound effect. Checks prefers-reduced-motion to suppress animations</description>
+    </interface>
+    <interface>
+      <name>showStreakBreakMessage(longestStreak: number): void</name>
+      <kind>service function</kind>
+      <signature>export function showStreakBreakMessage(longestStreak: number): void</signature>
+      <path>src/lib/gamification/celebration-orchestrator.ts (new function)</path>
+      <description>Shows empathetic toast message when streak breaks. Neutral tone, 7s duration</description>
+    </interface>
+    <interface>
+      <name>gamificationStore.celebratedMilestones: Set&lt;number&gt;</name>
+      <kind>store field</kind>
+      <signature>celebratedMilestones: Set&lt;number&gt;</signature>
+      <path>src/lib/stores/gamification-store.ts (enhanced)</path>
+      <description>Persisted Set of milestone days (7, 14, 30, 60, 100) already celebrated. Clear on streak break</description>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      <standard>Testing frameworks: Vitest for unit/component tests, Playwright for E2E tests</standard>
+      <standard>Test structure: Arrange-Act-Assert (AAA) pattern</standard>
+      <standard>Test factories: Use createSession, createUser from tests/support/factories for consistent test data</standard>
+      <standard>Dexie testing: Use fake-indexeddb for in-memory database, reset between tests</standard>
+      <standard>Animation testing: Mock Framer Motion or check for animate props, test prefers-reduced-motion detection</standard>
+      <standard>Priority tags: @P0 (critical, production build), @P1 (high, core functionality), @P2 (medium, secondary features)</standard>
+    </standards>
+    <locations>
+      <location>tests/unit/gamification/streak-milestone.test.ts (new)</location>
+      <location>tests/integration/streak-celebrations.test.ts (new)</location>
+      <location>tests/component/streak-display.test.tsx (update existing)</location>
+      <location>tests/e2e/7-7-streak-celebrations.spec.ts (new)</location>
+    </locations>
+    <ideas>
+      <idea ac="AC-7.7.1">Unit test: Streak counter animation triggers on increment (check Framer Motion props)</idea>
+      <idea ac="AC-7.7.1">Unit test: Flame icon pulse animation (scale keyframes [1, 1.3, 1], 500ms duration)</idea>
+      <idea ac="AC-7.7.1">Unit test: prefers-reduced-motion detection disables spring, uses fade only</idea>
+      <idea ac="AC-7.7.2">Unit test: getStreakMilestoneLevel() returns correct levels (0→0, 7→1, 30→3, 100→5)</idea>
+      <idea ac="AC-7.7.2">Component test: Flame icon variants render with correct CSS box-shadow glow (yellow, orange, red, rainbow)</idea>
+      <idea ac="AC-7.7.2">Component test: Milestone level changes reactively when streak updates (6→7 triggers level 1 styling)</idea>
+      <idea ac="AC-7.7.3">Unit test: checkStreakMilestone() detects milestones (currentStreak=7, previousStreak=6 → milestone 7)</idea>
+      <idea ac="AC-7.7.3">Integration test: Complete session at 7-day streak → celebrateStreakMilestone called with confetti + toast</idea>
+      <idea ac="AC-7.7.3">Integration test: Confetti intensity scales correctly (7 days: 50 particles, 100 days: 200 particles, rainbow colors)</idea>
+      <idea ac="AC-7.7.4">Component test: Session complete screen displays streak bonus XP separately with accent color</idea>
+      <idea ac="AC-7.7.4">Component test: Streak bonus tooltip explains formula (+10% for 7+ days, +25% for 30+ days)</idea>
+      <idea ac="AC-7.7.5">Unit test: Milestone deduplication logic (first time → celebrate, second time → no repeat)</idea>
+      <idea ac="AC-7.7.5">Integration test: Break streak and rebuild → celebration triggers again (celebratedMilestones cleared)</idea>
+      <idea ac="AC-7.7.5">Unit test: celebratedMilestones Set persisted in gamificationStore via persist middleware</idea>
+      <idea ac="AC-7.7.6">Unit test: Streak break detection (daysSinceLastTraining > 1 → currentStreak = 0)</idea>
+      <idea ac="AC-7.7.6">Integration test: longestStreak updates correctly and persists (reach 10 → break → longestStreak remains 10)</idea>
+      <idea ac="AC-7.7.6">E2E test: Simulate streak break (set lastTrainingDate 3 days ago) → toast "Your X-day streak ended. Ready to start fresh?"</idea>
+      <idea ac="AC-7.7.6">Component test: Dashboard flame icon grayed out when currentStreak === 0 (opacity 0.3, filter grayscale)</idea>
+      <idea ac="ALL">E2E test [@P1]: Complete session at 7-day streak milestone → toast + confetti + flame icon yellow glow visible</idea>
+      <idea ac="ALL">E2E test [@P1]: Streak bonus XP displayed separately on session complete screen with accent color</idea>
+      <idea ac="ALL">E2E test [@P2]: Milestone not repeated (complete session at 7-day streak twice → celebration only first time)</idea>
+    </ideas>
+  </tests>
+</story-context>

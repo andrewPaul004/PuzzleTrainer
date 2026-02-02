@@ -811,6 +811,8 @@ export default function TrainingModulePage({ params }: { params: Promise<{ modul
           durationMs={sessionSummary.durationMs}
           accuracy={sessionSummary.accuracy}
           personalBest={sessionSummary.personalBest}
+          currentStreak={sessionSummary.currentStreak}
+          xpBreakdown={sessionSummary.xpBreakdown}
           onTrainAgain={() => {
             setSessionState('intro');
             setSelectedDifficulty(defaultDifficulty);

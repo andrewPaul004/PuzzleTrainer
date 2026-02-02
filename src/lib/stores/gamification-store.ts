@@ -3,6 +3,7 @@
  * Story 1.5: Zustand Stores Setup
  * Story 6.5: Enhanced with timezone-aware streak tracking
  * Story 7.1: Enhanced with XP calculation and level-up celebration
+ * Story 7.7: Enhanced with streak milestone celebrations and deduplication
  * Manages XP, levels, streaks with Dexie sync
  */
 
@@ -31,10 +32,14 @@ interface GamificationState {
   lastCelebratedLevel: number;
   /** Current consecutive training days streak */
   currentStreak: number;
+  /** Previous streak value (before most recent update, for milestone detection) */
+  previousStreak: number;
   /** Longest streak ever achieved */
   longestStreak: number;
   /** Last training date (null if never trained) */
   lastTrainingDate: Date | null;
+  /** Set of milestone days already celebrated (7, 14, 30, 60, 100) - Story 7.7 */
+  celebratedMilestones: Set<number>;
 
   // Actions
   /** Add XP and recalculate level (Story 7.1: with level-up detection) */
@@ -43,8 +48,12 @@ interface GamificationState {
   getCurrentLevel: () => number;
   /** Get XP remaining to next level */
   getXPToNextLevel: () => number;
-  /** Update streak with new streak state from calculator */
+  /** Update streak with new streak state from calculator (Story 7.7: with milestone detection) */
   updateStreak: (newStreakState: StreakState) => void;
+  /** Add a celebrated milestone to the set (Story 7.7) */
+  addCelebratedMilestone: (milestone: number) => void;
+  /** Clear all celebrated milestones (called on streak break) */
+  clearCelebratedMilestones: () => void;
   /** Reset streak to 0 (for testing/debugging) */
   resetStreak: () => void;
   /** Get current streak state */
@@ -101,8 +110,10 @@ export const useGamificationStore = create<GamificationState>()(
       },
       lastCelebratedLevel: 0,
       currentStreak: 0,
+      previousStreak: 0, // Story 7.7: Track previous streak for milestone detection
       longestStreak: 0,
       lastTrainingDate: null,
+      celebratedMilestones: new Set<number>(), // Story 7.7: Milestone deduplication
 
       // Actions
       addXP: (amount: number) => {
@@ -168,16 +179,68 @@ export const useGamificationStore = create<GamificationState>()(
       },
 
       updateStreak: (newStreakState: StreakState) => {
+        const state = get();
+        const previousStreak = state.currentStreak;
+
+        // Detect streak break (currentStreak was reset to 0 or decreased)
+        const streakBroken = newStreakState.currentStreak === 0 && previousStreak > 0;
+
+        if (streakBroken) {
+          // Clear celebrated milestones on streak break (Story 7.7)
+          state.celebratedMilestones.clear();
+
+          if (process.env.NODE_ENV === 'development') {
+            console.log('[Gamification Store] Streak broken, cleared celebrated milestones');
+          }
+        }
+
         // Update store with new streak state from streak-calculator
         set({
+          previousStreak: previousStreak, // Store previous value for milestone detection
           currentStreak: newStreakState.currentStreak,
           longestStreak: newStreakState.longestStreak,
           lastTrainingDate: newStreakState.lastTrainingDate,
         });
 
+        // Check for milestone celebration (Story 7.7)
+        // Import dynamically to avoid circular deps
+        import('@/lib/gamification/celebration-orchestrator').then(({ checkStreakMilestone, celebrateStreakMilestone }) => {
+          const milestone = checkStreakMilestone(newStreakState.currentStreak, previousStreak);
+
+          if (milestone && !state.celebratedMilestones.has(milestone)) {
+            // Celebrate milestone
+            celebrateStreakMilestone(milestone);
+
+            // Mark milestone as celebrated
+            get().addCelebratedMilestone(milestone);
+
+            if (process.env.NODE_ENV === 'development') {
+              console.log(`[Gamification Store] Celebrated ${milestone}-day streak milestone`);
+            }
+          }
+        });
+
         // Log update in dev mode
         if (process.env.NODE_ENV === 'development') {
           console.log('[Gamification Store] Streak updated:', newStreakState);
+        }
+      },
+
+      addCelebratedMilestone: (milestone: number) => {
+        const state = get();
+        state.celebratedMilestones.add(milestone);
+
+        if (process.env.NODE_ENV === 'development') {
+          console.log(`[Gamification Store] Added celebrated milestone: ${milestone}`);
+        }
+      },
+
+      clearCelebratedMilestones: () => {
+        const state = get();
+        state.celebratedMilestones.clear();
+
+        if (process.env.NODE_ENV === 'development') {
+          console.log('[Gamification Store] Cleared all celebrated milestones');
         }
       },
 
@@ -278,19 +341,31 @@ export const useGamificationStore = create<GamificationState>()(
     }),
     {
       name: 'gamification-storage',
-      // Serialize Date objects correctly
+      // Serialize Date objects and Sets correctly
       partialize: (state) => ({
         xp: state.xp,
         level: state.level,
         lastCelebratedLevel: state.lastCelebratedLevel,
         currentStreak: state.currentStreak,
+        previousStreak: state.previousStreak, // Story 7.7
         longestStreak: state.longestStreak,
         lastTrainingDate: state.lastTrainingDate ? state.lastTrainingDate.toISOString() : null,
+        celebratedMilestones: Array.from(state.celebratedMilestones), // Convert Set to Array for serialization
       }),
-      // Deserialize Date objects from ISO strings
+      // Deserialize Date objects from ISO strings and Arrays to Sets
       onRehydrateStorage: () => (state) => {
-        if (state && state.lastTrainingDate && typeof state.lastTrainingDate === 'string') {
-          state.lastTrainingDate = new Date(state.lastTrainingDate);
+        if (state) {
+          // Deserialize Date
+          if (state.lastTrainingDate && typeof state.lastTrainingDate === 'string') {
+            state.lastTrainingDate = new Date(state.lastTrainingDate);
+          }
+
+          // Deserialize Set from Array (Story 7.7)
+          if (Array.isArray((state as any).celebratedMilestones)) {
+            state.celebratedMilestones = new Set((state as any).celebratedMilestones);
+          } else {
+            state.celebratedMilestones = new Set();
+          }
         }
       },
     }

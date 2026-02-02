@@ -67,6 +67,15 @@ export interface SessionSummary {
   };
   /** Is this a personal best score? */
   personalBest: boolean;
+  /** Current streak in days (Story 7.7) */
+  currentStreak: number;
+  /** XP breakdown (Story 7.7) */
+  xpBreakdown: {
+    baseXP: number;
+    performanceBonus: number;
+    streakBonus: number;
+    totalXP: number;
+  };
 }
 
 /**
@@ -603,6 +612,10 @@ export const useTrainingStore = create<TrainingState>()((set, get) => ({
     // Clear active session and sessionId
     set({ activeSession: null, sessionId: null });
 
+    // Get current streak after update (Story 7.7)
+    const finalGameStore = useGamificationStore.getState();
+    const finalStreak = finalGameStore.currentStreak;
+
     // Return session summary
     return {
       score: finalScore,
@@ -610,6 +623,8 @@ export const useTrainingStore = create<TrainingState>()((set, get) => ({
       durationMs,
       accuracy,
       personalBest,
+      currentStreak: finalStreak,
+      xpBreakdown: xpResult,
     };
   },
 
