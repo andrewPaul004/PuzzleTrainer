@@ -7,8 +7,9 @@
 'use client';
 
 import { useState } from 'react';
-import { X } from 'lucide-react';
+import { X, Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import {
   Dialog,
   DialogContent,
@@ -18,6 +19,8 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { SessionTimer } from './session-timer';
+import { useSettingsStore } from '@/lib/stores/settings-store';
+import { COLOR_BLINDNESS_CONFIGS } from '@/lib/accessibility/color-blindness';
 
 export interface ExerciseContainerProps {
   /** Training module ID */
@@ -56,6 +59,10 @@ export function ExerciseContainer({
 }: ExerciseContainerProps) {
   const [showExitDialog, setShowExitDialog] = useState(false);
 
+  // Story 8.4: Get color blindness mode for indicator (AC-8.4.6)
+  const colorBlindMode = useSettingsStore((state) => state.colorBlindMode);
+  const showModeIndicator = colorBlindMode !== 'none' && moduleId.includes('color-discrimination');
+
   const handleExitConfirm = () => {
     setShowExitDialog(false);
     onExit();
@@ -80,12 +87,30 @@ export function ExerciseContainer({
         </Button>
 
         {/* Round counter (top-center) */}
-        <div
-          className="text-xl font-semibold"
-          data-testid="round-counter"
-          aria-live="polite"
-        >
-          Round {currentRound} of {totalRounds}
+        <div className="flex flex-col items-center gap-2">
+          <div
+            className="text-xl font-semibold"
+            data-testid="round-counter"
+            aria-live="polite"
+          >
+            Round {currentRound} of {totalRounds}
+          </div>
+
+          {/* Color Blindness Mode Indicator - Story 8.4: AC-8.4.6 */}
+          {showModeIndicator && (
+            <Badge
+              variant="secondary"
+              className="text-xs flex items-center gap-1"
+              data-testid="exercise-color-blind-mode-indicator"
+            >
+              <Eye className="w-3 h-3" aria-hidden="true" />
+              <span>
+                {COLOR_BLINDNESS_CONFIGS[colorBlindMode].mode.charAt(0).toUpperCase() +
+                  COLOR_BLINDNESS_CONFIGS[colorBlindMode].mode.slice(1)}{' '}
+                Mode
+              </span>
+            </Badge>
+          )}
         </div>
 
         {/* Timer (top-right) */}

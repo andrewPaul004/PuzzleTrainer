@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>8</epicId>
+    <storyId>4</storyId>
+    <title>Color Blindness Accessibility</title>
+    <status>drafted</status>
+    <generatedAt>2026-02-20</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/8-4-color-blindness-accessibility.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user with color vision deficiency</asA>
+    <iWant>to enable color blindness accessibility modes (Deuteranopia, Protanopia, Tritanopia)</iWant>
+    <soThat>I can effectively use the color discrimination training module and distinguish UI feedback colors</soThat>
+    <tasks>14 tasks (74 subtasks total):
+    - Task 1: Extend settingsStore with colorBlindMode field
+    - Task 2: Create color blindness utilities
+    - Task 3: Create color blind selector component
+    - Task 4: Add Accessibility tab to Settings page
+    - Task 5: Modify color-discrimination generator to respect mode
+    - Task 6: Add pattern/icon indicators to feedback components
+    - Task 7: Add mode indicator to training exercises
+    - Task 8: Unit tests for color-blindness utilities
+    - Task 9: Unit tests for settingsStore colorBlindMode field
+    - Task 10: Component tests for ColorBlindSelector
+    - Task 11: Integration tests for color-discrimination generator
+    - Task 12: E2E tests for color blindness settings flow
+    - Task 13: Visual inspection for accessibility
+    - Task 14: Manual testing checklist
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <ac id="8.4.1" priority="P0">Color blindness selector (None/Deuteranopia/Protanopia/Tritanopia) visible in Settings page (Accessibility tab). Shows descriptions, keyboard accessible, current selection highlighted.</ac>
+    <ac id="8.4.2" priority="P0">Setting persists to settingsStore. Setting saves immediately to settingsStore.colorBlindMode. Zustand persist middleware saves to localStorage. Reloading page restores choice.</ac>
+    <ac id="8.4.3" priority="P0">Color discrimination exercises adjust color palettes when mode active. Exercise generator checks settingsStore.colorBlindMode. Colors generated with larger perceptual distance. Validated through color-blind library simulation. Exercise remains playable and distinguishable.</ac>
+    <ac id="8.4.4" priority="P0">Minimum delta-E increased to 5.0 for accessibility modes. When colorBlindMode is deuteranopia/protanopia/tritanopia, minimum delta-E threshold is 5.0 (normal 2.5). Colors validated to remain distinguishable after simulation. Difficulty scaling still works.</ac>
+    <ac id="8.4.5" priority="P1">UI semantic colors add pattern/icon indicators beyond color alone. Success states include checkmark icon + green color. Error states include X icon + red color. Patterns/shapes supplement color coding.</ac>
+    <ac id="8.4.6" priority="P1">Clear visual feedback that accessibility mode is active. Badge/indicator shows active mode in Settings page. Small indicator/badge in color discrimination exercise showing mode name (e.g., "Deuteranopia Mode").</ac>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <artifact>
+        <path>docs/architecture.md</path>
+        <title>System Architecture</title>
+        <section>Styling, State Management, Color blindness libraries (culori, color-blind)</section>
+        <snippet>Dependencies: culori (v4.0.2) for delta-E calculations, color-blind (v0.1.3) for simulation. Pattern: Color generation in LAB space with controlled perceptual distance.</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/ux-design-specification.md</path>
+        <title>UX Design Specification</title>
+        <section>Accessibility strategy, WCAG compliance, color independence</section>
+        <snippet>Accessibility Target: WCAG 2.1 Level AA compliance. Color Independence: Don't rely on color alone (use icons + color for correct/incorrect). Touch Targets: Minimum 44x44px for all interactive elements.</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/sprint-artifacts/tech-spec-epic-8.md</path>
+        <title>Epic 8 Tech Spec</title>
+        <section>Settings &amp; Polish epic context, FR53 requirements, integration points</section>
+        <snippet>Story 8.4 implements FR53 (Users can enable accessibility features: color blindness modes). Integration points: settingsStore (Story 1.5), color discrimination exercises (Epic 4, Stories 4.1-4.3). Delta-E minimum: 2.5 normal, 5.0 accessibility modes.</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/sprint-artifacts/8-3-theme-settings.md</path>
+        <title>Story 8.3: Theme Settings</title>
+        <section>Settings store extension pattern, Settings page tab structure, component architecture</section>
+        <snippet>Pattern verified: Add field to SettingsState → Set default value → Add setter action → Zustand persist middleware handles localStorage. Settings Page: Tabs component with TabsTrigger. Component pattern: Import shadcn/ui component, read from settingsStore, call setter on change, include icons/descriptions.</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/sprint-artifacts/4-1-color-discrimination-gradient-sorting.md</path>
+        <title>Story 4.1: Color Discrimination - Gradient Sorting</title>
+        <section>Color generation with delta-E, culori integration</section>
+        <snippet>Uses culori for CIEDE2000 delta-E calculations. Generates 5-8 colors with delta-E 2.5-20 depending on difficulty. Integration point for Story 8.4: Modify generator to check settingsStore.colorBlindMode and increase minimum delta-E to 5.0.</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/sprint-artifacts/4-2-color-discrimination-odd-color-out.md</path>
+        <title>Story 4.2: Color Discrimination - Odd Color Out</title>
+        <section>Delta-E variance for odd color detection</section>
+        <snippet>Generates base color + variant with controlled delta-E &lt;3 for hard difficulty. Integration point for Story 8.4: Modify generator to validate colors with color-blind library simulation.</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/sprint-artifacts/4-3-color-discrimination-hue-matching.md</path>
+        <title>Story 4.3: Color Discrimination - Hue Matching</title>
+        <section>Hue variance generation for color matching</section>
+        <snippet>Generates target color and distractors with hue variance. Integration point for Story 8.4: Modify generator to check mode and adjust delta-E threshold.</snippet>
+      </artifact>
+      <artifact>
+        <path>docs/sprint-artifacts/3-3-exercise-feedback-system.md</path>
+        <title>Story 3.3: Exercise Feedback System</title>
+        <section>Feedback flash component implementation</section>
+        <snippet>Provides success/error feedback with color flash. Integration point for Story 8.4: Add checkmark/X icons to supplement color feedback for accessibility.</snippet>
+      </artifact>
+    </docs>
+
+    <code>
+      <artifact>
+        <path>src/lib/stores/settings-store.ts</path>
+        <kind>store</kind>
+        <symbol>useSettingsStore</symbol>
+        <lines>1-78</lines>
+        <reason>Already extended with colorBlindMode field (line 25: 'none' | 'deuteranopia' | 'protanopia' | 'tritanopia', line 35: setColorBlindMode action, line 64: default 'none'). This is the primary store for AC 8.4.2 persistence.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/exercises/color-discrimination/generator.ts</path>
+        <kind>service</kind>
+        <symbol>generateColorExercise</symbol>
+        <lines>23-62</lines>
+        <reason>Main entry point for color exercise generation. Already accepts colorBlindMode parameter (line 26). Calls generateColorsWithDeltaE and validateColorBlindAccessibility. Integration point for AC 8.4.3 and 8.4.4.</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/(main)/settings/page.tsx</path>
+        <kind>page</kind>
+        <symbol>SettingsPage (default export)</symbol>
+        <lines>287-583</lines>
+        <reason>Settings page with Tabs (Profile, Preferences, Accessibility). Accessibility tab exists (line 575-582) with "Coming soon" placeholder. Integration point for AC 8.4.1: Replace placeholder with ColorBlindSelector component.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/settings/theme-switcher.tsx</path>
+        <kind>component</kind>
+        <symbol>ThemeSwitcher</symbol>
+        <reason>Reference implementation for settings selector component pattern. Model for creating ColorBlindSelector in Story 8.4.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/training/feedback-flash.tsx</path>
+        <kind>component</kind>
+        <symbol>FeedbackFlash</symbol>
+        <reason>Feedback component showing success/error states. Integration point for AC 8.4.5: Add checkmark/X icon indicators to supplement color alone.</reason>
+      </artifact>
+    </code>
+
+    <dependencies>
+      <ecosystem name="node">
+        <package name="zustand" version="5.x">Persist middleware for localStorage integration</package>
+        <package name="culori" version="4.0.2">Delta-E calculations in LAB color space</package>
+        <package name="color-blind" version="0.1.3">Color blindness simulation for validation</package>
+        <package name="next" version="15.x">React Server Components, App Router</package>
+        <package name="react" version="19.x">UI library</package>
+        <package name="shadcn/ui" version="latest">UI components (Select, Tabs, Card)</package>
+        <package name="lucide-react" version="0.561.0">Icons (Eye, EyeOff, Check, X)</package>
+        <package name="framer-motion" version="11.x">Animation for mode indicator badge (if needed)</package>
+      </ecosystem>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint type="pattern">Settings Store Extension: All new settings fields follow the same pattern established in Stories 1.5, 8.1, 8.2, 8.3. Add to SettingsState interface, set default value, add setter action, rely on Zustand persist middleware for localStorage.</constraint>
+    <constraint type="pattern">Settings Page Tabs: Extend existing TabsList and TabsContent structure. New Accessibility tab must follow same Card → CardHeader → CardContent pattern as Preferences and Profile tabs.</constraint>
+    <constraint type="pattern">Component Pattern: Settings components (SoundToggle, DifficultySelector, ThemeSwitcher, ColorBlindSelector) follow consistent structure: import shadcn/ui component, read current value from settingsStore, call setter on change, include icons and descriptions, add data-testid attributes.</constraint>
+    <constraint type="technical">Accessibility: WCAG 2.1 Level AA compliance required. Color independence: Never rely on color alone. Use icons (checkmark, X) + patterns in addition to colors for correct/incorrect feedback.</constraint>
+    <constraint type="technical">Delta-E Threshold: Minimum 2.5 for normal vision, 5.0 for all color blindness modes (deuteranopia, protanopia, tritanopia). Difficulty scaling still applies: Easy 10-20, Medium 5-10, Hard 5-7 delta-E range.</constraint>
+    <constraint type="technical">Color Validation: Use color-blind library to simulate colors in each mode before using in exercise. Validate that colors remain perceptually distinct after simulation.</constraint>
+    <constraint type="technical">TypeScript Strict Mode: Zero type errors required. All new code must pass type-check.</constraint>
+    <constraint type="technical">Production Build: Must succeed with no errors before story completion.</constraint>
+    <constraint type="testing">Tests Required: Unit (utilities, store) + Component (selector) + Integration (generator with mode) + E2E (full settings flow). P0/P1 tests must pass.</constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>SettingsStore.colorBlindMode</name>
+      <kind>Store Field</kind>
+      <signature>colorBlindMode: 'none' | 'deuteranopia' | 'protanopia' | 'tritanopia'</signature>
+      <path>src/lib/stores/settings-store.ts (already implemented)</path>
+    </interface>
+    <interface>
+      <name>useSettingsStore.setColorBlindMode</name>
+      <kind>Store Action</kind>
+      <signature>(mode: 'none' | 'deuteranopia' | 'protanopia' | 'tritanopia') => void</signature>
+      <path>src/lib/stores/settings-store.ts (already implemented)</path>
+    </interface>
+    <interface>
+      <name>generateColorExercise (extended)</name>
+      <kind>Function</kind>
+      <signature>generateColorExercise(difficulty: ColorDifficulty, type?: ColorExerciseType, colorBlindMode?: Exclude&lt;ColorBlindMode, 'none'&gt;): ColorExercise</signature>
+      <path>src/lib/exercises/color-discrimination/generator.ts</path>
+    </interface>
+    <interface>
+      <name>ColorBlindSelector</name>
+      <kind>React Component</kind>
+      <signature>function ColorBlindSelector(): React.ReactNode</signature>
+      <path>src/components/settings/color-blind-selector.tsx (NEW - to create)</path>
+    </interface>
+    <interface>
+      <name>getMinDeltaE (new utility)</name>
+      <kind>Function</kind>
+      <signature>function getMinDeltaE(mode: ColorBlindnessMode): number</signature>
+      <path>src/lib/accessibility/color-blindness.ts (NEW - to create)</path>
+    </interface>
+    <interface>
+      <name>simulateColorBlindness (new utility)</name>
+      <kind>Function</kind>
+      <signature>function simulateColorBlindness(color: string, mode: Exclude&lt;ColorBlindnessMode, 'none'&gt;): string</signature>
+      <path>src/lib/accessibility/color-blindness.ts (NEW - to create)</path>
+    </interface>
+    <interface>
+      <name>validateColorsForMode (new utility)</name>
+      <kind>Function</kind>
+      <signature>function validateColorsForMode(colors: string[], mode: ColorBlindnessMode): boolean</signature>
+      <path>src/lib/accessibility/color-blindness.ts (NEW - to create)</path>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>Test strategy uses ATDD workflow (Red-Green-Refactor). Unit tests for pure functions and utilities (Vitest). Component tests with React Testing Library (jsdom). Integration tests for exercise generator with mode validation. E2E tests with Playwright for full user journeys. TypeScript strict mode enforced (zero type errors). Production build must succeed. Test priorities: P0 (critical), P1 (high), P2 (medium), P3 (low). Previous Stories 8.1-8.3 pattern: 15-24 unit tests per utility, 8-16 component tests, 24+ E2E scenarios. Some jsdom failures acceptable with Radix UI components (scrollIntoView, hasPointerCapture).</standards>
+    <locations>
+      <location>tests/unit/lib/accessibility/color-blindness.test.ts (NEW - color-blindness utilities)</location>
+      <location>tests/unit/stores/settings-store.test.ts (EXTEND - add colorBlindMode tests)</location>
+      <location>tests/component/settings/color-blind-selector.test.tsx (NEW - selector component)</location>
+      <location>tests/integration/exercises/color-discrimination-accessibility.test.ts (NEW - generator with mode)</location>
+      <location>tests/e2e/8-4-color-blindness-accessibility.spec.ts (NEW - full flow)</location>
+    </locations>
+    <ideas>
+      <idea acId="8.4.1">Unit test: getMinDeltaE('none') returns 2.5; getMinDeltaE('deuteranopia') returns 5.0. Component test: ColorBlindSelector renders all 4 options, selections update store, keyboard navigation works.</idea>
+      <idea acId="8.4.2">Unit test: Default colorBlindMode is 'none'. Test: setColorBlindMode updates store. Test: Persist middleware saves to localStorage. Test: Rehydrate from localStorage restores value.</idea>
+      <idea acId="8.4.3,8.4.4">Integration test: generateColorExercise with deuteranopia mode uses minDeltaE 5.0 instead of 2.5. Test: Gradient sorting generates valid colors. Test: Odd color out generates valid colors. Test: Hue matching generates valid colors. Test: Colors remain distinguishable after color-blind simulation.</idea>
+      <idea acId="8.4.5">Component test: FeedbackFlash shows checkmark icon for correct + green color. Shows X icon for incorrect + red color. Test: Icons visible with reduced motion preference.</idea>
+      <idea acId="8.4.6">Component test: Mode badge appears when colorBlindMode !== 'none'. E2E test: Badge visible in Settings Accessibility tab. E2E test: Mode indicator appears during training session.</idea>
+      <idea general="P0 E2E">Navigate to /settings → Accessibility tab → select Deuteranopia → mode saves. Reload page → mode persists. Start color exercise → colors are distinguishable in mode.</idea>
+      <idea general="P1 E2E">Mode indicator appears in exercise UI. Feedback shows both icons and colors. All four modes (None, Deuteranopia, Protanopia, Tritanopia) work correctly.</idea>
+      <idea general="P2 E2E">Edge cases: Switching between modes. Changing difficulty with mode active. Restart exercise with mode active.</idea>
+    </ideas>
+  </tests>
+</story-context>

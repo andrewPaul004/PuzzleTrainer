@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 import { Download, Volume2, VolumeX } from 'lucide-react';
 import { DifficultySelector } from '@/components/settings/difficulty-selector';
 import { ThemeSwitcher } from '@/components/settings/theme-switcher';
+import { ColorBlindSelector } from '@/components/settings/color-blind-selector';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -291,7 +292,7 @@ export default function SettingsPage() {
         <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="profile">Profile</TabsTrigger>
           <TabsTrigger value="preferences" data-testid="preferences-tab">Preferences</TabsTrigger>
-          <TabsTrigger value="accessibility">Accessibility</TabsTrigger>
+          <TabsTrigger value="accessibility" data-testid="accessibility-tab">Accessibility</TabsTrigger>
         </TabsList>
 
         <TabsContent value="profile" className="space-y-4 mt-4">
@@ -576,8 +577,12 @@ export default function SettingsPage() {
           <Card>
             <CardHeader>
               <CardTitle>Accessibility</CardTitle>
-              <CardDescription>Coming soon - color blindness modes and other accessibility features</CardDescription>
+              <CardDescription>Customize accessibility features for your needs</CardDescription>
             </CardHeader>
+            <CardContent className="space-y-6">
+              {/* Color Vision Accessibility - Story 8.4 */}
+              <ColorBlindSelector />
+            </CardContent>
           </Card>
         </TabsContent>
       </Tabs>
