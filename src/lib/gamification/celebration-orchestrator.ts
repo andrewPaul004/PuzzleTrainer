@@ -11,6 +11,7 @@
 'use client';
 
 import { toast } from 'sonner';
+import { useSettingsStore } from '@/lib/stores/settings-store';
 
 /**
  * Celebrate a level-up event
@@ -48,8 +49,14 @@ export function celebrateLevelUp(newLevel: number): void {
     }
   }
 
-  // TODO Story 7.3: Check settingsStore.soundEnabled and play success sound
-  // For now, skip sound playback
+  // Story 8.1: Check settingsStore.soundEnabled and play success sound
+  const soundEnabled = useSettingsStore.getState().soundEnabled;
+  if (soundEnabled) {
+    // TODO Story 7.3: Add actual success sound playback
+    if (process.env.NODE_ENV === 'development') {
+      console.log(`[Celebration] Would play success sound for level ${newLevel}`);
+    }
+  }
 
   if (process.env.NODE_ENV === 'development') {
     console.log(`[Celebration] Level-up celebrated: Level ${newLevel}`);
@@ -102,8 +109,14 @@ export function celebrateAchievement(achievementId: string): void {
       }
     }
 
-    // TODO Story 7.3+: Check settingsStore.soundEnabled and play success sound
-    // For now, skip sound playback
+    // Story 8.1: Check settingsStore.soundEnabled and play success sound
+    const soundEnabled = useSettingsStore.getState().soundEnabled;
+    if (soundEnabled) {
+      // TODO Story 7.3+: Add actual success sound playback
+      if (process.env.NODE_ENV === 'development') {
+        console.log(`[Celebration] Would play success sound for achievement ${achievementId}`);
+      }
+    }
 
     if (process.env.NODE_ENV === 'development') {
       console.log(`[Celebration] Achievement celebrated: ${def.name} (${achievementId})`);
@@ -266,8 +279,14 @@ export function celebrateStreakMilestone(streakDays: 7 | 14 | 30 | 60 | 100): vo
     }
   }
 
-  // TODO Story 7.3+: Check settingsStore.soundEnabled and play success sound
-  // For now, skip sound playback
+  // Story 8.1: Check settingsStore.soundEnabled and play success sound
+  const soundEnabled = useSettingsStore.getState().soundEnabled;
+  if (soundEnabled) {
+    // TODO Story 7.3+: Add actual success sound playback
+    if (process.env.NODE_ENV === 'development') {
+      console.log(`[Celebration] Would play success sound for streak milestone ${streakDays}`);
+    }
+  }
 
   if (process.env.NODE_ENV === 'development') {
     console.log(`[Celebration] Streak milestone celebrated: ${streakDays} days`);

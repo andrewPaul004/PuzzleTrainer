@@ -4,11 +4,12 @@ import { useState, useCallback, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { formatDistanceToNow } from 'date-fns';
 import { toast } from 'sonner';
-import { Download } from 'lucide-react';
+import { Download, Volume2, VolumeX } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Dialog,
@@ -26,6 +27,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { useUserStore } from '@/lib/stores/user-store';
+import { useSettingsStore } from '@/lib/stores/settings-store';
 import { signOut } from '@/lib/auth/helpers';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { db } from '@/lib/db';
@@ -51,6 +53,10 @@ export default function SettingsPage() {
   const currentUser = useUserStore((state) => state.currentUser);
   const setUser = useUserStore((state) => state.setUser);
   const user = currentUser;
+
+  // Story 8.1: Sound settings
+  const soundEnabled = useSettingsStore((state) => state.soundEnabled);
+  const setSoundEnabled = useSettingsStore((state) => state.setSoundEnabled);
 
   const [displayName, setDisplayName] = useState(user?.displayName || '');
   const [isSaving, setIsSaving] = useState(false);
@@ -282,7 +288,7 @@ export default function SettingsPage() {
       <Tabs defaultValue="profile" className="w-full">
         <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="profile">Profile</TabsTrigger>
-          <TabsTrigger value="preferences">Preferences</TabsTrigger>
+          <TabsTrigger value="preferences" data-testid="preferences-tab">Preferences</TabsTrigger>
           <TabsTrigger value="accessibility">Accessibility</TabsTrigger>
         </TabsList>
 
@@ -508,8 +514,54 @@ export default function SettingsPage() {
           <Card>
             <CardHeader>
               <CardTitle>Preferences</CardTitle>
-              <CardDescription>Coming soon - sound, difficulty, and theme settings</CardDescription>
+              <CardDescription>Customize your training experience</CardDescription>
             </CardHeader>
+            <CardContent className="space-y-6">
+              {/* Sound & Audio Settings - Story 8.1 */}
+              <div className="space-y-4">
+                <h3 className="text-sm font-medium">Sound & Audio</h3>
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    {soundEnabled ? (
+                      <Volume2 className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+                    ) : (
+                      <VolumeX className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+                    )}
+                    <div className="space-y-0.5">
+                      <Label htmlFor="sound-toggle" className="text-base" data-testid="sound-toggle-label">
+                        Sound Effects
+                      </Label>
+                      <p className="text-sm text-muted-foreground">
+                        Play audio feedback during training and celebrations
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span
+                      className="text-sm font-medium"
+                      data-testid="sound-state-text"
+                      aria-live="polite"
+                    >
+                      {soundEnabled ? 'ON' : 'OFF'}
+                    </span>
+                    <Switch
+                      id="sound-toggle"
+                      checked={soundEnabled}
+                      onCheckedChange={setSoundEnabled}
+                      data-testid="sound-toggle"
+                      aria-label="Toggle sound effects"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Future settings: Difficulty, Theme, etc. */}
+              <div className="pt-4 border-t">
+                <p className="text-sm text-muted-foreground">
+                  More preferences coming soon: default difficulty, theme customization, and more.
+                </p>
+              </div>
+            </CardContent>
           </Card>
         </TabsContent>
 

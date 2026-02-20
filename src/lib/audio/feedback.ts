@@ -1,6 +1,8 @@
 // Audio feedback utilities for training exercises
 // Provides preloaded audio for instant playback with graceful degradation
 
+import { useSettingsStore } from '@/lib/stores/settings-store';
+
 let correctAudio: HTMLAudioElement | null = null;
 let incorrectAudio: HTMLAudioElement | null = null;
 
@@ -23,8 +25,13 @@ if (typeof window !== 'undefined') {
 /**
  * Play success chime sound (AC2)
  * Gracefully handles errors and unavailable audio
+ * Respects soundEnabled setting from settingsStore (Story 8.1)
  */
 export function playCorrectSound(): void {
+  // Story 8.1: Check if sound is enabled before playing
+  const soundEnabled = useSettingsStore.getState().soundEnabled;
+  if (!soundEnabled) return;
+
   if (correctAudio) {
     try {
       correctAudio.currentTime = 0; // Reset to start for rapid playback
@@ -40,8 +47,13 @@ export function playCorrectSound(): void {
 /**
  * Play error buzz sound (AC2)
  * Gracefully handles errors and unavailable audio
+ * Respects soundEnabled setting from settingsStore (Story 8.1)
  */
 export function playIncorrectSound(): void {
+  // Story 8.1: Check if sound is enabled before playing
+  const soundEnabled = useSettingsStore.getState().soundEnabled;
+  if (!soundEnabled) return;
+
   if (incorrectAudio) {
     try {
       incorrectAudio.currentTime = 0; // Reset to start for rapid playback
