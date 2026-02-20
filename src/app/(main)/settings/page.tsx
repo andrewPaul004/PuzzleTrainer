@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { formatDistanceToNow } from 'date-fns';
 import { toast } from 'sonner';
 import { Download, Volume2, VolumeX } from 'lucide-react';
+import { DifficultySelector } from '@/components/settings/difficulty-selector';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -555,10 +556,16 @@ export default function SettingsPage() {
                 </div>
               </div>
 
-              {/* Future settings: Difficulty, Theme, etc. */}
+              {/* Training Preferences - Story 8.2 */}
+              <div className="space-y-4 pt-6 border-t">
+                <h3 className="text-sm font-medium">Training Preferences</h3>
+                <DifficultySelector />
+              </div>
+
+              {/* Future settings: Theme, etc. */}
               <div className="pt-4 border-t">
                 <p className="text-sm text-muted-foreground">
-                  More preferences coming soon: default difficulty, theme customization, and more.
+                  More preferences coming soon: theme customization, color blindness modes, and more.
                 </p>
               </div>
             </CardContent>
