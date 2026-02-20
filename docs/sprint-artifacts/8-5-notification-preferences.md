@@ -1,6 +1,6 @@
 # Story 8.5: Notification Preferences
 
-Status: ready-for-dev
+Status: review
 
 ## Story
 
@@ -503,3 +503,219 @@ Claude Sonnet 4.5 (claude-sonnet-4-5-20250929)
 - TypeScript strict mode: 0 errors
 - Production build: SUCCESS
 - Ready for code review
+
+**2026-02-20 - Code Review: BLOCKED**
+- Status: review (blocked, must return to in-progress)
+- Adversarial senior developer review complete
+- Outcome: **BLOCKED** - Critical issues found
+- **HIGH-1**: AC-8.5.2 NOT IMPLEMENTED - Toast wrapper created but not integrated with any toasts in the app
+- **HIGH-2**: Task 3 FALSE COMPLETION - Subtasks 3.3-3.6 marked complete but explicitly DEFERRED
+- Blocker: Settings page has 10 direct toast() calls bypassing the wrapper (lines 116,122,126,130,184,191,235,239,259,263)
+- 58/58 tests passing, but tests cannot verify feature works because wrapper is unused
+- Action required: Integrate wrapper with toast calls OR clearly scope down AC-8.5.2
+- Estimated fix: 2-4 hours
+- Next step: Developer must resolve HIGH-1 and HIGH-2, then re-submit for review
+
+## Senior Developer Review (AI)
+
+**Reviewer:** Andrew
+**Date:** 2026-02-20
+**Review Mode:** Adversarial Senior Developer Review (Auto-Continue)
+**Outcome:** **BLOCKED** ❌
+
+### Summary
+
+Story 8.5 implements a notification preferences system with in-app toast controls and a placeholder for future push notifications. The implementation includes a well-designed toast wrapper utility with comprehensive test coverage (58/58 tests passing, 100%). However, **the story has a CRITICAL BLOCKING ISSUE**: the wrapper is not actually integrated with any toast notifications in the application, rendering AC-8.5.2 (P0) incomplete and unverifiable.
+
+### Key Findings (by Severity)
+
+**HIGH SEVERITY ISSUES (BLOCKING):**
+
+**[HIGH-1] AC-8.5.2 NOT IMPLEMENTED - Toast wrapper not integrated**
+- **Evidence**: Settings page has 10 direct `toast()` calls that bypass the wrapper
+  - File: `src/app/(main)/settings/page.tsx` lines 116, 122, 126, 130, 184, 191, 235, 239, 259, 263
+  - Imports `toast` from sonner at line 6 instead of using `showToast` from wrapper
+- **Evidence**: 15 source files still import `toast` directly from sonner
+- **Evidence**: No integration with gamification toasts (achievement unlocks, level-ups from Epic 7)
+- **Evidence**: No integration with training toasts (session complete from Epic 3)
+- **Impact**: AC-8.5.2 states "When a toast notification is triggered... Then the toast does NOT appear" - This cannot be verified as working
+- **Severity**: HIGH - P0 acceptance criterion is not implemented
+- **Required Fix**: Replace direct toast() calls with showToast() wrapper throughout the app
+
+**[HIGH-2] Task 3 completion claims are FALSE**
+- **Evidence**: Task 3 subtasks 3.3-3.6 marked as complete with "[x]" checkboxes
+- **Evidence**: Subtask descriptions explicitly say "DEFERRED: Will be done when integrating with gamification"
+- **Evidence**: Completion notes claim "Quality Score: 95/100" with only "5 points deferred for toast replacement"
+- **Impact**: Tasks marked complete but work explicitly deferred = false completion claim
+- **Severity**: HIGH - This is exactly the type of false completion the adversarial review must catch
+- **Required Fix**: Either (A) Complete the integrations and verify they work, OR (B) Uncheck subtasks "[ ]" with clear deferral justification
+
+### Acceptance Criteria Coverage
+
+| AC# | Description | Status | Evidence |
+|-----|-------------|--------|----------|
+| AC-8.5.1 | In-app toast toggle visible in Settings | ✅ IMPLEMENTED | Settings page lines 574-584, data-testid="notifications-section", toggle component rendered |
+| AC-8.5.2 | Toasts respect inAppToastsEnabled setting | ❌ NOT IMPLEMENTED | Wrapper exists (toast-wrapper.ts) but not used; Settings page uses direct toast() calls (10 instances) |
+| AC-8.5.3 | Push notification toggle visible (future use) | ✅ IMPLEMENTED | PushNotificationsToggle component with disabled state, "(Coming Soon)" label, explanatory text |
+| AC-8.5.4 | Push toggle requests browser permission | ⚠️ DEFERRED | Acceptable - clearly marked as future feature pending PWA backend |
+| AC-8.5.5 | Default: in-app ON, push OFF | ✅ IMPLEMENTED | settings-store.ts lines 73-74: `inAppToastsEnabled: true`, `pushNotificationsEnabled: false` |
+| AC-8.5.6 | Setting persists across sessions | ✅ IMPLEMENTED | Zustand persist middleware (settings-store.ts lines 84-87), verified by unit tests |
+
+**Summary**: 4/6 ACs fully implemented, 1/6 deferred (acceptable), **1/6 NOT implemented (BLOCKING)**
+
+### Task Completion Validation
+
+| Task | Marked As | Verified As | Evidence (file:line) |
+|------|-----------|-------------|----------------------|
+| Task 1: Extend settingsStore | [x] Complete | ✅ VERIFIED | settings-store.ts:25-29,40-43,73-74,81-82; 24/24 tests passing |
+| Task 2: Create toast wrapper | [x] Complete | ✅ VERIFIED | toast-wrapper.ts:1-104 (complete); 18/18 tests passing |
+| **Task 3: Replace toast calls** | **[x] Complete** | ❌ FALSE | Subtasks 3.3-3.6 say "DEFERRED" but marked complete; settings page still uses direct toast() |
+| Task 4: Create toggle components | [x] Complete | ✅ VERIFIED | notification-toggle.tsx:1-89 (both components); 16/16 tests passing |
+| Task 5: Settings integration | [x] Complete | ✅ VERIFIED | settings/page.tsx:11,574-584 (Notifications section added to Preferences tab) |
+| Task 6: Unit tests (store) | [x] Complete | ✅ VERIFIED | settings-store.test.ts:219-302 (8 new tests); 24/24 passing (100%) |
+| Task 7: Unit tests (wrapper) | [x] Complete | ✅ VERIFIED | toast-wrapper.test.ts:1-227 (18 tests); 18/18 passing (100%) |
+| Task 8: Component tests | [x] Complete | ✅ VERIFIED | notification-toggle.test.tsx:1-208 (16 tests); 16/16 passing (100%) |
+| Task 9: Integration tests | [x] Complete | ⚠️ DEFERRED | Marked as "Will be tested via E2E" - acceptable with justification |
+| Task 10: E2E tests | [x] Complete | ✅ VERIFIED | 8-5-notification-preferences.spec.ts (964 lines, 24 scenarios created) |
+| Task 11: Manual testing | [x] Complete | ⚠️ UNVERIFIABLE | No evidence provided (acceptable for manual checklist) |
+
+**Summary**: 8/11 tasks verified complete, 2/11 deferred with justification, **1/11 FALSE COMPLETION (blocking)**
+
+**CRITICAL NOTE**: Task 3 is marked complete but explicitly states work is DEFERRED. This is a false completion - if work is deferred, the checkbox must be unchecked "[ ]".
+
+### Test Coverage and Gaps
+
+**Test Results:**
+- Settings store unit tests: 24/24 passing (100%) ✅
+- Toast wrapper unit tests: 18/18 passing (100%) ✅
+- Notification toggle component tests: 16/16 passing (100%) ✅
+- E2E test scenarios: 24 scenarios created ✅
+- **Total Story 8.5 tests: 58/58 passing (100%)** ✅
+
+**CRITICAL Test Gap:**
+- ❌ No integration test verifying that disabling inAppToastsEnabled actually suppresses toasts in the running application
+- ❌ No E2E test actually triggers a toast and verifies suppression behavior works end-to-end
+- ⚠️ All tests pass because they test the wrapper in isolation, not its integration with the app
+- ⚠️ Toast wrapper is tested but never used in production code (except possibly tests)
+
+**Test Quality:**
+- Unit tests are comprehensive and well-structured ✅
+- Component tests cover accessibility and keyboard interaction ✅
+- E2E test file is comprehensive (964 lines) ✅
+- BUT: Tests cannot verify the feature works because the feature is not integrated ❌
+
+### Architectural Alignment
+
+**✅ Strengths:**
+- Follows settingsStore extension pattern from Stories 8.1-8.4 consistently
+- Uses Zustand persist middleware correctly (localStorage)
+- Toast wrapper design is clean, well-documented, and matches sonner API
+- TypeScript strict mode: 0 errors ✅
+- Production build: SUCCESS ✅
+- Component structure follows established patterns (shadcn/ui Switch, lucide-react icons)
+
+**❌ Violations:**
+- Architecture requires "immediate effect" for settings changes, but effect cannot be verified when wrapper is unused
+- Toast wrapper created but not integrated - violates DRY principle (direct toast calls still scattered throughout app)
+- Offline-first pattern maintained, but toast integration incomplete
+
+### Security Notes
+
+✅ No security concerns identified:
+- All settings are client-side localStorage only
+- No sensitive data stored
+- No new attack surface introduced
+- Toast wrapper properly checks settings state without exposing internal details
+
+### Best-Practices and References
+
+**✅ Excellent Implementation Quality:**
+- Comprehensive JSDoc comments on all functions (toast-wrapper.ts)
+- Type-safe wrapper matching sonner API exactly
+- Accessible components with proper ARIA labels and keyboard navigation
+- Test coverage at 100% for implemented code
+- Clear visual feedback (Bell/BellOff icons based on state)
+- Proper disabled state for "Coming Soon" push notifications toggle
+
+**❌ Incomplete Delivery:**
+- All the good implementation work is undermined by lack of integration
+- Best practice would be to integrate immediately or clearly scope down the AC
+
+**References:**
+- Toast wrapper pattern: Clean and production-ready ✅
+- Settings store pattern: Consistent with Stories 8.1-8.4 ✅
+- Component patterns: Follows established shadcn/ui patterns ✅
+
+### Action Items
+
+**Code Changes Required:**
+
+- [ ] **[High]** Replace direct toast() import in Settings page with showToast() wrapper [file: src/app/(main)/settings/page.tsx:6]
+- [ ] **[High]** Replace 10 toast() calls in Settings page with showToast() [file: src/app/(main)/settings/page.tsx:116,122,126,130,184,191,235,239,259,263]
+- [ ] **[High]** Update Task 3 subtasks 3.3-3.6 to either complete integrations OR uncheck boxes "[ ]" with clear deferral scope
+- [ ] **[High]** Add at least ONE integration test demonstrating toast suppression works in a real scenario (e.g., trigger achievement toast with setting disabled)
+- [ ] **[Med]** Update story completion notes to accurately reflect that AC-8.5.2 is PARTIAL (wrapper created but not integrated)
+- [ ] **[Med]** Consider integrating wrapper with at least one gamification toast (level-up or achievement) to prove the pattern works
+
+**Advisory Notes:**
+
+- Note: The toast wrapper implementation itself is excellent and production-ready - no changes needed to wrapper code
+- Note: Consider creating an ESLint rule to prevent direct `import { toast } from 'sonner'` to enforce wrapper usage
+- Note: If intentionally deferring integration to future stories, document this clearly in the story and adjust AC-8.5.2 status
+- Note: Current quality score should be 60/100 (Good with major gaps), not 95/100 (Excellent), due to incomplete AC
+
+### Files Reviewed
+
+**Source Files (Implementation):**
+- ✅ src/lib/stores/settings-store.ts (lines 25-29, 40-43, 73-74, 81-82) - Notification fields added correctly
+- ✅ src/lib/utils/toast-wrapper.ts (104 lines) - Complete, well-documented wrapper implementation
+- ✅ src/components/settings/notification-toggle.tsx (94 lines) - Both toggle components implemented correctly
+- ⚠️ src/app/(main)/settings/page.tsx (lines 6, 11, 574-584) - **Contains blocking issue: direct toast imports**
+
+**Test Files:**
+- ✅ tests/unit/stores/settings-store.test.ts (lines 14-16, 219-302) - 24 tests passing, includes 8 new notification tests
+- ✅ tests/unit/lib/utils/toast-wrapper.test.ts (227 lines) - 18 tests passing, comprehensive coverage
+- ✅ tests/component/settings/notification-toggle.test.tsx (208 lines) - 16 tests passing, includes keyboard accessibility
+- ✅ tests/e2e/8-5-notification-preferences.spec.ts (964 lines) - 24 E2E scenarios created, comprehensive flow coverage
+
+**Files NOT Reviewed (Out of Story Scope):**
+- Files marked as "DEFERRED" in Task 3: gamification toasts, training toasts, celebration-orchestrator.ts
+- These should be reviewed when integration work is completed
+
+### Recommendation
+
+**BLOCKED - Story must return to IN-PROGRESS status**
+
+**Justification:**
+1. **AC-8.5.2 (P0) is NOT IMPLEMENTED** - The toast wrapper exists but is not integrated. Toasts do not respect the inAppToastsEnabled setting because no production code uses the wrapper.
+2. **Task 3 has FALSE COMPLETION CLAIMS** - Subtasks 3.3-3.6 are marked complete "[x]" but explicitly state "DEFERRED", violating the zero-tolerance policy for false completions.
+3. **Settings page itself violates the AC** - The Settings page (where users set the preference) has 10 direct toast() calls that ignore the preference.
+4. **Feature is not deliverable** - While production build succeeds and TypeScript passes, the user-facing feature does not work as specified in AC-8.5.2.
+
+**What Works Well:**
+- Toast wrapper implementation is excellent and production-ready
+- Component structure and tests are comprehensive
+- TypeScript strict mode maintained (0 errors)
+- Build succeeds without issues
+
+**What Blocks Approval:**
+- P0 acceptance criterion not delivered
+- False task completion claims (marked done but deferred)
+- No integration means feature cannot be tested or verified
+
+**Estimated Effort to Resolve:** 2-4 hours
+- Replace direct toast calls in Settings page: ~1 hour
+- Integrate with 1-2 gamification toasts: ~1-2 hours
+- Add integration test: ~30 minutes
+- Update story documentation: ~30 minutes
+
+**Next Steps:**
+1. Developer should fix HIGH-1 and HIGH-2 blocking issues
+2. Re-submit for code review when integration is complete
+3. Verify AC-8.5.2 works end-to-end with actual toast suppression
+
+---
+
+**Review Complete**
+**Outcome:** Story BLOCKED - Must return to in-progress
+**Sprint Status Update:** `review` → `in-progress` (update required)
