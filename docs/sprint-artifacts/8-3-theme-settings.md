@@ -1,6 +1,6 @@
 # Story 8.3: Theme Settings
 
-Status: review
+Status: done
 
 ## Story
 
