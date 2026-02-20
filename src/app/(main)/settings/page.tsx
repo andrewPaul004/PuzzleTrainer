@@ -6,6 +6,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { toast } from 'sonner';
 import { Download, Volume2, VolumeX } from 'lucide-react';
 import { DifficultySelector } from '@/components/settings/difficulty-selector';
+import { ThemeSwitcher } from '@/components/settings/theme-switcher';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -562,11 +563,10 @@ export default function SettingsPage() {
                 <DifficultySelector />
               </div>
 
-              {/* Future settings: Theme, etc. */}
-              <div className="pt-4 border-t">
-                <p className="text-sm text-muted-foreground">
-                  More preferences coming soon: theme customization, color blindness modes, and more.
-                </p>
+              {/* Appearance Settings - Story 8.3 */}
+              <div className="space-y-4 pt-6 border-t">
+                <h3 className="text-sm font-medium">Appearance</h3>
+                <ThemeSwitcher />
               </div>
             </CardContent>
           </Card>

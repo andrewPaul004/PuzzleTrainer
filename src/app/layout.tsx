@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 import { SessionRestorer } from "@/components/auth/session-restorer";
+import { ThemeProvider } from "@/components/providers/theme-provider";
 import "./globals.css";
 
 const inter = Inter({
@@ -43,16 +44,25 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{
             __html: `
               (function() {
-                // Dark mode is default - apply it immediately to prevent flash
-                // Check system preference and apply dark class
-                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+                // Story 8.3: FOUT Prevention - Apply theme before first paint
+                // Read theme from localStorage (Zustand persist key: 'puzzletrainer-settings')
+                try {
+                  const settingsJson = localStorage.getItem('puzzletrainer-settings');
+                  const theme = settingsJson ? JSON.parse(settingsJson).state?.theme : 'dark';
 
-                // Default to dark mode unless user explicitly prefers light
-                if (prefersLight && !prefersDark) {
-                  // User prefers light mode - don't add dark class
-                } else {
-                  // Default to dark mode or user prefers dark
+                  if (theme === 'system') {
+                    // Follow OS preference
+                    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                    if (prefersDark) {
+                      document.documentElement.classList.add('dark');
+                    }
+                  } else if (theme === 'dark') {
+                    // Explicit dark mode
+                    document.documentElement.classList.add('dark');
+                  }
+                  // theme === 'light': Do nothing (light is the default without 'dark' class)
+                } catch (e) {
+                  // Fallback to dark mode default if localStorage read fails
                   document.documentElement.classList.add('dark');
                 }
               })();
@@ -61,9 +71,11 @@ export default function RootLayout({
         />
       </head>
       <body className={`${inter.variable} ${jetbrainsMono.variable} font-sans antialiased`}>
-        <SessionRestorer />
-        {children}
-        <Toaster position="bottom-center" richColors />
+        <ThemeProvider>
+          <SessionRestorer />
+          {children}
+          <Toaster position="bottom-center" richColors />
+        </ThemeProvider>
       </body>
     </html>
   );
