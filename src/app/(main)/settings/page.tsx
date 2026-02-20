@@ -3,7 +3,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { formatDistanceToNow } from 'date-fns';
-import { toast } from 'sonner';
+import { showToast } from '@/lib/utils/toast-wrapper';
 import { Download, Volume2, VolumeX } from 'lucide-react';
 import { DifficultySelector } from '@/components/settings/difficulty-selector';
 import { ThemeSwitcher } from '@/components/settings/theme-switcher';
@@ -113,21 +113,21 @@ export default function SettingsPage() {
           if (error) {
             console.error('Supabase profile update error:', error);
             // Don't throw - data is safe in Dexie, will retry later
-            toast.warning('Saved locally. Cloud sync pending...');
+            showToast.warning('Saved locally. Cloud sync pending...');
           } else {
             // Mark as synced after successful cloud update
             await db.users.update(user.id, { synced: true, lastSyncedAt: new Date() });
             // Trigger background sync for any other pending changes
             await triggerSync();
-            toast.success('Profile updated');
+            showToast.success('Profile updated');
           }
         } else {
           // Guest users: local only
-          toast.success('Profile updated (local only)');
+          showToast.success('Profile updated (local only)');
         }
       } catch (error) {
         console.error('Failed to save display name:', error);
-        toast.error('Failed to save changes');
+        showToast.error('Failed to save changes');
       } finally {
         setIsSaving(false);
       }
@@ -181,14 +181,14 @@ export default function SettingsPage() {
 
       if (error) throw error;
 
-      toast.success('Password updated successfully');
+      showToast.success('Password updated successfully');
       setIsPasswordDialogOpen(false);
       setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
     } catch (error: any) {
       console.error('Password change error:', error);
-      toast.error(error.message || 'Failed to change password');
+      showToast.error(error.message || 'Failed to change password');
       // Close dialog on error to prevent user being trapped
       setIsPasswordDialogOpen(false);
     }
@@ -232,11 +232,11 @@ export default function SettingsPage() {
       setUser(null);
       localStorage.clear();
 
-      toast.success('Account deleted successfully');
+      showToast.success('Account deleted successfully');
       router.push('/');
     } catch (error) {
       console.error('Delete account error:', error);
-      toast.error('Failed to delete account');
+      showToast.error('Failed to delete account');
     }
   };
 
@@ -256,11 +256,11 @@ export default function SettingsPage() {
       downloadAsJson(exportData, filename);
 
       // 4. Show success toast
-      toast.success('Data exported successfully');
+      showToast.success('Data exported successfully');
     } catch (error) {
       // 5. Handle errors with toast and console logging
       console.error('Export error:', error);
-      toast.error('Export failed. Please try again.');
+      showToast.error('Export failed. Please try again.');
     } finally {
       // 6. Reset loading state
       setIsExporting(false);

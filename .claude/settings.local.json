@@ -106,7 +106,8 @@
       "WebFetch(domain:ui.shadcn.com)",
       "Bash(\"C:\\\\Users\\\\AndrewPaul\\\\source\\\\repos\\\\PuzzleTrainer\\\\src\\\\app\\\\\\(main\\)\\\\challenges\\\\page.tsx\")",
       "Bash(\"C:\\\\Users\\\\AndrewPaul\\\\source\\\\repos\\\\PuzzleTrainer\\\\src\\\\app\\\\\\(main\\)\\\\challenges\\\\client.tsx\")",
-      "Bash(timeout 30 sh:*)"
+      "Bash(timeout 30 sh:*)",
+      "Bash(timeout 180 tail:*)"
     ],
     "deny": [],
     "ask": []
