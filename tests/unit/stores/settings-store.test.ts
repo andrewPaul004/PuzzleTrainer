@@ -15,6 +15,8 @@ describe('settingsStore', () => {
       defaultDifficulty: 'medium',
       theme: 'dark',
       colorBlindMode: 'none',
+      inAppToastsEnabled: true,
+      pushNotificationsEnabled: false,
     });
 
     // Clear localStorage mock
@@ -214,6 +216,102 @@ describe('settingsStore', () => {
       expect(store.setDefaultDifficulty).toBeDefined();
       expect(store.setTheme).toBeDefined();
       expect(store.setColorBlindMode).toBeDefined();
+    });
+  });
+
+  // Story 8.5: Notification Preferences
+  describe('Story 8.5: Notification Preferences', () => {
+    describe('AC-8.5.5: Default notification settings', () => {
+      it('[P1] should have inAppToastsEnabled default to true', () => {
+        const { inAppToastsEnabled } = useSettingsStore.getState();
+        expect(inAppToastsEnabled).toBe(true);
+      });
+
+      it('[P1] should have pushNotificationsEnabled default to false', () => {
+        const { pushNotificationsEnabled } = useSettingsStore.getState();
+        expect(pushNotificationsEnabled).toBe(false);
+      });
+    });
+
+    describe('AC-8.5.6: Notification setter functions', () => {
+      it('[P0] should update inAppToastsEnabled when setInAppToastsEnabled is called', () => {
+        const { setInAppToastsEnabled } = useSettingsStore.getState();
+
+        setInAppToastsEnabled(false);
+        expect(useSettingsStore.getState().inAppToastsEnabled).toBe(false);
+
+        setInAppToastsEnabled(true);
+        expect(useSettingsStore.getState().inAppToastsEnabled).toBe(true);
+      });
+
+      it('[P1] should update pushNotificationsEnabled when setPushNotificationsEnabled is called', () => {
+        const { setPushNotificationsEnabled } = useSettingsStore.getState();
+
+        setPushNotificationsEnabled(true);
+        expect(useSettingsStore.getState().pushNotificationsEnabled).toBe(true);
+
+        setPushNotificationsEnabled(false);
+        expect(useSettingsStore.getState().pushNotificationsEnabled).toBe(false);
+      });
+    });
+
+    describe('AC-8.5.6: Notification settings persistence', () => {
+      it('[P0] should persist notification settings to localStorage', () => {
+        const { setInAppToastsEnabled, setPushNotificationsEnabled } = useSettingsStore.getState();
+
+        // Change notification settings
+        setInAppToastsEnabled(false);
+        setPushNotificationsEnabled(true);
+
+        // Verify localStorage contains the persisted data
+        const stored = localStorage.getItem('puzzletrainer-settings');
+        expect(stored).toBeTruthy();
+
+        const parsed = JSON.parse(stored!);
+        expect(parsed.state.inAppToastsEnabled).toBe(false);
+        expect(parsed.state.pushNotificationsEnabled).toBe(true);
+      });
+
+      it('[P1] should persist inAppToastsEnabled across simulated reloads', () => {
+        const { setInAppToastsEnabled } = useSettingsStore.getState();
+
+        // User disables in-app toasts
+        setInAppToastsEnabled(false);
+
+        // Get persisted data from localStorage
+        const stored = localStorage.getItem('puzzletrainer-settings');
+        expect(stored).toBeTruthy();
+
+        const parsed = JSON.parse(stored!);
+        expect(parsed.state.inAppToastsEnabled).toBe(false);
+      });
+
+      it('[P1] should persist pushNotificationsEnabled across simulated reloads', () => {
+        const { setPushNotificationsEnabled } = useSettingsStore.getState();
+
+        // User enables push notifications
+        setPushNotificationsEnabled(true);
+
+        // Get persisted data from localStorage
+        const stored = localStorage.getItem('puzzletrainer-settings');
+        expect(stored).toBeTruthy();
+
+        const parsed = JSON.parse(stored!);
+        expect(parsed.state.pushNotificationsEnabled).toBe(true);
+      });
+    });
+
+    describe('TypeScript type safety', () => {
+      it('[P0] should have proper TypeScript types for notification fields', () => {
+        const store = useSettingsStore.getState();
+
+        // These type assertions will fail at compile time if types are wrong
+        const inAppToastsEnabled: boolean = store.inAppToastsEnabled;
+        const pushNotificationsEnabled: boolean = store.pushNotificationsEnabled;
+
+        expect(inAppToastsEnabled).toBeDefined();
+        expect(pushNotificationsEnabled).toBeDefined();
+      });
     });
   });
 });

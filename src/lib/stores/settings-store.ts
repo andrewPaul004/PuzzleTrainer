@@ -23,6 +23,10 @@ interface SettingsState {
   theme: 'dark' | 'light' | 'system';
   /** Color blindness accessibility mode */
   colorBlindMode: 'none' | 'deuteranopia' | 'protanopia' | 'tritanopia';
+  /** In-app toast notifications enabled/disabled (Story 8.5) */
+  inAppToastsEnabled: boolean;
+  /** Push notifications enabled/disabled (Story 8.5, future feature) */
+  pushNotificationsEnabled: boolean;
 
   // Actions
   /** Update sound preference */
@@ -33,6 +37,10 @@ interface SettingsState {
   setTheme: (theme: 'dark' | 'light' | 'system') => void;
   /** Update color blindness mode */
   setColorBlindMode: (mode: 'none' | 'deuteranopia' | 'protanopia' | 'tritanopia') => void;
+  /** Update in-app toast notifications preference (Story 8.5) */
+  setInAppToastsEnabled: (enabled: boolean) => void;
+  /** Update push notifications preference (Story 8.5) */
+  setPushNotificationsEnabled: (enabled: boolean) => void;
 }
 
 /**
@@ -62,12 +70,16 @@ export const useSettingsStore = create<SettingsState>()(
       defaultDifficulty: 'medium',
       theme: 'dark', // Dark mode default per CLAUDE.md requirement
       colorBlindMode: 'none',
+      inAppToastsEnabled: true, // Story 8.5: In-app toasts ON by default
+      pushNotificationsEnabled: false, // Story 8.5: Push notifications OFF by default
 
       // Actions
       setSoundEnabled: (enabled: boolean) => set({ soundEnabled: enabled }),
       setDefaultDifficulty: (difficulty: 'easy' | 'medium' | 'hard') => set({ defaultDifficulty: difficulty }),
       setTheme: (theme: 'dark' | 'light' | 'system') => set({ theme }),
       setColorBlindMode: (mode: 'none' | 'deuteranopia' | 'protanopia' | 'tritanopia') => set({ colorBlindMode: mode }),
+      setInAppToastsEnabled: (enabled: boolean) => set({ inAppToastsEnabled: enabled }),
+      setPushNotificationsEnabled: (enabled: boolean) => set({ pushNotificationsEnabled: enabled }),
     }),
     {
       name: 'puzzletrainer-settings', // localStorage key

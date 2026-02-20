@@ -8,6 +8,7 @@ import { Download, Volume2, VolumeX } from 'lucide-react';
 import { DifficultySelector } from '@/components/settings/difficulty-selector';
 import { ThemeSwitcher } from '@/components/settings/theme-switcher';
 import { ColorBlindSelector } from '@/components/settings/color-blind-selector';
+import { InAppToastsToggle, PushNotificationsToggle } from '@/components/settings/notification-toggle';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -568,6 +569,18 @@ export default function SettingsPage() {
               <div className="space-y-4 pt-6 border-t">
                 <h3 className="text-sm font-medium">Appearance</h3>
                 <ThemeSwitcher />
+              </div>
+
+              {/* Notification Preferences - Story 8.5 */}
+              <div className="space-y-4 pt-6 border-t" data-testid="notifications-section">
+                <h3 className="text-sm font-medium">Notifications</h3>
+                <p className="text-sm text-muted-foreground">
+                  Control when and how the app notifies you about achievements, level-ups, and session results.
+                </p>
+                <div className="space-y-6 pt-2">
+                  <InAppToastsToggle />
+                  <PushNotificationsToggle />
+                </div>
               </div>
             </CardContent>
           </Card>
