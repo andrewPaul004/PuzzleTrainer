@@ -1,0 +1,306 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id="8-8-final-polish-accessibility-audit" v="1.0">
+  <metadata>
+    <epicId>8</epicId>
+    <storyId>8</storyId>
+    <title>Final Polish & Accessibility Audit</title>
+    <status>ready-for-dev</status>
+    <generatedAt>2026-02-21</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/8-8-final-polish-accessibility-audit.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user with diverse accessibility needs</asA>
+    <iWant>a fully accessible application that meets WCAG AA standards</iWant>
+    <soThat>I can use PuzzleTrainer regardless of my input method or assistive technology</soThat>
+    <tasks>
+      <task id="1">Set up Lighthouse CI for accessibility audits (AC-8.8.1)</task>
+      <task id="2">Run baseline Lighthouse audits and document current state (AC-8.8.1)</task>
+      <task id="3">Audit and fix missing ARIA labels (AC-8.8.4)</task>
+      <task id="4">Implement focus management for modals and dialogs (AC-8.8.2, AC-8.8.6)</task>
+      <task id="5">Audit and fix focus indicators (AC-8.8.3)</task>
+      <task id="6">Audit and fix tab order issues (AC-8.8.2, AC-8.8.6)</task>
+      <task id="7">Implement reduced motion support (AC-8.8.5)</task>
+      <task id="8">Audit and fix color contrast issues (AC-8.8.7)</task>
+      <task id="9">Perform manual keyboard testing for critical flows (AC-8.8.8)</task>
+      <task id="10">Fix heading hierarchy and semantic HTML (AC-8.8.1, AC-8.8.4)</task>
+      <task id="11">Implement skip links for keyboard navigation (AC-8.8.2, AC-8.8.6)</task>
+      <task id="12">Create accessibility testing documentation (all ACs)</task>
+      <task id="13">Run final Lighthouse audits on all pages (AC-8.8.1)</task>
+      <task id="14">Automated accessibility tests (AC-8.8.1, AC-8.8.2, AC-8.8.3, AC-8.8.4)</task>
+      <task id="15">Component tests for accessibility features (AC-8.8.2, AC-8.8.3, AC-8.8.4)</task>
+      <task id="16">Manual testing and final polish (all ACs)</task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC-8.8.1">
+      <title>Lighthouse accessibility score &gt; 90</title>
+      <description>All main pages must achieve Lighthouse accessibility score greater than 90. Pages tested: dashboard, train, progress, achievements, settings, assessment. Audit runs in CI/CD pipeline to prevent regressions. Build fails if score &lt; 90.</description>
+      <priority>P0</priority>
+    </criterion>
+    <criterion id="AC-8.8.2">
+      <title>All interactive elements keyboard accessible</title>
+      <description>All buttons, links, form inputs, and interactive components reachable via Tab key. Tab order is logical (top-to-bottom, left-to-right). No keyboard traps exist. Interactive elements respond to Enter/Space keys appropriately.</description>
+      <priority>P0</priority>
+    </criterion>
+    <criterion id="AC-8.8.3">
+      <title>Focus indicators visible (2px ring per UX spec)</title>
+      <description>2px focus ring visible around focused elements. Ring meets 3:1 contrast ratio against background. Ring is consistent across all interactive elements. Custom focus styles follow UX design specification.</description>
+      <priority>P0</priority>
+    </criterion>
+    <criterion id="AC-8.8.4">
+      <title>Screen reader labels on all icons/buttons</title>
+      <description>Screen readers (NVDA, JAWS, VoiceOver) announce clear, descriptive labels for icon-only buttons and interactive elements. All icons without visible text have aria-label or aria-labelledby. Form inputs have associated &lt;label&gt; elements. Images have alt text (or role="presentation" if decorative).</description>
+      <priority>P0</priority>
+    </criterion>
+    <criterion id="AC-8.8.5">
+      <title>Reduced motion respected (prefers-reduced-motion)</title>
+      <description>When "Reduce Motion" enabled in system preferences, animations are minimized or disabled. Transitions are instant or very short. Framer Motion animations respect useReducedMotion hook. Celebration confetti animations are disabled or simplified.</description>
+      <priority>P1</priority>
+    </criterion>
+    <criterion id="AC-8.8.6">
+      <title>Tab order is logical throughout app</title>
+      <description>Focus moves in logical order via Tab: header → main content → navigation. Focus does not jump unexpectedly between unrelated elements. Modal dialogs trap focus appropriately. Closing modal returns focus to trigger element.</description>
+      <priority>P1</priority>
+    </criterion>
+    <criterion id="AC-8.8.7">
+      <title>Contrast ratios meet 4.5:1 for text</title>
+      <description>Normal text (&lt; 18pt) has 4.5:1 contrast ratio. Large text (≥ 18pt or 14pt bold) has 3:1 contrast ratio. Contrast meets WCAG AA standards in both light and dark themes. Color-blind modes maintain sufficient contrast.</description>
+      <priority>P1</priority>
+    </criterion>
+    <criterion id="AC-8.8.8">
+      <title>Manual keyboard testing passes all critical flows</title>
+      <description>All critical user flows completable using keyboard only: sign up/log in/log out, start training session and complete rounds, take assessment, navigate to all main pages, change settings, view achievements, export data.</description>
+      <priority>P1</priority>
+    </criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-8.md</path>
+        <title>Epic 8 Technical Specification</title>
+        <section>Story 8.8 Final Polish & Accessibility Audit (lines 451-462)</section>
+        <snippet>AC IDs: AC-8.8.1 (Lighthouse score > 90, P0), AC-8.8.2 (All interactive elements keyboard accessible, P0), AC-8.8.3 (Focus indicators visible 2px ring, P0), AC-8.8.4 (Screen reader labels on icons/buttons, P0), AC-8.8.5 (Reduced motion respected, P1), AC-8.8.6 (Tab order logical, P1), AC-8.8.7 (Contrast 4.5:1 for text, P1), AC-8.8.8 (Manual keyboard testing, P1)</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-8.md</path>
+        <title>Epic 8 Technical Specification</title>
+        <section>Test Strategy Summary & Accessibility Testing Strategy (lines 603-612)</section>
+        <snippet>Accessibility testing uses Lighthouse for automated audits (CI/CD, pre-merge), axe DevTools for component-level issues, keyboard testing for tab order/focus, VoiceOver/NVDA for screen reader compatibility, contrast checker for WCAG compliance.</snippet>
+      </doc>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture</title>
+        <section>WCAG Compliance & Accessibility Patterns (lines 277-287 from story)</section>
+        <snippet>Target WCAG 2.1 AA compliance per NFR5-8. Use native browser focus, avoid custom focus management. Semantic HTML with appropriate elements (&lt;nav&gt;, &lt;main&gt;, &lt;section&gt;, &lt;article&gt;). ARIA labels for icon-only buttons, aria-labelledby for complex components. Implement "Skip to main content" link.</snippet>
+      </doc>
+      <doc>
+        <path>docs/ux-design-specification.md</path>
+        <title>UX Design Specification</title>
+        <section>Focus Ring Design (lines 284-287 from story)</section>
+        <snippet>Focus ring: 2px outline with --ring color (violet-based). Focus contrast: 3:1 ratio against background. Focus persistence: visible on all interactive elements. Animations minimized when prefers-reduced-motion enabled. Color contrast: 4.5:1 for body text, 3:1 for headings (WCAG AA).</snippet>
+      </doc>
+    </docs>
+
+    <code>
+      <artifact>
+        <path>src/app/layout.tsx</path>
+        <kind>component</kind>
+        <symbol>RootLayout</symbol>
+        <reason>Root layout with semantic HTML structure, theme provider, session restorer. Must add skip link component and verify semantic HTML structure (&lt;main&gt;, &lt;nav&gt;, &lt;header&gt;, &lt;footer&gt;).</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/globals.css</path>
+        <kind>stylesheet</kind>
+        <symbol>Focus ring styles, color tokens</symbol>
+        <reason>Contains CSS variables for colors, spacing, and radius. Must verify focus ring styles (2px, 3:1 contrast) and light mode color contrast (4.5:1 normal, 3:1 large text).</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/ui/button.tsx</path>
+        <kind>component</kind>
+        <symbol>Button</symbol>
+        <reason>shadcn/ui button component. Must verify aria-label support, keyboard event handling (Enter/Space), and focus indicator visibility.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/ui/dialog.tsx</path>
+        <kind>component</kind>
+        <symbol>Dialog</symbol>
+        <reason>shadcn/ui dialog component built on Radix UI. Must verify focus trap implementation, initial focus management, and focus return on close.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/shared/empty-state.tsx</path>
+        <kind>component</kind>
+        <symbol>EmptyState</symbol>
+        <reason>Shared empty state component used across app. Affects AC-8.8.4 (screen reader labels) and AC-8.8.2 (keyboard navigation to CTAs).</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/shared/error-boundary.tsx</path>
+        <kind>component</kind>
+        <symbol>ErrorBoundary</symbol>
+        <reason>Error boundary for graceful error handling. Must verify error message accessibility (readable, not technical) and "Try again" button keyboard accessibility.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/gamification/celebration-orchestrator.tsx</path>
+        <kind>component</kind>
+        <symbol>celebrationOrchestrator</symbol>
+        <reason>Manages celebration animations (confetti, animations). Must verify useReducedMotion hook is used to disable/simplify when prefers-reduced-motion enabled (AC-8.8.5).</reason>
+      </artifact>
+      <artifact>
+        <path>src/hooks/use-theme.ts</path>
+        <kind>hook</kind>
+        <symbol>useTheme</symbol>
+        <reason>Theme management hook using next-themes. Relevant to theme switching and color contrast in different themes.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/stores/settings-store.ts</path>
+        <kind>store</kind>
+        <symbol>useSettingsStore</symbol>
+        <reason>Zustand store for user settings (soundEnabled, theme, colorBlindMode, reducedMotion). Must verify reducedMotion setting can control animations (AC-8.8.5).</reason>
+      </artifact>
+    </code>
+
+    <dependencies>
+      <npm>
+        <package name="next" version="^16.0.10">Next.js framework with built-in accessibility support and semantic HTML best practices</package>
+        <package name="react" version="^19.2.3">React with ARIA support and keyboard event handling</package>
+        <package name="shadcn/ui" version="latest">UI component library built on Radix UI with accessibility features (focus management, ARIA labels, keyboard navigation)</package>
+        <package name="framer-motion" version="^12.23.26">Animation library with useReducedMotion hook for respecting prefers-reduced-motion</package>
+        <package name="lucide-react" version="^0.561.0">Icon library for icon-only buttons (need aria-labels)</package>
+        <package name="next-themes" version="^0.4.6">Theme management library for dark/light mode switching</package>
+        <package name="zustand" version="^5.0.9">State management for settings including reducedMotion preference</package>
+        <package name="@lhci/cli" version="TBD">Lighthouse CI for automated accessibility audits in CI/CD pipeline (to be installed)</package>
+        <package name="@axe-core/playwright" version="TBD">axe-core Playwright integration for runtime accessibility testing in E2E tests (to be installed)</package>
+      </npm>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint>
+      <title>TypeScript Strict Mode</title>
+      <description>Maintain TypeScript strict mode with 0 errors. All accessibility props (aria-label, role, tabIndex) must be type-safe with IntelliSense support.</description>
+      <source>CLAUDE.md and all previous stories</source>
+    </constraint>
+    <constraint>
+      <title>WCAG 2.1 AA Compliance</title>
+      <description>Target WCAG 2.1 AA standard (not AAA). Focus on: Perceivable (text alternatives, color contrast, resizable text), Operable (keyboard accessible, sufficient time, navigable, input modalities), Understandable (readable, predictable, input assistance), Robust (compatible with assistive technologies).</description>
+      <source>Architecture.md, UX spec, Epic 8 tech spec</source>
+    </constraint>
+    <constraint>
+      <title>Focus Ring Specifications</title>
+      <description>Focus ring must be 2px with --ring color (violet-based) and 3:1 contrast ratio against background per UX spec. Consistent across all interactive elements. Visible in both light and dark themes.</description>
+      <source>UX Design Specification, Story 1.2</source>
+    </constraint>
+    <constraint>
+      <title>Color Contrast Requirements</title>
+      <description>Normal text (&lt; 18pt): 4.5:1 contrast ratio. Large text (≥ 18pt or 14pt bold): 3:1 contrast ratio. Must maintain contrast in light mode, dark mode, and color-blind modes.</description>
+      <source>WCAG 2.1 AA, UX spec</source>
+    </constraint>
+    <constraint>
+      <title>Keyboard Navigation Pattern</title>
+      <description>All interactive elements reachable via Tab key with logical tab order (top-to-bottom, left-to-right). No keyboard traps. Escape key closes modals. Enter/Space keys activate buttons/links. Arrow keys for select lists/tabs.</description>
+      <source>WCAG 2.1 Operable principle</source>
+    </constraint>
+    <constraint>
+      <title>Reduced Motion Respect</title>
+      <description>Check prefers-reduced-motion media query (system) and reducedMotion setting (explicit toggle). When reduced motion enabled: animations disabled/simplified, transitions instant or very short. Graceful degradation - show static content when animations disabled.</description>
+      <source>Epic 7 retrospective (Action Item #1), Story 7.7</source>
+    </constraint>
+    <constraint>
+      <title>Focus Management in Modals</title>
+      <description>Modal dialogs must trap focus (cannot tab outside dialog). Set initial focus to first interactive element or close button. Return focus to trigger element when modal closes. Radix UI Dialog component should handle this; verify implementation.</description>
+      <source>Architecture.md, WCAG 2.1</source>
+    </constraint>
+    <constraint>
+      <title>Semantic HTML Structure</title>
+      <description>Use appropriate semantic elements: &lt;nav&gt; for navigation, &lt;main&gt; for main content, &lt;section&gt; for sections, &lt;article&gt; for articles, &lt;header&gt;, &lt;footer&gt;, &lt;aside&gt;. Heading hierarchy: h1 → h2 → h3 without skips. One h1 per page.</description>
+      <source>WCAG 2.1, Architecture.md</source>
+    </constraint>
+    <constraint>
+      <title>ARIA Label Completeness</title>
+      <description>Icon-only buttons must have aria-label or aria-labelledby. Form inputs must have associated &lt;label&gt; elements (not just placeholder). Complex components may need aria-labelledby for multiple labeling elements. Images: alt text or role="presentation" if decorative.</description>
+      <source>WCAG 2.1 1.1.1 Text Alternatives</source>
+    </constraint>
+    <constraint>
+      <title>Build Success Required</title>
+      <description>TypeScript type-check must pass (no errors). Production build must succeed. All E2E tests must pass (or acceptable P0/P1 pass rate per story pattern).</description>
+      <source>CLAUDE.md development workflow</source>
+    </constraint>
+    <constraint>
+      <title>Testing Integration Points</title>
+      <description>Accessibility features must integrate with existing test infrastructure: Vitest for unit tests, Playwright for E2E tests. Component tests for focus management, keyboard navigation. Manual testing for screen readers (NVDA, VoiceOver), keyboard testing, reduced motion testing.</description>
+      <source>tests/README.md, Previous stories (8.6, 8.7)</source>
+    </constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>skipLink</name>
+      <kind>component</kind>
+      <signature>function SkipLink(): ReactNode - Creates "Skip to main content" link, visually hidden until focused, moves focus to main content element on click</signature>
+      <path>src/components/shared/skip-link.tsx</path>
+      <reason>AC-8.8.2, AC-8.8.6: Improves keyboard navigation for screen reader and keyboard-only users by allowing direct jump to main content without tabbing through navigation.</reason>
+    </interface>
+    <interface>
+      <name>useReducedMotion</name>
+      <kind>hook</kind>
+      <signature>function useReducedMotion(): boolean - Returns true if system prefers reduced motion or explicit reducedMotion setting is 'on'</signature>
+      <path>src/hooks/use-reduced-motion.ts</path>
+      <reason>AC-8.8.5: Used by Framer Motion components and custom animations to disable/simplify animations when user prefers reduced motion.</reason>
+    </interface>
+    <interface>
+      <name>Dialog focus management</name>
+      <kind>component method</kind>
+      <signature>Dialog component from @radix-ui/react-dialog: Implements focus trap via FocusScope, initial focus handling, focus return on close</signature>
+      <path>src/components/ui/dialog.tsx</path>
+      <reason>AC-8.8.2, AC-8.8.6: Radix UI Dialog should provide built-in focus management; must verify and document implementation.</reason>
+    </interface>
+    <interface>
+      <name>Lighthouse CI</name>
+      <kind>CI/CD tool</kind>
+      <signature>@lhci/cli - Runs automated Lighthouse audits on specified URLs, asserts accessibility scores > 90, fails build if assertions fail</signature>
+      <path>.lighthouserc.json, .github/workflows/lighthouse.yml</path>
+      <reason>AC-8.8.1: Automated accessibility audit in CI/CD pipeline to prevent regressions and ensure score > 90 before deployment.</reason>
+    </interface>
+    <interface>
+      <name>axe-core Playwright</name>
+      <kind>test tool</kind>
+      <signature>@axe-core/playwright: await checkAccessibility(page) - Runs axe accessibility scan on page, reports violations and passes</signature>
+      <path>tests/support/accessibility.ts</path>
+      <reason>AC-8.8.1, AC-8.8.2, AC-8.8.3, AC-8.8.4: Runtime accessibility testing in E2E tests to catch common accessibility issues.</reason>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Unit tests (Vitest): Store actions for settings (soundEnabled, theme, colorBlindMode, reducedMotion), color blindness transformations, empty state rendering. Component tests: Focus management (Dialog focus trap, skip link visibility), keyboard navigation (Button Enter/Space, Link Enter, Tab order), ARIA labels on icon buttons, reduced motion animation control. Integration tests: Settings + audio (sound disabled), settings + exercises (color blindness mode). E2E tests (Playwright): Full keyboard navigation flows (sign up, training, assessment), Lighthouse and axe accessibility scans on all pages, focus management in modals, reduced motion setting disables animations. Manual tests: Keyboard testing with Tab/Shift+Tab/Enter/Space/Escape, screen reader testing with NVDA/VoiceOver, reduced motion system preference testing, light mode contrast audits, color-blind mode visual inspection.
+    </standards>
+    <locations>
+      tests/unit/stores/ - Settings store tests (soundEnabled, theme, colorBlindMode, reducedMotion defaults)
+      tests/unit/accessibility/ - Color blindness utility tests
+      tests/component/accessibility/ - Focus management tests (Dialog, skip link), keyboard navigation tests (Button, Link, Tab order)
+      tests/component/settings/ - Theme selector, settings toggle components
+      tests/integration/ - Settings + feature integration (audio, exercises with color blindness)
+      tests/e2e/8-8-accessibility.spec.ts - Full accessibility audit: keyboard flows, axe scans, Lighthouse checks
+      docs/accessibility-testing.md - Manual testing procedures and tools
+    </locations>
+    <ideas>
+      Test [@P0] AC-8.8.1: Run Lighthouse on all main pages (/dashboard, /train, /progress, /achievements, /settings, /assessment), verify all scores > 90 for accessibility
+      Test [@P0] AC-8.8.2: Tab through all interactive elements on each page, verify reachable and logical order
+      Test [@P0] AC-8.8.3: Check focus ring visible on all interactive elements (buttons, links, inputs, custom components)
+      Test [@P0] AC-8.8.4: Run axe-core scan, verify no missing aria-labels on icons, no missing form labels, all images have alt text
+      Test [@P1] AC-8.8.5: Enable prefers-reduced-motion in system, verify animations disabled (confetti, countdown, feedback flash)
+      Test [@P1] AC-8.8.6: Tab and Shift+Tab through page, verify focus doesn't jump, modal traps focus, closing modal returns focus to trigger
+      Test [@P1] AC-8.8.7: Run contrast checker on all text elements, verify 4.5:1 normal text, 3:1 large text in both light and dark modes
+      Test [@P1] AC-8.8.8: Keyboard-only testing: sign up, log in, log out, start training, complete rounds, take assessment, navigate all pages, change settings, view achievements, export data
+      Test [@P0] Skip link appears on Tab, moves focus to main on Enter, visually hidden when not focused
+      Test [@P0] Dialog focus trap: open dialog, verify Tab loops within dialog, cannot tab to background, Escape closes, focus returns to trigger
+      Test [@P1] useReducedMotion hook returns correct value based on system preference and explicit setting
+      Test [@P1] Heading hierarchy: one h1 per page, no skips in h1 → h2 → h3 chain
+      Test [@P1] Semantic HTML: &lt;main&gt;, &lt;nav&gt;, &lt;header&gt;, &lt;footer&gt; present and correctly used
+      Test [@P1] Screen reader testing: manual test with NVDA (Windows) or VoiceOver (Mac) on dashboard, train, progress, achievements, settings, assessment pages
+    </ideas>
+  </tests>
+</story-context>
