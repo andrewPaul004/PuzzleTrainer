@@ -32,7 +32,7 @@ export default function MainLayout({
         <GuestBanner />
 
         {/* Main content area */}
-        <main className="min-h-screen pb-16 lg:pb-0">
+        <main id="main-content" className="min-h-screen pb-16 lg:pb-0">
           {/* Max-width container centered on large screens */}
           <div className="container mx-auto px-4 md:px-6 lg:px-8 py-6 lg:py-8 max-w-[1200px]">
             <PageTransition>{children}</PageTransition>

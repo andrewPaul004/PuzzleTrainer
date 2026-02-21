@@ -23,6 +23,8 @@ interface SettingsState {
   theme: 'dark' | 'light' | 'system';
   /** Color blindness accessibility mode */
   colorBlindMode: 'none' | 'deuteranopia' | 'protanopia' | 'tritanopia';
+  /** Reduced motion preference (Story 8.8) */
+  reducedMotion: 'system' | 'on' | 'off';
   /** In-app toast notifications enabled/disabled (Story 8.5) */
   inAppToastsEnabled: boolean;
   /** Push notifications enabled/disabled (Story 8.5, future feature) */
@@ -37,6 +39,8 @@ interface SettingsState {
   setTheme: (theme: 'dark' | 'light' | 'system') => void;
   /** Update color blindness mode */
   setColorBlindMode: (mode: 'none' | 'deuteranopia' | 'protanopia' | 'tritanopia') => void;
+  /** Update reduced motion preference (Story 8.8) */
+  setReducedMotion: (mode: 'system' | 'on' | 'off') => void;
   /** Update in-app toast notifications preference (Story 8.5) */
   setInAppToastsEnabled: (enabled: boolean) => void;
   /** Update push notifications preference (Story 8.5) */
@@ -70,6 +74,7 @@ export const useSettingsStore = create<SettingsState>()(
       defaultDifficulty: 'medium',
       theme: 'dark', // Dark mode default per CLAUDE.md requirement
       colorBlindMode: 'none',
+      reducedMotion: 'system', // Story 8.8: Respect system preference by default
       inAppToastsEnabled: true, // Story 8.5: In-app toasts ON by default
       pushNotificationsEnabled: false, // Story 8.5: Push notifications OFF by default
 
@@ -78,6 +83,7 @@ export const useSettingsStore = create<SettingsState>()(
       setDefaultDifficulty: (difficulty: 'easy' | 'medium' | 'hard') => set({ defaultDifficulty: difficulty }),
       setTheme: (theme: 'dark' | 'light' | 'system') => set({ theme }),
       setColorBlindMode: (mode: 'none' | 'deuteranopia' | 'protanopia' | 'tritanopia') => set({ colorBlindMode: mode }),
+      setReducedMotion: (mode: 'system' | 'on' | 'off') => set({ reducedMotion: mode }),
       setInAppToastsEnabled: (enabled: boolean) => set({ inAppToastsEnabled: enabled }),
       setPushNotificationsEnabled: (enabled: boolean) => set({ pushNotificationsEnabled: enabled }),
     }),

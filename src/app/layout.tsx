@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import { Toaster } from "sonner";
 import { SessionRestorer } from "@/components/auth/session-restorer";
 import { ThemeProvider } from "@/components/providers/theme-provider";
+import { SkipLink } from "@/components/shared/skip-link";
 import "./globals.css";
 
 const inter = Inter({
@@ -71,6 +72,7 @@ export default function RootLayout({
         />
       </head>
       <body className={`${inter.variable} ${jetbrainsMono.variable} font-sans antialiased`}>
+        <SkipLink />
         <ThemeProvider>
           <SessionRestorer />
           {children}
