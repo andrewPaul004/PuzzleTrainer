@@ -1,0 +1,428 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id="8-6-loading-states-skeletons" v="1.0">
+  <metadata>
+    <epicId>8</epicId>
+    <storyId>6</storyId>
+    <title>Loading States & Skeletons</title>
+    <status>drafted</status>
+    <generatedAt>2026-02-20</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/8-6-loading-states-skeletons.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user navigating through PuzzleTrainer</asA>
+    <iWant>smooth loading experiences with skeleton loaders that match final content</iWant>
+    <soThat>the app feels fast, responsive, and professional while data loads</soThat>
+    <tasks>
+      <task id="1" title="Create skeleton component library" acs="AC-8.6.1, AC-8.6.3">
+        <subtask id="1.1">Verify shadcn/ui Skeleton component exists at src/components/ui/skeleton.tsx</subtask>
+        <subtask id="1.2">If not exists, run `npx shadcn@latest add skeleton` to install</subtask>
+        <subtask id="1.3">Review Skeleton component API (className, height, width, rounded props)</subtask>
+        <subtask id="1.4">Create composite skeleton components in src/components/shared/skeletons.tsx: SkillCardSkeleton, StatsCardSkeleton, TrendGraphSkeleton, SessionHistorySkeleton, AchievementBadgeSkeleton</subtask>
+        <subtask id="1.5">Add shimmer animation CSS to skeletons (UX spec: subtle pulse)</subtask>
+        <subtask id="1.6">Ensure skeletons match exact dimensions of real components (prevent CLS)</subtask>
+      </task>
+      <task id="2" title="Implement loading.tsx for Dashboard" acs="AC-8.6.1, AC-8.6.2, AC-8.6.4">
+        <subtask id="2.1">Create src/app/(main)/dashboard/loading.tsx</subtask>
+        <subtask id="2.2">Import composite skeleton components</subtask>
+        <subtask id="2.3">Layout skeleton matching dashboard structure: XP bar, stats cards grid, streak display, recent activity</subtask>
+        <subtask id="2.4">Verify no layout shift when dashboard content loads</subtask>
+        <subtask id="2.5">Test on mobile and desktop breakpoints</subtask>
+      </task>
+      <task id="3" title="Implement loading.tsx for Training page" acs="AC-8.6.1, AC-8.6.2, AC-8.6.4">
+        <subtask id="3.1">Create src/app/(main)/train/loading.tsx</subtask>
+        <subtask id="3.2">Layout skeleton matching training module browser: grid of SkillCard skeletons</subtask>
+        <subtask id="3.3">Verify no layout shift when skill cards load</subtask>
+        <subtask id="3.4">Test responsive grid behavior</subtask>
+      </task>
+      <task id="4" title="Implement loading.tsx for Progress page" acs="AC-8.6.1, AC-8.6.2, AC-8.6.4">
+        <subtask id="4.1">Create src/app/(main)/progress/loading.tsx</subtask>
+        <subtask id="4.2">Layout skeleton matching progress page: TrendGraph, time range selector, session history list</subtask>
+        <subtask id="4.3">Verify no layout shift when charts and history load</subtask>
+        <subtask id="4.4">Test with different data volumes</subtask>
+      </task>
+      <task id="5" title="Implement loading.tsx for Achievements page" acs="AC-8.6.1, AC-8.6.2, AC-8.6.4">
+        <subtask id="5.1">Create src/app/(main)/achievements/loading.tsx</subtask>
+        <subtask id="5.2">Layout skeleton matching achievements gallery: category tabs, badge grid, filter controls</subtask>
+        <subtask id="5.3">Verify no layout shift when achievements load</subtask>
+        <subtask id="5.4">Test category switching behavior</subtask>
+      </task>
+      <task id="6" title="Implement loading.tsx for Settings page" acs="AC-8.6.1, AC-8.6.2, AC-8.6.4">
+        <subtask id="6.1">Create src/app/(main)/settings/loading.tsx</subtask>
+        <subtask id="6.2">Layout skeleton matching settings page: tabs, form controls, section headings</subtask>
+        <subtask id="6.3">Verify no layout shift when settings load</subtask>
+        <subtask id="6.4">Test all three tabs (Profile, Preferences, Accessibility)</subtask>
+      </task>
+      <task id="7" title="Add button loading states" acs="AC-8.6.3">
+        <subtask id="7.1">Extend shadcn/ui Button component to support loading prop</subtask>
+        <subtask id="7.2">Add `loading?: boolean` prop to Button interface</subtask>
+        <subtask id="7.3">When loading=true, render spinner icon before button text</subtask>
+        <subtask id="7.4">Disable button when loading=true</subtask>
+        <subtask id="7.5">Import Loader2 icon from lucide-react for spinner</subtask>
+        <subtask id="7.6">Add spin animation to spinner icon</subtask>
+        <subtask id="7.7">Test button loading state in all sizes (sm, default, lg)</subtask>
+      </task>
+      <task id="8" title="Implement 10-second timeout fallback" acs="AC-8.6.5">
+        <subtask id="8.1">Create src/hooks/use-loading-timeout.ts hook</subtask>
+        <subtask id="8.2">Hook accepts timeout duration (default 10000ms)</subtask>
+        <subtask id="8.3">Hook returns `isTimeout` boolean that becomes true after timeout</subtask>
+        <subtask id="8.4">Hook clears timeout on unmount</subtask>
+        <subtask id="8.5">Use hook in loading.tsx files to show error after 10s</subtask>
+        <subtask id="8.6">Display timeout error with "Retry" button</subtask>
+        <subtask id="8.7">Test timeout behavior (mock slow data fetch)</subtask>
+      </task>
+      <task id="9" title="Implement optimistic UI updates for settings" acs="AC-8.6.6">
+        <subtask id="9.1">Review Settings page form submissions</subtask>
+        <subtask id="9.2">Update settings immediately in UI (before Dexie write completes)</subtask>
+        <subtask id="9.3">If Dexie write fails, revert setting and show error toast</subtask>
+        <subtask id="9.4">Test optimistic updates with successful save</subtask>
+        <subtask id="9.5">Test optimistic updates with failed save (simulate error)</subtask>
+      </task>
+      <task id="10" title="CLS optimization" acs="AC-8.6.2">
+        <subtask id="10.1">Run Lighthouse audit on all major pages</subtask>
+        <subtask id="10.2">Measure CLS score for each page</subtask>
+        <subtask id="10.3">Identify pages with CLS &gt; 0.1</subtask>
+        <subtask id="10.4">Adjust skeleton dimensions to match exact content dimensions</subtask>
+        <subtask id="10.5">Add explicit width/height to skeleton components</subtask>
+        <subtask id="10.6">Re-run Lighthouse audit and verify CLS &lt; 0.1</subtask>
+      </task>
+      <task id="11" title="Unit tests for loading components" acs="AC-8.6.1, AC-8.6.3">
+        <subtask id="11.1">Create tests/component/shared/skeletons.test.tsx</subtask>
+        <subtask id="11.2">Test: SkillCardSkeleton renders with correct dimensions</subtask>
+        <subtask id="11.3">Test: StatsCardSkeleton renders with shimmer animation</subtask>
+        <subtask id="11.4">Test: Button with loading=true shows spinner and is disabled</subtask>
+        <subtask id="11.5">Test: Button with loading=false behaves normally</subtask>
+        <subtask id="11.6">Run tests with `npm run test` - target 15+ tests passing</subtask>
+      </task>
+      <task id="12" title="Integration tests for loading states" acs="AC-8.6.2, AC-8.6.5">
+        <subtask id="12.1">Create tests/integration/loading/loading-states.test.ts</subtask>
+        <subtask id="12.2">Test: Dashboard skeleton appears before data loads</subtask>
+        <subtask id="12.3">Test: No layout shift when dashboard data loads (measure CLS)</subtask>
+        <subtask id="12.4">Test: Loading timeout triggers error after 10s</subtask>
+        <subtask id="12.5">Test: Optimistic update reverts on error</subtask>
+        <subtask id="12.6">Run tests with `npm run test` - target 10+ tests passing</subtask>
+      </task>
+      <task id="13" title="E2E tests for loading experience" acs="All ACs">
+        <subtask id="13.1">Create tests/e2e/8-6-loading-states-skeletons.spec.ts</subtask>
+        <subtask id="13.2">Test [@P0]: Navigate to dashboard → skeleton appears → content loads without shift</subtask>
+        <subtask id="13.3">Test [@P0]: Navigate to train page → skeleton grid appears → skill cards load</subtask>
+        <subtask id="13.4">Test [@P0]: Click button with async action → spinner appears → completes</subtask>
+        <subtask id="13.5">Test [@P1]: Loading state &gt; 10s → error fallback appears with retry</subtask>
+        <subtask id="13.6">Test [@P1]: Optimistic update success → no revert</subtask>
+        <subtask id="13.7">Test [@P2]: Optimistic update failure → revert with error</subtask>
+        <subtask id="13.8">Test [@P2]: All 5 loading.tsx files render without errors</subtask>
+        <subtask id="13.9">Run tests with `npx playwright test` - target 20+ scenarios</subtask>
+      </task>
+      <task id="14" title="Manual testing and polish" acs="All ACs">
+        <subtask id="14.1">Test on desktop: All pages show appropriate skeleton loaders</subtask>
+        <subtask id="14.2">Test on mobile: Skeleton layouts are responsive</subtask>
+        <subtask id="14.3">Test slow 3G: Skeleton states appear for sufficient duration</subtask>
+        <subtask id="14.4">Test fast WiFi: Skeleton states don't flash (minimum display time)</subtask>
+        <subtask id="14.5">Verify no visual layout shift on any page load</subtask>
+        <subtask id="14.6">Test button loading states on all forms</subtask>
+        <subtask id="14.7">Test timeout fallback by simulating 10s+ delay</subtask>
+      </task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <criterion id="AC-8.6.1" priority="P0">
+      Skeleton loaders appear matching final layout on all data-dependent pages
+      - Given: Navigate to a page that loads data
+      - When: Page is loading
+      - Then: Skeleton placeholders match final content layout, shapes match actual components (card skeletons for cards, text skeletons for text), no layout shift occurs (CLS = 0), skeletons animate with shimmer effect per UX spec
+    </criterion>
+    <criterion id="AC-8.6.2" priority="P0">
+      No layout shift when content loads (CLS = 0)
+      - Given: Viewing a page with skeleton loaders
+      - When: Real content loads and replaces skeletons
+      - Then: Layout does not shift or jump, skeleton dimensions exactly match loaded content dimensions, Lighthouse CLS score is &lt; 0.1 (good)
+    </criterion>
+    <criterion id="AC-8.6.3" priority="P1">
+      Button loading state shows spinner during async actions
+      - Given: Click a button that triggers an async action
+      - When: Action is processing
+      - Then: Button shows loading spinner, button is disabled during loading, button text remains visible or changes to "Loading...", spinner matches button size (small, default, large)
+    </criterion>
+    <criterion id="AC-8.6.4" priority="P1">
+      loading.tsx exists for all major route segments
+      - Given: App has data-dependent pages
+      - When: Check codebase
+      - Then: loading.tsx files exist for dashboard, train, progress, achievements, settings pages, each exports a skeleton matching the page layout
+    </criterion>
+    <criterion id="AC-8.6.5" priority="P1">
+      Loading states never persist beyond 10s without error fallback
+      - Given: Page is loading data
+      - When: Data fetch takes longer than 10 seconds
+      - Then: Error message is shown to user, user has an option to retry, loading state is replaced with error boundary UI
+    </criterion>
+    <criterion id="AC-8.6.6" priority="P1">
+      Optimistic updates where appropriate
+      - Given: Perform a user action that modifies data (e.g., save settings)
+      - When: Action is processing
+      - Then: UI updates immediately (optimistic), if action succeeds, no further UI change occurs, if action fails, UI reverts with an error message
+    </criterion>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>System Architecture & Technology Stack</title>
+        <section>Next.js 15 Loading UI and Skeleton Pattern</section>
+        <snippet>Use `loading.tsx` files in route segments for automatic loading states. Skeleton component provides shimmer animation. Performance targets: NFR1 (2s load time), NFR2 (100ms interactions). Target Cumulative Layout Shift &lt; 0.1 (good) per Lighthouse metrics.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-8.md</path>
+        <title>Epic 8 Technical Specification - Settings & Polish</title>
+        <section>Production Polish: Skeleton loading states for all data-dependent pages</section>
+        <snippet>Epic 8 includes skeleton loading states as part of production polish. Skeleton loaders must prevent layout shift (CLS = 0) and match exact dimensions of real components. Shimmer animation per UX spec. Integration points: src/components/ui/skeleton.tsx (shadcn/ui component), src/components/shared/skeletons.tsx (composite components), src/app/(main)/*/loading.tsx (Next.js 15 route-level)</snippet>
+      </doc>
+      <doc>
+        <path>docs/ux-design-specification.md</path>
+        <title>PuzzleTrainer UX Design Specification</title>
+        <section>Core Experience Principles: Speed and Loading States</section>
+        <snippet>Core Experience Principle: Speed - Every action feels instant. Implementation: Sub-100ms response times, skeleton loading, optimistic UI updates. Skeleton Style: Shimmer animation with subtle pulse. Color: Use muted background color (#4c4270 dark mode, lighter in light mode). Dimensions: Skeletons must match exact dimensions of real components to prevent layout shift. Timing: Minimum 300ms display time to avoid flash.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/8-5-notification-preferences.md</path>
+        <title>Story 8.5 - Notification Preferences (Reference Implementation)</title>
+        <section>Component Architecture Pattern and Testing Strategy</section>
+        <snippet>Previous story demonstrates reusable patterns: Toast Wrapper Pattern (centralized wrapper checking settings before action), Phased Integration (settings page first, then broader app), Test IDs (data-testid attributes for E2E), Component Reusability (composite components for consistency), TypeScript Strict Mode (zero errors required). Apply these patterns to skeleton components and loading states.</snippet>
+      </doc>
+    </docs>
+    <code>
+      <artifact>
+        <path>src/components/ui/skeleton.tsx</path>
+        <kind>component</kind>
+        <symbol>Skeleton</symbol>
+        <status>EXISTS - Already installed</status>
+        <reason>shadcn/ui Skeleton component with animate-pulse and bg-muted classes. Provides the base component for building composite skeleton components. Verify it supports className and standard HTML attributes.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/ui/button.tsx</path>
+        <kind>component</kind>
+        <symbol>Button</symbol>
+        <status>EXISTS - Needs extension</status>
+        <reason>Current Button component from Story 1.2. Must extend with `loading` prop to show spinner during async actions. Will import Loader2 icon from lucide-react for spinner animation.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/shared/stats-card.tsx</path>
+        <kind>component</kind>
+        <symbol>StatsCard</symbol>
+        <status>EXISTS - Reference</status>
+        <reason>Created in Story 6.1 (Dashboard Layout). StatsCardSkeleton must match exact dimensions of this component to prevent CLS. Reference implementation for skeleton dimensions.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/shared/trend-graph-skeleton.tsx</path>
+        <kind>component</kind>
+        <symbol>TrendGraphSkeleton</symbol>
+        <status>EXISTS - Reference</status>
+        <reason>Already exists from previous story. Reference implementation showing pattern for complex component skeletons. Can be reused or improved to match exact dimensions.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/assessment/skill-card.tsx</path>
+        <kind>component</kind>
+        <symbol>SkillCard</symbol>
+        <status>REFERENCED - Location TBD</status>
+        <reason>Created in Story 3.1 (Training Module Browser). SkillCardSkeleton must match exact dimensions of this component. Need to locate and measure for accurate skeleton dimensions.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/gamification/achievement-badge.tsx</path>
+        <kind>component</kind>
+        <symbol>AchievementBadge</symbol>
+        <status>REFERENCED - Location TBD</status>
+        <reason>Created in Story 7.5 (Achievements System). AchievementBadgeSkeleton must match exact dimensions for grid layout. Need to locate and measure for accurate skeleton dimensions.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/shared/skeletons.tsx</path>
+        <kind>component</kind>
+        <symbol>Composite Skeletons</symbol>
+        <status>NEW - To be created</status>
+        <reason>Create composite skeleton components: SkillCardSkeleton, StatsCardSkeleton, TrendGraphSkeleton (enhance existing), SessionHistorySkeleton, AchievementBadgeSkeleton. Each must match exact dimensions of real components. Add shimmer animation CSS. Include data-testid for E2E testing.</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/(main)/dashboard/loading.tsx</path>
+        <kind>component</kind>
+        <symbol>DashboardLoading</symbol>
+        <status>NEW - To be created</status>
+        <reason>Next.js 15 route-level loading state. Layout: XP bar skeleton, 4-column grid of StatsCardSkeleton, streak display skeleton, recent activity skeleton. Use composite skeleton components from src/components/shared/skeletons.tsx.</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/(main)/train/loading.tsx</path>
+        <kind>component</kind>
+        <symbol>TrainLoading</symbol>
+        <status>NEW - To be created</status>
+        <reason>Next.js 15 route-level loading state. Layout: Responsive grid of SkillCardSkeleton (1/2/3 columns based on breakpoint). Dimensions must match actual SkillCard layout for zero CLS.</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/(main)/progress/loading.tsx</path>
+        <kind>component</kind>
+        <symbol>ProgressLoading</symbol>
+        <status>NEW - To be created</status>
+        <reason>Next.js 15 route-level loading state. Layout: TrendGraphSkeleton (enhanced), time range selector skeleton, 5-10 SessionHistorySkeleton items in list. Test with different data volumes.</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/(main)/achievements/loading.tsx</path>
+        <kind>component</kind>
+        <symbol>AchievementsLoading</symbol>
+        <status>NEW - To be created</status>
+        <reason>Next.js 15 route-level loading state. Layout: Category tabs skeleton, responsive grid of AchievementBadgeSkeleton, filter controls skeleton. Support category tab switching without layout shift.</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/(main)/settings/loading.tsx</path>
+        <kind>component</kind>
+        <symbol>SettingsLoading</symbol>
+        <status>NEW - To be created</status>
+        <reason>Next.js 15 route-level loading state. Layout: Tabs skeleton (Profile, Preferences, Accessibility), form controls skeleton (toggles, selectors), section headings skeleton. Test all three tabs.</reason>
+      </artifact>
+      <artifact>
+        <path>src/hooks/use-loading-timeout.ts</path>
+        <kind>hook</kind>
+        <symbol>useLoadingTimeout</symbol>
+        <status>NEW - To be created</status>
+        <reason>Custom hook for 10-second timeout fallback. Parameters: timeout duration (default 10000ms). Returns: isTimeout boolean flag. Clears timeout on unmount. Used in loading.tsx files to show error after 10s without response.</reason>
+      </artifact>
+    </code>
+    <dependencies>
+      <ecosystem name="npm">
+        <package name="next" version="16.0.10">
+          <source>package.json</source>
+          <reason>Next.js 15 App Router with loading.tsx convention for route-level loading states</reason>
+        </package>
+        <package name="lucide-react" version="0.561.0">
+          <source>package.json</source>
+          <reason>Icons for loading spinners (Loader2 icon for button loading states)</reason>
+        </package>
+        <package name="react" version="19.2.3">
+          <source>package.json</source>
+          <reason>React 19 for component rendering with useEffect and useState hooks</reason>
+        </package>
+        <package name="zustand" version="5.0.9">
+          <source>package.json</source>
+          <reason>State management for settings store (optimistic updates integration)</reason>
+        </package>
+        <package name="sonner" version="2.0.7">
+          <source>package.json</source>
+          <reason>Toast notifications for error fallback messages (timeout after 10s)</reason>
+        </package>
+        <package name="@radix-ui/react-slot" version="1.2.4">
+          <source>package.json</source>
+          <reason>Radix UI slot composition for Button component extension</reason>
+        </package>
+        <package name="class-variance-authority" version="0.7.1">
+          <source>package.json</source>
+          <reason>CVA for Button variant management (size variants for spinner matching)</reason>
+        </package>
+        <package name="tailwind-merge" version="3.4.0">
+          <source>package.json</source>
+          <reason>Utility for merging Tailwind classes (cn() utility for skeleton classNames)</reason>
+        </package>
+      </ecosystem>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint id="C1" category="architecture">
+      <title>Next.js 15 Loading Convention</title>
+      <description>Must use loading.tsx files in route segment directories. Next.js automatically shows loading.tsx while page.tsx is loading. loading.tsx exports a React component with no props. Suspense boundary automatically wraps async components.</description>
+      <impact>All route-level loading states must follow Next.js 15 convention, not custom Suspense wrappers.</impact>
+    </constraint>
+    <constraint id="C2" category="performance">
+      <title>Cumulative Layout Shift &lt; 0.1</title>
+      <description>Skeleton dimensions must EXACTLY match real content dimensions to prevent layout shift. Target: CLS &lt; 0.1 (good), 0.1-0.25 (needs improvement), &gt; 0.25 (poor). Use explicit width/height on skeleton components. Test with Chrome DevTools Performance panel.</description>
+      <impact>All skeleton components must specify exact dimensions matching their real counterparts. CLS is a Core Web Vital metric affecting SEO and UX.</impact>
+    </constraint>
+    <constraint id="C3" category="ui">
+      <title>Skeleton Shimmer Animation</title>
+      <description>Per UX spec: Skeleton Style - Shimmer animation with subtle pulse. Color: Use muted background color (#4c4270 dark mode, lighter in light mode). Minimum 300ms display time to avoid flash (skeleton should show for at least 300ms even if data loads faster).</description>
+      <impact>All skeletons must use consistent shimmer animation (tailwind animate-pulse built into Skeleton component). Don't create with custom CSS unless needed for specific effect.</impact>
+    </constraint>
+    <constraint id="C4" category="state-management">
+      <title>Settings Persistence Pattern</title>
+      <description>All settings changes persist via Zustand `persist` middleware to localStorage. Changes apply immediately without page reload. Optimistic updates must revert if Dexie write fails. Error toast communicates revert to user.</description>
+      <impact>Settings form must follow established pattern: read from store, call setter action on change, UI updates immediately, revert if fails. Apply to optimistic update story requirements.</impact>
+    </constraint>
+    <constraint id="C5" category="testing">
+      <title>TypeScript Strict Mode</title>
+      <description>All code must pass `npm run type-check` with zero errors. No TypeScript compilation errors allowed in production build. Maintain strict discipline from previous stories (8.1-8.5).</description>
+      <impact>All new components, hooks, and type definitions must be fully typed. No `any` types. No TypeScript errors allowed.</impact>
+    </constraint>
+    <constraint id="C6" category="testing">
+      <title>Test Coverage Requirements</title>
+      <description>Unit tests: 15+ scenarios for skeletons and button loading states. Integration tests: 10+ scenarios for loading behavior. E2E tests: 20+ scenarios covering full loading experience. All tests must pass before production build succeeds.</description>
+      <impact>Implementation incomplete without comprehensive test coverage at all levels. Tests must cover happy path, error cases, timeout fallback, optimistic update revert.</impact>
+    </constraint>
+    <constraint id="C7" category="ui-patterns">
+      <title>Button Loading Prop Extension</title>
+      <description>Extend shadcn/ui Button with optional `loading?: boolean` prop. When loading=true: show spinner before text, disable button, text remains visible or changes to "Loading...". Spinner must match button size (sm, default, lg). Use Loader2 icon from lucide-react with spin animation.</description>
+      <impact>Button component is used throughout app (forms, action buttons). Loading state must be consistent across all buttons. Cannot modify button.tsx without full regression testing.</impact>
+    </constraint>
+    <constraint id="C8" category="error-handling">
+      <title>10-Second Timeout Fallback</title>
+      <description>Any loading state that persists &gt; 10 seconds must show error message with retry option. useLoadingTimeout hook manages this centrally. Timeout triggers error boundary UI with friendly message. User can retry fetch.</description>
+      <impact>All loading.tsx files must use useLoadingTimeout hook. Prevents indefinite loading states. Improves user confidence that app hasn't hung.</impact>
+    </constraint>
+    <constraint id="C9" category="code-standards">
+      <title>Path Aliases Required</title>
+      <description>All imports must use @/ alias (e.g., `@/components/ui/button`, `@/lib/utils`). No relative imports allowed. Path alias configured in tsconfig.json.</description>
+      <impact>All new code must follow import convention. Enforced by linter and TypeScript configuration.</impact>
+    </constraint>
+    <constraint id="C10" category="testing">
+      <title>Component Reusability & Data-testId</title>
+      <description>All composite skeleton components must be in src/components/shared/ for reuse across pages. Include data-testid attributes for E2E testing (e.g., data-testid="skill-card-skeleton"). Follow naming convention: {ComponentName}Skeleton.</description>
+      <impact>Skeletons must be composable and testable. Reuse across multiple loading.tsx files reduces duplication. Data-testid enables precise E2E assertions.</impact>
+    </constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>Button.loading prop</name>
+      <kind>React Component Prop</kind>
+      <signature>interface ButtonProps extends React.ButtonHTMLAttributes&lt;HTMLButtonElement&gt;, VariantProps&lt;typeof buttonVariants&gt; { loading?: boolean; asChild?: boolean; }</signature>
+      <path>src/components/ui/button.tsx</path>
+      <description>Extend existing Button interface with optional `loading` prop. When true, renders spinner and disables button.</description>
+    </interface>
+    <interface>
+      <name>Skeleton component</name>
+      <kind>React Component</kind>
+      <signature>function Skeleton({ className, ...props }: React.HTMLAttributes&lt;HTMLDivElement&gt;)</signature>
+      <path>src/components/ui/skeleton.tsx</path>
+      <description>Base shimmer loading placeholder. Accepts className for sizing and styling. Uses animate-pulse and bg-muted by default.</description>
+    </interface>
+    <interface>
+      <name>useLoadingTimeout hook</name>
+      <kind>React Hook</kind>
+      <signature>function useLoadingTimeout(timeoutMs?: number): { isTimeout: boolean }</signature>
+      <path>src/hooks/use-loading-timeout.ts</path>
+      <description>Custom hook returning isTimeout boolean flag. Default timeout: 10000ms. Clears timeout on unmount.</description>
+    </interface>
+    <interface>
+      <name>Composite Skeleton Components</name>
+      <kind>React Components</kind>
+      <signature>SkillCardSkeleton, StatsCardSkeleton, TrendGraphSkeleton, SessionHistorySkeleton, AchievementBadgeSkeleton - all accept standard React.HTMLAttributes for className, width, height</signature>
+      <path>src/components/shared/skeletons.tsx</path>
+      <description>Composite skeleton components matching exact dimensions of real components. Each exports a default component with no required props.</description>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Unit Tests (Vitest): Pure component rendering with jsdom. Test skeleton dimensions, shimmer animation, Button loading state rendering. Component tests: Verify correct props handling and styling. Integration Tests: Test page load behavior, skeleton display timing, error fallback after 10s. E2E Tests (Playwright): User journey tests - navigate to page → see skeleton → content loads → no layout shift. Test button async actions → spinner shows → completes. Test optimistic updates → succeeds → no revert / fails → revert with error. All tests follow ATDD pattern: RED (write tests first), GREEN (implement to pass), REFACTOR (improve while keeping green). Target: Unit 15+, Integration 10+, E2E 20+ scenarios. TypeScript strict mode: Zero type errors required.
+    </standards>
+    <locations>
+      tests/component/shared/skeletons.test.tsx - Component tests for skeleton components
+      tests/integration/loading/loading-states.test.ts - Integration tests for loading behavior
+      tests/e2e/8-6-loading-states-skeletons.spec.ts - E2E tests for loading experience
+    </locations>
+    <ideas>
+      AC-8.6.1 Tests: SkillCardSkeleton renders | StatsCardSkeleton renders with correct grid layout | TrendGraphSkeleton renders | SessionHistorySkeleton list renders | AchievementBadgeSkeleton renders | All skeletons have shimmer animation class
+      AC-8.6.2 Tests: Dashboard skeleton dimensions match real content | No CLS on skeleton→content transition | Lighthouse audit confirms CLS &lt; 0.1 | Skeleton width/height match card dimensions | Progress page chart skeleton matches real chart
+      AC-8.6.3 Tests: Button with loading=true shows Loader2 icon | Button disabled when loading=true | Button text visible or changes to "Loading..." | Spinner matches button size (sm icon-5, default icon-6, lg icon-8) | Button variant styling preserved during loading
+      AC-8.6.4 Tests: dashboard/loading.tsx exists | train/loading.tsx exists | progress/loading.tsx exists | achievements/loading.tsx exists | settings/loading.tsx exists | All loading.tsx files export default component | Each layout matches page structure
+      AC-8.6.5 Tests: useLoadingTimeout hook returns isTimeout=false initially | isTimeout becomes true after timeout duration | Hook clears timeout on unmount | Error message displays after timeout | Retry button re-triggers fetch | Timeout fallback prevents indefinite loading
+      AC-8.6.6 Tests: Settings change updates UI immediately (optimistic) | Dexie write succeeds → no revert | Dexie write fails → UI reverts | Error toast shows on optimistic update failure | Multiple rapid updates queue correctly
+    </ideas>
+  </tests>
+</story-context>

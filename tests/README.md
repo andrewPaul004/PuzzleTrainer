@@ -289,7 +289,19 @@ See `docs/tests/atdd-checklist-5-5-assessment-results-display.md` and `docs/test
 
 See `docs/tests/atdd-checklist-5-7-assessment-history-progress.md` and `docs/tests/atdd-summary-5-7-assessment-history-progress.md` for complete ATDD details.
 
-**Combined Total: 338 test scenarios** (up from 320)
+**Story 8.6: Loading States & Skeletons**
+- Status: RED (ATDD tests written, implementation pending)
+- E2E Tests: 36 tests (skeleton loaders, CLS, button loading, timeout, optimistic updates)
+- Unit Tests: 25 tests (skeleton components, button loading, timeout hook)
+- Integration Tests: 16 tests (file existence, integration patterns)
+- Component Tests: 0 tests (included in unit tests)
+- Total: 77 test scenarios
+- Acceptance Criteria Coverage: 100% (all 6 ACs covered)
+- Priority Distribution: 23 P0 tests, 38 P1 tests, 13 P2 tests, 3 P3 tests
+
+See `docs/tests/atdd-checklist-8-6-loading-states-skeletons.md` for complete ATDD details.
+
+**Combined Total: 415 test scenarios** (up from 338)
 
 ### Running Story 5.5 Tests
 

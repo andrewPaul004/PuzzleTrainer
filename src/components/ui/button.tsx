@@ -1,6 +1,7 @@
 import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 import { cva, type VariantProps } from "class-variance-authority"
+import { Loader2 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
@@ -38,17 +39,41 @@ export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
   asChild?: boolean
+  /** Show loading spinner and disable button */
+  loading?: boolean
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
+  ({ className, variant, size, asChild = false, loading = false, disabled, children, ...props }, ref) => {
     const Comp = asChild ? Slot : "button"
+
+    // Determine spinner size based on button size
+    const spinnerSize = size === 'sm' ? 'h-3 w-3' : size === 'lg' ? 'h-5 w-5' : 'h-4 w-4'
+
+    // If asChild with loading, don't use loading feature (incompatible with Slot)
+    if (asChild && loading) {
+      console.warn('Button: loading prop is not supported with asChild. Ignoring loading state.');
+    }
+
+    const content = (!asChild && loading) ? (
+      <>
+        <Loader2
+          className={cn('animate-spin', spinnerSize)}
+          data-testid="button-spinner"
+        />
+        {children}
+      </>
+    ) : children;
+
     return (
       <Comp
         className={cn(buttonVariants({ variant, size, className }))}
         ref={ref}
+        disabled={loading || disabled}
         {...props}
-      />
+      >
+        {content}
+      </Comp>
     )
   }
 )
