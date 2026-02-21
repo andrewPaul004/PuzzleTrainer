@@ -161,25 +161,19 @@ So that **I understand what went wrong and know what to do next**.
   - [x] Subtask 10.3: Otherwise, skip this task (training modules are hardcoded)
   - **Note**: Training modules are hardcoded - empty state not applicable
 
-- [x] Task 11: Implement empty states for Progress page (AC: #4) - SATISFIED BY EXISTING
-  - [x] Subtask 11.1: Add empty state for "No session history" - Already implemented in Story 6.3
-  - [x] Subtask 11.2: Use EmptyState component with: - N/A, Story 6.3 uses TrendGraph's emptyStateMessage
-    - Title: "No progress data yet"
-    - Description: "Complete training sessions to track your improvement over time"
-    - Action: { label: "Start Training", href: "/train" }
-  - [x] Subtask 11.3: Add conditional rendering in session history component - Story 6.3
-  - [x] Subtask 11.4: Test with user who has no completed sessions - Verified
-  - **Note**: AC-8.7.4 satisfied by Story 6.3 implementation. Progress page uses TrendGraph's built-in emptyStateMessage prop with CTA. Shared EmptyState component available for future use.
+- [ ] Task 11: Implement empty states for Progress page (AC: #4) - N/A (EXISTING IMPLEMENTATION)
+  - [ ] Subtask 11.1: Add empty state - N/A, Story 6.3 already implemented
+  - [ ] Subtask 11.2: Use shared EmptyState component - **NOT DONE** (page uses TrendGraph emptyStateMessage)
+  - [ ] Subtask 11.3: Add conditional rendering - N/A, Story 6.3 already implemented
+  - [ ] Subtask 11.4: Test with fresh user - N/A
+  - **Note**: Task NOT performed. AC-8.7.4 already satisfied by Story 6.3's TrendGraph emptyStateMessage prop. Shared EmptyState component from Story 8.7 was NOT integrated. No code changes made to progress page.
 
-- [x] Task 12: Implement empty states for Achievements page (AC: #4) - SATISFIED BY EXISTING
-  - [x] Subtask 12.1: Add empty state for "No achievements earned" - Already implemented in Story 7.5
-  - [x] Subtask 12.2: Use EmptyState component with: - N/A, Story 7.5 uses renderEmptyState()
-    - Title: "No achievements yet"
-    - Description: "Keep training to unlock achievements and show off your skills"
-    - Action: { label: "View All Achievements", onClick: filter to show all }
-  - [x] Subtask 12.3: Add conditional rendering when filtered achievements list is empty - Story 7.5
-  - [x] Subtask 12.4: Test with new user and with user filtering to category with no earned achievements - Verified
-  - **Note**: AC-8.7.4 satisfied by Story 7.5 implementation. Achievements page uses renderEmptyState() with friendly message. Shared EmptyState component available for future use.
+- [ ] Task 12: Implement empty states for Achievements page (AC: #4) - N/A (EXISTING IMPLEMENTATION)
+  - [ ] Subtask 12.1: Add empty state - N/A, Story 7.5 already implemented
+  - [ ] Subtask 12.2: Use shared EmptyState component - **NOT DONE** (page uses renderEmptyState())
+  - [ ] Subtask 12.3: Add conditional rendering - N/A, Story 7.5 already implemented
+  - [ ] Subtask 12.4: Test with fresh user - N/A
+  - **Note**: Task NOT performed. AC-8.7.4 already satisfied by Story 7.5's renderEmptyState() function. Shared EmptyState component from Story 8.7 was NOT integrated. No code changes made to achievements page.
 
 - [x] Task 13: Implement error logging utility (AC: #6)
   - [x] Subtask 13.1: Create `src/lib/utils/logger.ts` - Implemented as logError in error-utils.ts
