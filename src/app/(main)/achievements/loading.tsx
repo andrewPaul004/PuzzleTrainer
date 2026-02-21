@@ -1,14 +1,26 @@
 /**
  * Achievements Page Loading State
- * Story 8.6: Loading States & Skeletons (AC-8.6.1, AC-8.6.2, AC-8.6.4)
+ * Story 8.6: Loading States & Skeletons (AC-8.6.1, AC-8.6.2, AC-8.6.4, AC-8.6.5)
  *
  * Loading state for achievements gallery.
  * Shows category tabs skeleton, badge grid, and filter controls.
+ * Shows error fallback after 10 seconds if data doesn't load.
  */
 
+'use client';
+
 import { AchievementBadgeSkeleton } from '@/components/shared/skeletons';
+import { ErrorFallback } from '@/components/shared/error-fallback';
+import { useLoadingTimeout } from '@/hooks/use-loading-timeout';
 
 export default function AchievementsLoading() {
+  const { isTimeout } = useLoadingTimeout(10000);
+
+  // Show error fallback after 10 seconds
+  if (isTimeout) {
+    return <ErrorFallback message="Achievements are taking longer than expected..." />;
+  }
+
   return (
     <div className="container mx-auto p-6">
       {/* Page title skeleton */}

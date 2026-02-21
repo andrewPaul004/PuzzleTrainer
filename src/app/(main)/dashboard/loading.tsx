@@ -1,14 +1,26 @@
 /**
  * Dashboard Loading State
- * Story 8.6: Loading States & Skeletons (AC-8.6.1, AC-8.6.2, AC-8.6.4)
+ * Story 8.6: Loading States & Skeletons (AC-8.6.1, AC-8.6.2, AC-8.6.4, AC-8.6.5)
  *
  * Next.js 15 route-level loading state shown while dashboard page.tsx loads.
  * Matches the dashboard layout structure to prevent layout shift (CLS = 0).
+ * Shows error fallback after 10 seconds if data doesn't load.
  */
 
+'use client';
+
 import { StatsCardSkeleton, XpBarSkeleton } from '@/components/shared/skeletons';
+import { ErrorFallback } from '@/components/shared/error-fallback';
+import { useLoadingTimeout } from '@/hooks/use-loading-timeout';
 
 export default function DashboardLoading() {
+  const { isTimeout } = useLoadingTimeout(10000);
+
+  // Show error fallback after 10 seconds
+  if (isTimeout) {
+    return <ErrorFallback message="Dashboard is taking longer than expected..." />;
+  }
+
   return (
     <div className="container mx-auto p-6 space-y-6">
       {/* XP Bar Skeleton at top */}

@@ -225,6 +225,118 @@ describe('Story 8.6: Loading States Integration', () => {
     });
   });
 
+  describe('AC-8.6.5: Timeout Fallback Integration (CODE REVIEW FIX)', () => {
+    /**
+     * [P0] CRITICAL: ErrorFallback component exists
+     */
+    it('[P0] should have ErrorFallback component', () => {
+      const fallbackPath = path.join(projectRoot, 'src/components/shared/error-fallback.tsx');
+      const exists = fs.existsSync(fallbackPath);
+      expect(exists).toBe(true);
+    });
+
+    /**
+     * [P0] CRITICAL: Dashboard loading.tsx uses useLoadingTimeout hook
+     */
+    it('[P0] should use useLoadingTimeout in dashboard loading.tsx', () => {
+      const loadingPath = path.join(projectRoot, 'src/app/(main)/dashboard/loading.tsx');
+      const content = fs.readFileSync(loadingPath, 'utf-8');
+      expect(content).toContain('useLoadingTimeout');
+    });
+
+    /**
+     * [P0] CRITICAL: Dashboard loading.tsx imports ErrorFallback
+     */
+    it('[P0] should import ErrorFallback in dashboard loading.tsx', () => {
+      const loadingPath = path.join(projectRoot, 'src/app/(main)/dashboard/loading.tsx');
+      const content = fs.readFileSync(loadingPath, 'utf-8');
+      expect(content).toContain('ErrorFallback');
+    });
+
+    /**
+     * [P0] CRITICAL: Dashboard loading.tsx has conditional render for timeout
+     */
+    it('[P0] should conditionally render ErrorFallback when timeout', () => {
+      const loadingPath = path.join(projectRoot, 'src/app/(main)/dashboard/loading.tsx');
+      const content = fs.readFileSync(loadingPath, 'utf-8');
+      expect(content).toContain('if (isTimeout)');
+      expect(content).toContain('return <ErrorFallback');
+    });
+
+    /**
+     * [P0] CRITICAL: Train loading.tsx uses timeout integration
+     */
+    it('[P0] should use timeout integration in train loading.tsx', () => {
+      const loadingPath = path.join(projectRoot, 'src/app/(main)/train/loading.tsx');
+      const content = fs.readFileSync(loadingPath, 'utf-8');
+      expect(content).toContain('useLoadingTimeout');
+      expect(content).toContain('ErrorFallback');
+      expect(content).toContain('if (isTimeout)');
+    });
+
+    /**
+     * [P0] CRITICAL: Progress loading.tsx uses timeout integration
+     */
+    it('[P0] should use timeout integration in progress loading.tsx', () => {
+      const loadingPath = path.join(projectRoot, 'src/app/(main)/progress/loading.tsx');
+      const content = fs.readFileSync(loadingPath, 'utf-8');
+      expect(content).toContain('useLoadingTimeout');
+      expect(content).toContain('ErrorFallback');
+      expect(content).toContain('if (isTimeout)');
+    });
+
+    /**
+     * [P0] CRITICAL: Achievements loading.tsx uses timeout integration
+     */
+    it('[P0] should use timeout integration in achievements loading.tsx', () => {
+      const loadingPath = path.join(projectRoot, 'src/app/(main)/achievements/loading.tsx');
+      const content = fs.readFileSync(loadingPath, 'utf-8');
+      expect(content).toContain('useLoadingTimeout');
+      expect(content).toContain('ErrorFallback');
+      expect(content).toContain('if (isTimeout)');
+    });
+
+    /**
+     * [P0] CRITICAL: Settings loading.tsx uses timeout integration
+     */
+    it('[P0] should use timeout integration in settings loading.tsx', () => {
+      const loadingPath = path.join(projectRoot, 'src/app/(main)/settings/loading.tsx');
+      const content = fs.readFileSync(loadingPath, 'utf-8');
+      expect(content).toContain('useLoadingTimeout');
+      expect(content).toContain('ErrorFallback');
+      expect(content).toContain('if (isTimeout)');
+    });
+
+    /**
+     * [P1] High: All loading.tsx files are client components (required for hooks)
+     */
+    it('[P1] should have "use client" directive in all loading.tsx files', () => {
+      const loadingPaths = [
+        'src/app/(main)/dashboard/loading.tsx',
+        'src/app/(main)/train/loading.tsx',
+        'src/app/(main)/progress/loading.tsx',
+        'src/app/(main)/achievements/loading.tsx',
+        'src/app/(main)/settings/loading.tsx',
+      ];
+
+      for (const loadingPath of loadingPaths) {
+        const fullPath = path.join(projectRoot, loadingPath);
+        const content = fs.readFileSync(fullPath, 'utf-8');
+        expect(content).toContain("'use client'");
+      }
+    });
+
+    /**
+     * [P1] High: ErrorFallback exports retry functionality
+     */
+    it('[P1] should export ErrorFallback with retry button', () => {
+      const fallbackPath = path.join(projectRoot, 'src/components/shared/error-fallback.tsx');
+      const content = fs.readFileSync(fallbackPath, 'utf-8');
+      expect(content).toContain('retry');
+      expect(content).toContain('Button');
+    });
+  });
+
   describe('CLS Optimization', () => {
     /**
      * [P1] High: Skeleton dimensions defined in skeletons file
