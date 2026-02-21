@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<story-context id=".bmad/bmm/workflows/4-implementation/story-context/template" v="1.0">
+  <metadata>
+    <epicId>8</epicId>
+    <storyId>7</storyId>
+    <title>Error Handling & Empty States</title>
+    <status>ready-for-dev</status>
+    <generatedAt>2026-02-20</generatedAt>
+    <generator>BMAD Story Context Workflow</generator>
+    <sourceStoryPath>docs/sprint-artifacts/8-7-error-handling-empty-states.md</sourceStoryPath>
+  </metadata>
+
+  <story>
+    <asA>user encountering errors or empty data states</asA>
+    <iWant>clear, actionable error messages and friendly empty state displays</iWant>
+    <soThat>I understand what went wrong and know what to do next</soThat>
+    <tasks>
+      <task id="1">Create shared error boundary component (AC: #1, #2, #3)</task>
+      <task id="2">Create network error detection utility (AC: #5)</task>
+      <task id="3">Implement error.tsx for Dashboard (AC: #1, #2, #3)</task>
+      <task id="4">Implement error.tsx for Training page (AC: #1, #2, #3)</task>
+      <task id="5">Implement error.tsx for Progress page (AC: #1, #2, #3)</task>
+      <task id="6">Implement error.tsx for Achievements page (AC: #1, #2, #3)</task>
+      <task id="7">Implement error.tsx for Settings page (AC: #1, #2, #3)</task>
+      <task id="8">Create shared empty state component (AC: #4)</task>
+      <task id="9">Implement empty states for Dashboard (AC: #4)</task>
+      <task id="10">Implement empty states for Training page (AC: #4)</task>
+      <task id="11">Implement empty states for Progress page (AC: #4)</task>
+      <task id="12">Implement empty states for Achievements page (AC: #4)</task>
+      <task id="13">Implement error logging utility (AC: #6)</task>
+      <task id="14">Unit tests for error utilities (AC: #2, #5, #6)</task>
+      <task id="15">Component tests for error boundary and empty state (AC: #1, #3, #4)</task>
+      <task id="16">Integration tests for error handling (AC: #5, #6)</task>
+      <task id="17">E2E tests for error handling and empty states (AC: all)</task>
+      <task id="18">Manual testing and polish (AC: all)</task>
+    </tasks>
+  </story>
+
+  <acceptanceCriteria>
+    <ac id="1">
+      <title>error.tsx exists for all main route segments</title>
+      <description>error.tsx files exist for dashboard, train, progress, achievements, and settings routes. Each exports an error boundary component that catches React errors and displays recovery UI.</description>
+      <priority>P0</priority>
+    </ac>
+    <ac id="2">
+      <title>Error messages are human-readable (not technical)</title>
+      <description>Error messages are user-friendly (e.g., "Something went wrong" not "TypeError: undefined"). Technical details are hidden from users but logged for debugging. Error messages are encouraging and non-patronizing per UX spec.</description>
+      <priority>P0</priority>
+    </ac>
+    <ac id="3">
+      <title>"Try again" button available on error screens</title>
+      <description>"Try again" button is visible on error UI. Clicking it calls reset() to re-render the component. Button is clearly labeled and styled with primary variant. Keyboard accessible (Enter key works).</description>
+      <priority>P0</priority>
+    </ac>
+    <ac id="4">
+      <title>Empty states show friendly message with CTA</title>
+      <description>Pages with no data show empty state component with icon/illustration, clear title, helpful description, and call-to-action button. CTA button navigates to relevant page or triggers action.</description>
+      <priority>P1</priority>
+    </ac>
+    <ac id="5">
+      <title>Network errors distinguished from other errors</title>
+      <description>Network errors (offline, API failure) are specifically mentioned. Message suggests checking internet connection. Retry button is prominently displayed. Network errors are visually distinguished (icon, color).</description>
+      <priority>P1</priority>
+    </ac>
+    <ac id="6">
+      <title>Errors logged for debugging (console dev, Vercel prod)</title>
+      <description>Errors are logged with message, stack trace, component name, and timestamp. In development, full error details appear in console. In production, errors are sent to Vercel Analytics if configured.</description>
+      <priority>P1</priority>
+    </ac>
+  </acceptanceCriteria>
+
+  <artifacts>
+    <docs>
+      <doc>
+        <path>docs/architecture.md</path>
+        <title>Architecture Documentation</title>
+        <section>Error Handling and Error Boundaries</section>
+        <snippet>Next.js 15 error.tsx files provide route-level error boundaries. Error boundaries are client components that catch React errors in child components and display recovery UI with user-friendly messages.</snippet>
+      </doc>
+      <doc>
+        <path>docs/ux-design-specification.md</path>
+        <title>UX Design Specification</title>
+        <section>Error Tone and Empty States</section>
+        <snippet>Error messages must be encouraging but not patronizing per UX principle. Empty states show icon + title + description + CTA button with centered layout and responsive spacing.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/tech-spec-epic-8.md</path>
+        <title>Epic 8 Technical Specification</title>
+        <section>Production Polish Objectives</section>
+        <snippet>Story 8.7 implements comprehensive error handling and empty state displays. Error boundaries handle graceful error recovery. Empty state components display friendly no-data messages with clear CTAs. Error logging captures details for debugging.</snippet>
+      </doc>
+      <doc>
+        <path>docs/sprint-artifacts/8-6-loading-states-skeletons.md</path>
+        <title>Previous Story: Loading States & Skeletons (Story 8.6)</title>
+        <section>Shared Component Pattern and Error Handling Integration</section>
+        <snippet>Story 8.6 established the pattern for shared components in src/components/shared/ (skeletons.tsx, error-fallback.tsx). Story 8.7 follows the same pattern with error-boundary.tsx and empty-state.tsx. ErrorFallback component provides reference for user-friendly error UI design.</snippet>
+      </doc>
+    </docs>
+
+    <code>
+      <artifact>
+        <path>src/components/shared/error-fallback.tsx</path>
+        <kind>component</kind>
+        <symbol>ErrorFallback</symbol>
+        <reason>Reference implementation from Story 8.6 showing error UI pattern: icon (AlertCircle), title, message, and retry button. ErrorBoundary component in Story 8.7 follows same visual design pattern.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/shared/skeletons.tsx</path>
+        <kind>component</kind>
+        <reason>Reference for shared component organization pattern. Story 8.7 creates error-boundary.tsx and empty-state.tsx in same shared directory following this established pattern.</reason>
+      </artifact>
+      <artifact>
+        <path>src/app/(main)/dashboard/loading.tsx</path>
+        <kind>file</kind>
+        <reason>Reference for Next.js 15 file convention pattern. Story 8.7 creates error.tsx files following same 'use client' directive and route segment location pattern.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/ui/card.tsx</path>
+        <kind>component</kind>
+        <symbol>Card</symbol>
+        <reason>UI component used by error boundary and empty state for layout. Already available from shadcn/ui components installed in Story 1.2.</reason>
+      </artifact>
+      <artifact>
+        <path>src/components/ui/button.tsx</path>
+        <kind>component</kind>
+        <symbol>Button</symbol>
+        <reason>UI component for error recovery and CTA buttons. Already available with variants (default, primary) needed for error and empty state UI.</reason>
+      </artifact>
+      <artifact>
+        <path>src/lib/stores/settings-store.ts</path>
+        <kind>file</kind>
+        <reason>Reference for Zustand store pattern. Story 8.7 may integrate error preferences (e.g., notification enabling) with settingsStore if needed.</reason>
+      </artifact>
+    </code>
+
+    <dependencies>
+      <ecosystem name="npm">
+        <package name="next" version="^16.0.10">Next.js 15 App Router with error.tsx support</package>
+        <package name="react" version="^19.2.3">React 19 with error boundary pattern support</package>
+        <package name="lucide-react" version="^0.561.0">Icons: AlertTriangle (errors), Box/Inbox (empty states)</package>
+        <package name="@radix-ui/react-dialog" version="^1.1.15">Dialog component for error details (optional)</package>
+        <package name="tailwindcss" version="^4.1.18">Styling for error and empty state components</package>
+        <package name="zustand" version="^5.0.9">State management for settings (if error preferences needed)</package>
+        <package name="sonner" version="^2.0.7">Toast notifications for error messages (optional)</package>
+      </ecosystem>
+    </dependencies>
+  </artifacts>
+
+  <constraints>
+    <constraint id="1">
+      <title>Next.js 15 Error Boundary Pattern</title>
+      <description>Use Next.js 15 error.tsx convention in route segments. Each error.tsx must be a 'use client' component exporting default function that accepts error (Error &amp; { digest?: string }) and reset () => void props.</description>
+      <source>Architecture.md, Next.js 15 Documentation</source>
+    </constraint>
+    <constraint id="2">
+      <title>TypeScript Strict Mode</title>
+      <description>All TypeScript code must pass strict mode with zero type errors. Use proper typing for error objects, function signatures, and component props.</description>
+      <source>CLAUDE.md, Architecture.md</source>
+    </constraint>
+    <constraint id="3">
+      <title>User-Friendly Error Messages</title>
+      <description>Error messages must be encouraging but not patronizing per UX spec. Hide technical jargon from users. Log full technical details separately for debugging. Examples: "Something went wrong" not "TypeError: undefined".</description>
+      <source>UX Design Specification, Story 8.7 AC-8.7.2</source>
+    </constraint>
+    <constraint id="4">
+      <title>Shared Component Reusability</title>
+      <description>ErrorBoundary and EmptyState must be shared components in src/components/shared/ directory. Route-specific error.tsx files use shared component with appropriate props (title, message). Follows pattern from Story 8.6.</description>
+      <source>Story 8.6 Implementation Pattern</source>
+    </constraint>
+    <constraint id="5">
+      <title>Network Error Detection</title>
+      <description>Network errors distinguished from other errors by: error.message contains "network", "fetch", "offline", navigator.onLine === false, or HTTP status 0/408/429/500-599. Show network-specific message and retry option.</description>
+      <source>Story 8.7 Dev Notes</source>
+    </constraint>
+    <constraint id="6">
+      <title>Error Logging Strategy</title>
+      <description>Development: Log full error details to console with stack trace and context. Production: Log to Vercel Analytics if configured, or console (sanitized). Always include: timestamp, error message, stack trace, component context. Never log user PII, auth tokens, or passwords.</description>
+      <source>Story 8.7 Dev Notes, Architecture.md</source>
+    </constraint>
+    <constraint id="7">
+      <title>Empty State Design Pattern</title>
+      <description>Empty state component must include: icon (default: Box from lucide-react), title (text-xl font-semibold), description (text-muted-foreground), and optional CTA button (Link or Button with onClick). Center layout with max-width constraint and responsive spacing (p-6, space-y-4).</description>
+      <source>Story 8.7 AC-8.7.4, UX Design Specification</source>
+    </constraint>
+    <constraint id="8">
+      <title>Accessibility Requirements</title>
+      <description>Error and empty state components must be keyboard accessible. Tab navigation to buttons. Enter key activates buttons. aria-hidden on decorative icons. Semantic HTML (heading hierarchy, button semantics). No color alone for information (e.g., error icon + color not just red).</description>
+      <source>WCAG 2.1 AA, UX Design Specification</source>
+    </constraint>
+    <constraint id="9">
+      <title>Production Build Success</title>
+      <description>All code must compile successfully with npm run build. No TypeScript errors, no runtime warnings. Code must pass npm run type-check, npm run lint, and npm run test before marking done.</description>
+      <source>CLAUDE.md Development Workflow</source>
+    </constraint>
+  </constraints>
+
+  <interfaces>
+    <interface>
+      <name>Next.js Error Boundary API</name>
+      <kind>function signature</kind>
+      <signature>export default function Error({ error, reset }: { error: Error &amp; { digest?: string }; reset: () => void }): JSX.Element</signature>
+      <path>src/app/(main)/*/error.tsx</path>
+      <description>Standard Next.js 15 error boundary function signature. error parameter contains the caught error. reset function re-renders the error boundary and its children.</description>
+    </interface>
+    <interface>
+      <name>ErrorBoundary Component Props</name>
+      <kind>TypeScript interface</kind>
+      <signature>interface ErrorBoundaryProps { error: Error &amp; { digest?: string }; reset: () => void; title?: string; message?: string; }</signature>
+      <path>src/components/shared/error-boundary.tsx</path>
+      <description>Props for shared ErrorBoundary component. error and reset come from Next.js error.tsx. title and message customize the error UI display.</description>
+    </interface>
+    <interface>
+      <name>EmptyState Component Props</name>
+      <kind>TypeScript interface</kind>
+      <signature>interface EmptyStateProps { icon?: React.ReactNode; title: string; description?: string; action?: { label: string; href?: string; onClick?: () => void; }; }</signature>
+      <path>src/components/shared/empty-state.tsx</path>
+      <description>Props for shared EmptyState component. icon and title required. description optional. action either links to href or calls onClick function.</description>
+    </interface>
+    <interface>
+      <name>Error Detection Utility</name>
+      <kind>function signature</kind>
+      <signature>function isNetworkError(error: Error): boolean; function getErrorMessage(error: Error): string;</signature>
+      <path>src/lib/utils/error-utils.ts</path>
+      <description>Utility functions for error detection and message generation. isNetworkError checks error indicators. getErrorMessage returns user-friendly message based on error type.</description>
+    </interface>
+    <interface>
+      <name>Error Logging Utility</name>
+      <kind>function signature</kind>
+      <signature>function logError(error: Error, context?: Record&lt;string, any&gt;): void;</signature>
+      <path>src/lib/utils/logger.ts</path>
+      <description>Logs errors with timestamp, message, stack trace, and optional context. Development logs to console. Production logs to Vercel Analytics if available.</description>
+    </interface>
+  </interfaces>
+
+  <tests>
+    <standards>
+      Story 8.7 testing follows established patterns from Epic 6-7: Unit tests with Vitest (pure functions, utilities), Component tests with Testing Library (UI rendering, interactions), Integration tests (error boundary behavior, state management), E2E tests with Playwright (user journeys, acceptance criteria). TypeScript strict mode required (zero errors). All tests must pass before marking story done. Target test counts: 15+ unit tests (error utilities), 20+ component tests (error boundary, empty state), 10+ integration tests (error handling flow), 20+ E2E scenarios (error recovery, empty states).
+    </standards>
+
+    <locations>
+      <location path="tests/unit/utils/error-utils.test.ts">Unit tests for error detection and message utilities</location>
+      <location path="tests/component/shared/error-boundary.test.tsx">Component tests for ErrorBoundary component</location>
+      <location path="tests/component/shared/empty-state.test.tsx">Component tests for EmptyState component</location>
+      <location path="tests/integration/error-handling/error-boundaries.test.ts">Integration tests for error boundary behavior and logging</location>
+      <location path="tests/e2e/8-7-error-handling-empty-states.spec.ts">E2E tests for error handling and empty state user flows</location>
+    </locations>
+
+    <ideas>
+      <testIdea id="1" criteria="AC-8.7.1">Unit: isNetworkError() returns true for network error indicators (offline, fetch failure, 0 status)</testIdea>
+      <testIdea id="2" criteria="AC-8.7.1">Unit: isNetworkError() returns false for non-network errors (TypeError, null reference)</testIdea>
+      <testIdea id="3" criteria="AC-8.7.2">Unit: getErrorMessage() returns user-friendly message for network errors ("Check your internet connection")</testIdea>
+      <testIdea id="4" criteria="AC-8.7.2">Unit: getErrorMessage() returns generic message for other errors ("Something went wrong")</testIdea>
+      <testIdea id="5" criteria="AC-8.7.2,6">Unit: logError() calls console.error with timestamp, error, and context in development</testIdea>
+      <testIdea id="6" criteria="AC-8.7.1,3">Component: ErrorBoundary renders title and message</testIdea>
+      <testIdea id="7" criteria="AC-8.7.3">Component: ErrorBoundary renders "Try again" button</testIdea>
+      <testIdea id="8" criteria="AC-8.7.3">Component: Clicking "Try again" calls reset function</testIdea>
+      <testIdea id="9" criteria="AC-8.7.5">Component: ErrorBoundary shows network-specific message when isNetworkError is true</testIdea>
+      <testIdea id="10" criteria="AC-8.7.4">Component: EmptyState renders title, description, and icon</testIdea>
+      <testIdea id="11" criteria="AC-8.7.4">Component: EmptyState renders CTA button with correct href or onClick</testIdea>
+      <testIdea id="12" criteria="AC-8.7.4">Component: EmptyState renders custom icon if provided</testIdea>
+      <testIdea id="13" criteria="AC-8.7.1">Integration: Throwing error in component triggers error boundary</testIdea>
+      <testIdea id="14" criteria="AC-8.7.6">Integration: Error boundary logs error to console in dev</testIdea>
+      <testIdea id="15" criteria="AC-8.7.5">Integration: Network error triggers network-specific message</testIdea>
+      <testIdea id="16" criteria="AC-8.7.3">Integration: Reset function clears error and re-renders component</testIdea>
+      <testIdea id="17" criteria="AC-8.7.1">E2E [@P0]: Trigger error in dashboard → error boundary displays → click "Try again" → recovers</testIdea>
+      <testIdea id="18" criteria="AC-8.7.4">E2E [@P0]: New user visits dashboard → empty state displays → click CTA → navigates to training</testIdea>
+      <testIdea id="19" criteria="AC-8.7.4">E2E [@P0]: New user visits progress page → empty state displays with appropriate message</testIdea>
+      <testIdea id="20" criteria="AC-8.7.5">E2E [@P1]: Simulate network error → network-specific error message displays</testIdea>
+      <testIdea id="21" criteria="AC-8.7.1">E2E [@P1]: Error boundary catches error in each route (dashboard, train, progress, achievements, settings)</testIdea>
+      <testIdea id="22" criteria="AC-8.7.4">E2E [@P2]: Empty state on achievements page with no earned achievements</testIdea>
+      <testIdea id="23" criteria="AC-8.7.4">E2E [@P2]: Empty state CTA navigation works correctly</testIdea>
+      <testIdea id="24" criteria="AC-8.7.2">Manual: Verify error messages are encouraging and non-patronizing (desktop and mobile)</testIdea>
+      <testIdea id="25" criteria="AC-8.7.3">Manual: Verify keyboard accessibility - Tab to "Try again" button, press Enter to reset</testIdea>
+    </ideas>
+  </tests>
+</story-context>
